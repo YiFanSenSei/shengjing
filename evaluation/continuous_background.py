@@ -42,14 +42,17 @@ def compile_policy(classes):
                     ROOT/'evaluation/ContinuousReplay.java'], check=True)
 
 
-def replay_scores(rows, classes, scene, enhanced, *, episodes_only=False):
+def replay_lines(rows, classes, scene, enhanced, mode):
     command = ['java', '-cp', classes, 'ContinuousReplay', scene, str(enhanced).lower()]
-    if episodes_only:
-        command.append('episodes')
-    replay = subprocess.run(command, input='\n'.join(rows), capture_output=True, text=True, check=True)
+    command.append(mode)
+    replay = subprocess.run(command, input='\n'.join(rows), capture_output=True, text=True, check=True, timeout=60)
+    return [line.split('\t') for line in replay.stdout.splitlines()]
+
+
+def replay_scores(rows, classes, scene, enhanced, *, episodes_only=False):
     events = []
-    for line in replay.stdout.splitlines():
-        time, kind, score = line.split('\t')
+    mode = 'episodes' if episodes_only else 'alerts'
+    for time, kind, score in replay_lines(rows, classes, scene, enhanced, mode):
         events.append({'at_s': int(time)/1000, 'kind': kind, 'score': round(float(score), 5)})
     return events
 

@@ -5,13 +5,16 @@ import org.shengjing.core.Policy;
 /** Replay the shipped policy, or compare with above-threshold sound episodes without cooldown. */
 public final class ContinuousReplay {
     public static void main(String[] args) throws Exception {
-        if (args.length < 2 || args.length > 3 || (args.length == 3 && !args[2].equals("episodes"))) {
-            throw new IllegalArgumentException("Expected scene, enhanced flag, and optional episodes");
+        String mode = args.length == 3 ? args[2] : "alerts";
+        if (args.length < 2 || args.length > 3 ||
+                !(mode.equals("alerts") || mode.equals("episodes") || mode.equals("knock-trace"))) {
+            throw new IllegalArgumentException("Expected scene, enhanced flag and optional episodes or knock-trace");
         }
         Policy policy = new Policy();
         policy.setScene(Policy.Scene.valueOf(args[0]));
         policy.setEnhanced(Boolean.parseBoolean(args[1]));
-        boolean episodesOnly = args.length == 3;
+        boolean episodesOnly = mode.equals("episodes");
+        boolean traceKnocks = mode.equals("knock-trace");
         var reader = new BufferedReader(new InputStreamReader(System.in));
         var kinds = new Policy.Kind[]{Policy.Kind.KNOCK, Policy.Kind.DOORBELL, Policy.Kind.ALARM};
         long[] lastAbove = {-1, -1, -1};
@@ -31,8 +34,11 @@ public final class ContinuousReplay {
                 }
                 var decision = policy.observe(kinds[i], score, time);
                 if (decision.reason.equals("invalid_event")) throw new IllegalArgumentException("Invalid window");
+                if (traceKnocks && kinds[i] == Policy.Kind.KNOCK) {
+                    System.out.println(time + "\t" + score + "\t" + decision.reason);
+                }
                 if (decision.alert != null) {
-                    System.out.println(time + "\t" + kinds[i] + "\t" + score);
+                    if (!traceKnocks) System.out.println(time + "\t" + kinds[i] + "\t" + score);
                     policy.feedback(decision.alert.id);
                 }
             }

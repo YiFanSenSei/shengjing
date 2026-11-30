@@ -3,8 +3,23 @@ import unittest
 import numpy as np
 from scipy.io import wavfile
 from audio_baseline import mix_at_snr, read_audio, summarize, noise_subset
+from knock_visit_replay import RATE, ROUND_S, render_round
 
 class BaselineTests(unittest.TestCase):
+    def test_visit_controls_preserve_the_same_gain_even_when_mix_would_clip(self):
+        signal = np.ones(160, dtype=np.float32)
+        sources = {key:[(str(n), signal) for n in range(8)]
+                   for key in ('door_wood_knock', 'keyboard_typing', 'mouse_click')}
+        background = np.ones(ROUND_S*RATE, dtype=np.float32)
+        tracks, bouts = render_round(background, sources, 0)
+        self.assertEqual(len(bouts), 6)
+        self.assertAlmostEqual(float(tracks['mixed'].max()), .999, places=5)
+        np.testing.assert_allclose(tracks['mixed'], tracks['inserts_only']+tracks['background_only'], atol=1e-6)
+        sample = 5*RATE
+        self.assertAlmostEqual(tracks['inserts_only'][sample] / tracks['background_only'][sample],
+                               10**.5, places=5)
+        self.assertEqual(tracks['inserts_only'][0], 0)
+
     def test_pcm_scaling_and_resampling(self):
         buf=io.BytesIO();wavfile.write(buf,32000,np.full(32000,16384,dtype=np.int16))
         x=read_audio(buf.getvalue())
