@@ -6,6 +6,7 @@ from pathlib import Path
 import re
 
 from evaluation.field_report import KINDS, summarize
+from evaluation.visit_metrics import visit_counts
 
 
 def seconds(value):
@@ -52,6 +53,22 @@ def score(device, observer, *, source='field'):
         if item['label'] not in KINDS or not all(seconds(item[k]) for k in ('onset_s','offset_s')):
             raise ValueError('真实声音记录无效')
     result = summarize({'source':source,'duration_s':duration,'phone':list(rows.values()),'truth':observer['truth']})
+    if 'visit_bouts' in observer:
+        bouts = observer['visit_bouts']
+        if not isinstance(bouts, list) or not all(
+                seconds(bout[key]) for bout in bouts for key in ('onset_s', 'offset_s')):
+            raise ValueError('来访观察格式无效')
+        knocks = [(item['onset_s'], item['offset_s']) for item in observer['truth'] if item['label']=='knock']
+        annotated = [(bout['onset_s'], bout['offset_s']) for bout in bouts if bout['role']!='distractor']
+        if sorted(knocks) != sorted(annotated):
+            raise ValueError('来访标记必须覆盖本轮独立观察的每段敲门声')
+        phone_knocks = [event for event in rows.values() if event['label']=='knock']
+        wrist = visit_counts(bouts, [event['at_s'] for event in phone_knocks if event['wrist']=='seen'], duration)
+        wrist['unverified_visits'] = wrist.pop('missed_visits')
+        result['knock_visits'] = {
+            'phone_decisions': visit_counts(bouts, [event['at_s'] for event in phone_knocks], duration),
+            'wrist_verified_decisions': wrist,
+        }
     result['simulated_excluded'] = device['simulated_excluded']
     return result
 

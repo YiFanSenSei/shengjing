@@ -31,4 +31,8 @@ jobs:
           for scene, enhanced, expected in [('HOME','false',[1250,21000]), ('HOME','true',[1000,21000]), ('STUDY','true',[1000])]:
               result = subprocess.run(['java','-cp','tmp/continuous-check','ContinuousReplay',scene,enhanced],input=scores,text=True,capture_output=True,check=True)
               assert [int(line.split()[0]) for line in result.stdout.splitlines()] == expected
+          # The comparison keeps the same threshold and sound-burst grouping, without scene cooldown.
+          result = subprocess.run(['java','-cp','tmp/continuous-check','ContinuousReplay','STUDY','true','episodes'],
+                                  input=scores,text=True,capture_output=True,check=True)
+          assert [int(line.split()[0]) for line in result.stdout.splitlines()] == [1000,21000]
           PY

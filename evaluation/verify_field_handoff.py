@@ -17,11 +17,16 @@ def verify(browser, device):
       const phoneFile=FIXTURE;
       let now=0;
       Object.defineProperty(performance,'now',{value:()=>now});
-      el('start').click();el('round').value=phoneFile.round;
+      el('visits').click();el('start').click();el('round').value=phoneFile.round;
       const at=phoneFile.phone[0].at_s*1000;
       now=at-300;el('sounds').children[0].click();
       now=at+100;el('sounds').children[0].click();
       now=at+250;el('watch').click();
+      const repeat=el('sounds').querySelector('[value="repeat"]');
+      const distractor=el('sounds').querySelector('[value="distractor"]');
+      now=at+400;repeat.click();now=at+500;repeat.click();
+      el('undo').click();now=at+550;repeat.click();
+      now=at+700;distractor.click();now=at+800;distractor.click();
       now=phoneFile.duration_s*1000+500;el('stop').click();
       const transfer=new DataTransfer();
       transfer.items.add(new File([JSON.stringify(phoneFile)],'device.json',{type:'application/json'}));
@@ -46,9 +51,15 @@ def verify(browser, device):
         match=re.search(r'<pre id="result-json">(.*?)</pre>',output,re.S)
         if not match:
             raise RuntimeError('Browser did not produce a completed observation')
-        report=score(device,json.loads(html.unescape(match[1])),source='synthetic')
+        observation=json.loads(html.unescape(match[1]))
+        assert [bout['role'] for bout in observation['visit_bouts']]==['arrival','repeat','distractor']
+        assert abs(observation['visit_bouts'][1]['offset_s']-device['phone'][0]['at_s']-.55)<.002
+        report=score(device,observation,source='synthetic')
         assert report['verified_end_to_end_hits']==1 and report['phone']['false_alerts']==1
         assert report['blocked']==1 and report['simulated_excluded']==1
+        assert report['phone']['events']==2
+        assert report['knock_visits']['phone_decisions']['visits']==1
+        assert report['knock_visits']['wrist_verified_decisions']['first_bout_hits']==1
         assert abs(report['end_to_end_latency_p50_s']-.55)<.002
         print('Android export -> browser observation -> D scoring: PASS (synthetic)')
 

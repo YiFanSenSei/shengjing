@@ -16,6 +16,7 @@ output{font:2rem monospace;display:block}li{margin:.35em 0}label{display:block;m
 <output id="clock">0.0 秒</output>
 <button id="start" class="primary">开始计时</button><button id="stop" disabled>结束观察</button>
 <label>手机显示的场次编号 <input id="round" maxlength="8" size="10" autocomplete="off" placeholder="8 位编号"></label>
+<label><input type="checkbox" id="visits"> 本轮区分新来访、同一人再敲和干扰声</label>
 </section>
 <section><h2>独立记录真实声音</h2><p>声音开始和结束时各点一次对应按钮。以实际听到或看到的触发为准。</p>
 <div id="sounds"></div><ol id="events"></ol>
@@ -35,6 +36,9 @@ output{font:2rem monospace;display:block}li{margin:.35em 0}label{display:block;m
 const el=id=>document.getElementById(id);
 const labels={knock:'敲门',doorbell:'门铃',alarm:'闹钟'};
 const opened=new Map(), truth=[],marks=[],selections=new Map(),undo=[];
+const visitBouts=[];
+const roles={knock:'arrival',repeat:'repeat',distractor:'distractor'};
+function visitRole(key){return el('visits').checked ? roles[key] : undefined}
 let start=null, end=null, phone=null, timer=null;
 const elapsed=()=>Math.round(((end??performance.now())-start))/1000;
 const running=()=>start!==null&&end===null;
@@ -45,22 +49,33 @@ function controls(){
   el('watch').disabled=!running();
   el('undo').disabled=!running()||undo.length===0;
   el('file').disabled=end===null;
+  el('visits').disabled=start!==null;
+  const visitOpen=Array.from(opened.keys()).some(key=>visitRole(key));
   for(const b of el('sounds').children){
-    b.disabled=!running();
-    b.textContent=(opened.has(b.value)?'结束':'开始')+labels[b.value];
+    const key=b.value, role=visitRole(key);
+    b.hidden=(key==='repeat'||key==='distractor')&&!el('visits').checked;
+    b.disabled=!running()||(role&&visitOpen&&!opened.has(key))
+      ||(key==='repeat'&&!visitBouts.some(bout=>bout.role==='arrival'));
+    const title=role==='arrival'?'新来访敲门':b.dataset.title;
+    b.textContent=(opened.has(key)?'结束':'开始')+title;
     b.setAttribute('aria-pressed',String(opened.has(b.value)));
   }
 }
 function tick(){el('clock').textContent=elapsed().toFixed(1)+' 秒'}
-for(const [label,title] of Object.entries(labels)){
-  const b=document.createElement('button');b.value=label;el('sounds').append(b);
+el('visits').onchange=controls;
+for(const [label,title] of Object.entries({...labels,repeat:'同一人再敲',distractor:'干扰声'})){
+  const b=document.createElement('button');b.value=label;b.dataset.title=title;el('sounds').append(b);
   b.onclick=()=>{
     if(!running())return;
     const t=elapsed();
     if(opened.has(label)){
-      const onset=opened.get(label);truth.push({label,onset_s:onset,offset_s:t});opened.delete(label);
-      const li=document.createElement('li');li.textContent=title+'  '+onset.toFixed(1)+' 至 '+t.toFixed(1)+' 秒';el('events').append(li);
-      undo.push(()=>{li.remove();truth.pop();opened.set(label,onset)});
+      const onset=opened.get(label),role=visitRole(label);
+      const interval={onset_s:onset,offset_s:t};
+      if(role)visitBouts.push({role,...interval});
+      if(role!=='distractor')truth.push({label:role==='repeat'?'knock':label,...interval});
+      opened.delete(label);
+      const li=document.createElement('li');li.textContent=(role==='arrival'?'新来访敲门':title)+'  '+onset.toFixed(1)+' 至 '+t.toFixed(1)+' 秒';el('events').append(li);
+      undo.push(()=>{li.remove();if(role)visitBouts.pop();if(role!=='distractor')truth.pop();opened.set(label,onset)});
     }else{opened.set(label,t);undo.push(()=>opened.delete(label))}
     controls();
   };
@@ -108,6 +123,7 @@ el('save').onclick=()=>{
   }
   const data={schema:'shengjing.observer.v1',round,complete,observed_s:elapsed(),truth,wrist,
     wrist_marks_s:marks,unfinished:Array.from(opened.entries())};
+  if(el('visits').checked)data.visit_bouts=visitBouts;
   const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
   const a=document.createElement('a');a.href=url;a.download='observer-'+round+(complete?'':'-draft')+'.json';a.click();
   setTimeout(()=>URL.revokeObjectURL(url),1000);message(complete?'已生成观察文件。':'已生成当前记录的草稿。');
