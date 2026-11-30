@@ -7,14 +7,13 @@ import zipfile
 from pathlib import Path
 
 import numpy as np
-from doorbell_probe import SOURCES, load_ogg
 from audio_baseline import DEMAND, MODEL_SHA, digest, read_audio
 
 ROOT = Path(__file__).resolve().parents[1]
 LABELS = ['Knock', 'Doorbell', 'Alarm clock']
 
 
-def run(downloads, model):
+def load_model(model):
     import tensorflow as tf
     if digest(model) != MODEL_SHA:
         raise ValueError('Model checksum mismatch')
@@ -25,7 +24,7 @@ def run(downloads, model):
     engine.allocate_tensors()
     inp = engine.get_input_details()[0]
     out = engine.get_output_details()[0]
-    def replay_audio(audio, classes):
+    def score_windows(audio):
         rows = []
         # Phone fills four 4000-sample chunks before its first result, then takes the latest 15600.
         for end in range(16000, len(audio) + 1, 4000):
@@ -33,29 +32,53 @@ def run(downloads, model):
             engine.invoke()
             scores = engine.get_tensor(out['index']).reshape(-1)[indices]
             rows.append('\t'.join([str(end // 16), *(str(float(value)) for value in scores)]))
+        return rows
+    return score_windows, tf.__version__
+
+
+def compile_policy(classes):
+    subprocess.run(['javac', '-encoding', 'UTF-8', '-d', classes,
+                    ROOT/'agent/engine/src/main/java/org/shengjing/core/Policy.java',
+                    ROOT/'evaluation/ContinuousReplay.java'], check=True)
+
+
+def replay_scores(rows, classes, scene, enhanced, *, episodes_only=False):
+    command = ['java', '-cp', classes, 'ContinuousReplay', scene, str(enhanced).lower()]
+    if episodes_only:
+        command.append('episodes')
+    replay = subprocess.run(command, input='\n'.join(rows), capture_output=True, text=True, check=True)
+    events = []
+    for line in replay.stdout.splitlines():
+        time, kind, score = line.split('\t')
+        events.append({'at_s': int(time)/1000, 'kind': kind, 'score': round(float(score), 5)})
+    return events
+
+
+def read_background(downloads, name):
+    path = downloads / (name + '_16k.zip')
+    if digest(path, 'md5') != DEMAND[name]:
+        raise ValueError('Unexpected archive: ' + name)
+    with zipfile.ZipFile(path) as archive:
+        return read_audio(archive.read(next(p for p in archive.namelist() if p.endswith('ch01.wav'))))
+
+
+def run(downloads, model):
+    from doorbell_probe import SOURCES, load_ogg
+    score_windows, version = load_model(model)
+    def replay_audio(audio, classes):
+        rows = score_windows(audio)
         track = {'duration_s': len(audio)/16000, 'windows': len(rows), 'alerts': {}}
         for scene in ('HOME', 'STUDY'):
             for enhanced in (False, True):
-                replay = subprocess.run(['java', '-cp', classes, 'ContinuousReplay', scene, str(enhanced).lower()],
-                                        input='\n'.join(rows), capture_output=True, text=True, check=True)
-                events = []
-                for line in replay.stdout.splitlines():
-                    time, kind, score = line.split('\t')
-                    events.append({'at_s': int(time)/1000, 'kind': kind, 'score': round(float(score), 5)})
-                track['alerts'][scene + ('_enhanced' if enhanced else '_standard')] = events
+                track['alerts'][scene + ('_enhanced' if enhanced else '_standard')] = replay_scores(
+                    rows, classes, scene, enhanced)
         return track
 
-    report = {'model_sha256': MODEL_SHA, 'tensorflow': tf.__version__, 'tracks': {}}
+    report = {'model_sha256': MODEL_SHA, 'tensorflow': version, 'tracks': {}}
     with tempfile.TemporaryDirectory() as classes:
-        subprocess.run(['javac', '-encoding', 'UTF-8', '-d', classes,
-                        ROOT/'agent/engine/src/main/java/org/shengjing/core/Policy.java',
-                        ROOT/'evaluation/ContinuousReplay.java'], check=True)
+        compile_policy(classes)
         for name, checksum in DEMAND.items():
-            path = downloads / (name + '_16k.zip')
-            if digest(path, 'md5') != checksum:
-                raise ValueError('Unexpected archive: ' + name)
-            with zipfile.ZipFile(path) as archive:
-                audio = read_audio(archive.read(next(p for p in archive.namelist() if p.endswith('ch01.wav'))))
+            audio = read_background(downloads, name)
             track = replay_audio(audio, classes)
             track['archive_md5'] = checksum
             mixed = audio[:120*16000].copy()
