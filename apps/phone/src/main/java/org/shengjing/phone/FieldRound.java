@@ -18,6 +18,8 @@ final class FieldRound {
     private long start=-1;
     private int simulated;
     private boolean overflow;
+    private JSONObject startConfig;
+    private boolean configChanged;
     FieldRound(Context context) {
         prefs=context.getSharedPreferences("field_round",Context.MODE_PRIVATE);
     }
@@ -26,9 +28,28 @@ final class FieldRound {
     void begin(EventHistory history, Policy policy){
         if(active())return;
         events=new JSONArray();start=SystemClock.elapsedRealtime();simulated=0;overflow=false;
+        startConfig=configuration(policy);configChanged=false;
         prefs.edit().clear().putBoolean("active",true).putLong("after",history.sequence())
             .putString("round",UUID.randomUUID().toString().substring(0,8))
             .putString("scene",policy.getScene().title).putBoolean("enhanced",policy.isEnhanced()).apply();
+    }
+    private static JSONObject configuration(Policy policy){
+        JSONObject enabled=new JSONObject(), intervals=new JSONObject();
+        try{
+            for(Policy.Kind kind:Policy.Kind.values()){
+                String label=kind.name().toLowerCase(Locale.ROOT);
+                enabled.put(label,policy.isEnabled(kind));
+                intervals.put(label,policy.cooldown(kind)/1000);
+            }
+            return new JSONObject().put("scene",policy.getScene().name().toLowerCase(Locale.ROOT))
+                .put("enhanced",policy.isEnhanced()).put("paused",policy.isQuiet())
+                .put("enabled",enabled).put("cooldown_s",intervals);
+        }catch(JSONException impossible){throw new IllegalStateException(impossible);}
+    }
+    void settingsUpdated(Policy policy){
+        if(start>=0 && !configChanged && !startConfig.toString().equals(configuration(policy).toString())){
+            configChanged=true;
+        }
     }
     void observeWatch(boolean seen){
         if(active())prefs.edit().putString("wrist",seen?"佩戴者报告看到了提醒":"佩戴者报告未看到提醒").apply();
@@ -52,6 +73,7 @@ final class FieldRound {
             if(entry.feedback!=EventHistory.Feedback.PENDING)feedback++;
         }
         StringBuilder result=new StringBuilder("开始场景 · ").append(prefs.getString("scene",""));
+        if(configChanged)result.append("\n本轮中途调整过提醒设置，复盘时请按混合配置解读。");
         for(Policy.Kind kind:Policy.Kind.values())result.append("\n").append(kind.title).append("识别提醒：").append(sounds[kind.ordinal()]);
         return result+"\n真实提醒中，已请求通知 "+requests+" 条，系统阻止 "+blocked+" 条，发送失败 "+failed+" 条。"
             +"\n已反馈 "+feedback+" 条 · 另有模拟提醒 "+simulated+" 条"
@@ -84,6 +106,7 @@ final class FieldRound {
                     .put("round",roundCode()).put("duration_s",duration/1000.0)
                     .put("scene_at_start",prefs.getString("scene","")).put("simulated_excluded",simulated)
                     .put("enhanced_at_start",prefs.getBoolean("enhanced",false))
+                    .put("configuration_at_start",startConfig).put("configuration_changed",configChanged)
                     .put("phone",events);
                 edit.putString("export",data.toString(2));
             }catch(JSONException impossible){throw new IllegalStateException(impossible);}

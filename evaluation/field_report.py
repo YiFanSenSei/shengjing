@@ -36,16 +36,19 @@ def summarize(session):
         observed += wrist != 'unknown'
         seen += wrist == 'seen'
     phone_metrics = evaluate(truth,phone,duration)
-    pairs,_ = match_events(truth,phone,duration)
-    verified = [(i,j) for i,j in pairs if phone[j]['wrist'] == 'seen']
-    latencies = sorted(phone[j]['wrist_s'] - truth[i]['onset_s']
-                       for i,j in verified if phone[j].get('wrist_s') is not None)
+    # A later, delivered reminder can reach the wearer even if the first decision was blocked.
+    wrist_events = [event for event in phone if event['wrist'] == 'seen']
+    verified, _ = match_events(truth, wrist_events, duration)
+    latencies = sorted(wrist_events[j]['wrist_s'] - truth[i]['onset_s']
+                       for i,j in verified if wrist_events[j].get('wrist_s') is not None)
+    verified_by_sound = {kind: sum(truth[i]['label'] == kind for i,_ in verified) for kind in KINDS}
     return {'source':source, 'duration_s':duration, 'phone':phone_metrics,
             'requested':requests,'blocked':sum(e['delivery']=='blocked' for e in phone),
             'failed':sum(e['delivery']=='failed' for e in phone),
             'wrist_seen':seen,'wrist_missed':observed-seen,'wrist_unknown':requests-observed,
             'wrist_seen_per_observed_request':seen/observed if observed else None,
-            'verified_end_to_end_hits':len(verified), 'timed_end_to_end_hits':len(latencies),
+            'verified_end_to_end_hits':len(verified), 'verified_by_sound':verified_by_sound,
+            'timed_end_to_end_hits':len(latencies),
             'verified_hits_per_truth':len(verified)/len(truth) if truth else None,
             'end_to_end_latency_p50_s':latencies[math.ceil(.5*len(latencies))-1] if latencies else None,
             'end_to_end_latency_p95_s':latencies[math.ceil(.95*len(latencies))-1] if latencies else None}
