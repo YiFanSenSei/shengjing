@@ -10,14 +10,14 @@ import zipfile
 
 import numpy as np
 from audio_baseline import DEMAND, ESC_SHA, MODEL_SHA, digest, read_audio
-from continuous_background import compile_policy, load_model, read_background, replay_scores
-from visit_metrics import visit_counts
+from continuous_background import compile_policy, load_model, read_background, replay_lines, replay_scores
+from visit_metrics import visit_counts, visit_decisions
 
 RATE = 16000
 ROUND_S = 74
 
 
-def mix_round(background, sources, index):
+def render_round(background, sources, index):
     keys = sources['door_wood_knock']
     first = keys[2 * index]
     plan = [(5, 'arrival', first), (13, 'repeat', first),
@@ -26,6 +26,7 @@ def mix_round(background, sources, index):
             (48, 'distractor', sources['mouse_click'][index]),
             (66, 'arrival', keys[(2 * index + 2) % len(keys)])]
     mixed = background.copy()
+    inserts = np.zeros_like(background)
     bouts = []
     for start, role, (name, signal) in plan:
         pos = start * RATE
@@ -34,10 +35,18 @@ def mix_round(background, sources, index):
         signal_norm = np.linalg.norm(signal.astype(float))
         if len(segment) != len(signal) or min(noise_norm, signal_norm) == 0:
             raise ValueError('Cannot mix silence or a truncated clip')
-        segment += signal * (noise_norm / signal_norm * 10**0.5)
+        scaled = signal * (noise_norm / signal_norm * 10**0.5)
+        inserts[pos:pos+len(signal)] = scaled
+        segment += scaled
         bouts.append(dict(role=role, onset_s=start, offset_s=start+len(signal)/RATE, clip=name))
-    mixed /= max(1., float(np.abs(mixed).max())/.999)
-    return mixed, bouts
+    divisor = max(1., float(np.abs(mixed).max())/.999)
+    return {'mixed': mixed/divisor, 'inserts_only': inserts/divisor,
+            'background_only': background/divisor}, bouts
+
+
+def mix_round(background, sources, index):
+    signals, bouts = render_round(background, sources, index)
+    return signals['mixed'], bouts
 
 
 def load_clips(downloads):
@@ -57,7 +66,36 @@ def load_clips(downloads):
         return sources
 
 
-def run(downloads, model):
+def diagnose_round(signals, bouts, mixed_rows, score_windows, classes, counts):
+    traces = {}
+    for signal, audio in signals.items():
+        rows = mixed_rows if signal == 'mixed' else score_windows(audio)
+        scenes = ('HOME', 'STUDY') if signal == 'mixed' else ('HOME',)
+        for scene in scenes:
+            trace = replay_lines(rows, classes, scene, True, 'knock-trace')
+            if len(trace) != len(rows):
+                raise ValueError('Missing knock decisions')
+            visits = visit_decisions(bouts, trace)
+            if signal == 'mixed':
+                missed = sum(visit['outcome'] != 'hit' for visit in visits)
+                if missed != counts[scene+'_enhanced']['missed_visits']:
+                    raise ValueError('Policy trace disagrees with scored visits')
+            traces[signal+'_'+scene] = visits
+    return traces
+
+
+def diagnosis_summary(rounds):
+    combinations = Counter()
+    for record in rounds:
+        traces = record['enhanced_visit_diagnosis']
+        for home, study, inserts, background in zip(traces['mixed_HOME'], traces['mixed_STUDY'],
+                                                    traces['inserts_only_HOME'], traces['background_only_HOME'], strict=True):
+            combinations[(home['outcome'], study['outcome'], inserts['outcome'], background['outcome'])] += 1
+    return [dict(mixed_home=home, mixed_study=study, inserts_only_home=inserts, background_only_home=bg, visits=n)
+            for (home, study, inserts, bg), n in sorted(combinations.items())]
+
+
+def run(downloads, model, *, diagnose=False):
     sources = load_clips(downloads)
     score_windows, version = load_model(model)
     totals = {}
@@ -70,8 +108,8 @@ def run(downloads, model):
             for index in range(4):
                 start = index * ROUND_S * RATE
                 segment = background[start:start+ROUND_S*RATE]
-                mixed, bouts = mix_round(segment, sources, index)
-                rows = score_windows(mixed)
+                signals, bouts = render_round(segment, sources, index)
+                rows = score_windows(signals['mixed'])
                 result = {}
                 for enhanced in (False, True):
                     for mode in ('episodes', 'HOME', 'STUDY'):
@@ -83,9 +121,15 @@ def run(downloads, model):
                         key = mode + ('_enhanced' if enhanced else '_standard')
                         result[key] = counts
                         totals.setdefault(key, Counter()).update(counts)
-                report['rounds'].append(dict(environment=name, background_offset_s=start//RATE,
-                                             bouts=bouts, windows=len(rows), counts=result))
+                record = dict(environment=name, background_offset_s=start//RATE,
+                              bouts=bouts, windows=len(rows), counts=result)
+                if diagnose:
+                    record['enhanced_visit_diagnosis'] = diagnose_round(signals, bouts, rows, score_windows,
+                                                                       classes, result)
+                report['rounds'].append(record)
             print(name, 'complete', flush=True)
+    if diagnose:
+        report['enhanced_visit_summary'] = diagnosis_summary(report['rounds'])
     return report
 
 
@@ -93,5 +137,7 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     for arg in ('downloads', 'model', 'output'):
         parser.add_argument(arg, type=Path)
+    parser.add_argument('--diagnose', action='store_true', help='include per-visit policy reasons and paired controls')
     args = parser.parse_args()
-    args.output.write_text(json.dumps(run(args.downloads, args.model), indent=2)+'\n', encoding='utf-8')
+    report = run(args.downloads, args.model, diagnose=args.diagnose)
+    args.output.write_text(json.dumps(report, indent=2)+'\n', encoding='utf-8')

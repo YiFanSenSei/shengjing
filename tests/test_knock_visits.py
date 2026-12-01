@@ -1,7 +1,7 @@
 import unittest
 
 from evaluation.field_handoff import score
-from evaluation.visit_metrics import visit_counts
+from evaluation.visit_metrics import visit_counts, visit_decisions
 
 
 def bout(role, start, end):
@@ -9,6 +9,17 @@ def bout(role, start, end):
 
 
 class VisitTests(unittest.TestCase):
+    def test_trace_joins_repeats_and_respects_distractors_and_next_arrival(self):
+        bouts = [bout('arrival', 1, 2), bout('repeat', 4, 5), bout('distractor', 6, 7),
+                 bout('arrival', 8, 9), bout('arrival', 12, 13), bout('arrival', 16, 17)]
+        trace = [(1000, .1, 'below_threshold'), (4000, .7, 'new_event'),
+                 (6000, .99, 'new_event'), (8000, .45, 'cooldown'), (9000, .8, 'same_event'),
+                 (11000, .1, 'below_threshold'), (12000, .23, 'below_threshold')]
+        visits = visit_decisions(bouts, trace)
+        self.assertEqual([v['outcome'] for v in visits], ['hit', 'cooldown', 'below_threshold', 'unresolved'])
+        self.assertEqual([v['peak'] for v in visits], [.7, .8, .23, None])
+        self.assertEqual(visits[1]['reasons'], dict(cooldown=1, same_event=1, below_threshold=1))
+
     def test_repeats_duplicates_and_distractors_have_distinct_denominators(self):
         bouts = [bout('arrival', 1, 2), bout('repeat', 4, 5), bout('distractor', 6, 7),
                  bout('arrival', 9, 10), bout('arrival', 15, 16)]

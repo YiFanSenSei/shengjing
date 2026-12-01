@@ -35,4 +35,7 @@ jobs:
           result = subprocess.run(['java','-cp','tmp/continuous-check','ContinuousReplay','STUDY','true','episodes'],
                                   input=scores,text=True,capture_output=True,check=True)
           assert [int(line.split()[0]) for line in result.stdout.splitlines()] == [1000,21000]
+          traced = subprocess.run(['java','-cp','tmp/continuous-check','ContinuousReplay','STUDY','true','knock-trace'],
+                                  input=scores,text=True,capture_output=True,check=True)
+          assert [line.split()[2] for line in traced.stdout.splitlines()] == ['new_event','same_event','cooldown']
           PY
