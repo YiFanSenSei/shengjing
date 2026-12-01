@@ -13,6 +13,37 @@ def seconds(value):
     return type(value) in (int, float) and math.isfinite(value) and value >= 0
 
 
+def wearer_summary(truth, bouts, responses):
+    repeats = {(b['onset_s'], b['offset_s']) for b in bouts if b['role']=='repeat'}
+    targets = {n:t['label'] for n,t in enumerate(truth, 1)
+               if t['label']!='knock' or (t['onset_s'], t['offset_s']) not in repeats}
+    if not isinstance(responses, list):
+        raise ValueError('佩戴者观察须逐次填写')
+    counts = dict(correct=0, wrong=0, unidentified=0, no_response=0, unknown=0)
+    by_sound = {kind:counts.copy() for kind in sorted(set(targets.values()))}
+    seen = set()
+    for item in responses:
+        number, answer = item['truth_n'], item['response']
+        if type(number) is not int or number not in targets or number in seen:
+            raise ValueError('佩戴者观察引用了无效或重复的真实事件')
+        seen.add(number)
+        target = targets[number]
+        if answer in KINDS:
+            outcome = 'correct' if answer == target else 'wrong'
+        elif answer in ('unknown', 'no_response', 'unidentified'):
+            outcome = answer
+        else:
+            raise ValueError('佩戴者回应无效')
+        counts[outcome] += 1
+        by_sound[target][outcome] += 1
+    if seen != targets.keys():
+        raise ValueError('佩戴者观察缺项，请显式标记未观察的事件')
+    observed = len(targets) - counts['unknown']
+    return dict(trials=len(targets), observed=observed, **counts, by_sound=by_sound,
+                noticed=counts['correct'] + counts['wrong'] + counts['unidentified'],
+                correct_per_observed=counts['correct']/observed if observed else None)
+
+
 def score(device, observer, *, source='field'):
     if device['schema'] != 'shengjing.phone.v1' or observer['schema'] != 'shengjing.observer.v1':
         raise ValueError('文件版本不匹配')
@@ -69,6 +100,9 @@ def score(device, observer, *, source='field'):
             'phone_decisions': visit_counts(bouts, [event['at_s'] for event in phone_knocks], duration),
             'wrist_verified_decisions': wrist,
         }
+    if 'wearer_responses' in observer:
+        result['wearer'] = wearer_summary(observer['truth'], observer.get('visit_bouts', []),
+                                          observer['wearer_responses'])
     result['simulated_excluded'] = device['simulated_excluded']
     return result
 

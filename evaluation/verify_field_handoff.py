@@ -17,10 +17,11 @@ def verify(browser, device):
       const phoneFile=FIXTURE;
       let now=0;
       Object.defineProperty(performance,'now',{value:()=>now});
-      el('visits').click();el('start').click();el('round').value=phoneFile.round;
+      el('visits').click();el('wearer').click();el('start').click();el('round').value=phoneFile.round;
       const at=phoneFile.phone[0].at_s*1000;
       now=at-300;el('sounds').children[0].click();
       now=at+100;el('sounds').children[0].click();
+      el('events').querySelector('select').value='doorbell';
       now=at+250;el('watch').click();
       const repeat=el('sounds').querySelector('[value="repeat"]');
       const distractor=el('sounds').querySelector('[value="distractor"]');
@@ -31,6 +32,8 @@ def verify(browser, device):
       const transfer=new DataTransfer();
       transfer.items.add(new File([JSON.stringify(phoneFile)],'device.json',{type:'application/json'}));
       el('file').files=transfer.files;await el('file').onchange();
+      const answers=el('events').querySelectorAll('select');
+      if(answers.length!==1 || !answers[0].disabled)throw Error('Wearer observation must be locked');
       selections.get(1).value='0';el('complete').checked=true;
       HTMLAnchorElement.prototype.click=async function(){
         const observation=await (await fetch(this.href)).text();
@@ -56,6 +59,7 @@ def verify(browser, device):
         assert abs(observation['visit_bouts'][1]['offset_s']-device['phone'][0]['at_s']-.55)<.002
         report=score(device,observation,source='synthetic')
         assert report['verified_end_to_end_hits']==1 and report['phone']['false_alerts']==1
+        assert report['wearer']['trials']==1 and report['wearer']['wrong']==1 and report['wearer']['noticed']==1
         assert report['blocked']==1 and report['simulated_excluded']==1
         assert report['phone']['events']==2
         assert report['knock_visits']['phone_decisions']['visits']==1

@@ -17,8 +17,10 @@ output{font:2rem monospace;display:block}li{margin:.35em 0}label{display:block;m
 <button id="start" class="primary">开始计时</button><button id="stop" disabled>结束观察</button>
 <label>手机显示的场次编号 <input id="round" maxlength="8" size="10" autocomplete="off" placeholder="8 位编号"></label>
 <label><input type="checkbox" id="visits"> 本轮区分新来访、同一人再敲和干扰声</label>
+<label><input type="checkbox" id="wearer"> 本轮记录佩戴者对声音的判断</label>
 </section>
 <section><h2>独立记录真实声音</h2><p>声音开始和结束时各点一次对应按钮。以实际听到或看到的触发为准。</p>
+<p id="wearerHelp" hidden>先约定回应手势或文字、等候时长。声音结束后，在相应记录下选择佩戴者的首次独立回应。来访模式下，同一人再敲沿用首次来访那一行。请在载入手机文件前填好。</p>
 <div id="sounds"></div><ol id="events"></ol>
 <button id="watch" disabled>刚在腕上看到提醒</button><p id="marks"></p>
 <button id="undo" disabled>撤销上一次标记</button>
@@ -37,6 +39,7 @@ const el=id=>document.getElementById(id);
 const labels={knock:'敲门',doorbell:'门铃',alarm:'闹钟'};
 const opened=new Map(), truth=[],marks=[],selections=new Map(),undo=[];
 const visitBouts=[];
+const wearerChoices=new Map();
 const roles={knock:'arrival',repeat:'repeat',distractor:'distractor'};
 function visitRole(key){return el('visits').checked ? roles[key] : undefined}
 let start=null, end=null, phone=null, timer=null;
@@ -50,6 +53,8 @@ function controls(){
   el('undo').disabled=!running()||undo.length===0;
   el('file').disabled=end===null;
   el('visits').disabled=start!==null;
+  el('wearer').disabled=start!==null;
+  el('wearerHelp').hidden=!el('wearer').checked;
   const visitOpen=Array.from(opened.keys()).some(key=>visitRole(key));
   for(const b of el('sounds').children){
     const key=b.value, role=visitRole(key);
@@ -63,6 +68,16 @@ function controls(){
 }
 function tick(){el('clock').textContent=elapsed().toFixed(1)+' 秒'}
 el('visits').onchange=controls;
+el('wearer').onchange=controls;
+function addWearerChoice(line,event){
+  const label=document.createElement('label');label.textContent='佩戴者的独立回应 ';
+  const select=document.createElement('select');
+  for(const [value,title] of [['unknown','未观察或无法确定'],['no_response','观察完整，未回应'],
+        ['unidentified','已示意察觉，辨不出声音'],...Object.entries(labels).map(([k,v])=>[k,'判断为'+v])]){
+    select.add(new Option(title,value));
+  }
+  label.append(select);line.append(label);wearerChoices.set(event,select);
+}
 for(const [label,title] of Object.entries({...labels,repeat:'同一人再敲',distractor:'干扰声'})){
   const b=document.createElement('button');b.value=label;b.dataset.title=title;el('sounds').append(b);
   b.onclick=()=>{
@@ -72,10 +87,12 @@ for(const [label,title] of Object.entries({...labels,repeat:'同一人再敲',di
       const onset=opened.get(label),role=visitRole(label);
       const interval={onset_s:onset,offset_s:t};
       if(role)visitBouts.push({role,...interval});
-      if(role!=='distractor')truth.push({label:role==='repeat'?'knock':label,...interval});
+      const event={label:role==='repeat'?'knock':label,...interval};
+      if(role!=='distractor')truth.push(event);
       opened.delete(label);
       const li=document.createElement('li');li.textContent=(role==='arrival'?'新来访敲门':title)+'  '+onset.toFixed(1)+' 至 '+t.toFixed(1)+' 秒';el('events').append(li);
-      undo.push(()=>{li.remove();if(role)visitBouts.pop();if(role!=='distractor')truth.pop();opened.set(label,onset)});
+      if(el('wearer').checked && role!=='repeat' && role!=='distractor')addWearerChoice(li,event);
+      undo.push(()=>{li.remove();wearerChoices.delete(event);if(role)visitBouts.pop();if(role!=='distractor')truth.pop();opened.set(label,onset)});
     }else{opened.set(label,t);undo.push(()=>opened.delete(label))}
     controls();
   };
@@ -103,7 +120,11 @@ el('file').onchange=async()=>{
       }
       el('rows').append(line);
     }
-    phone=data;message('已载入 '+data.phone.length+' 条真实提醒，另排除 '+data.simulated_excluded+' 条模拟提醒。');
+    phone=data;
+    if(el('wearer').checked){
+      for(const select of wearerChoices.values())select.disabled=true;
+    }
+    message('已载入 '+data.phone.length+' 条真实提醒，另排除 '+data.simulated_excluded+' 条模拟提醒。'+(el('wearer').checked?'佩戴者观察已锁定。':''));
   }catch(error){el('rows').replaceChildren();el('file').value='';message(error.message)}
 };
 el('save').onclick=()=>{
@@ -124,6 +145,8 @@ el('save').onclick=()=>{
   const data={schema:'shengjing.observer.v1',round,complete,observed_s:elapsed(),truth,wrist,
     wrist_marks_s:marks,unfinished:Array.from(opened.entries())};
   if(el('visits').checked)data.visit_bouts=visitBouts;
+  if(el('wearer').checked)data.wearer_responses=truth.flatMap((event,i)=>
+    wearerChoices.has(event)?[{truth_n:i+1,response:wearerChoices.get(event).value}]:[]);
   const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
   const a=document.createElement('a');a.href=url;a.download='observer-'+round+(complete?'':'-draft')+'.json';a.click();
   setTimeout(()=>URL.revokeObjectURL(url),1000);message(complete?'已生成观察文件。':'已生成当前记录的草稿。');
