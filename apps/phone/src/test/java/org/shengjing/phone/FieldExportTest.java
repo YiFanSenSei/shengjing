@@ -33,6 +33,8 @@ public class FieldExportTest {
         app.fieldRound.complete(app.history);
         String frozen=new FieldRound(app).exportJson();
         JSONObject doc=new JSONObject(frozen);
+        assertFalse(doc.getBoolean("configuration_changed"));
+        assertEquals(15,doc.getJSONObject("configuration_at_start").getJSONObject("cooldown_s").getInt("knock"));
         assertEquals(1,doc.getInt("simulated_excluded"));
         assertEquals(2,doc.getJSONArray("phone").length());
         JSONObject first=doc.getJSONArray("phone").getJSONObject(0);
@@ -48,6 +50,29 @@ public class FieldExportTest {
         }
         app.clearHistory();
         assertNull(app.fieldRound.exportJson());
+    }
+    @Test public void recordsInitialSettingsEvenWhenAChangeWasReversed() throws Exception {
+        app.policy.setScene(Policy.Scene.STUDY);
+        app.policy.setEnabled(Policy.Kind.DOORBELL,false);
+        app.fieldRound.begin(app.history,app.policy);
+        app.saveSettings();
+        app.setQuiet(true);
+        app.setQuiet(false);
+        shadowOf(Looper.getMainLooper()).idleFor(1,TimeUnit.SECONDS);
+        app.fieldRound.complete(app.history);
+        JSONObject doc=new JSONObject(app.fieldRound.exportJson());
+        JSONObject start=doc.getJSONObject("configuration_at_start");
+        assertEquals("study",start.getString("scene"));
+        assertFalse(start.getBoolean("paused"));
+        assertFalse(start.getJSONObject("enabled").getBoolean("doorbell"));
+        assertEquals(60,start.getJSONObject("cooldown_s").getInt("knock"));
+        assertTrue(doc.getBoolean("configuration_changed"));
+        assertTrue(app.fieldRound.summary(app.history).contains("中途调整"));
+        app.fieldRound.begin(app.history,app.policy);
+        app.saveSettings();
+        shadowOf(Looper.getMainLooper()).idleFor(1,TimeUnit.SECONDS);
+        app.fieldRound.complete(app.history);
+        assertFalse(new JSONObject(app.fieldRound.exportJson()).getBoolean("configuration_changed"));
     }
     @Test public void interruptionAndOverLimitCannotBecomeCompleteExports(){
         app.fieldRound.begin(app.history,app.policy);

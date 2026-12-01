@@ -23,6 +23,19 @@ class FieldTests(unittest.TestCase):
         self.assertIsNone(report['wrist_seen_per_observed_request'])
         self.assertEqual(0,report['wrist_missed'])
 
+    def test_later_delivery_matches_truth_even_when_first_reminder_blocked(self):
+        self.data['truth'] = [dict(label='knock', onset_s=4, offset_s=6)]
+        self.data['phone'] = [
+            dict(label='knock', at_s=4.5, delivery='blocked', wrist='unknown', simulated=False),
+            dict(label='knock', at_s=5.5, delivery='requested', wrist='seen', wrist_s=6, simulated=False),
+            dict(label='knock', at_s=6, delivery='requested', wrist='seen', wrist_s=7, simulated=False),
+        ]
+        report = summarize(self.data)
+        self.assertEqual(report['phone']['duplicate_alerts'], 2)
+        self.assertEqual(report['verified_end_to_end_hits'], 1)
+        self.assertEqual(report['verified_by_sound']['knock'], 1)
+        self.assertEqual(report['end_to_end_latency_p50_s'], 2)
+
     def test_seen_without_timestamp_counts_delivery_but_not_latency(self):
         del self.data['phone'][0]['wrist_s']
         report=summarize(self.data)

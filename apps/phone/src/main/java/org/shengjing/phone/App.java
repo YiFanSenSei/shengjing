@@ -31,7 +31,10 @@ public final class App extends Application {
         if(!entries.isEmpty()) latestId=entries.get(entries.size()-1).id;
         Alerts.channels(this);
     }
-    void saveSettings() { store.saveSettings(policy); }
+    void saveSettings() {
+        store.saveSettings(policy);
+        fieldRound.settingsUpdated(policy);
+    }
     void setQuiet(boolean value) {
         if(policy.isQuiet()==value)return;
         policy.setQuiet(value);
@@ -49,6 +52,7 @@ public final class App extends Application {
         if (kind == Policy.Kind.ALARM || (extend && frequentReports(scene, kind) < REPORTS_NEEDED)) return false;
         store.recordChoice(scene, kind, extend, history.sequence());
         policy.setLessFrequent(scene, kind, extend);
+        fieldRound.settingsUpdated(policy);
         historyRevision++;
         return true;
     }
