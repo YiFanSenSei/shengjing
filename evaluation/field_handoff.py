@@ -44,7 +44,7 @@ def wearer_summary(truth, bouts, responses):
                 correct_per_observed=counts['correct']/observed if observed else None)
 
 
-def score(device, observer, *, source='field'):
+def score(device, observer, *, source='field', timed_hits=None):
     if device['schema'] != 'shengjing.phone.v1' or observer['schema'] != 'shengjing.observer.v1':
         raise ValueError('文件版本不匹配')
     if not re.fullmatch('[a-f0-9]{8}', device['round']) or device['round'] != observer['round']:
@@ -83,7 +83,8 @@ def score(device, observer, *, source='field'):
     for item in observer['truth']:
         if item['label'] not in KINDS or not all(seconds(item[k]) for k in ('onset_s','offset_s')):
             raise ValueError('真实声音记录无效')
-    result = summarize({'source':source,'duration_s':duration,'phone':list(rows.values()),'truth':observer['truth']})
+    result = summarize({'source':source,'duration_s':duration,'phone':list(rows.values()),
+                        'truth':observer['truth']}, timed_hits=timed_hits)
     if 'visit_bouts' in observer:
         bouts = observer['visit_bouts']
         if not isinstance(bouts, list) or not all(

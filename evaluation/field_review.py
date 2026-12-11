@@ -7,6 +7,7 @@ import tempfile
 import webbrowser
 
 from evaluation.field_handoff import score
+from evaluation.window_review import window_evidence
 
 
 SOUNDS = {'knock': '敲门', 'doorbell': '门铃', 'alarm': '闹钟'}
@@ -82,6 +83,19 @@ def render(device, observer, *, practice=False):
     cards = ''.join(f'<div>{label}<strong>{value}</strong><small>{detail}</small></div>' for label,value,detail in metrics)
     section('本轮结果', f'<div class="metrics">{cards}</div>')
     section('手机开场配置', configuration(device))
+    if 'windows' in device:
+        evidence = window_evidence(device, observer['truth'])
+        rows = []
+        for item in evidence:
+            reasons = '、'.join(f'{label} {n}' for label,n in item['reasons'].items())
+            peak = '未知' if item['peak'] is None else f"{item['peak']:.3f}"
+            rows.append((f"{item['start']:.1f} 秒", SOUNDS[item['label']], item['windows'], peak, reasons or '无窗口'))
+        body = '<p>按每次真实声音的起点至结束后两秒查看同类判定。相邻声音的观察区间可能重叠，分数为模型输出。</p>'
+        if device['windows']['truncated']:
+            body += '<p>本轮达到诊断容量，只显示开头保留的窗口。</p>'
+        if rows:
+            body += table(['声音起点','真实声音','窗口数','峰值','窗口判定次数'],rows)
+        section('逐声核对模型与策略', body)
     rows = []
     for key,name in SOUNDS.items():
         counts = phone['by_class'].get(key, {})

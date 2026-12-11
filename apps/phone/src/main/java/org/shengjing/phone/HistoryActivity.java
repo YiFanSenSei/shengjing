@@ -105,7 +105,7 @@ public final class HistoryActivity extends PhoneScreen {
                 boolean active = app.policy.isLessFrequent(scene, kind);
                 int count = app.frequentReports(scene, kind);
                 if (!active && count < App.REPORTS_NEEDED) continue;
-                long previous = Policy.defaultCooldown(scene, kind) / 1000;
+                long previous = app.policy.preferredBaseCooldown(scene, kind) / 1000;
                 long extended = Policy.extendedCooldown(scene, kind) / 1000;
                 String label = scene.title + " · " + kind.title;
                 text(records, label, 20);

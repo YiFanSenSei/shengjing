@@ -60,6 +60,7 @@ def verify(browser, device):
         assert abs(observation['visit_bouts'][1]['offset_s']-device['phone'][0]['at_s']-.55)<.002
         report=score(device,observation,source='synthetic')
         page = render(device, observation, practice=True)
+        assert '逐声核对模型与策略' in page and '0.900' in page and '产生提醒 1' in page
         assert '合成演练' in page and '本轮未记录到应用内提醒设置变更' in page
         assert report['verified_end_to_end_hits']==1 and report['phone']['false_alerts']==1
         assert report['wearer']['trials']==1 and report['wearer']['wrong']==1 and report['wearer']['noticed']==1

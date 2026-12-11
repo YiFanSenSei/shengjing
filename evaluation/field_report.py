@@ -9,7 +9,7 @@ from evaluation.metrics import evaluate, match_events
 KINDS = {'knock', 'doorbell', 'alarm'}
 
 
-def summarize(session):
+def summarize(session, *, timed_hits=None):
     source = session['source']
     if source not in ('field', 'synthetic'):
         raise ValueError('Set source to field or synthetic')
@@ -42,6 +42,8 @@ def summarize(session):
     latencies = sorted(wrist_events[j]['wrist_s'] - truth[i]['onset_s']
                        for i,j in verified if wrist_events[j].get('wrist_s') is not None)
     verified_by_sound = {kind: sum(truth[i]['label'] == kind for i,_ in verified) for kind in KINDS}
+    if timed_hits is not None:
+        timed_hits.extend(latencies)
     return {'source':source, 'duration_s':duration, 'phone':phone_metrics,
             'requested':requests,'blocked':sum(e['delivery']=='blocked' for e in phone),
             'failed':sum(e['delivery']=='failed' for e in phone),

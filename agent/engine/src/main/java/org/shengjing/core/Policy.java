@@ -60,8 +60,16 @@ public final class Policy {
         else kinds.remove(kind);
     }
     public synchronized long cooldown(Kind kind) {
-        return isLessFrequent(scene, kind) ? extendedCooldown(scene, kind) : defaultCooldown(scene, kind);
+        if (isLessFrequent(scene, kind)) return extendedCooldown(scene, kind);
+        return preferredBaseCooldown(scene,kind);
     }
+    public synchronized long preferredBaseCooldown(Scene selected, Kind kind) {
+        if (selected == Scene.STUDY && kind == Kind.KNOCK && expectingVisitors) return 30000;
+        return defaultCooldown(selected, kind);
+    }
+    private boolean expectingVisitors;
+    public synchronized void setExpectingVisitors(boolean enabled) { expectingVisitors=enabled; }
+    public synchronized boolean isExpectingVisitors() { return expectingVisitors; }
     public static final long SILENCE_GAP_MS=2500, COOLDOWN_MS=15000;
     public static final float THRESHOLD=0.60f;
     public static final float ENHANCED_THRESHOLD=0.40f;

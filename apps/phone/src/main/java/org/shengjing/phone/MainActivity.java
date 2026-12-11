@@ -43,9 +43,11 @@ public final class MainActivity extends PhoneScreen {
         show(quiet,app.policy.isQuiet()?"恢复真实提醒":"暂停真实提醒");
         recovery.setVisibility(app.sessionReport.state.needsAttention()?Button.VISIBLE:Button.GONE);
         int enabled=0,available=0;
+        java.util.StringJoiner names=new java.util.StringJoiner("、");
         for(Policy.Kind k:Policy.Kind.values()){
             if(!app.policy.isEnabled(k))continue;
             enabled++;
+            names.add(k.title);
             if(Alerts.available(this,Alerts.channel(k,app.policy.getScene())))available++;
         }
         String delivery=app.policy.isQuiet()?"真实提醒已暂停":enabled==0?"所有声音类别已关闭":
@@ -53,7 +55,9 @@ public final class MainActivity extends PhoneScreen {
         long age=app.sessionReport.sinceLastWindow(SystemClock.elapsedRealtime());
         String stalled=app.listening && app.status.startsWith("正在本机监听") && age>=5000
             ?"\n已有 "+age/1000+" 秒没有新的声音处理结果，可打开诊断查看":"";
-        show(mode,app.policy.getScene().title+"场景 · "+delivery+stalled);
+        String waiting=app.policy.getScene()==Policy.Scene.STUDY && app.policy.isEnabled(Policy.Kind.KNOCK)
+            ? "\n敲门提醒间隔 "+app.policy.cooldown(Policy.Kind.KNOCK)/1000+" 秒" : "";
+        show(mode,app.policy.getScene().title+"场景 · "+delivery+(enabled>0?"\n关注："+names:"")+waiting+stalled);
         boolean ready=microphone() && notifications();
         long confirmed=app.store.watchConfirmedAt();
         String lastTest=confirmed==0?"手表同步待测试":"上次手动确认手表收到测试提醒："+date(confirmed);

@@ -23,6 +23,7 @@ import org.shengjing.core.Policy;
 public final class PreferenceFlowTest {
     private final App app = (App) RuntimeEnvironment.getApplication();
     private static final Policy.Scene HOME = Policy.Scene.HOME;
+    private static final Policy.Scene STUDY = Policy.Scene.STUDY;
     private static final Policy.Kind KNOCK = Policy.Kind.KNOCK;
 
     private long add(long time, boolean simulated, EventHistory.Delivery delivery) {
@@ -100,5 +101,17 @@ public final class PreferenceFlowTest {
             assertNotNull(app.policy.observe(KNOCK,.8f,0).alert);
             assertFalse(app.listening);
         }
+    }
+    @Test public void expectingVisitorsOnlyChangesStudyKnocksAndSurvivesRestart() {
+        app.policy.setExpectingVisitors(true); app.saveSettings();
+        Policy restored=new Policy();app.store.restoreSettings(restored);
+        assertEquals(15000,restored.cooldown(KNOCK));
+        restored.setScene(STUDY);
+        assertEquals(30000,restored.cooldown(KNOCK));
+        assertEquals(15000,restored.cooldown(Policy.Kind.ALARM));
+        restored.setLessFrequent(STUDY,KNOCK,true);
+        assertEquals(120000,restored.cooldown(KNOCK));
+        restored.setLessFrequent(STUDY,KNOCK,false);
+        assertEquals(30000,restored.cooldown(KNOCK));
     }
 }

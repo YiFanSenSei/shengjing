@@ -21,6 +21,14 @@ public final class OptionsActivity extends PhoneScreen {
             });
         }
         sceneRules=text(layout,"",16);updateSceneRules();
+        Switch visitors=new Switch(this);
+        visitors.setText("学习时等人来访（敲门间隔 30 秒）");
+        visitors.setChecked(app.policy.isExpectingVisitors());
+        layout.addView(visitors);
+        visitors.setOnCheckedChangeListener((view,on)->{
+            app.policy.setExpectingVisitors(on);app.saveSettings();updateSceneRules();
+        });
+        text(layout,"开启后，学习时更容易收到下一次敲门，也可能再次提示同一位来客。已采纳的少提醒偏好优先生效。",16);
         button(layout,"预览当前场景的敲门策略",this::previewKnocks);
         Switch enhanced=new Switch(this); enhanced.setText("敲门 / 闹钟增强模式（试验）");layout.addView(enhanced);
         enhanced.setChecked(app.policy.isEnhanced());
@@ -58,6 +66,7 @@ public final class OptionsActivity extends PhoneScreen {
         Policy.Scene scene = app.policy.getScene();
         Policy.Kind kind = Policy.Kind.KNOCK;
         preview.setScene(scene);
+        preview.setExpectingVisitors(app.policy.isExpectingVisitors());
         preview.setLessFrequent(scene, kind, app.policy.isLessFrequent(scene, kind));
         preview.setQuiet(app.policy.isQuiet());
         preview.setEnabled(kind, app.policy.isEnabled(kind));
