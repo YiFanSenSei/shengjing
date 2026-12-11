@@ -15,6 +15,7 @@ final class LocalStore {
     private final SharedPreferences prefs;
     LocalStore(Context context) { prefs=context.getSharedPreferences("shengjing_local_v1",Context.MODE_PRIVATE); }
     void restoreSettings(Policy policy) {
+        policy.setTemporal(prefs.getBoolean("temporal",false));
         policy.setEnhanced(prefs.getBoolean("enhanced",false));
         policy.setExpectingVisitors(prefs.getBoolean("expecting_visitors",false));
         policy.setQuiet(prefs.getBoolean("quiet",false));
@@ -28,7 +29,7 @@ final class LocalStore {
         }
     }
     void saveSettings(Policy policy) {
-        SharedPreferences.Editor edit=prefs.edit().putBoolean("enhanced",policy.isEnhanced())
+        SharedPreferences.Editor edit=prefs.edit().putBoolean("temporal",policy.isTemporal()).putBoolean("enhanced",policy.isEnhanced())
             .putBoolean("expecting_visitors",policy.isExpectingVisitors())
             .putBoolean("quiet",policy.isQuiet()).putString("scene",policy.getScene().name());
         for(Policy.Kind kind:Policy.Kind.values()) edit.putBoolean("enabled_"+kind.name(),policy.isEnabled(kind));

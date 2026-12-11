@@ -29,6 +29,8 @@ class FieldReviewTests(unittest.TestCase):
         page = render(self.phone, self.observer)
         for text in ('现场观察 · 单场结果', '中途改动', '学习场景', '60 秒', '未获命中证据', '完整观察 0 项'):
             self.assertIn(text, page)
+        self.phone['configuration_at_start']['temporal'] = True
+        self.assertIn('多窗口识别开启', render(self.phone, self.observer))
         self.phone['configuration_at_start']['enabled']['alarm'] = 'invalid'
         with self.assertRaises(ValueError):
             render(self.phone, self.observer)

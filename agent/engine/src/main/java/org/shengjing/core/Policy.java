@@ -33,7 +33,29 @@ public final class Policy {
         public final String reason;
         Decision(Alert alert, String reason) { this.alert=alert; this.reason=reason; }
     }
-    private static final class State { long lastSeen=-1, lastAlert=-1; }
+    private static final class State {
+        long lastSeen=-1, lastAlert=-1, lastWindow=-1;
+        int weakWindows;
+        boolean corroborated(Kind kind, float score, long now) {
+            if (kind == Kind.ALARM) return false;
+            // Nominal 250 ms hop. A stalled or backlogged input starts a new sequence.
+            long gap = now - lastWindow;
+            if (lastWindow < 0 || gap < 125 || gap > 375) weakWindows = 0;
+            lastWindow = now;
+            float floor = kind == Kind.DOORBELL ? .18f : .10f;
+            weakWindows = ((weakWindows << 1) | (score >= floor ? 1 : 0)) & 31;
+            int required = kind == Kind.DOORBELL ? 3 : 17;
+            return (weakWindows & required) == required;
+        }
+    }
+    private boolean temporal;
+    public synchronized boolean isTemporal() { return temporal; }
+    public synchronized void setTemporal(boolean value) {
+        if (temporal != value) {
+            for (State state : states.values()) state.weakWindows = 0;
+            temporal = value;
+        }
+    }
     private final Map<Kind, State> states = new EnumMap<>(Kind.class);
     private final Map<Long, Alert> pending = new HashMap<>();
     private final Map<Kind, Boolean> enabled = new EnumMap<>(Kind.class);
@@ -88,8 +110,10 @@ public final class Policy {
         if (kind==null || !Float.isFinite(score) || score<0 || score>1 || now<0 || now<clock)
             return new Decision(null,"invalid_event");
         clock=now;
-        if (score<threshold(kind)) return new Decision(null,"below_threshold");
         State s=states.get(kind);
+        boolean corroborated=temporal && s.corroborated(kind,score,now);
+        boolean weak=score<threshold(kind);
+        if (weak && !corroborated) return new Decision(null,"below_threshold");
         boolean continuing=s.lastSeen>=0 && now-s.lastSeen<=SILENCE_GAP_MS;
         s.lastSeen=now;
         if (!enabled.get(kind)) return new Decision(null,"disabled");
@@ -97,7 +121,7 @@ public final class Policy {
         if (continuing) return new Decision(null,"same_event");
         if (s.lastAlert>=0 && now-s.lastAlert<cooldown(kind)) return new Decision(null,"cooldown");
         s.lastAlert=now;
-        return new Decision(add(kind,score,now,false),"new_event");
+        return new Decision(add(kind,score,now,false),weak ? "temporal_event" : "new_event");
     }
     public synchronized Alert simulate(Kind kind, long now) {
         // Simulation never touches live classification cooldown state.

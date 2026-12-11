@@ -36,6 +36,7 @@ final class FieldWindows {
             case "disabled":return 4;
             case "quiet_mode":return 5;
             case "new_event":return 6;
+            case "temporal_event":return 7;
             default:return 0;
         }
     }

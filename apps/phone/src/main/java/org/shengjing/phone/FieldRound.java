@@ -47,7 +47,7 @@ final class FieldRound {
                 intervals.put(label,policy.cooldown(kind)/1000);
             }
             return new JSONObject().put("scene",policy.getScene().name().toLowerCase(Locale.ROOT))
-                .put("enhanced",policy.isEnhanced()).put("paused",policy.isQuiet())
+                .put("temporal",policy.isTemporal()).put("enhanced",policy.isEnhanced()).put("paused",policy.isQuiet())
                 .put("enabled",enabled).put("cooldown_s",intervals);
         }catch(JSONException impossible){throw new IllegalStateException(impossible);}
     }

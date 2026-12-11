@@ -33,10 +33,16 @@ public final class OptionsActivity extends PhoneScreen {
         Switch enhanced=new Switch(this); enhanced.setText("敲门 / 闹钟增强模式（试验）");layout.addView(enhanced);
         enhanced.setChecked(app.policy.isEnhanced());
         enhanced.setOnCheckedChangeListener((button,on)->{app.policy.setEnhanced(on);app.saveSettings();});
-        text(layout,"增强模式更容易触发提醒，也可能增加误报。场景、增强模式、关注类别和暂停状态会保存在本机。门铃保持原阈值。",14);
+        text(layout,"增强模式更容易触发提醒，也可能增加误报。场景、增强模式、关注类别和暂停状态会保存在本机。单窗口门铃阈值为 0.60。",14);
         quiet=new Switch(this); quiet.setText("暂停真实声音提醒（监听仍继续）"); layout.addView(quiet);
         quiet.setChecked(app.policy.isQuiet());
         quiet.setOnCheckedChangeListener((b,on)->app.setQuiet(on));
+        Switch temporal=new Switch(this);
+        temporal.setText("门铃与敲门多窗口识别（试验）");
+        temporal.setChecked(app.policy.isTemporal());
+        layout.addView(temporal);
+        temporal.setOnCheckedChangeListener((button,on)->{app.policy.setTemporal(on);app.saveSettings();});
+        text(layout,"门铃连续出现，或约一秒前后两次出现敲门特征时，也可提醒。可单独开启；相似铃声和其他敲击声也可能触发。",16);
         for(Policy.Kind k:Policy.Kind.values()) {
             Switch enabled=new Switch(this); enabled.setText("关注："+k.title); enabled.setChecked(app.policy.isEnabled(k)); layout.addView(enabled);
             enabled.setOnCheckedChangeListener((b,on)->{app.policy.setEnabled(k,on);app.saveSettings();});
