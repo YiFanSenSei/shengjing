@@ -94,6 +94,7 @@ public final class ListeningService extends Service {
                 !Arrays.equals(classifier.getOutputTensor(0).shape(),new int[]{1,labels.length}))
                 throw new IllegalStateException("Model shape mismatch");
             int[] targetIndices=new int[Policy.Kind.values().length];
+            var doorbellProbe=new org.shengjing.core.DoorbellProbe(labels);
             for (Policy.Kind kind:Policy.Kind.values()) {
                 int index=Arrays.asList(labels).indexOf(kind.modelLabel);
                 if(index<0) throw new IllegalStateException("Missing label");
@@ -168,6 +169,7 @@ public final class ListeningService extends Service {
                     if(Float.isFinite(value) && value>=0 && value<=1) scores[kind.ordinal()]=value;
                 }
                 final String topLabel=highestLabel;final float topScore=highestScore;
+                final byte probe=app.fieldRound.collectingWindows()?doorbellProbe.compare(output[0]):0;
                 // Only diagnostics cross to the UI; audio remains on this worker.
                 main.post(()-> {
                     if(!active(token)) return;
@@ -179,7 +181,7 @@ public final class ListeningService extends Service {
                         Policy.Decision decision=app.policy.observe(kind,scores[i],at);reasons[i]=decision.reason;
                         if(decision.alert!=null) Alerts.show(this,decision.alert);
                     }
-                    app.fieldRound.recordWindow(at,scores,reasons);
+                    app.fieldRound.recordWindow(at,scores,reasons,probe);
                     app.diagnostics=diagnostics.updateLevel(dbfs,scores,reasons,topLabel,topScore,inferenceMs,app.policy.isEnhanced());
                     app.diagnosticsUpdatedAt=at;
                 });

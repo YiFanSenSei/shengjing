@@ -10,7 +10,7 @@ REASONS = ('无有效判定', '低于阈值', '同串合并', '间隔抑制', '�
 LIMIT = 16384
 
 
-def window_evidence(device, truth):
+def read_frames(device):
     trace = device['windows']
     if not isinstance(trace, dict) or trace.get('format') != 'target-windows-v1' or type(trace.get('truncated')) is not bool:
         raise ValueError('不支持的窗口诊断格式')
@@ -28,6 +28,29 @@ def window_evidence(device, truth):
         for peak, reason in zip(row[1::2],row[2::2]):
             if not -1 <= peak <= 1000 or reason >= len(REASONS) or (peak == -1 and reason != 0):
                 raise ValueError('窗口分数或判断无效')
+    return frames, times
+
+
+def background_coverage(device):
+    """Credit only the span of uninterrupted, valid three-class inference."""
+    if 'windows' not in device:
+        return 0
+    frames,times=read_frames(device)
+    config=device['configuration_at_start']
+    if (device['windows']['truncated'] or config['paused'] or
+            not all(config['enabled'][kind] for kind in LABELS) or len(times)<2):
+        return 0
+    if times[0]>1.75 or device['duration_s']-times[-1]>.75:
+        return 0
+    if any(b-a>.75 for a,b in zip(times,times[1:])):
+        return 0
+    if any(reason not in (1,2,3,6) for row in frames for reason in row[2::2]):
+        return 0
+    return times[-1]-times[0]
+
+
+def window_evidence(device, truth):
+    frames,times=read_frames(device)
     items = []
     for event in truth:
         start, end = event['onset_s'], min(device['duration_s'], event['offset_s']+2)
@@ -39,3 +62,22 @@ def window_evidence(device, truth):
         items.append(dict(label=event['label'], start=start, windows=len(subset),
                           peak=max(scores)/1000 if scores else None, reasons=reasons))
     return items
+
+
+def doorbell_comparison(device,truth):
+    probe=device['windows']['doorbell_probe']
+    if not isinstance(probe,dict) or probe.get('model')!='fsd-linear-20261211':
+        raise ValueError('未知的门铃候选模型')
+    frames,times=read_frames(device)
+    data=probe.get('data')
+    if not isinstance(data,str) or len(data)!=4*((len(frames)+2)//3):
+        raise ValueError('门铃对照窗口数不一致')
+    codes=base64.b64decode(data,validate=True)
+    if len(codes)!=len(frames) or any(v>3 for v in codes):
+        raise ValueError('门铃对照数据无效')
+    rows=[('本轮全部窗口',Counter(codes))]
+    for event in truth:
+        start,end=event['onset_s'],event['offset_s']+2
+        first,last=bisect_left(times,start),bisect_right(times,end)
+        rows.append((f"{start:.1f} 秒 · {dict(zip(LABELS,('敲门','门铃','闹钟')))[event['label']]}",Counter(codes[first:last])))
+    return rows

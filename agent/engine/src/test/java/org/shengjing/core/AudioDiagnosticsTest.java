@@ -24,6 +24,18 @@ public final class AudioDiagnosticsTest {
         check(Math.abs(d.peak(Policy.Kind.ALARM)-.8f)<.0001,"higher score advances peak");
         check(d.frames()==2,"counts valid analyzed windows");
         check(new AudioDiagnostics().frames()==0,"new session resets count");
+        String[] names={"Tap","Alarm","Knock","Clock","Beep, bleep","Music","Wind chime","Church bell",
+            "Bicycle bell","Ringtone","Buzzer","Alarm clock","Telephone bell ringing","Telephone",
+            "Chime","Bell","Door","Ding","Ding-dong","Doorbell"};
+        DoorbellProbe probe=new DoorbellProbe(names);
+        float[] outputs=new float[names.length];
+        check(probe.compare(outputs)==1,"quiet window");
+        outputs[19]=.5f;outputs[18]=.64f;
+        check(probe.compare(outputs)==3,"paired label evidence crosses candidate only");
+        outputs[19]=.6f;
+        check(probe.compare(outputs)==2,"existing baseline takes precedence");
+        outputs[0]=Float.NaN;
+        check(probe.compare(outputs)==0,"invalid candidate features remain unknown");
         check(Float.isNaN(new AudioDiagnostics().peak(Policy.Kind.ALARM)),"new session resets peaks");
         System.out.println("Audio diagnostics tests passed: "+checks);
     }

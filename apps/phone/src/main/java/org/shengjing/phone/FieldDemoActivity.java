@@ -33,7 +33,7 @@ public final class FieldDemoActivity extends PhoneScreen {
         listen=button(device,"开始监听",this::toggleListening);
         LinearLayout round=card();
         heading(round,"本轮演示",22);
-        text(round,"开始本轮后，手机会记录三类声音的分数、判断原因和相对时刻，供结束后核对漏提醒。不会保存录音。",16);
+        text(round,"开始本轮后，手机记录三类声音的分数、判断原因和相对时刻，也会对照一个候选门铃模型。候选结果仅供复盘。不会保存录音。",16);
         result=text(round,"",18);
         begin=button(round,"开始新一轮",()->{app.fieldRound.begin(app.history,app.policy);refresh();});
         wrist=new LinearLayout(this);wrist.setOrientation(LinearLayout.VERTICAL);round.addView(wrist);

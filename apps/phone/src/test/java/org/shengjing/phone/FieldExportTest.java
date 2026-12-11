@@ -25,7 +25,7 @@ public class FieldExportTest {
         Alerts.show(app,app.policy.simulate(Policy.Kind.DOORBELL,0));
         shadowOf(Looper.getMainLooper()).idleFor(1,TimeUnit.SECONDS);
         app.fieldRound.recordWindow(android.os.SystemClock.elapsedRealtime(),
-                new float[]{.9f,.02f,.01f},new String[]{"new_event","below_threshold","below_threshold"});
+            new float[]{.9f,.02f,.01f},new String[]{"new_event","below_threshold","below_threshold"},(byte)3);
         Alerts.show(app,app.policy.observe(Policy.Kind.KNOCK,.9f,1000).alert);
         app.fieldRound.observeWatch(true);
         shadowOf(app).denyPermissions(Manifest.permission.POST_NOTIFICATIONS);

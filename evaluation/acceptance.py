@@ -7,6 +7,7 @@ from pathlib import Path
 
 from evaluation.field_handoff import score
 from evaluation.field_review import SOUNDS, configuration
+from evaluation.window_review import background_coverage
 
 
 def aggregate(pairs, practice=False):
@@ -46,6 +47,12 @@ def aggregate(pairs, practice=False):
         if not observer['truth'] and not observer.get('visit_bouts'):
             totals['background_s'] += report['duration_s']
             totals['background_alerts'] += report['phone']['false_alerts']
+            covered=background_coverage(device)
+            if covered:
+                totals['covered_s']+=covered
+                totals['covered_alerts']+=report['phone']['false_alerts']
+            else:
+                totals['unverified_background_rounds']+=1
         if 'wearer' in report:
             totals['observed'] += report['wearer']['observed']
             totals['correct'] += report['wearer']['correct']
@@ -64,16 +71,25 @@ def result_text(pairs, practice=False):
              f"固定配置场次 {totals['rounds']}，累计 {totals['seconds']:.1f} 秒"]
     for kind,name in SOUNDS.items():
         data = by_sound[kind]
-        lines.append(f"{name}：真实 {data['events']}，手机命中 {data['hits']}，腕上确认 {data['wrist']}，"
+        recall=f"{100*data['hits']/data['events']:.1f}%" if data['events'] else '无样本'
+        lines.append(f"{name}：真实 {data['events']}，手机命中 {data['hits']}（{recall}，目标 80%），腕上确认 {data['wrist']}，"
                      f"距每类30次的计划数量还差 {max(0,30-data['events'])} 次")
     seconds = totals['background_s']
     rate = f"{totals['background_alerts'] * 3600 / seconds:.2f} 次/小时" if seconds else '无样本'
     lines.append(f"完整无目标声音场次共 {seconds/60:.1f} 分钟，额外提醒 {totals['background_alerts']} 次，折合 {rate}。")
+    covered=totals['covered_s']
+    covered_rate=f"{totals['covered_alerts']*3600/covered:.2f} 次/小时" if covered else '无样本'
+    lines.append(f"三类提醒均开启且有连续推理证据的背景共 {covered/60:.1f} 分钟，额外提醒 "
+                 f"{totals['covered_alerts']} 次，折合 {covered_rate}。目标至少 120 分钟且至多 1 次/小时。"
+                 f"未计入此项的背景场次 {totals['unverified_background_rounds']}。")
     lines.append(f"佩戴者任务：认对 {totals['correct']}，已观察 {totals['observed']}，未知 {totals['unknown']}。")
     lines.extend(f'排除 {count} 场：{why}' for why,count in excluded.items())
     lines.append(f"声音开始至腕上送达共 {totals['timed']} 个有效计时，P50 为 {totals['p50']:.2f} 秒，"
                  f"P95 为 {totals['p95']:.2f} 秒。" if totals['timed'] else '声音开始至腕上送达暂无有效计时。')
-    lines.append('以上为观察次数。独立声源、人数和房间覆盖须另行核对。')
+    lines.append(f"腕上时延目标为至少 20 次有效配对且 P95 至多 3 秒，还差 {max(0,20-totals['timed'])} 次计时。")
+    if totals['observed']:
+        lines.append(f"完整观察任务的辨认正确率为 {100*totals['correct']/totals['observed']:.1f}%（目标 80%）。")
+    lines.append('独立声源、至少两处预留环境、目标参与人群、锁屏与重连仍需配对记录核实。')
     return '\n'.join(lines)
 
 

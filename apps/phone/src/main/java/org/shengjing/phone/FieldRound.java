@@ -21,7 +21,7 @@ final class FieldRound {
     private boolean overflow;
     private JSONObject startConfig;
     private boolean configChanged;
-    private FieldWindows windows;
+    private volatile FieldWindows windows;
     FieldRound(Context context) {
         prefs=context.getSharedPreferences("field_round",Context.MODE_PRIVATE);
         try { appVersion=context.getPackageManager().getPackageInfo(context.getPackageName(),0).versionName; }
@@ -97,8 +97,9 @@ final class FieldRound {
         }catch(JSONException impossible){throw new IllegalStateException(impossible);}
     }
     String roundCode(){return prefs.getString("round","");}
-    void recordWindow(long at,float[] scores,String[] reasons){
-        if(windows!=null)windows.add(at-start,scores,reasons);
+    boolean collectingWindows(){return windows!=null;}
+    void recordWindow(long at,float[] scores,String[] reasons,byte probe){
+        if(windows!=null)windows.add(at-start,scores,reasons,probe);
     }
     String progress(){
         return active() && start>=0?"场次 "+roundCode()+" · 已开始 "+(SystemClock.elapsedRealtime()-start)/1000+" 秒":"";

@@ -4,8 +4,21 @@ import numpy as np
 from scipy.io import wavfile
 from audio_baseline import mix_at_snr, read_audio, summarize, noise_subset
 from knock_visit_replay import RATE, ROUND_S, render_round
+from doorbell_transfer import FEATURES, evaluate
 
 class BaselineTests(unittest.TestCase):
+    def test_heldout_errors_do_not_retune_the_doorbell_candidate(self):
+        def clip(split,positive,ding):
+            x=np.zeros((1,len(FEATURES)),dtype=np.float32)
+            x[0,1]=ding
+            return split,'clean',positive,x,'Doorbell' if positive else 'Clock'
+        bags=[clip(part,y,s) for part in ('train','val','eval') for y,s in [(True,.8),(False,0)]]
+        first=evaluate(bags)
+        second=evaluate(bags+[clip('eval',False,.95)])
+        self.assertEqual(first['selected'],second['selected'])
+        self.assertTrue(first['passes_delivery_gate'])
+        self.assertFalse(second['passes_delivery_gate'])
+
     def test_visit_controls_preserve_the_same_gain_even_when_mix_would_clip(self):
         signal = np.ones(160, dtype=np.float32)
         sources = {key:[(str(n), signal) for n in range(8)]
