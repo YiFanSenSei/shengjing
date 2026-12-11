@@ -55,6 +55,7 @@ public final class AudioDiagnostics {
     public static String reasonText(String reason) {
         if(reason==null) return "未返回目标类别";
         switch(reason) {
+            case "temporal_event": return "多个识别窗口吻合，已请求提醒";
             case "new_event": return "已请求提醒";
             case "below_threshold": return "低于阈值";
             case "same_event": return "连续事件，避免重复";

@@ -97,6 +97,29 @@ public final class PolicyTest {
         adoptedVisitors.setLessFrequent(Policy.Scene.HOME,Policy.Kind.KNOCK,true);
         check(adoptedVisitors.observe(Policy.Kind.KNOCK,.8f,0).alert!=null,"adopted home first visitor");
         check(adoptedVisitors.observe(Policy.Kind.KNOCK,.8f,20000).reason.equals("cooldown"),"adopted home suppresses second visitor after 20 seconds");
+        Policy multi=new Policy();
+        var bell=Policy.Kind.DOORBELL;
+        check(multi.observe(bell,.20f,0).alert==null && multi.observe(bell,.20f,250).alert==null,"opt-in required");
+        multi.setTemporal(true);
+        check(multi.observe(bell,.18f,500).alert==null,"one weak bell window");
+        check(multi.observe(bell,.18f,750).reason.equals("temporal_event"),"adjacent bell windows");
+        check(multi.observe(bell,.18f,1000).reason.equals("same_event"),"deduplicate temporal bell");
+        multi.resetListeningSession();
+        check(multi.observe(bell,.18f,0).alert==null && multi.observe(bell,.18f,1500).alert==null,"reject interrupted bell");
+        multi.resetListeningSession();
+        for (int i=0;i<5;i++) {
+            var result=multi.observe(Policy.Kind.KNOCK,i==0 || i==4 ? .10f : 0f,i*250L);
+            check(i==4 ? result.reason.equals("temporal_event") : result.alert==null,"spaced knock evidence");
+        }
+        multi.resetListeningSession();
+        multi.observe(bell,.18f,0); multi.setTemporal(false);multi.setTemporal(true);
+        check(multi.observe(bell,.18f,250).alert==null,"switch clears old evidence");
+        multi.setQuiet(true);
+        check(multi.observe(bell,.18f,500).reason.equals("quiet_mode"),"weak bell respects quiet");
+        multi.setQuiet(false);multi.setEnabled(bell,false);
+        check(multi.observe(bell,.18f,750).reason.equals("disabled"),"weak bell respects category");
+        for (int i=0;i<6;i++)
+            check(multi.observe(Policy.Kind.ALARM,.39f,1000+i*250).alert==null,"alarm excluded");
         System.out.println("Policy tests passed: "+checks);
     }
 }

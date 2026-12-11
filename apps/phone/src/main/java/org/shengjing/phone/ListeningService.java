@@ -182,7 +182,8 @@ public final class ListeningService extends Service {
                         if(decision.alert!=null) Alerts.show(this,decision.alert);
                     }
                     app.fieldRound.recordWindow(at,scores,reasons,probe);
-                    app.diagnostics=diagnostics.updateLevel(dbfs,scores,reasons,topLabel,topScore,inferenceMs,app.policy.isEnhanced());
+                    app.diagnostics=diagnostics.updateLevel(dbfs,scores,reasons,topLabel,topScore,inferenceMs,app.policy.isEnhanced())
+                        +(app.policy.isTemporal() ? "\n门铃与敲门多窗口识别已开启" : "");
                     app.diagnosticsUpdatedAt=at;
                 });
             }

@@ -59,6 +59,10 @@ def configuration(device):
             raise ValueError('声音开关或间隔无效')
         rows.append((name, '开启' if enabled else '关闭', f'{interval} 秒'))
     mode = '增强' if settings['enhanced'] else '标准'
+    if 'temporal' in settings:
+        if type(settings['temporal']) is not bool:
+            raise ValueError('多窗口识别设置格式无效')
+        mode += '，多窗口识别' + ('开启' if settings['temporal'] else '关闭')
     pause = '已暂停' if settings['paused'] else '正常开启'
     changed = ('中途改动过提醒设置，本轮包含多种配置。' if device['configuration_changed']
                else '本轮未记录到应用内提醒设置变更。')
