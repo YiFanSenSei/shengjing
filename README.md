@@ -6,6 +6,10 @@
 
 ## 当前协作模式
 
+0.13.0 支持在现场验收中对照端侧门铃候选模型，调节来访间隔预览三种场景，并核算背景中有连续推理证据的时长。[识别结果与使用说明](docs/doorbell-field-candidate.md)
+
+0.12.0 增加学习时等人来访的间隔选择、现场三类声音逐窗口诊断及多场终验汇总。[集中验收与回放结果](docs/integrated-candidate.md)
+
 0.11.0 的手机文件记录开场配置与场内设置变更。A 和 D 可在 Windows 打开[中文验收报告工具](evaluation/open-field-review.cmd)，载入手机文件和独立观察文件，生成可离线查看的单场报告。兼容 0.10.0 的手机文件。[操作方法](evaluation/handoff-guide.md)
 
 0.10.0 支持将手机逐事件明细与 D 的独立观察配对。[A、D 同场验收说明](evaluation/handoff-guide.md)

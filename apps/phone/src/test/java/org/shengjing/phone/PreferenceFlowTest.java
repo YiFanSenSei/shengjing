@@ -23,6 +23,7 @@ import org.shengjing.core.Policy;
 public final class PreferenceFlowTest {
     private final App app = (App) RuntimeEnvironment.getApplication();
     private static final Policy.Scene HOME = Policy.Scene.HOME;
+    private static final Policy.Scene STUDY = Policy.Scene.STUDY;
     private static final Policy.Kind KNOCK = Policy.Kind.KNOCK;
 
     private long add(long time, boolean simulated, EventHistory.Delivery delivery) {
@@ -94,11 +95,36 @@ public final class PreferenceFlowTest {
     }
     @Test public void previewDoesNotConsumeLiveCooldownOrCreateHistory() {
         try(var screen=Robolectric.buildActivity(OptionsActivity.class).setup()) {
-            findButton(screen.get().getWindow().getDecorView(),"预览当前场景的敲门策略").performClick();
+            findButton(screen.get().getWindow().getDecorView(),"比较两次来访会怎样提醒").performClick();
             assertTrue(org.robolectric.shadows.ShadowAlertDialog.getLatestAlertDialog().isShowing());
             assertTrue(app.history.snapshot().isEmpty());
             assertNotNull(app.policy.observe(KNOCK,.8f,0).alert);
             assertFalse(app.listening);
+        }
+    }
+    @Test public void expectingVisitorsOnlyChangesStudyKnocksAndSurvivesRestart() {
+        app.policy.setExpectingVisitors(true); app.saveSettings();
+        Policy restored=new Policy();app.store.restoreSettings(restored);
+        assertEquals(15000,restored.cooldown(KNOCK));
+        restored.setScene(STUDY);
+        assertEquals(30000,restored.cooldown(KNOCK));
+        assertEquals(15000,restored.cooldown(Policy.Kind.ALARM));
+        restored.setLessFrequent(STUDY,KNOCK,true);
+        assertEquals(120000,restored.cooldown(KNOCK));
+        restored.setLessFrequent(STUDY,KNOCK,false);
+        assertEquals(30000,restored.cooldown(KNOCK));
+    }
+
+    @Test public void laterArrivalUsesLastReminderAndRespectsPersonalSettingsInPreview() {
+        try(var screen=Robolectric.buildActivity(OptionsActivity.class).setup()){
+            OptionsActivity settings=screen.get();
+            String later=settings.compareSpacing(8,40);
+            assertTrue(later.contains("学习（60 秒）\n首次：会提醒；同人再敲：提醒冷却中；新来客：提醒冷却中"));
+            assertTrue(later.contains("学习等人（30 秒）\n首次：会提醒；同人再敲：提醒冷却中；新来客：会提醒"));
+            assertTrue(settings.compareSpacing(20,25).contains("居家（15 秒）\n首次：会提醒；同人再敲：会提醒；新来客：提醒冷却中"));
+            app.policy.setLessFrequent(STUDY,KNOCK,true);
+            assertTrue(settings.compareSpacing(1,40).contains("学习等人（120 秒）"));
+            assertTrue(app.history.snapshot().isEmpty());
         }
     }
 }

@@ -49,7 +49,7 @@ def mix_round(background, sources, index):
     return signals['mixed'], bouts
 
 
-def load_clips(downloads):
+def load_clips(downloads, fold=5):
     archive_path = downloads / 'ESC-50-33c8ce9.zip'
     if digest(archive_path) != ESC_SHA:
         raise ValueError('Unexpected ESC-50 archive')
@@ -59,7 +59,7 @@ def load_clips(downloads):
         records = list(csv.DictReader(io.StringIO(archive.read(meta).decode())))
         sources = {}
         for category, wanted in [('door_wood_knock', 8), ('keyboard_typing', 4), ('mouse_click', 4)]:
-            names = sorted(r['filename'] for r in records if r['fold']=='5' and r['category']==category)
+            names = sorted(r['filename'] for r in records if r['fold']==str(fold) and r['category']==category)
             if len(names) < wanted:
                 raise ValueError('Missing clips for ' + category)
             sources[category] = [(name, read_audio(archive.read(base+'audio/'+name))) for name in names[:wanted]]
@@ -95,12 +95,12 @@ def diagnosis_summary(rounds):
             for (home, study, inserts, bg), n in sorted(combinations.items())]
 
 
-def run(downloads, model, *, diagnose=False):
-    sources = load_clips(downloads)
+def run(downloads, model, *, diagnose=False, fold=5):
+    sources = load_clips(downloads, fold)
     score_windows, version = load_model(model)
     totals = {}
     report = dict(source='public_audio_scripted_visits', model_sha256=MODEL_SHA, tensorflow=version,
-                  round_duration_s=ROUND_S, snr_db=10, rounds=[], totals=totals)
+                  round_duration_s=ROUND_S, esc_fold=fold, snr_db=10, rounds=[], totals=totals)
     with tempfile.TemporaryDirectory() as classes:
         compile_policy(classes)
         for name in DEMAND:
@@ -112,7 +112,7 @@ def run(downloads, model, *, diagnose=False):
                 rows = score_windows(signals['mixed'])
                 result = {}
                 for enhanced in (False, True):
-                    for mode in ('episodes', 'HOME', 'STUDY'):
+                    for mode in ('episodes', 'HOME', 'STUDY', 'STUDY_VISITORS'):
                         alerts = replay_scores(rows, classes, 'HOME' if mode=='episodes' else mode,
                                                enhanced, episodes_only=mode=='episodes')
                         knocks = [a['at_s'] for a in alerts if a['kind']=='KNOCK']
@@ -138,6 +138,7 @@ if __name__ == '__main__':
     for arg in ('downloads', 'model', 'output'):
         parser.add_argument(arg, type=Path)
     parser.add_argument('--diagnose', action='store_true', help='include per-visit policy reasons and paired controls')
+    parser.add_argument('--fold', type=int, choices=range(1,6), default=5)
     args = parser.parse_args()
-    report = run(args.downloads, args.model, diagnose=args.diagnose)
+    report = run(args.downloads, args.model, diagnose=args.diagnose, fold=args.fold)
     args.output.write_text(json.dumps(report, indent=2)+'\n', encoding='utf-8')

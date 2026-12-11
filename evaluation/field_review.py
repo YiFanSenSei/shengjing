@@ -7,6 +7,7 @@ import tempfile
 import webbrowser
 
 from evaluation.field_handoff import score
+from evaluation.window_review import doorbell_comparison, window_evidence
 
 
 SOUNDS = {'knock': '敲门', 'doorbell': '门铃', 'alarm': '闹钟'}
@@ -82,6 +83,27 @@ def render(device, observer, *, practice=False):
     cards = ''.join(f'<div>{label}<strong>{value}</strong><small>{detail}</small></div>' for label,value,detail in metrics)
     section('本轮结果', f'<div class="metrics">{cards}</div>')
     section('手机开场配置', configuration(device))
+    if 'windows' in device:
+        evidence = window_evidence(device, observer['truth'])
+        rows = []
+        for item in evidence:
+            reasons = '、'.join(f'{label} {n}' for label,n in item['reasons'].items())
+            peak = '未知' if item['peak'] is None else f"{item['peak']:.3f}"
+            rows.append((f"{item['start']:.1f} 秒", SOUNDS[item['label']], item['windows'], peak, reasons or '无窗口'))
+        body = '<p>按每次真实声音的起点至结束后两秒查看同类判定。相邻声音的观察区间可能重叠，分数为模型输出。</p>'
+        if device['windows']['truncated']:
+            body += '<p>本轮达到诊断容量，只显示开头保留的窗口。</p>'
+        if rows:
+            body += table(['声音起点','真实声音','窗口数','峰值','窗口判定次数'],rows)
+        section('逐声核对模型与策略', body)
+        if 'doorbell_probe' in device['windows']:
+            checks=doorbell_comparison(device,observer['truth'])
+            body='<p>按同一段声音对照两个门铃判定。候选独有的窗口只进入验收记录，不发通知。相邻窗口可能来自同一次响铃。</p>'
+            if device['windows']['truncated']:
+                body+='<p>仅统计达到容量前保留的窗口。</p>'
+            body+=table(['观察区间','现行门铃过线','仅候选过线','均未过线','缺少对照'],
+                        [(label,c[2],c[3],c[1],c[0]) for label,c in checks])
+            section('门铃候选对照',body)
     rows = []
     for key,name in SOUNDS.items():
         counts = phone['by_class'].get(key, {})

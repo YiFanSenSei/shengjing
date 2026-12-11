@@ -14,14 +14,18 @@ import org.shengjing.core.Policy;
 /** One local rehearsal. Detailed relative times are frozen only on an explicit finish. */
 final class FieldRound {
     private final SharedPreferences prefs;
+    private final String appVersion;
     private JSONArray events=new JSONArray();
     private long start=-1;
     private int simulated;
     private boolean overflow;
     private JSONObject startConfig;
     private boolean configChanged;
+    private volatile FieldWindows windows;
     FieldRound(Context context) {
         prefs=context.getSharedPreferences("field_round",Context.MODE_PRIVATE);
+        try { appVersion=context.getPackageManager().getPackageInfo(context.getPackageName(),0).versionName; }
+        catch(android.content.pm.PackageManager.NameNotFoundException e){throw new IllegalStateException(e);}
     }
     boolean active(){return prefs.getBoolean("active",false);}
     boolean exists(){return prefs.contains("after");}
@@ -29,6 +33,7 @@ final class FieldRound {
         if(active())return;
         events=new JSONArray();start=SystemClock.elapsedRealtime();simulated=0;overflow=false;
         startConfig=configuration(policy);configChanged=false;
+        windows=new FieldWindows();
         prefs.edit().clear().putBoolean("active",true).putLong("after",history.sequence())
             .putString("round",UUID.randomUUID().toString().substring(0,8))
             .putString("scene",policy.getScene().title).putBoolean("enhanced",policy.isEnhanced()).apply();
@@ -92,6 +97,10 @@ final class FieldRound {
         }catch(JSONException impossible){throw new IllegalStateException(impossible);}
     }
     String roundCode(){return prefs.getString("round","");}
+    boolean collectingWindows(){return windows!=null;}
+    void recordWindow(long at,float[] scores,String[] reasons,byte probe){
+        if(windows!=null)windows.add(at-start,scores,reasons,probe);
+    }
     String progress(){
         return active() && start>=0?"场次 "+roundCode()+" · 已开始 "+(SystemClock.elapsedRealtime()-start)/1000+" 秒":"";
     }
@@ -107,6 +116,8 @@ final class FieldRound {
                     .put("scene_at_start",prefs.getString("scene","")).put("simulated_excluded",simulated)
                     .put("enhanced_at_start",prefs.getBoolean("enhanced",false))
                     .put("configuration_at_start",startConfig).put("configuration_changed",configChanged)
+                    .put("windows",windows.export())
+                    .put("app_version",appVersion)
                     .put("phone",events);
                 edit.putString("export",data.toString(2));
             }catch(JSONException impossible){throw new IllegalStateException(impossible);}
@@ -115,10 +126,10 @@ final class FieldRound {
     }
     private void close(EventHistory history,String reason,SharedPreferences.Editor edit){
         edit.putString("result",reason+"\n"+summary(history)).putBoolean("active",false).apply();
-        start=-1;events=new JSONArray();
+        start=-1;events=new JSONArray();windows=null;
     }
     void finish(EventHistory history,String reason){
         if(active())close(history,reason,prefs.edit());
     }
-    void clear(){prefs.edit().clear().apply();start=-1;events=new JSONArray();}
+    void clear(){prefs.edit().clear().apply();start=-1;events=new JSONArray();windows=null;}
 }

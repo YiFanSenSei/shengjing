@@ -71,7 +71,13 @@ public class ListeningRecoveryTest {
         ListeningService service = controller.get();
         service.onStartCommand(new Intent(), 0, 1);
         assertEquals(RUNNING, app.sessionReport.state);
-        service.onStartCommand(new Intent("STOP"), 0, 2);
+        var stop=Alerts.listening(app).actions[1].actionIntent;
+        var intent=shadowOf(stop).getSavedIntent();
+        assertEquals(app.audioSession,intent.getLongExtra("session",-1));
+        service.onStartCommand(new Intent(intent).putExtra("session",app.audioSession-1),0,2);
+        assertFalse(shadowOf(service).isStoppedBySelf());
+        service.onStartCommand(intent, 0, 3);
+        assertTrue(shadowOf(service).isStoppedBySelf());
         controller.destroy();
         shadowOf(Looper.getMainLooper()).idle();
         assertEquals(STOPPED, new ListeningSession(app).state);

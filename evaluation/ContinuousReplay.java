@@ -11,7 +11,9 @@ public final class ContinuousReplay {
             throw new IllegalArgumentException("Expected scene, enhanced flag and optional episodes or knock-trace");
         }
         Policy policy = new Policy();
-        policy.setScene(Policy.Scene.valueOf(args[0]));
+        boolean expecting = args[0].equals("STUDY_VISITORS");
+        policy.setScene(expecting ? Policy.Scene.STUDY : Policy.Scene.valueOf(args[0]));
+        policy.setExpectingVisitors(expecting);
         policy.setEnhanced(Boolean.parseBoolean(args[1]));
         boolean episodesOnly = mode.equals("episodes");
         boolean traceKnocks = mode.equals("knock-trace");

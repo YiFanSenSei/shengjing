@@ -9,6 +9,7 @@ import org.shengjing.core.EventHistory;
 import org.shengjing.core.Policy;
 
 public final class SetupActivity extends PhoneScreen {
+    static final String START_REQUEST="requestedListening";
     private TextView permissionStatus, watchStatus;
     private Button micButton, notificationButton, confirm;
     private long testId=-1;
@@ -30,6 +31,13 @@ public final class SetupActivity extends PhoneScreen {
         permissionStatus=text(permissions,"",18);
         micButton=button(permissions,"允许使用麦克风",()->requestOrSettings(true));
         notificationButton=button(permissions,"允许发送通知",()->requestOrSettings(false));
+        if(getIntent().getBooleanExtra(START_REQUEST,false)){
+            continueListening=button(permissions,"权限就绪，开始监听",()->{
+                if(requestListening())finish();
+                else refresh();
+            });
+            primary(continueListening);
+        }
         LinearLayout watch=card();
         heading(watch,"测试手表提醒",22);
         text(watch,"在 OPPO 健康的手表通知管理中，允许同步「声境·测试版」。戴好手表后，发送一条测试提醒。",18);
@@ -67,6 +75,7 @@ public final class SetupActivity extends PhoneScreen {
         button(layout,"打开应用权限与电池设置",()->systemSettings(false));
         button(layout,"返回首页",this::finish);
     }
+    private Button continueListening;
     private void requestOrSettings(boolean mic){
         String permission=mic?Manifest.permission.RECORD_AUDIO:Manifest.permission.POST_NOTIFICATIONS;
         if(!mic && Build.VERSION.SDK_INT<33){systemSettings(true);return;}
@@ -100,6 +109,7 @@ public final class SetupActivity extends PhoneScreen {
         show(permissionStatus,"麦克风："+(mic?"已允许":"待开启")+"\n手机通知："+(notify?"已允许":"待开启"));
         micButton.setVisibility(mic?Button.GONE:Button.VISIBLE);
         notificationButton.setVisibility(notify?Button.GONE:Button.VISIBLE);
+        if(continueListening!=null)continueListening.setVisibility(mic && notify && !app.listening?Button.VISIBLE:Button.GONE);
         boolean ownTimer=delayedGeneration==app.delayedTest.generation;
         if(ownTimer && app.delayedTest.sentId!=-1){
             testId=app.delayedTest.sentId;
