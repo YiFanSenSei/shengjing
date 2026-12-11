@@ -92,7 +92,7 @@ public final class OptionsActivity extends PhoneScreen {
         Spinner choices=new Spinner(this);
         choices.setId(android.view.View.generateViewId());
         label.setLabelFor(choices.getId());
-        choices.setMinHeight(dp(48));
+        choices.setMinimumHeight(dp(48));
         ArrayAdapter<Integer> items=new ArrayAdapter<>(this,android.R.layout.simple_spinner_item);
         for(int value:seconds)items.add(value);
         items.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
