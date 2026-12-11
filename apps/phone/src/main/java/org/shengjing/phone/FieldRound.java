@@ -47,7 +47,7 @@ final class FieldRound {
                 intervals.put(label,policy.cooldown(kind)/1000);
             }
             return new JSONObject().put("scene",policy.getScene().name().toLowerCase(Locale.ROOT))
-                .put("enhanced",policy.isEnhanced()).put("paused",policy.isQuiet())
+                .put("temporal",policy.isTemporal()).put("enhanced",policy.isEnhanced()).put("paused",policy.isQuiet())
                 .put("enabled",enabled).put("cooldown_s",intervals);
         }catch(JSONException impossible){throw new IllegalStateException(impossible);}
     }
@@ -63,13 +63,13 @@ final class FieldRound {
         if(!exists())return "开启监听后开始一轮，随后可锁屏并触发真实声音。";
         if(!active())return prefs.getString("result","");
         int[] sounds=new int[Policy.Kind.values().length];
-        int requests=0, blocked=0, failed=0, feedback=0, simulated=0;
+        int uncertain=0, requests=0, blocked=0, failed=0, feedback=0, simulated=0;
         long after=prefs.getLong("after",0);
         var entries=history.snapshot();
         for(EventHistory.Entry entry:entries){
             if(entry.id<=after)continue;
             if(entry.simulated){simulated++;continue;}
-            sounds[entry.kind.ordinal()]++;
+            if(entry.uncertainRing) uncertain++; else sounds[entry.kind.ordinal()]++;
             switch(entry.delivery){
                 case REQUESTED: requests++;break;
                 case BLOCKED: blocked++;break;
@@ -80,7 +80,7 @@ final class FieldRound {
         StringBuilder result=new StringBuilder("开始场景 · ").append(prefs.getString("scene",""));
         if(configChanged)result.append("\n本轮中途调整过提醒设置，复盘时请按混合配置解读。");
         for(Policy.Kind kind:Policy.Kind.values())result.append("\n").append(kind.title).append("识别提醒：").append(sounds[kind.ordinal()]);
-        return result+"\n真实提醒中，已请求通知 "+requests+" 条，系统阻止 "+blocked+" 条，发送失败 "+failed+" 条。"
+        return result+"\n铃声待确认："+uncertain+" 条\n真实提醒中，已请求通知 "+requests+" 条，系统阻止 "+blocked+" 条，发送失败 "+failed+" 条。"
             +"\n已反馈 "+feedback+" 条 · 另有模拟提醒 "+simulated+" 条"
             +"\n腕上观察："+prefs.getString("wrist","尚未填写")
             +(entries.size()==EventHistory.LIMIT && entries.get(0).id>after?"\n仅统计仍保留的最近 100 条记录。":"");
@@ -92,7 +92,7 @@ final class FieldRound {
         try{
             events.put(new JSONObject().put("n",events.length()+1).put("at_s",(at-start)/1000.0)
                 .put("scene",e.scene.title)
-                .put("label",e.kind.name().toLowerCase(Locale.ROOT))
+                .put("label",e.uncertainRing ? "uncertain_ring" : e.kind.name().toLowerCase(Locale.ROOT))
                 .put("delivery",e.delivery.name().toLowerCase(Locale.ROOT)));
         }catch(JSONException impossible){throw new IllegalStateException(impossible);}
     }

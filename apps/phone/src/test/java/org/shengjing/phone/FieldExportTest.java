@@ -19,6 +19,27 @@ import org.shengjing.core.Policy;
 @Config(sdk=35)
 public class FieldExportTest {
     private final App app=(App)RuntimeEnvironment.getApplication();
+    @Test public void uncertainRingKeepsItsLabelOnWristHistoryAndExport() throws Exception {
+        shadowOf(app).grantPermissions(Manifest.permission.POST_NOTIFICATIONS);
+        app.policy.setTemporal(true);
+        app.fieldRound.begin(app.history,app.policy);
+        app.policy.observeWindow(Policy.Kind.ALARM,.1f,750,false,.3f);
+        Policy.Alert alert=app.policy.observeWindow(Policy.Kind.ALARM,.7f,1000,false,.3f).alert;
+        Alerts.show(app,alert);
+        var entry=app.store.loadHistory().find(app.latestId);
+        assertTrue(entry.uncertainRing);
+        assertEquals(Policy.UNCERTAIN_TITLE,entry.title());
+        var manager=app.getSystemService(android.app.NotificationManager.class);
+        var posted=manager.getActiveNotifications();
+        assertEquals(1,posted.length);
+        assertEquals("uncertain_ring",posted[0].getNotification().getChannelId());
+        assertEquals(Policy.UNCERTAIN_TITLE,posted[0].getNotification().extras.getString(android.app.Notification.EXTRA_TITLE));
+        shadowOf(Looper.getMainLooper()).idleFor(1,TimeUnit.SECONDS);
+        app.fieldRound.complete(app.history);
+        var report=new JSONObject(app.fieldRound.exportJson());
+        assertEquals("uncertain_ring",report.getJSONArray("phone").getJSONObject(0).getString("label"));
+    }
+
     @Test public void freezesRelativeEventsAndOmitsWatchAssumptions() throws Exception {
         shadowOf(app).grantPermissions(Manifest.permission.POST_NOTIFICATIONS);
         app.fieldRound.begin(app.history,app.policy);
@@ -36,6 +57,7 @@ public class FieldExportTest {
         String frozen=new FieldRound(app).exportJson();
         JSONObject doc=new JSONObject(frozen);
         assertFalse(doc.getBoolean("configuration_changed"));
+        assertFalse(doc.getJSONObject("configuration_at_start").getBoolean("temporal"));
         assertEquals(15,doc.getJSONObject("configuration_at_start").getJSONObject("cooldown_s").getInt("knock"));
         assertEquals(1,doc.getInt("simulated_excluded"));
         assertEquals(2,doc.getJSONArray("phone").length());

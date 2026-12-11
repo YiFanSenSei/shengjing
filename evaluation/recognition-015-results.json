@@ -1,0 +1,6511 @@
+{
+ "model_sha256": "10c95ea3eb9a7bb4cb8bddf6feb023250381008177ac162ce169694d05c317de",
+ "source_counts": {
+  "additional": 15,
+  "eval": 129,
+  "fresh": 56,
+  "frozen": 11,
+  "independent": 63,
+  "val": 150
+ },
+ "results": {
+  "independent": {
+   "clean": {
+    "knock": {
+     "previous_standard": {
+      "pos": 11,
+      "hits": 3,
+      "neg": 52,
+      "wrong_clips": 1,
+      "wrong_alerts": 1,
+      "bell_as_alarm": 0
+     },
+     "previous_enhanced": {
+      "pos": 11,
+      "hits": 4,
+      "neg": 52,
+      "wrong_clips": 2,
+      "wrong_alerts": 2,
+      "bell_as_alarm": 0
+     },
+     "candidate_standard": {
+      "pos": 11,
+      "hits": 5,
+      "neg": 52,
+      "wrong_clips": 1,
+      "wrong_alerts": 1,
+      "bell_as_alarm": 0
+     },
+     "candidate_enhanced": {
+      "pos": 11,
+      "hits": 5,
+      "neg": 52,
+      "wrong_clips": 2,
+      "wrong_alerts": 2,
+      "bell_as_alarm": 0
+     }
+    },
+    "doorbell": {
+     "previous_standard": {
+      "pos": 9,
+      "hits": 5,
+      "neg": 54,
+      "wrong_clips": 0,
+      "wrong_alerts": 0,
+      "bell_as_alarm": 0
+     },
+     "previous_enhanced": {
+      "pos": 9,
+      "hits": 5,
+      "neg": 54,
+      "wrong_clips": 0,
+      "wrong_alerts": 0,
+      "bell_as_alarm": 0
+     },
+     "candidate_standard": {
+      "pos": 9,
+      "hits": 5,
+      "neg": 54,
+      "wrong_clips": 0,
+      "wrong_alerts": 0,
+      "bell_as_alarm": 0
+     },
+     "candidate_enhanced": {
+      "pos": 9,
+      "hits": 5,
+      "neg": 54,
+      "wrong_clips": 0,
+      "wrong_alerts": 0,
+      "bell_as_alarm": 0
+     }
+    },
+    "alarm": {
+     "previous_standard": {
+      "pos": 20,
+      "hits": 12,
+      "neg": 43,
+      "wrong_clips": 4,
+      "wrong_alerts": 8,
+      "bell_as_alarm": 3,
+      "uncertain_alerts": 0,
+      "true_alarm_uncertain_only": 0,
+      "bell_uncertain_only": 0
+     },
+     "previous_enhanced": {
+      "pos": 20,
+      "hits": 15,
+      "neg": 43,
+      "wrong_clips": 5,
+      "wrong_alerts": 10,
+      "bell_as_alarm": 4,
+      "uncertain_alerts": 0,
+      "true_alarm_uncertain_only": 0,
+      "bell_uncertain_only": 0
+     },
+     "candidate_standard": {
+      "pos": 20,
+      "hits": 12,
+      "neg": 43,
+      "wrong_clips": 4,
+      "wrong_alerts": 5,
+      "bell_as_alarm": 3,
+      "uncertain_alerts": 4,
+      "true_alarm_uncertain_only": 0,
+      "bell_uncertain_only": 0
+     },
+     "candidate_enhanced": {
+      "pos": 20,
+      "hits": 15,
+      "neg": 43,
+      "wrong_clips": 4,
+      "wrong_alerts": 6,
+      "bell_as_alarm": 3,
+      "uncertain_alerts": 5,
+      "true_alarm_uncertain_only": 0,
+      "bell_uncertain_only": 1
+     }
+    }
+   },
+   "10dB": {
+    "knock": {
+     "previous_standard": {
+      "pos": 11,
+      "hits": 3,
+      "neg": 52,
+      "wrong_clips": 0,
+      "wrong_alerts": 0,
+      "bell_as_alarm": 0
+     },
+     "previous_enhanced": {
+      "pos": 11,
+      "hits": 3,
+      "neg": 52,
+      "wrong_clips": 0,
+      "wrong_alerts": 0,
+      "bell_as_alarm": 0
+     },
+     "candidate_standard": {
+      "pos": 11,
+      "hits": 7,
+      "neg": 52,
+      "wrong_clips": 1,
+      "wrong_alerts": 1,
+      "bell_as_alarm": 0
+     },
+     "candidate_enhanced": {
+      "pos": 11,
+      "hits": 7,
+      "neg": 52,
+      "wrong_clips": 1,
+      "wrong_alerts": 1,
+      "bell_as_alarm": 0
+     }
+    },
+    "doorbell": {
+     "previous_standard": {
+      "pos": 9,
+      "hits": 5,
+      "neg": 54,
+      "wrong_clips": 1,
+      "wrong_alerts": 2,
+      "bell_as_alarm": 0
+     },
+     "previous_enhanced": {
+      "pos": 9,
+      "hits": 5,
+      "neg": 54,
+      "wrong_clips": 1,
+      "wrong_alerts": 2,
+      "bell_as_alarm": 0
+     },
+     "candidate_standard": {
+      "pos": 9,
+      "hits": 5,
+      "neg": 54,
+      "wrong_clips": 1,
+      "wrong_alerts": 2,
+      "bell_as_alarm": 0
+     },
+     "candidate_enhanced": {
+      "pos": 9,
+      "hits": 5,
+      "neg": 54,
+      "wrong_clips": 1,
+      "wrong_alerts": 2,
+      "bell_as_alarm": 0
+     }
+    },
+    "alarm": {
+     "previous_standard": {
+      "pos": 20,
+      "hits": 15,
+      "neg": 43,
+      "wrong_clips": 5,
+      "wrong_alerts": 9,
+      "bell_as_alarm": 4,
+      "uncertain_alerts": 0,
+      "true_alarm_uncertain_only": 0,
+      "bell_uncertain_only": 0
+     },
+     "previous_enhanced": {
+      "pos": 20,
+      "hits": 17,
+      "neg": 43,
+      "wrong_clips": 6,
+      "wrong_alerts": 10,
+      "bell_as_alarm": 4,
+      "uncertain_alerts": 0,
+      "true_alarm_uncertain_only": 0,
+      "bell_uncertain_only": 0
+     },
+     "candidate_standard": {
+      "pos": 20,
+      "hits": 15,
+      "neg": 43,
+      "wrong_clips": 4,
+      "wrong_alerts": 6,
+      "bell_as_alarm": 3,
+      "uncertain_alerts": 4,
+      "true_alarm_uncertain_only": 0,
+      "bell_uncertain_only": 1
+     },
+     "candidate_enhanced": {
+      "pos": 20,
+      "hits": 17,
+      "neg": 43,
+      "wrong_clips": 5,
+      "wrong_alerts": 8,
+      "bell_as_alarm": 3,
+      "uncertain_alerts": 2,
+      "true_alarm_uncertain_only": 0,
+      "bell_uncertain_only": 1
+     }
+    }
+   },
+   "0dB": {
+    "knock": {
+     "previous_standard": {
+      "pos": 11,
+      "hits": 0,
+      "neg": 52,
+      "wrong_clips": 0,
+      "wrong_alerts": 0,
+      "bell_as_alarm": 0
+     },
+     "previous_enhanced": {
+      "pos": 11,
+      "hits": 1,
+      "neg": 52,
+      "wrong_clips": 0,
+      "wrong_alerts": 0,
+      "bell_as_alarm": 0
+     },
+     "candidate_standard": {
+      "pos": 11,
+      "hits": 6,
+      "neg": 52,
+      "wrong_clips": 0,
+      "wrong_alerts": 0,
+      "bell_as_alarm": 0
+     },
+     "candidate_enhanced": {
+      "pos": 11,
+      "hits": 6,
+      "neg": 52,
+      "wrong_clips": 0,
+      "wrong_alerts": 0,
+      "bell_as_alarm": 0
+     }
+    },
+    "doorbell": {
+     "previous_standard": {
+      "pos": 9,
+      "hits": 1,
+      "neg": 54,
+      "wrong_clips": 0,
+      "wrong_alerts": 0,
+      "bell_as_alarm": 0
+     },
+     "previous_enhanced": {
+      "pos": 9,
+      "hits": 1,
+      "neg": 54,
+      "wrong_clips": 0,
+      "wrong_alerts": 0,
+      "bell_as_alarm": 0
+     },
+     "candidate_standard": {
+      "pos": 9,
+      "hits": 1,
+      "neg": 54,
+      "wrong_clips": 0,
+      "wrong_alerts": 0,
+      "bell_as_alarm": 0
+     },
+     "candidate_enhanced": {
+      "pos": 9,
+      "hits": 1,
+      "neg": 54,
+      "wrong_clips": 0,
+      "wrong_alerts": 0,
+      "bell_as_alarm": 0
+     }
+    },
+    "alarm": {
+     "previous_standard": {
+      "pos": 20,
+      "hits": 12,
+      "neg": 43,
+      "wrong_clips": 4,
+      "wrong_alerts": 8,
+      "bell_as_alarm": 3,
+      "uncertain_alerts": 0,
+      "true_alarm_uncertain_only": 0,
+      "bell_uncertain_only": 0
+     },
+     "previous_enhanced": {
+      "pos": 20,
+      "hits": 15,
+      "neg": 43,
+      "wrong_clips": 4,
+      "wrong_alerts": 8,
+      "bell_as_alarm": 3,
+      "uncertain_alerts": 0,
+      "true_alarm_uncertain_only": 0,
+      "bell_uncertain_only": 0
+     },
+     "candidate_standard": {
+      "pos": 20,
+      "hits": 12,
+      "neg": 43,
+      "wrong_clips": 4,
+      "wrong_alerts": 6,
+      "bell_as_alarm": 3,
+      "uncertain_alerts": 3,
+      "true_alarm_uncertain_only": 0,
+      "bell_uncertain_only": 0
+     },
+     "candidate_enhanced": {
+      "pos": 20,
+      "hits": 15,
+      "neg": 43,
+      "wrong_clips": 4,
+      "wrong_alerts": 7,
+      "bell_as_alarm": 3,
+      "uncertain_alerts": 1,
+      "true_alarm_uncertain_only": 0,
+      "bell_uncertain_only": 0
+     }
+    }
+   }
+  },
+  "val": {
+   "clean": {
+    "knock": {
+     "previous_standard": {
+      "pos": 38,
+      "hits": 23,
+      "neg": 112,
+      "wrong_clips": 5,
+      "wrong_alerts": 6,
+      "bell_as_alarm": 0
+     },
+     "previous_enhanced": {
+      "pos": 38,
+      "hits": 24,
+      "neg": 112,
+      "wrong_clips": 6,
+      "wrong_alerts": 7,
+      "bell_as_alarm": 0
+     },
+     "candidate_standard": {
+      "pos": 38,
+      "hits": 31,
+      "neg": 112,
+      "wrong_clips": 7,
+      "wrong_alerts": 8,
+      "bell_as_alarm": 0
+     },
+     "candidate_enhanced": {
+      "pos": 38,
+      "hits": 32,
+      "neg": 112,
+      "wrong_clips": 8,
+      "wrong_alerts": 9,
+      "bell_as_alarm": 0
+     }
+    },
+    "doorbell": {
+     "previous_standard": {
+      "pos": 17,
+      "hits": 5,
+      "neg": 133,
+      "wrong_clips": 2,
+      "wrong_alerts": 2,
+      "bell_as_alarm": 0
+     },
+     "previous_enhanced": {
+      "pos": 17,
+      "hits": 5,
+      "neg": 133,
+      "wrong_clips": 2,
+      "wrong_alerts": 2,
+      "bell_as_alarm": 0
+     },
+     "candidate_standard": {
+      "pos": 17,
+      "hits": 5,
+      "neg": 133,
+      "wrong_clips": 2,
+      "wrong_alerts": 2,
+      "bell_as_alarm": 0
+     },
+     "candidate_enhanced": {
+      "pos": 17,
+      "hits": 5,
+      "neg": 133,
+      "wrong_clips": 2,
+      "wrong_alerts": 2,
+      "bell_as_alarm": 0
+     }
+    }
+   },
+   "10dB": {
+    "knock": {
+     "previous_standard": {
+      "pos": 38,
+      "hits": 14,
+      "neg": 112,
+      "wrong_clips": 1,
+      "wrong_alerts": 2,
+      "bell_as_alarm": 0
+     },
+     "previous_enhanced": {
+      "pos": 38,
+      "hits": 16,
+      "neg": 112,
+      "wrong_clips": 3,
+      "wrong_alerts": 4,
+      "bell_as_alarm": 0
+     },
+     "candidate_standard": {
+      "pos": 38,
+      "hits": 29,
+      "neg": 112,
+      "wrong_clips": 3,
+      "wrong_alerts": 4,
+      "bell_as_alarm": 0
+     },
+     "candidate_enhanced": {
+      "pos": 38,
+      "hits": 30,
+      "neg": 112,
+      "wrong_clips": 5,
+      "wrong_alerts": 6,
+      "bell_as_alarm": 0
+     }
+    },
+    "doorbell": {
+     "previous_standard": {
+      "pos": 17,
+      "hits": 4,
+      "neg": 133,
+      "wrong_clips": 1,
+      "wrong_alerts": 1,
+      "bell_as_alarm": 0
+     },
+     "previous_enhanced": {
+      "pos": 17,
+      "hits": 4,
+      "neg": 133,
+      "wrong_clips": 1,
+      "wrong_alerts": 1,
+      "bell_as_alarm": 0
+     },
+     "candidate_standard": {
+      "pos": 17,
+      "hits": 4,
+      "neg": 133,
+      "wrong_clips": 1,
+      "wrong_alerts": 1,
+      "bell_as_alarm": 0
+     },
+     "candidate_enhanced": {
+      "pos": 17,
+      "hits": 4,
+      "neg": 133,
+      "wrong_clips": 1,
+      "wrong_alerts": 1,
+      "bell_as_alarm": 0
+     }
+    }
+   },
+   "0dB": {
+    "knock": {
+     "previous_standard": {
+      "pos": 38,
+      "hits": 5,
+      "neg": 112,
+      "wrong_clips": 1,
+      "wrong_alerts": 1,
+      "bell_as_alarm": 0
+     },
+     "previous_enhanced": {
+      "pos": 38,
+      "hits": 7,
+      "neg": 112,
+      "wrong_clips": 3,
+      "wrong_alerts": 4,
+      "bell_as_alarm": 0
+     },
+     "candidate_standard": {
+      "pos": 38,
+      "hits": 14,
+      "neg": 112,
+      "wrong_clips": 4,
+      "wrong_alerts": 5,
+      "bell_as_alarm": 0
+     },
+     "candidate_enhanced": {
+      "pos": 38,
+      "hits": 16,
+      "neg": 112,
+      "wrong_clips": 5,
+      "wrong_alerts": 6,
+      "bell_as_alarm": 0
+     }
+    },
+    "doorbell": {
+     "previous_standard": {
+      "pos": 17,
+      "hits": 5,
+      "neg": 133,
+      "wrong_clips": 1,
+      "wrong_alerts": 1,
+      "bell_as_alarm": 0
+     },
+     "previous_enhanced": {
+      "pos": 17,
+      "hits": 5,
+      "neg": 133,
+      "wrong_clips": 1,
+      "wrong_alerts": 1,
+      "bell_as_alarm": 0
+     },
+     "candidate_standard": {
+      "pos": 17,
+      "hits": 5,
+      "neg": 133,
+      "wrong_clips": 1,
+      "wrong_alerts": 1,
+      "bell_as_alarm": 0
+     },
+     "candidate_enhanced": {
+      "pos": 17,
+      "hits": 5,
+      "neg": 133,
+      "wrong_clips": 1,
+      "wrong_alerts": 1,
+      "bell_as_alarm": 0
+     }
+    }
+   }
+  },
+  "eval": {
+   "clean": {
+    "knock": {
+     "previous_standard": {
+      "pos": 32,
+      "hits": 26,
+      "neg": 97,
+      "wrong_clips": 0,
+      "wrong_alerts": 0,
+      "bell_as_alarm": 0
+     },
+     "previous_enhanced": {
+      "pos": 32,
+      "hits": 28,
+      "neg": 97,
+      "wrong_clips": 0,
+      "wrong_alerts": 0,
+      "bell_as_alarm": 0
+     },
+     "candidate_standard": {
+      "pos": 32,
+      "hits": 30,
+      "neg": 97,
+      "wrong_clips": 1,
+      "wrong_alerts": 1,
+      "bell_as_alarm": 0
+     },
+     "candidate_enhanced": {
+      "pos": 32,
+      "hits": 30,
+      "neg": 97,
+      "wrong_clips": 1,
+      "wrong_alerts": 1,
+      "bell_as_alarm": 0
+     }
+    },
+    "doorbell": {
+     "previous_standard": {
+      "pos": 37,
+      "hits": 15,
+      "neg": 92,
+      "wrong_clips": 1,
+      "wrong_alerts": 1,
+      "bell_as_alarm": 0
+     },
+     "previous_enhanced": {
+      "pos": 37,
+      "hits": 15,
+      "neg": 92,
+      "wrong_clips": 1,
+      "wrong_alerts": 1,
+      "bell_as_alarm": 0
+     },
+     "candidate_standard": {
+      "pos": 37,
+      "hits": 15,
+      "neg": 92,
+      "wrong_clips": 1,
+      "wrong_alerts": 1,
+      "bell_as_alarm": 0
+     },
+     "candidate_enhanced": {
+      "pos": 37,
+      "hits": 15,
+      "neg": 92,
+      "wrong_clips": 1,
+      "wrong_alerts": 1,
+      "bell_as_alarm": 0
+     }
+    }
+   },
+   "10dB": {
+    "knock": {
+     "previous_standard": {
+      "pos": 32,
+      "hits": 12,
+      "neg": 97,
+      "wrong_clips": 0,
+      "wrong_alerts": 0,
+      "bell_as_alarm": 0
+     },
+     "previous_enhanced": {
+      "pos": 32,
+      "hits": 15,
+      "neg": 97,
+      "wrong_clips": 0,
+      "wrong_alerts": 0,
+      "bell_as_alarm": 0
+     },
+     "candidate_standard": {
+      "pos": 32,
+      "hits": 22,
+      "neg": 97,
+      "wrong_clips": 0,
+      "wrong_alerts": 0,
+      "bell_as_alarm": 0
+     },
+     "candidate_enhanced": {
+      "pos": 32,
+      "hits": 23,
+      "neg": 97,
+      "wrong_clips": 0,
+      "wrong_alerts": 0,
+      "bell_as_alarm": 0
+     }
+    },
+    "doorbell": {
+     "previous_standard": {
+      "pos": 37,
+      "hits": 16,
+      "neg": 92,
+      "wrong_clips": 0,
+      "wrong_alerts": 0,
+      "bell_as_alarm": 0
+     },
+     "previous_enhanced": {
+      "pos": 37,
+      "hits": 16,
+      "neg": 92,
+      "wrong_clips": 0,
+      "wrong_alerts": 0,
+      "bell_as_alarm": 0
+     },
+     "candidate_standard": {
+      "pos": 37,
+      "hits": 16,
+      "neg": 92,
+      "wrong_clips": 0,
+      "wrong_alerts": 0,
+      "bell_as_alarm": 0
+     },
+     "candidate_enhanced": {
+      "pos": 37,
+      "hits": 16,
+      "neg": 92,
+      "wrong_clips": 0,
+      "wrong_alerts": 0,
+      "bell_as_alarm": 0
+     }
+    }
+   },
+   "0dB": {
+    "knock": {
+     "previous_standard": {
+      "pos": 32,
+      "hits": 6,
+      "neg": 97,
+      "wrong_clips": 0,
+      "wrong_alerts": 0,
+      "bell_as_alarm": 0
+     },
+     "previous_enhanced": {
+      "pos": 32,
+      "hits": 9,
+      "neg": 97,
+      "wrong_clips": 0,
+      "wrong_alerts": 0,
+      "bell_as_alarm": 0
+     },
+     "candidate_standard": {
+      "pos": 32,
+      "hits": 16,
+      "neg": 97,
+      "wrong_clips": 0,
+      "wrong_alerts": 0,
+      "bell_as_alarm": 0
+     },
+     "candidate_enhanced": {
+      "pos": 32,
+      "hits": 16,
+      "neg": 97,
+      "wrong_clips": 0,
+      "wrong_alerts": 0,
+      "bell_as_alarm": 0
+     }
+    },
+    "doorbell": {
+     "previous_standard": {
+      "pos": 37,
+      "hits": 14,
+      "neg": 92,
+      "wrong_clips": 1,
+      "wrong_alerts": 1,
+      "bell_as_alarm": 0
+     },
+     "previous_enhanced": {
+      "pos": 37,
+      "hits": 14,
+      "neg": 92,
+      "wrong_clips": 1,
+      "wrong_alerts": 1,
+      "bell_as_alarm": 0
+     },
+     "candidate_standard": {
+      "pos": 37,
+      "hits": 14,
+      "neg": 92,
+      "wrong_clips": 1,
+      "wrong_alerts": 1,
+      "bell_as_alarm": 0
+     },
+     "candidate_enhanced": {
+      "pos": 37,
+      "hits": 14,
+      "neg": 92,
+      "wrong_clips": 1,
+      "wrong_alerts": 1,
+      "bell_as_alarm": 0
+     }
+    }
+   }
+  },
+  "fresh": {
+   "clean": {
+    "knock": {
+     "previous_standard": {
+      "pos": 14,
+      "hits": 10,
+      "neg": 42,
+      "wrong_clips": 0,
+      "wrong_alerts": 0,
+      "bell_as_alarm": 0
+     },
+     "previous_enhanced": {
+      "pos": 14,
+      "hits": 11,
+      "neg": 42,
+      "wrong_clips": 2,
+      "wrong_alerts": 2,
+      "bell_as_alarm": 0
+     },
+     "candidate_standard": {
+      "pos": 14,
+      "hits": 12,
+      "neg": 42,
+      "wrong_clips": 2,
+      "wrong_alerts": 2,
+      "bell_as_alarm": 0
+     },
+     "candidate_enhanced": {
+      "pos": 14,
+      "hits": 13,
+      "neg": 42,
+      "wrong_clips": 3,
+      "wrong_alerts": 3,
+      "bell_as_alarm": 0
+     }
+    },
+    "doorbell": {
+     "previous_standard": {
+      "pos": 12,
+      "hits": 4,
+      "neg": 44,
+      "wrong_clips": 0,
+      "wrong_alerts": 0,
+      "bell_as_alarm": 0
+     },
+     "previous_enhanced": {
+      "pos": 12,
+      "hits": 4,
+      "neg": 44,
+      "wrong_clips": 0,
+      "wrong_alerts": 0,
+      "bell_as_alarm": 0
+     },
+     "candidate_standard": {
+      "pos": 12,
+      "hits": 4,
+      "neg": 44,
+      "wrong_clips": 0,
+      "wrong_alerts": 0,
+      "bell_as_alarm": 0
+     },
+     "candidate_enhanced": {
+      "pos": 12,
+      "hits": 4,
+      "neg": 44,
+      "wrong_clips": 0,
+      "wrong_alerts": 0,
+      "bell_as_alarm": 0
+     }
+    },
+    "alarm": {
+     "previous_standard": {
+      "pos": 6,
+      "hits": 5,
+      "neg": 50,
+      "wrong_clips": 0,
+      "wrong_alerts": 0,
+      "bell_as_alarm": 0,
+      "uncertain_alerts": 0,
+      "true_alarm_uncertain_only": 0,
+      "bell_uncertain_only": 0
+     },
+     "previous_enhanced": {
+      "pos": 6,
+      "hits": 6,
+      "neg": 50,
+      "wrong_clips": 1,
+      "wrong_alerts": 1,
+      "bell_as_alarm": 0,
+      "uncertain_alerts": 0,
+      "true_alarm_uncertain_only": 0,
+      "bell_uncertain_only": 0
+     },
+     "candidate_standard": {
+      "pos": 6,
+      "hits": 5,
+      "neg": 50,
+      "wrong_clips": 0,
+      "wrong_alerts": 0,
+      "bell_as_alarm": 0,
+      "uncertain_alerts": 0,
+      "true_alarm_uncertain_only": 0,
+      "bell_uncertain_only": 0
+     },
+     "candidate_enhanced": {
+      "pos": 6,
+      "hits": 6,
+      "neg": 50,
+      "wrong_clips": 1,
+      "wrong_alerts": 1,
+      "bell_as_alarm": 0,
+      "uncertain_alerts": 0,
+      "true_alarm_uncertain_only": 0,
+      "bell_uncertain_only": 0
+     }
+    }
+   },
+   "10dB": {
+    "knock": {
+     "previous_standard": {
+      "pos": 14,
+      "hits": 5,
+      "neg": 42,
+      "wrong_clips": 0,
+      "wrong_alerts": 0,
+      "bell_as_alarm": 0
+     },
+     "previous_enhanced": {
+      "pos": 14,
+      "hits": 7,
+      "neg": 42,
+      "wrong_clips": 0,
+      "wrong_alerts": 0,
+      "bell_as_alarm": 0
+     },
+     "candidate_standard": {
+      "pos": 14,
+      "hits": 10,
+      "neg": 42,
+      "wrong_clips": 1,
+      "wrong_alerts": 1,
+      "bell_as_alarm": 0
+     },
+     "candidate_enhanced": {
+      "pos": 14,
+      "hits": 10,
+      "neg": 42,
+      "wrong_clips": 1,
+      "wrong_alerts": 1,
+      "bell_as_alarm": 0
+     }
+    },
+    "doorbell": {
+     "previous_standard": {
+      "pos": 12,
+      "hits": 4,
+      "neg": 44,
+      "wrong_clips": 0,
+      "wrong_alerts": 0,
+      "bell_as_alarm": 0
+     },
+     "previous_enhanced": {
+      "pos": 12,
+      "hits": 4,
+      "neg": 44,
+      "wrong_clips": 0,
+      "wrong_alerts": 0,
+      "bell_as_alarm": 0
+     },
+     "candidate_standard": {
+      "pos": 12,
+      "hits": 4,
+      "neg": 44,
+      "wrong_clips": 0,
+      "wrong_alerts": 0,
+      "bell_as_alarm": 0
+     },
+     "candidate_enhanced": {
+      "pos": 12,
+      "hits": 4,
+      "neg": 44,
+      "wrong_clips": 0,
+      "wrong_alerts": 0,
+      "bell_as_alarm": 0
+     }
+    },
+    "alarm": {
+     "previous_standard": {
+      "pos": 6,
+      "hits": 5,
+      "neg": 50,
+      "wrong_clips": 0,
+      "wrong_alerts": 0,
+      "bell_as_alarm": 0,
+      "uncertain_alerts": 0,
+      "true_alarm_uncertain_only": 0,
+      "bell_uncertain_only": 0
+     },
+     "previous_enhanced": {
+      "pos": 6,
+      "hits": 6,
+      "neg": 50,
+      "wrong_clips": 0,
+      "wrong_alerts": 0,
+      "bell_as_alarm": 0,
+      "uncertain_alerts": 0,
+      "true_alarm_uncertain_only": 0,
+      "bell_uncertain_only": 0
+     },
+     "candidate_standard": {
+      "pos": 6,
+      "hits": 5,
+      "neg": 50,
+      "wrong_clips": 0,
+      "wrong_alerts": 0,
+      "bell_as_alarm": 0,
+      "uncertain_alerts": 0,
+      "true_alarm_uncertain_only": 0,
+      "bell_uncertain_only": 0
+     },
+     "candidate_enhanced": {
+      "pos": 6,
+      "hits": 6,
+      "neg": 50,
+      "wrong_clips": 0,
+      "wrong_alerts": 0,
+      "bell_as_alarm": 0,
+      "uncertain_alerts": 0,
+      "true_alarm_uncertain_only": 0,
+      "bell_uncertain_only": 0
+     }
+    }
+   },
+   "0dB": {
+    "knock": {
+     "previous_standard": {
+      "pos": 14,
+      "hits": 2,
+      "neg": 42,
+      "wrong_clips": 0,
+      "wrong_alerts": 0,
+      "bell_as_alarm": 0
+     },
+     "previous_enhanced": {
+      "pos": 14,
+      "hits": 3,
+      "neg": 42,
+      "wrong_clips": 0,
+      "wrong_alerts": 0,
+      "bell_as_alarm": 0
+     },
+     "candidate_standard": {
+      "pos": 14,
+      "hits": 6,
+      "neg": 42,
+      "wrong_clips": 1,
+      "wrong_alerts": 1,
+      "bell_as_alarm": 0
+     },
+     "candidate_enhanced": {
+      "pos": 14,
+      "hits": 7,
+      "neg": 42,
+      "wrong_clips": 1,
+      "wrong_alerts": 1,
+      "bell_as_alarm": 0
+     }
+    },
+    "doorbell": {
+     "previous_standard": {
+      "pos": 12,
+      "hits": 1,
+      "neg": 44,
+      "wrong_clips": 0,
+      "wrong_alerts": 0,
+      "bell_as_alarm": 0
+     },
+     "previous_enhanced": {
+      "pos": 12,
+      "hits": 1,
+      "neg": 44,
+      "wrong_clips": 0,
+      "wrong_alerts": 0,
+      "bell_as_alarm": 0
+     },
+     "candidate_standard": {
+      "pos": 12,
+      "hits": 1,
+      "neg": 44,
+      "wrong_clips": 0,
+      "wrong_alerts": 0,
+      "bell_as_alarm": 0
+     },
+     "candidate_enhanced": {
+      "pos": 12,
+      "hits": 1,
+      "neg": 44,
+      "wrong_clips": 0,
+      "wrong_alerts": 0,
+      "bell_as_alarm": 0
+     }
+    },
+    "alarm": {
+     "previous_standard": {
+      "pos": 6,
+      "hits": 5,
+      "neg": 50,
+      "wrong_clips": 0,
+      "wrong_alerts": 0,
+      "bell_as_alarm": 0,
+      "uncertain_alerts": 0,
+      "true_alarm_uncertain_only": 0,
+      "bell_uncertain_only": 0
+     },
+     "previous_enhanced": {
+      "pos": 6,
+      "hits": 5,
+      "neg": 50,
+      "wrong_clips": 0,
+      "wrong_alerts": 0,
+      "bell_as_alarm": 0,
+      "uncertain_alerts": 0,
+      "true_alarm_uncertain_only": 0,
+      "bell_uncertain_only": 0
+     },
+     "candidate_standard": {
+      "pos": 6,
+      "hits": 5,
+      "neg": 50,
+      "wrong_clips": 0,
+      "wrong_alerts": 0,
+      "bell_as_alarm": 0,
+      "uncertain_alerts": 0,
+      "true_alarm_uncertain_only": 0,
+      "bell_uncertain_only": 0
+     },
+     "candidate_enhanced": {
+      "pos": 6,
+      "hits": 5,
+      "neg": 50,
+      "wrong_clips": 0,
+      "wrong_alerts": 0,
+      "bell_as_alarm": 0,
+      "uncertain_alerts": 0,
+      "true_alarm_uncertain_only": 0,
+      "bell_uncertain_only": 0
+     }
+    }
+   }
+  },
+  "additional": {
+   "clean": {
+    "knock": {
+     "previous_standard": {
+      "pos": 5,
+      "hits": 3,
+      "neg": 10,
+      "wrong_clips": 0,
+      "wrong_alerts": 0,
+      "bell_as_alarm": 0
+     },
+     "previous_enhanced": {
+      "pos": 5,
+      "hits": 3,
+      "neg": 10,
+      "wrong_clips": 0,
+      "wrong_alerts": 0,
+      "bell_as_alarm": 0
+     },
+     "candidate_standard": {
+      "pos": 5,
+      "hits": 4,
+      "neg": 10,
+      "wrong_clips": 0,
+      "wrong_alerts": 0,
+      "bell_as_alarm": 0
+     },
+     "candidate_enhanced": {
+      "pos": 5,
+      "hits": 4,
+      "neg": 10,
+      "wrong_clips": 0,
+      "wrong_alerts": 0,
+      "bell_as_alarm": 0
+     }
+    },
+    "doorbell": {
+     "previous_standard": {
+      "pos": 4,
+      "hits": 1,
+      "neg": 11,
+      "wrong_clips": 0,
+      "wrong_alerts": 0,
+      "bell_as_alarm": 0
+     },
+     "previous_enhanced": {
+      "pos": 4,
+      "hits": 1,
+      "neg": 11,
+      "wrong_clips": 0,
+      "wrong_alerts": 0,
+      "bell_as_alarm": 0
+     },
+     "candidate_standard": {
+      "pos": 4,
+      "hits": 1,
+      "neg": 11,
+      "wrong_clips": 0,
+      "wrong_alerts": 0,
+      "bell_as_alarm": 0
+     },
+     "candidate_enhanced": {
+      "pos": 4,
+      "hits": 1,
+      "neg": 11,
+      "wrong_clips": 0,
+      "wrong_alerts": 0,
+      "bell_as_alarm": 0
+     }
+    },
+    "alarm": {
+     "previous_standard": {
+      "pos": 6,
+      "hits": 4,
+      "neg": 9,
+      "wrong_clips": 1,
+      "wrong_alerts": 1,
+      "bell_as_alarm": 1,
+      "uncertain_alerts": 0,
+      "true_alarm_uncertain_only": 0,
+      "bell_uncertain_only": 0
+     },
+     "previous_enhanced": {
+      "pos": 6,
+      "hits": 4,
+      "neg": 9,
+      "wrong_clips": 2,
+      "wrong_alerts": 4,
+      "bell_as_alarm": 2,
+      "uncertain_alerts": 0,
+      "true_alarm_uncertain_only": 0,
+      "bell_uncertain_only": 0
+     },
+     "candidate_standard": {
+      "pos": 6,
+      "hits": 4,
+      "neg": 9,
+      "wrong_clips": 1,
+      "wrong_alerts": 1,
+      "bell_as_alarm": 1,
+      "uncertain_alerts": 0,
+      "true_alarm_uncertain_only": 0,
+      "bell_uncertain_only": 0
+     },
+     "candidate_enhanced": {
+      "pos": 6,
+      "hits": 4,
+      "neg": 9,
+      "wrong_clips": 2,
+      "wrong_alerts": 4,
+      "bell_as_alarm": 2,
+      "uncertain_alerts": 1,
+      "true_alarm_uncertain_only": 0,
+      "bell_uncertain_only": 0
+     }
+    }
+   },
+   "10dB": {
+    "knock": {
+     "previous_standard": {
+      "pos": 5,
+      "hits": 1,
+      "neg": 10,
+      "wrong_clips": 0,
+      "wrong_alerts": 0,
+      "bell_as_alarm": 0
+     },
+     "previous_enhanced": {
+      "pos": 5,
+      "hits": 1,
+      "neg": 10,
+      "wrong_clips": 0,
+      "wrong_alerts": 0,
+      "bell_as_alarm": 0
+     },
+     "candidate_standard": {
+      "pos": 5,
+      "hits": 3,
+      "neg": 10,
+      "wrong_clips": 0,
+      "wrong_alerts": 0,
+      "bell_as_alarm": 0
+     },
+     "candidate_enhanced": {
+      "pos": 5,
+      "hits": 3,
+      "neg": 10,
+      "wrong_clips": 0,
+      "wrong_alerts": 0,
+      "bell_as_alarm": 0
+     }
+    },
+    "doorbell": {
+     "previous_standard": {
+      "pos": 4,
+      "hits": 2,
+      "neg": 11,
+      "wrong_clips": 0,
+      "wrong_alerts": 0,
+      "bell_as_alarm": 0
+     },
+     "previous_enhanced": {
+      "pos": 4,
+      "hits": 2,
+      "neg": 11,
+      "wrong_clips": 0,
+      "wrong_alerts": 0,
+      "bell_as_alarm": 0
+     },
+     "candidate_standard": {
+      "pos": 4,
+      "hits": 2,
+      "neg": 11,
+      "wrong_clips": 0,
+      "wrong_alerts": 0,
+      "bell_as_alarm": 0
+     },
+     "candidate_enhanced": {
+      "pos": 4,
+      "hits": 2,
+      "neg": 11,
+      "wrong_clips": 0,
+      "wrong_alerts": 0,
+      "bell_as_alarm": 0
+     }
+    },
+    "alarm": {
+     "previous_standard": {
+      "pos": 6,
+      "hits": 5,
+      "neg": 9,
+      "wrong_clips": 1,
+      "wrong_alerts": 2,
+      "bell_as_alarm": 1,
+      "uncertain_alerts": 0,
+      "true_alarm_uncertain_only": 0,
+      "bell_uncertain_only": 0
+     },
+     "previous_enhanced": {
+      "pos": 6,
+      "hits": 5,
+      "neg": 9,
+      "wrong_clips": 3,
+      "wrong_alerts": 6,
+      "bell_as_alarm": 3,
+      "uncertain_alerts": 0,
+      "true_alarm_uncertain_only": 0,
+      "bell_uncertain_only": 0
+     },
+     "candidate_standard": {
+      "pos": 6,
+      "hits": 5,
+      "neg": 9,
+      "wrong_clips": 1,
+      "wrong_alerts": 1,
+      "bell_as_alarm": 1,
+      "uncertain_alerts": 1,
+      "true_alarm_uncertain_only": 0,
+      "bell_uncertain_only": 0
+     },
+     "candidate_enhanced": {
+      "pos": 6,
+      "hits": 5,
+      "neg": 9,
+      "wrong_clips": 2,
+      "wrong_alerts": 4,
+      "bell_as_alarm": 2,
+      "uncertain_alerts": 2,
+      "true_alarm_uncertain_only": 0,
+      "bell_uncertain_only": 1
+     }
+    }
+   },
+   "0dB": {
+    "knock": {
+     "previous_standard": {
+      "pos": 5,
+      "hits": 1,
+      "neg": 10,
+      "wrong_clips": 0,
+      "wrong_alerts": 0,
+      "bell_as_alarm": 0
+     },
+     "previous_enhanced": {
+      "pos": 5,
+      "hits": 1,
+      "neg": 10,
+      "wrong_clips": 0,
+      "wrong_alerts": 0,
+      "bell_as_alarm": 0
+     },
+     "candidate_standard": {
+      "pos": 5,
+      "hits": 2,
+      "neg": 10,
+      "wrong_clips": 0,
+      "wrong_alerts": 0,
+      "bell_as_alarm": 0
+     },
+     "candidate_enhanced": {
+      "pos": 5,
+      "hits": 2,
+      "neg": 10,
+      "wrong_clips": 0,
+      "wrong_alerts": 0,
+      "bell_as_alarm": 0
+     }
+    },
+    "doorbell": {
+     "previous_standard": {
+      "pos": 4,
+      "hits": 2,
+      "neg": 11,
+      "wrong_clips": 0,
+      "wrong_alerts": 0,
+      "bell_as_alarm": 0
+     },
+     "previous_enhanced": {
+      "pos": 4,
+      "hits": 2,
+      "neg": 11,
+      "wrong_clips": 0,
+      "wrong_alerts": 0,
+      "bell_as_alarm": 0
+     },
+     "candidate_standard": {
+      "pos": 4,
+      "hits": 2,
+      "neg": 11,
+      "wrong_clips": 0,
+      "wrong_alerts": 0,
+      "bell_as_alarm": 0
+     },
+     "candidate_enhanced": {
+      "pos": 4,
+      "hits": 2,
+      "neg": 11,
+      "wrong_clips": 0,
+      "wrong_alerts": 0,
+      "bell_as_alarm": 0
+     }
+    },
+    "alarm": {
+     "previous_standard": {
+      "pos": 6,
+      "hits": 5,
+      "neg": 9,
+      "wrong_clips": 1,
+      "wrong_alerts": 3,
+      "bell_as_alarm": 1,
+      "uncertain_alerts": 0,
+      "true_alarm_uncertain_only": 0,
+      "bell_uncertain_only": 0
+     },
+     "previous_enhanced": {
+      "pos": 6,
+      "hits": 5,
+      "neg": 9,
+      "wrong_clips": 2,
+      "wrong_alerts": 5,
+      "bell_as_alarm": 2,
+      "uncertain_alerts": 0,
+      "true_alarm_uncertain_only": 0,
+      "bell_uncertain_only": 0
+     },
+     "candidate_standard": {
+      "pos": 6,
+      "hits": 5,
+      "neg": 9,
+      "wrong_clips": 1,
+      "wrong_alerts": 3,
+      "bell_as_alarm": 1,
+      "uncertain_alerts": 0,
+      "true_alarm_uncertain_only": 0,
+      "bell_uncertain_only": 0
+     },
+     "candidate_enhanced": {
+      "pos": 6,
+      "hits": 5,
+      "neg": 9,
+      "wrong_clips": 1,
+      "wrong_alerts": 2,
+      "bell_as_alarm": 1,
+      "uncertain_alerts": 3,
+      "true_alarm_uncertain_only": 0,
+      "bell_uncertain_only": 1
+     }
+    }
+   }
+  },
+  "frozen": {
+   "clean": {
+    "knock": {
+     "previous_standard": {
+      "pos": 0,
+      "hits": 0,
+      "neg": 11,
+      "wrong_clips": 0,
+      "wrong_alerts": 0,
+      "bell_as_alarm": 0
+     },
+     "previous_enhanced": {
+      "pos": 0,
+      "hits": 0,
+      "neg": 11,
+      "wrong_clips": 0,
+      "wrong_alerts": 0,
+      "bell_as_alarm": 0
+     },
+     "candidate_standard": {
+      "pos": 0,
+      "hits": 0,
+      "neg": 11,
+      "wrong_clips": 0,
+      "wrong_alerts": 0,
+      "bell_as_alarm": 0
+     },
+     "candidate_enhanced": {
+      "pos": 0,
+      "hits": 0,
+      "neg": 11,
+      "wrong_clips": 0,
+      "wrong_alerts": 0,
+      "bell_as_alarm": 0
+     }
+    },
+    "doorbell": {
+     "previous_standard": {
+      "pos": 8,
+      "hits": 4,
+      "neg": 3,
+      "wrong_clips": 0,
+      "wrong_alerts": 0,
+      "bell_as_alarm": 0
+     },
+     "previous_enhanced": {
+      "pos": 8,
+      "hits": 4,
+      "neg": 3,
+      "wrong_clips": 0,
+      "wrong_alerts": 0,
+      "bell_as_alarm": 0
+     },
+     "candidate_standard": {
+      "pos": 8,
+      "hits": 4,
+      "neg": 3,
+      "wrong_clips": 0,
+      "wrong_alerts": 0,
+      "bell_as_alarm": 0
+     },
+     "candidate_enhanced": {
+      "pos": 8,
+      "hits": 4,
+      "neg": 3,
+      "wrong_clips": 0,
+      "wrong_alerts": 0,
+      "bell_as_alarm": 0
+     }
+    },
+    "alarm": {
+     "previous_standard": {
+      "pos": 3,
+      "hits": 2,
+      "neg": 8,
+      "wrong_clips": 0,
+      "wrong_alerts": 0,
+      "bell_as_alarm": 0,
+      "uncertain_alerts": 0,
+      "true_alarm_uncertain_only": 0,
+      "bell_uncertain_only": 0
+     },
+     "previous_enhanced": {
+      "pos": 3,
+      "hits": 2,
+      "neg": 8,
+      "wrong_clips": 0,
+      "wrong_alerts": 0,
+      "bell_as_alarm": 0,
+      "uncertain_alerts": 0,
+      "true_alarm_uncertain_only": 0,
+      "bell_uncertain_only": 0
+     },
+     "candidate_standard": {
+      "pos": 3,
+      "hits": 2,
+      "neg": 8,
+      "wrong_clips": 0,
+      "wrong_alerts": 0,
+      "bell_as_alarm": 0,
+      "uncertain_alerts": 0,
+      "true_alarm_uncertain_only": 0,
+      "bell_uncertain_only": 0
+     },
+     "candidate_enhanced": {
+      "pos": 3,
+      "hits": 2,
+      "neg": 8,
+      "wrong_clips": 0,
+      "wrong_alerts": 0,
+      "bell_as_alarm": 0,
+      "uncertain_alerts": 0,
+      "true_alarm_uncertain_only": 0,
+      "bell_uncertain_only": 0
+     }
+    }
+   },
+   "10dB": {
+    "knock": {
+     "previous_standard": {
+      "pos": 0,
+      "hits": 0,
+      "neg": 11,
+      "wrong_clips": 0,
+      "wrong_alerts": 0,
+      "bell_as_alarm": 0
+     },
+     "previous_enhanced": {
+      "pos": 0,
+      "hits": 0,
+      "neg": 11,
+      "wrong_clips": 0,
+      "wrong_alerts": 0,
+      "bell_as_alarm": 0
+     },
+     "candidate_standard": {
+      "pos": 0,
+      "hits": 0,
+      "neg": 11,
+      "wrong_clips": 0,
+      "wrong_alerts": 0,
+      "bell_as_alarm": 0
+     },
+     "candidate_enhanced": {
+      "pos": 0,
+      "hits": 0,
+      "neg": 11,
+      "wrong_clips": 0,
+      "wrong_alerts": 0,
+      "bell_as_alarm": 0
+     }
+    },
+    "doorbell": {
+     "previous_standard": {
+      "pos": 8,
+      "hits": 6,
+      "neg": 3,
+      "wrong_clips": 0,
+      "wrong_alerts": 0,
+      "bell_as_alarm": 0
+     },
+     "previous_enhanced": {
+      "pos": 8,
+      "hits": 6,
+      "neg": 3,
+      "wrong_clips": 0,
+      "wrong_alerts": 0,
+      "bell_as_alarm": 0
+     },
+     "candidate_standard": {
+      "pos": 8,
+      "hits": 6,
+      "neg": 3,
+      "wrong_clips": 0,
+      "wrong_alerts": 0,
+      "bell_as_alarm": 0
+     },
+     "candidate_enhanced": {
+      "pos": 8,
+      "hits": 6,
+      "neg": 3,
+      "wrong_clips": 0,
+      "wrong_alerts": 0,
+      "bell_as_alarm": 0
+     }
+    },
+    "alarm": {
+     "previous_standard": {
+      "pos": 3,
+      "hits": 3,
+      "neg": 8,
+      "wrong_clips": 0,
+      "wrong_alerts": 0,
+      "bell_as_alarm": 0,
+      "uncertain_alerts": 0,
+      "true_alarm_uncertain_only": 0,
+      "bell_uncertain_only": 0
+     },
+     "previous_enhanced": {
+      "pos": 3,
+      "hits": 3,
+      "neg": 8,
+      "wrong_clips": 0,
+      "wrong_alerts": 0,
+      "bell_as_alarm": 0,
+      "uncertain_alerts": 0,
+      "true_alarm_uncertain_only": 0,
+      "bell_uncertain_only": 0
+     },
+     "candidate_standard": {
+      "pos": 3,
+      "hits": 3,
+      "neg": 8,
+      "wrong_clips": 0,
+      "wrong_alerts": 0,
+      "bell_as_alarm": 0,
+      "uncertain_alerts": 0,
+      "true_alarm_uncertain_only": 0,
+      "bell_uncertain_only": 0
+     },
+     "candidate_enhanced": {
+      "pos": 3,
+      "hits": 3,
+      "neg": 8,
+      "wrong_clips": 0,
+      "wrong_alerts": 0,
+      "bell_as_alarm": 0,
+      "uncertain_alerts": 0,
+      "true_alarm_uncertain_only": 0,
+      "bell_uncertain_only": 0
+     }
+    }
+   },
+   "0dB": {
+    "knock": {
+     "previous_standard": {
+      "pos": 0,
+      "hits": 0,
+      "neg": 11,
+      "wrong_clips": 0,
+      "wrong_alerts": 0,
+      "bell_as_alarm": 0
+     },
+     "previous_enhanced": {
+      "pos": 0,
+      "hits": 0,
+      "neg": 11,
+      "wrong_clips": 0,
+      "wrong_alerts": 0,
+      "bell_as_alarm": 0
+     },
+     "candidate_standard": {
+      "pos": 0,
+      "hits": 0,
+      "neg": 11,
+      "wrong_clips": 0,
+      "wrong_alerts": 0,
+      "bell_as_alarm": 0
+     },
+     "candidate_enhanced": {
+      "pos": 0,
+      "hits": 0,
+      "neg": 11,
+      "wrong_clips": 0,
+      "wrong_alerts": 0,
+      "bell_as_alarm": 0
+     }
+    },
+    "doorbell": {
+     "previous_standard": {
+      "pos": 8,
+      "hits": 5,
+      "neg": 3,
+      "wrong_clips": 0,
+      "wrong_alerts": 0,
+      "bell_as_alarm": 0
+     },
+     "previous_enhanced": {
+      "pos": 8,
+      "hits": 5,
+      "neg": 3,
+      "wrong_clips": 0,
+      "wrong_alerts": 0,
+      "bell_as_alarm": 0
+     },
+     "candidate_standard": {
+      "pos": 8,
+      "hits": 5,
+      "neg": 3,
+      "wrong_clips": 0,
+      "wrong_alerts": 0,
+      "bell_as_alarm": 0
+     },
+     "candidate_enhanced": {
+      "pos": 8,
+      "hits": 5,
+      "neg": 3,
+      "wrong_clips": 0,
+      "wrong_alerts": 0,
+      "bell_as_alarm": 0
+     }
+    },
+    "alarm": {
+     "previous_standard": {
+      "pos": 3,
+      "hits": 2,
+      "neg": 8,
+      "wrong_clips": 0,
+      "wrong_alerts": 0,
+      "bell_as_alarm": 0,
+      "uncertain_alerts": 0,
+      "true_alarm_uncertain_only": 0,
+      "bell_uncertain_only": 0
+     },
+     "previous_enhanced": {
+      "pos": 3,
+      "hits": 2,
+      "neg": 8,
+      "wrong_clips": 0,
+      "wrong_alerts": 0,
+      "bell_as_alarm": 0,
+      "uncertain_alerts": 0,
+      "true_alarm_uncertain_only": 0,
+      "bell_uncertain_only": 0
+     },
+     "candidate_standard": {
+      "pos": 3,
+      "hits": 2,
+      "neg": 8,
+      "wrong_clips": 0,
+      "wrong_alerts": 0,
+      "bell_as_alarm": 0,
+      "uncertain_alerts": 0,
+      "true_alarm_uncertain_only": 0,
+      "bell_uncertain_only": 0
+     },
+     "candidate_enhanced": {
+      "pos": 3,
+      "hits": 2,
+      "neg": 8,
+      "wrong_clips": 0,
+      "wrong_alerts": 0,
+      "bell_as_alarm": 0,
+      "uncertain_alerts": 0,
+      "true_alarm_uncertain_only": 0,
+      "bell_uncertain_only": 0
+     }
+    }
+   }
+  },
+  "background": {
+   "clean": {
+    "knock": {
+     "previous_standard": {
+      "pos": 0,
+      "hits": 0,
+      "neg": 3,
+      "wrong_clips": 0,
+      "wrong_alerts": 0,
+      "bell_as_alarm": 0
+     },
+     "previous_enhanced": {
+      "pos": 0,
+      "hits": 0,
+      "neg": 3,
+      "wrong_clips": 0,
+      "wrong_alerts": 0,
+      "bell_as_alarm": 0
+     },
+     "candidate_standard": {
+      "pos": 0,
+      "hits": 0,
+      "neg": 3,
+      "wrong_clips": 0,
+      "wrong_alerts": 0,
+      "bell_as_alarm": 0
+     },
+     "candidate_enhanced": {
+      "pos": 0,
+      "hits": 0,
+      "neg": 3,
+      "wrong_clips": 0,
+      "wrong_alerts": 0,
+      "bell_as_alarm": 0
+     }
+    },
+    "doorbell": {
+     "previous_standard": {
+      "pos": 0,
+      "hits": 0,
+      "neg": 3,
+      "wrong_clips": 0,
+      "wrong_alerts": 0,
+      "bell_as_alarm": 0
+     },
+     "previous_enhanced": {
+      "pos": 0,
+      "hits": 0,
+      "neg": 3,
+      "wrong_clips": 0,
+      "wrong_alerts": 0,
+      "bell_as_alarm": 0
+     },
+     "candidate_standard": {
+      "pos": 0,
+      "hits": 0,
+      "neg": 3,
+      "wrong_clips": 0,
+      "wrong_alerts": 0,
+      "bell_as_alarm": 0
+     },
+     "candidate_enhanced": {
+      "pos": 0,
+      "hits": 0,
+      "neg": 3,
+      "wrong_clips": 0,
+      "wrong_alerts": 0,
+      "bell_as_alarm": 0
+     }
+    },
+    "alarm": {
+     "previous_standard": {
+      "pos": 0,
+      "hits": 0,
+      "neg": 3,
+      "wrong_clips": 0,
+      "wrong_alerts": 0,
+      "bell_as_alarm": 0,
+      "uncertain_alerts": 0,
+      "true_alarm_uncertain_only": 0,
+      "bell_uncertain_only": 0
+     },
+     "previous_enhanced": {
+      "pos": 0,
+      "hits": 0,
+      "neg": 3,
+      "wrong_clips": 0,
+      "wrong_alerts": 0,
+      "bell_as_alarm": 0,
+      "uncertain_alerts": 0,
+      "true_alarm_uncertain_only": 0,
+      "bell_uncertain_only": 0
+     },
+     "candidate_standard": {
+      "pos": 0,
+      "hits": 0,
+      "neg": 3,
+      "wrong_clips": 0,
+      "wrong_alerts": 0,
+      "bell_as_alarm": 0,
+      "uncertain_alerts": 0,
+      "true_alarm_uncertain_only": 0,
+      "bell_uncertain_only": 0
+     },
+     "candidate_enhanced": {
+      "pos": 0,
+      "hits": 0,
+      "neg": 3,
+      "wrong_clips": 0,
+      "wrong_alerts": 0,
+      "bell_as_alarm": 0,
+      "uncertain_alerts": 0,
+      "true_alarm_uncertain_only": 0,
+      "bell_uncertain_only": 0
+     }
+    }
+   }
+  },
+  "paired": {
+   "0": {
+    "alarm": {
+     "previous_standard": {
+      "pos": 6,
+      "hits": 2,
+      "neg": 0,
+      "wrong_clips": 0,
+      "wrong_alerts": 0,
+      "bell_as_alarm": 0,
+      "uncertain_alerts": 0,
+      "true_alarm_uncertain_only": 0,
+      "bell_uncertain_only": 0
+     },
+     "previous_enhanced": {
+      "pos": 6,
+      "hits": 4,
+      "neg": 0,
+      "wrong_clips": 0,
+      "wrong_alerts": 0,
+      "bell_as_alarm": 0,
+      "uncertain_alerts": 0,
+      "true_alarm_uncertain_only": 0,
+      "bell_uncertain_only": 0
+     },
+     "candidate_standard": {
+      "pos": 6,
+      "hits": 1,
+      "neg": 0,
+      "wrong_clips": 0,
+      "wrong_alerts": 0,
+      "bell_as_alarm": 0,
+      "uncertain_alerts": 1,
+      "true_alarm_uncertain_only": 1,
+      "bell_uncertain_only": 0
+     },
+     "candidate_enhanced": {
+      "pos": 6,
+      "hits": 3,
+      "neg": 0,
+      "wrong_clips": 0,
+      "wrong_alerts": 0,
+      "bell_as_alarm": 0,
+      "uncertain_alerts": 1,
+      "true_alarm_uncertain_only": 1,
+      "bell_uncertain_only": 0
+     }
+    }
+   },
+   "1": {
+    "alarm": {
+     "previous_standard": {
+      "pos": 6,
+      "hits": 2,
+      "neg": 0,
+      "wrong_clips": 0,
+      "wrong_alerts": 0,
+      "bell_as_alarm": 0,
+      "uncertain_alerts": 0,
+      "true_alarm_uncertain_only": 0,
+      "bell_uncertain_only": 0
+     },
+     "previous_enhanced": {
+      "pos": 6,
+      "hits": 4,
+      "neg": 0,
+      "wrong_clips": 0,
+      "wrong_alerts": 0,
+      "bell_as_alarm": 0,
+      "uncertain_alerts": 0,
+      "true_alarm_uncertain_only": 0,
+      "bell_uncertain_only": 0
+     },
+     "candidate_standard": {
+      "pos": 6,
+      "hits": 1,
+      "neg": 0,
+      "wrong_clips": 0,
+      "wrong_alerts": 0,
+      "bell_as_alarm": 0,
+      "uncertain_alerts": 1,
+      "true_alarm_uncertain_only": 1,
+      "bell_uncertain_only": 0
+     },
+     "candidate_enhanced": {
+      "pos": 6,
+      "hits": 3,
+      "neg": 0,
+      "wrong_clips": 0,
+      "wrong_alerts": 0,
+      "bell_as_alarm": 0,
+      "uncertain_alerts": 1,
+      "true_alarm_uncertain_only": 1,
+      "bell_uncertain_only": 0
+     }
+    }
+   },
+   "5": {
+    "alarm": {
+     "previous_standard": {
+      "pos": 6,
+      "hits": 3,
+      "neg": 0,
+      "wrong_clips": 0,
+      "wrong_alerts": 0,
+      "bell_as_alarm": 0,
+      "uncertain_alerts": 0,
+      "true_alarm_uncertain_only": 0,
+      "bell_uncertain_only": 0
+     },
+     "previous_enhanced": {
+      "pos": 6,
+      "hits": 4,
+      "neg": 0,
+      "wrong_clips": 0,
+      "wrong_alerts": 0,
+      "bell_as_alarm": 0,
+      "uncertain_alerts": 0,
+      "true_alarm_uncertain_only": 0,
+      "bell_uncertain_only": 0
+     },
+     "candidate_standard": {
+      "pos": 6,
+      "hits": 2,
+      "neg": 0,
+      "wrong_clips": 0,
+      "wrong_alerts": 0,
+      "bell_as_alarm": 0,
+      "uncertain_alerts": 1,
+      "true_alarm_uncertain_only": 1,
+      "bell_uncertain_only": 0
+     },
+     "candidate_enhanced": {
+      "pos": 6,
+      "hits": 3,
+      "neg": 0,
+      "wrong_clips": 0,
+      "wrong_alerts": 0,
+      "bell_as_alarm": 0,
+      "uncertain_alerts": 1,
+      "true_alarm_uncertain_only": 1,
+      "bell_uncertain_only": 0
+     }
+    }
+   }
+  }
+ },
+ "fresh_by_clip_ms": {
+  "fs-351144/clean": {
+   "subgroup": "other_knock",
+   "label": "knock",
+   "previous_enhanced": {
+    "knock": [
+     1250
+    ],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [
+     1250
+    ],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "fs-351144/10dB": {
+   "subgroup": "other_knock",
+   "label": "knock",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [
+     1500
+    ],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "fs-351144/0dB": {
+   "subgroup": "other_knock",
+   "label": "knock",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "fs-41862/clean": {
+   "subgroup": "soft",
+   "label": "knock",
+   "previous_enhanced": {
+    "knock": [
+     1750
+    ],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [
+     1750
+    ],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "fs-41862/10dB": {
+   "subgroup": "soft",
+   "label": "knock",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "fs-41862/0dB": {
+   "subgroup": "soft",
+   "label": "knock",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "fs-402452/clean": {
+   "subgroup": "soft",
+   "label": "knock",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [
+     6250
+    ],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "fs-402452/10dB": {
+   "subgroup": "soft",
+   "label": "knock",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "fs-402452/0dB": {
+   "subgroup": "soft",
+   "label": "knock",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "fs-408590/clean": {
+   "subgroup": "double",
+   "label": "knock",
+   "previous_enhanced": {
+    "knock": [
+     2750
+    ],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [
+     2750
+    ],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "fs-408590/10dB": {
+   "subgroup": "double",
+   "label": "knock",
+   "previous_enhanced": {
+    "knock": [
+     3500
+    ],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [
+     3000
+    ],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "fs-408590/0dB": {
+   "subgroup": "double",
+   "label": "knock",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [
+     3000
+    ],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "fs-406242/clean": {
+   "subgroup": "Typing",
+   "label": "control",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "fs-406242/10dB": {
+   "subgroup": "Typing",
+   "label": "control",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "fs-406242/0dB": {
+   "subgroup": "Typing",
+   "label": "control",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "fs-395239/clean": {
+   "subgroup": "Typing",
+   "label": "control",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "fs-395239/10dB": {
+   "subgroup": "Typing",
+   "label": "control",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "fs-395239/0dB": {
+   "subgroup": "Typing",
+   "label": "control",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "fs-62458/clean": {
+   "subgroup": "Typing",
+   "label": "control",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "fs-62458/10dB": {
+   "subgroup": "Typing",
+   "label": "control",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "fs-62458/0dB": {
+   "subgroup": "Typing",
+   "label": "control",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "fs-221398/clean": {
+   "subgroup": "Typing",
+   "label": "control",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "fs-221398/10dB": {
+   "subgroup": "Typing",
+   "label": "control",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "fs-221398/0dB": {
+   "subgroup": "Typing",
+   "label": "control",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "fs-432642/clean": {
+   "subgroup": "Tap",
+   "label": "control",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "fs-432642/10dB": {
+   "subgroup": "Tap",
+   "label": "control",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "fs-432642/0dB": {
+   "subgroup": "Tap",
+   "label": "control",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "fs-201278/clean": {
+   "subgroup": "Tap",
+   "label": "control",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "fs-201278/10dB": {
+   "subgroup": "Tap",
+   "label": "control",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "fs-201278/0dB": {
+   "subgroup": "Tap",
+   "label": "control",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "fs-85770/clean": {
+   "subgroup": "Tap",
+   "label": "control",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "fs-85770/10dB": {
+   "subgroup": "Tap",
+   "label": "control",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "fs-85770/0dB": {
+   "subgroup": "Tap",
+   "label": "control",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "fs-365563/clean": {
+   "subgroup": "Tap",
+   "label": "control",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "fs-365563/10dB": {
+   "subgroup": "Tap",
+   "label": "control",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "fs-365563/0dB": {
+   "subgroup": "Tap",
+   "label": "control",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "fs-55824/clean": {
+   "subgroup": "Slam",
+   "label": "control",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "fs-55824/10dB": {
+   "subgroup": "Slam",
+   "label": "control",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "fs-55824/0dB": {
+   "subgroup": "Slam",
+   "label": "control",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "fs-201263/clean": {
+   "subgroup": "Slam",
+   "label": "control",
+   "previous_enhanced": {
+    "knock": [
+     3500
+    ],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [
+     3500
+    ],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "fs-201263/10dB": {
+   "subgroup": "Slam",
+   "label": "control",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "fs-201263/0dB": {
+   "subgroup": "Slam",
+   "label": "control",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "fs-271660/clean": {
+   "subgroup": "Slam",
+   "label": "control",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "fs-271660/10dB": {
+   "subgroup": "Slam",
+   "label": "control",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "fs-271660/0dB": {
+   "subgroup": "Slam",
+   "label": "control",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "fs-35115/clean": {
+   "subgroup": "Slam",
+   "label": "control",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [
+     1750
+    ],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "fs-35115/10dB": {
+   "subgroup": "Slam",
+   "label": "control",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "fs-35115/0dB": {
+   "subgroup": "Slam",
+   "label": "control",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "fs-96138/clean": {
+   "subgroup": "Hammer",
+   "label": "control",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "fs-96138/10dB": {
+   "subgroup": "Hammer",
+   "label": "control",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "fs-96138/0dB": {
+   "subgroup": "Hammer",
+   "label": "control",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "fs-410243/clean": {
+   "subgroup": "Hammer",
+   "label": "control",
+   "previous_enhanced": {
+    "knock": [
+     3750
+    ],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [
+     1500
+    ],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "fs-410243/10dB": {
+   "subgroup": "Hammer",
+   "label": "control",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [
+     3000
+    ],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "fs-410243/0dB": {
+   "subgroup": "Hammer",
+   "label": "control",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "fs-326122/clean": {
+   "subgroup": "Hammer",
+   "label": "control",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "fs-326122/10dB": {
+   "subgroup": "Hammer",
+   "label": "control",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "fs-326122/0dB": {
+   "subgroup": "Hammer",
+   "label": "control",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "fs-127995/clean": {
+   "subgroup": "Hammer",
+   "label": "control",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "fs-127995/10dB": {
+   "subgroup": "Hammer",
+   "label": "control",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "fs-127995/0dB": {
+   "subgroup": "Hammer",
+   "label": "control",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "fs-256316/clean": {
+   "subgroup": "Walk_and_footsteps",
+   "label": "control",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "fs-256316/10dB": {
+   "subgroup": "Walk_and_footsteps",
+   "label": "control",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "fs-256316/0dB": {
+   "subgroup": "Walk_and_footsteps",
+   "label": "control",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "fs-32575/clean": {
+   "subgroup": "Walk_and_footsteps",
+   "label": "control",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "fs-32575/10dB": {
+   "subgroup": "Walk_and_footsteps",
+   "label": "control",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "fs-32575/0dB": {
+   "subgroup": "Walk_and_footsteps",
+   "label": "control",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "fs-410241/clean": {
+   "subgroup": "Walk_and_footsteps",
+   "label": "control",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "fs-410241/10dB": {
+   "subgroup": "Walk_and_footsteps",
+   "label": "control",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "fs-410241/0dB": {
+   "subgroup": "Walk_and_footsteps",
+   "label": "control",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "fs-317680/clean": {
+   "subgroup": "Walk_and_footsteps",
+   "label": "control",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "fs-317680/10dB": {
+   "subgroup": "Walk_and_footsteps",
+   "label": "control",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "fs-317680/0dB": {
+   "subgroup": "Walk_and_footsteps",
+   "label": "control",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [
+     18500
+    ],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "fs-121300/clean": {
+   "subgroup": "Church_bell",
+   "label": "control",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "fs-121300/10dB": {
+   "subgroup": "Church_bell",
+   "label": "control",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "fs-121300/0dB": {
+   "subgroup": "Church_bell",
+   "label": "control",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "fs-179371/clean": {
+   "subgroup": "Church_bell",
+   "label": "control",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "fs-179371/10dB": {
+   "subgroup": "Church_bell",
+   "label": "control",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "fs-179371/0dB": {
+   "subgroup": "Church_bell",
+   "label": "control",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "fs-18375/clean": {
+   "subgroup": "Church_bell",
+   "label": "control",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "fs-18375/10dB": {
+   "subgroup": "Church_bell",
+   "label": "control",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "fs-18375/0dB": {
+   "subgroup": "Church_bell",
+   "label": "control",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "fs-156946/clean": {
+   "subgroup": "Church_bell",
+   "label": "control",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "fs-156946/10dB": {
+   "subgroup": "Church_bell",
+   "label": "control",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "fs-156946/0dB": {
+   "subgroup": "Church_bell",
+   "label": "control",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "fs-219244/clean": {
+   "subgroup": "alarm",
+   "label": "alarm",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": [
+     2250
+    ]
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": [
+     2250
+    ]
+   }
+  },
+  "fs-219244/10dB": {
+   "subgroup": "alarm",
+   "label": "alarm",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": [
+     2250
+    ]
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": [
+     2250
+    ]
+   }
+  },
+  "fs-219244/0dB": {
+   "subgroup": "alarm",
+   "label": "alarm",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": [
+     2250
+    ]
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": [
+     2250
+    ]
+   }
+  },
+  "fs-329895/clean": {
+   "subgroup": "alarm",
+   "label": "alarm",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": [
+     3250
+    ]
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": [
+     3250
+    ]
+   }
+  },
+  "fs-329895/10dB": {
+   "subgroup": "alarm",
+   "label": "alarm",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": [
+     3250
+    ]
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": [
+     3250
+    ]
+   }
+  },
+  "fs-329895/0dB": {
+   "subgroup": "alarm",
+   "label": "alarm",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": [
+     3250
+    ]
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": [
+     3250
+    ]
+   }
+  },
+  "fs-418898/clean": {
+   "subgroup": "alarm",
+   "label": "alarm",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": [
+     1750
+    ]
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": [
+     1750
+    ]
+   }
+  },
+  "fs-418898/10dB": {
+   "subgroup": "alarm",
+   "label": "alarm",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": [
+     1500
+    ]
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": [
+     1500
+    ]
+   }
+  },
+  "fs-418898/0dB": {
+   "subgroup": "alarm",
+   "label": "alarm",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": [
+     1500
+    ]
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": [
+     1500
+    ]
+   }
+  },
+  "fs-369879/clean": {
+   "subgroup": "alarm",
+   "label": "alarm",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": [
+     2000
+    ]
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": [
+     2000
+    ]
+   }
+  },
+  "fs-369879/10dB": {
+   "subgroup": "alarm",
+   "label": "alarm",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": [
+     2250
+    ]
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": [
+     2250
+    ]
+   }
+  },
+  "fs-369879/0dB": {
+   "subgroup": "alarm",
+   "label": "alarm",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": [
+     2250
+    ]
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": [
+     2250
+    ]
+   }
+  },
+  "fs-434055/clean": {
+   "subgroup": "alarm",
+   "label": "alarm",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": [
+     2000
+    ]
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": [
+     2000
+    ]
+   }
+  },
+  "fs-434055/10dB": {
+   "subgroup": "alarm",
+   "label": "alarm",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": [
+     1500
+    ]
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": [
+     1500
+    ]
+   }
+  },
+  "fs-434055/0dB": {
+   "subgroup": "alarm",
+   "label": "alarm",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": [
+     2000
+    ]
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": [
+     2000
+    ]
+   }
+  },
+  "fs-432063/clean": {
+   "subgroup": "alarm",
+   "label": "alarm",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": [
+     2000
+    ]
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": [
+     2000
+    ]
+   }
+  },
+  "fs-432063/10dB": {
+   "subgroup": "alarm",
+   "label": "alarm",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": [
+     10500
+    ]
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": [
+     10500
+    ]
+   }
+  },
+  "fs-432063/0dB": {
+   "subgroup": "alarm",
+   "label": "alarm",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "fs-412375/clean": {
+   "subgroup": "soft",
+   "label": "knock",
+   "previous_enhanced": {
+    "knock": [
+     1250
+    ],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [
+     1250
+    ],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "fs-412375/10dB": {
+   "subgroup": "soft",
+   "label": "knock",
+   "previous_enhanced": {
+    "knock": [
+     1250
+    ],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [
+     1250
+    ],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "fs-412375/0dB": {
+   "subgroup": "soft",
+   "label": "knock",
+   "previous_enhanced": {
+    "knock": [
+     2750
+    ],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [
+     2500
+    ],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "fs-370920/clean": {
+   "subgroup": "soft",
+   "label": "knock",
+   "previous_enhanced": {
+    "knock": [
+     1500
+    ],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [
+     1500
+    ],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "fs-370920/10dB": {
+   "subgroup": "soft",
+   "label": "knock",
+   "previous_enhanced": {
+    "knock": [
+     1500
+    ],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [
+     1500
+    ],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "fs-370920/0dB": {
+   "subgroup": "soft",
+   "label": "knock",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [
+     1250
+    ],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "fs-182024/clean": {
+   "subgroup": "soft",
+   "label": "knock",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "fs-182024/10dB": {
+   "subgroup": "soft",
+   "label": "knock",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "fs-182024/0dB": {
+   "subgroup": "soft",
+   "label": "knock",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "fs-193827/clean": {
+   "subgroup": "other_knock",
+   "label": "knock",
+   "previous_enhanced": {
+    "knock": [
+     1250
+    ],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [
+     1250
+    ],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "fs-193827/10dB": {
+   "subgroup": "other_knock",
+   "label": "knock",
+   "previous_enhanced": {
+    "knock": [
+     1250
+    ],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [
+     1250
+    ],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "fs-193827/0dB": {
+   "subgroup": "other_knock",
+   "label": "knock",
+   "previous_enhanced": {
+    "knock": [
+     1250
+    ],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [
+     1250
+    ],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "fs-427111/clean": {
+   "subgroup": "soft",
+   "label": "knock",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": [
+     8750
+    ]
+   },
+   "candidate_enhanced": {
+    "knock": [
+     3500
+    ],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": [
+     8750
+    ]
+   }
+  },
+  "fs-427111/10dB": {
+   "subgroup": "soft",
+   "label": "knock",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "fs-427111/0dB": {
+   "subgroup": "soft",
+   "label": "knock",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "fs-318614/clean": {
+   "subgroup": "other_knock",
+   "label": "knock",
+   "previous_enhanced": {
+    "knock": [
+     4750
+    ],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [
+     1750
+    ],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "fs-318614/10dB": {
+   "subgroup": "other_knock",
+   "label": "knock",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [
+     1750
+    ],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "fs-318614/0dB": {
+   "subgroup": "other_knock",
+   "label": "knock",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [
+     1750
+    ],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "fs-414942/clean": {
+   "subgroup": "other_knock",
+   "label": "knock",
+   "previous_enhanced": {
+    "knock": [
+     2000
+    ],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [
+     2000
+    ],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "fs-414942/10dB": {
+   "subgroup": "other_knock",
+   "label": "knock",
+   "previous_enhanced": {
+    "knock": [
+     2500
+    ],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [
+     2250
+    ],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "fs-414942/0dB": {
+   "subgroup": "other_knock",
+   "label": "knock",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [
+     2500
+    ],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "bbc-07011083/clean": {
+   "subgroup": "tapping",
+   "label": "knock",
+   "previous_enhanced": {
+    "knock": [
+     1750,
+     17750
+    ],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [
+     1750
+    ],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "bbc-07011083/10dB": {
+   "subgroup": "tapping",
+   "label": "knock",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [
+     2500
+    ],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "bbc-07011083/0dB": {
+   "subgroup": "tapping",
+   "label": "knock",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "bbc-07011084/clean": {
+   "subgroup": "other_knock",
+   "label": "knock",
+   "previous_enhanced": {
+    "knock": [
+     6250,
+     26000
+    ],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [
+     6250,
+     26000
+    ],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "bbc-07011084/10dB": {
+   "subgroup": "other_knock",
+   "label": "knock",
+   "previous_enhanced": {
+    "knock": [
+     12500,
+     34000
+    ],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [
+     6500,
+     21750
+    ],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "bbc-07011084/0dB": {
+   "subgroup": "other_knock",
+   "label": "knock",
+   "previous_enhanced": {
+    "knock": [
+     14750,
+     35750
+    ],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [
+     14750,
+     30250
+    ],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "fs-349244/clean": {
+   "subgroup": "double",
+   "label": "knock",
+   "previous_enhanced": {
+    "knock": [
+     1500
+    ],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [
+     1500
+    ],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "fs-349244/10dB": {
+   "subgroup": "double",
+   "label": "knock",
+   "previous_enhanced": {
+    "knock": [
+     1500
+    ],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [
+     1500
+    ],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "fs-349244/0dB": {
+   "subgroup": "double",
+   "label": "knock",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "fs-24102/clean": {
+   "subgroup": "doorbell",
+   "label": "doorbell",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [
+     2500
+    ],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [
+     2500
+    ],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "fs-24102/10dB": {
+   "subgroup": "doorbell",
+   "label": "doorbell",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "fs-24102/0dB": {
+   "subgroup": "doorbell",
+   "label": "doorbell",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "fs-182879/clean": {
+   "subgroup": "doorbell",
+   "label": "doorbell",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "fs-182879/10dB": {
+   "subgroup": "doorbell",
+   "label": "doorbell",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "fs-182879/0dB": {
+   "subgroup": "doorbell",
+   "label": "doorbell",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "fs-75704/clean": {
+   "subgroup": "doorbell",
+   "label": "doorbell",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "fs-75704/10dB": {
+   "subgroup": "doorbell",
+   "label": "doorbell",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [
+     4000
+    ],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [
+     4000
+    ],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "fs-75704/0dB": {
+   "subgroup": "doorbell",
+   "label": "doorbell",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "mixkit-2864/clean": {
+   "subgroup": "doorbell",
+   "label": "doorbell",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "mixkit-2864/10dB": {
+   "subgroup": "doorbell",
+   "label": "doorbell",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "mixkit-2864/0dB": {
+   "subgroup": "doorbell",
+   "label": "doorbell",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "mixkit-333/clean": {
+   "subgroup": "doorbell",
+   "label": "doorbell",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "mixkit-333/10dB": {
+   "subgroup": "doorbell",
+   "label": "doorbell",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [
+     1750
+    ],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [
+     1750
+    ],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "mixkit-333/0dB": {
+   "subgroup": "doorbell",
+   "label": "doorbell",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "mixkit-111/clean": {
+   "subgroup": "doorbell",
+   "label": "doorbell",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [
+     1500
+    ],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [
+     1500
+    ],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "mixkit-111/10dB": {
+   "subgroup": "doorbell",
+   "label": "doorbell",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [
+     1500
+    ],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [
+     1500
+    ],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "mixkit-111/0dB": {
+   "subgroup": "doorbell",
+   "label": "doorbell",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [
+     1500
+    ],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [
+     1500
+    ],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "mixkit-109/clean": {
+   "subgroup": "doorbell",
+   "label": "doorbell",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "mixkit-109/10dB": {
+   "subgroup": "doorbell",
+   "label": "doorbell",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "mixkit-109/0dB": {
+   "subgroup": "doorbell",
+   "label": "doorbell",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "mixkit-113/clean": {
+   "subgroup": "doorbell",
+   "label": "doorbell",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [
+     1750
+    ],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [
+     1750
+    ],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "mixkit-113/10dB": {
+   "subgroup": "doorbell",
+   "label": "doorbell",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "mixkit-113/0dB": {
+   "subgroup": "doorbell",
+   "label": "doorbell",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "mixkit-225/clean": {
+   "subgroup": "doorbell",
+   "label": "doorbell",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "mixkit-225/10dB": {
+   "subgroup": "doorbell",
+   "label": "doorbell",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "mixkit-225/0dB": {
+   "subgroup": "doorbell",
+   "label": "doorbell",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "mixkit-932/clean": {
+   "subgroup": "doorbell",
+   "label": "doorbell",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "mixkit-932/10dB": {
+   "subgroup": "doorbell",
+   "label": "doorbell",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "mixkit-932/0dB": {
+   "subgroup": "doorbell",
+   "label": "doorbell",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "mixkit-335/clean": {
+   "subgroup": "doorbell",
+   "label": "doorbell",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [
+     2500
+    ],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [
+     2500
+    ],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "mixkit-335/10dB": {
+   "subgroup": "doorbell",
+   "label": "doorbell",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "mixkit-335/0dB": {
+   "subgroup": "doorbell",
+   "label": "doorbell",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "mixkit-334/clean": {
+   "subgroup": "doorbell",
+   "label": "doorbell",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "mixkit-334/10dB": {
+   "subgroup": "doorbell",
+   "label": "doorbell",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [
+     2500
+    ],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [
+     2500
+    ],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "mixkit-334/0dB": {
+   "subgroup": "doorbell",
+   "label": "doorbell",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "fs-728289/clean": {
+   "subgroup": "double",
+   "label": "knock",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [
+     1750
+    ],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "fs-728289/10dB": {
+   "subgroup": "double",
+   "label": "knock",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "fs-728289/0dB": {
+   "subgroup": "double",
+   "label": "knock",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "fs-541271/clean": {
+   "subgroup": "double",
+   "label": "knock",
+   "previous_enhanced": {
+    "knock": [
+     3000
+    ],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [
+     2250
+    ],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "fs-541271/10dB": {
+   "subgroup": "double",
+   "label": "knock",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [
+     2500
+    ],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "fs-541271/0dB": {
+   "subgroup": "double",
+   "label": "knock",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "fs-830321/clean": {
+   "subgroup": "double",
+   "label": "knock",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "fs-830321/10dB": {
+   "subgroup": "double",
+   "label": "knock",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "fs-830321/0dB": {
+   "subgroup": "double",
+   "label": "knock",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "fs-635282/clean": {
+   "subgroup": "soft",
+   "label": "knock",
+   "previous_enhanced": {
+    "knock": [
+     2500
+    ],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [
+     2500
+    ],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "fs-635282/10dB": {
+   "subgroup": "soft",
+   "label": "knock",
+   "previous_enhanced": {
+    "knock": [
+     2750
+    ],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [
+     2750
+    ],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "fs-635282/0dB": {
+   "subgroup": "soft",
+   "label": "knock",
+   "previous_enhanced": {
+    "knock": [
+     3000
+    ],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [
+     2750
+    ],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "fs-470598/clean": {
+   "subgroup": "soft",
+   "label": "knock",
+   "previous_enhanced": {
+    "knock": [
+     2750
+    ],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [
+     2750
+    ],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "fs-470598/10dB": {
+   "subgroup": "soft",
+   "label": "knock",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [
+     3000
+    ],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "fs-470598/0dB": {
+   "subgroup": "soft",
+   "label": "knock",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [
+     3000
+    ],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "fs-464231/clean": {
+   "subgroup": "doorbell",
+   "label": "doorbell",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": [
+     4500,
+     22750,
+     42750
+    ]
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": [
+     4500,
+     22750,
+     42750
+    ]
+   }
+  },
+  "fs-464231/10dB": {
+   "subgroup": "doorbell",
+   "label": "doorbell",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [
+     23750
+    ],
+    "uncertain_ring": [],
+    "alarm": [
+     4500,
+     22500,
+     39250,
+     63000
+    ]
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [
+     23750
+    ],
+    "uncertain_ring": [
+     63000
+    ],
+    "alarm": [
+     4500,
+     22500,
+     39250
+    ]
+   }
+  },
+  "fs-464231/0dB": {
+   "subgroup": "doorbell",
+   "label": "doorbell",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [
+     23750
+    ],
+    "uncertain_ring": [],
+    "alarm": [
+     4500,
+     22500,
+     39250,
+     63250
+    ]
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [
+     23750
+    ],
+    "uncertain_ring": [
+     39250,
+     63250
+    ],
+    "alarm": [
+     4500,
+     22500
+    ]
+   }
+  },
+  "fs-500217/clean": {
+   "subgroup": "doorbell",
+   "label": "doorbell",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "fs-500217/10dB": {
+   "subgroup": "doorbell",
+   "label": "doorbell",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "fs-500217/0dB": {
+   "subgroup": "doorbell",
+   "label": "doorbell",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "fs-506431/clean": {
+   "subgroup": "doorbell",
+   "label": "doorbell",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [
+     3000
+    ],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [
+     3000
+    ],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "fs-506431/10dB": {
+   "subgroup": "doorbell",
+   "label": "doorbell",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [
+     3250
+    ],
+    "uncertain_ring": [],
+    "alarm": [
+     3000
+    ]
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [
+     3250
+    ],
+    "uncertain_ring": [
+     3000
+    ],
+    "alarm": []
+   }
+  },
+  "fs-506431/0dB": {
+   "subgroup": "doorbell",
+   "label": "doorbell",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [
+     3250
+    ],
+    "uncertain_ring": [],
+    "alarm": [
+     3000
+    ]
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [
+     3250
+    ],
+    "uncertain_ring": [
+     3000
+    ],
+    "alarm": []
+   }
+  },
+  "fs-134071/clean": {
+   "subgroup": "doorbell",
+   "label": "doorbell",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": [
+     1750
+    ]
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": [
+     1750
+    ]
+   }
+  },
+  "fs-134071/10dB": {
+   "subgroup": "doorbell",
+   "label": "doorbell",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": [
+     1750
+    ]
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": [
+     1750
+    ]
+   }
+  },
+  "fs-134071/0dB": {
+   "subgroup": "doorbell",
+   "label": "doorbell",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "fs-136424/clean": {
+   "subgroup": "alarm",
+   "label": "alarm",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": [
+     40000,
+     57000
+    ]
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [
+     57000
+    ],
+    "alarm": [
+     40000
+    ]
+   }
+  },
+  "fs-136424/10dB": {
+   "subgroup": "alarm",
+   "label": "alarm",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": [
+     40000
+    ]
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": [
+     40000
+    ]
+   }
+  },
+  "fs-136424/0dB": {
+   "subgroup": "alarm",
+   "label": "alarm",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": [
+     40000
+    ]
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": [
+     40000
+    ]
+   }
+  },
+  "fs-324459/clean": {
+   "subgroup": "alarm",
+   "label": "alarm",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "fs-324459/10dB": {
+   "subgroup": "alarm",
+   "label": "alarm",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": [
+     3000
+    ]
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": [
+     3000
+    ]
+   }
+  },
+  "fs-324459/0dB": {
+   "subgroup": "alarm",
+   "label": "alarm",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": [
+     2750
+    ]
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": [
+     2750
+    ]
+   }
+  },
+  "fs-128910/clean": {
+   "subgroup": "alarm",
+   "label": "alarm",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": [
+     1250
+    ]
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": [
+     1250
+    ]
+   }
+  },
+  "fs-128910/10dB": {
+   "subgroup": "alarm",
+   "label": "alarm",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": [
+     1250
+    ]
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": [
+     1250
+    ]
+   }
+  },
+  "fs-128910/0dB": {
+   "subgroup": "alarm",
+   "label": "alarm",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": [
+     1500
+    ]
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": [
+     1500
+    ]
+   }
+  },
+  "fs-185708/clean": {
+   "subgroup": "alarm",
+   "label": "alarm",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": [
+     1500
+    ]
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": [
+     1500
+    ]
+   }
+  },
+  "fs-185708/10dB": {
+   "subgroup": "alarm",
+   "label": "alarm",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": [
+     1750
+    ]
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": [
+     1750
+    ]
+   }
+  },
+  "fs-185708/0dB": {
+   "subgroup": "alarm",
+   "label": "alarm",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": [
+     1750
+    ]
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": [
+     1750
+    ]
+   }
+  },
+  "fs-238390/clean": {
+   "subgroup": "alarm",
+   "label": "alarm",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": [
+     1250
+    ]
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": [
+     1250
+    ]
+   }
+  },
+  "fs-238390/10dB": {
+   "subgroup": "alarm",
+   "label": "alarm",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": [
+     1500
+    ]
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": [
+     1500
+    ]
+   }
+  },
+  "fs-238390/0dB": {
+   "subgroup": "alarm",
+   "label": "alarm",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": [
+     1500
+    ]
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": [
+     1500
+    ]
+   }
+  },
+  "fs-265769/clean": {
+   "subgroup": "alarm",
+   "label": "alarm",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "fs-265769/10dB": {
+   "subgroup": "alarm",
+   "label": "alarm",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "fs-265769/0dB": {
+   "subgroup": "alarm",
+   "label": "alarm",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "fs-84423/clean": {
+   "subgroup": "alarm",
+   "label": "alarm",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": [
+     3000
+    ]
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": [
+     3000
+    ]
+   }
+  },
+  "fs-84423/10dB": {
+   "subgroup": "alarm",
+   "label": "alarm",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": [
+     2750
+    ]
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": [
+     2750
+    ]
+   }
+  },
+  "fs-84423/0dB": {
+   "subgroup": "alarm",
+   "label": "alarm",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": [
+     2750
+    ]
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": [
+     2750
+    ]
+   }
+  },
+  "fs-268823/clean": {
+   "subgroup": "alarm",
+   "label": "alarm",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "fs-268823/10dB": {
+   "subgroup": "alarm",
+   "label": "alarm",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": [
+     2750
+    ]
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": [
+     2750
+    ]
+   }
+  },
+  "fs-268823/0dB": {
+   "subgroup": "alarm",
+   "label": "alarm",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "fs-15813/clean": {
+   "subgroup": "alarm",
+   "label": "alarm",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": [
+     1500
+    ]
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": [
+     1500
+    ]
+   }
+  },
+  "fs-15813/10dB": {
+   "subgroup": "alarm",
+   "label": "alarm",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": [
+     1500
+    ]
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": [
+     1500
+    ]
+   }
+  },
+  "fs-15813/0dB": {
+   "subgroup": "alarm",
+   "label": "alarm",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": [
+     1500
+    ]
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": [
+     1500
+    ]
+   }
+  },
+  "receiver-0/clean": {
+   "subgroup": "receiver_tone",
+   "label": "doorbell",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "receiver-0/10dB": {
+   "subgroup": "receiver_tone",
+   "label": "doorbell",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "receiver-0/0dB": {
+   "subgroup": "receiver_tone",
+   "label": "doorbell",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "receiver-4/clean": {
+   "subgroup": "receiver_tone",
+   "label": "doorbell",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [
+     1750
+    ],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [
+     1750
+    ],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "receiver-4/10dB": {
+   "subgroup": "receiver_tone",
+   "label": "doorbell",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [
+     1750
+    ],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [
+     1750
+    ],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "receiver-4/0dB": {
+   "subgroup": "receiver_tone",
+   "label": "doorbell",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [
+     2000
+    ],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [
+     2000
+    ],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "receiver-6/clean": {
+   "subgroup": "receiver_tone",
+   "label": "doorbell",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "receiver-6/10dB": {
+   "subgroup": "receiver_tone",
+   "label": "doorbell",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [
+     5750
+    ],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [
+     5750
+    ],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "receiver-6/0dB": {
+   "subgroup": "receiver_tone",
+   "label": "doorbell",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "receiver-31/clean": {
+   "subgroup": "receiver_tone",
+   "label": "doorbell",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "receiver-31/10dB": {
+   "subgroup": "receiver_tone",
+   "label": "doorbell",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "receiver-31/0dB": {
+   "subgroup": "receiver_tone",
+   "label": "doorbell",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "receiver-50/clean": {
+   "subgroup": "receiver_tone",
+   "label": "doorbell",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [
+     2000
+    ],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [
+     2000
+    ],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "receiver-50/10dB": {
+   "subgroup": "receiver_tone",
+   "label": "doorbell",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [
+     1750
+    ],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [
+     1750
+    ],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "receiver-50/0dB": {
+   "subgroup": "receiver_tone",
+   "label": "doorbell",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [
+     1750
+    ],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [
+     1750
+    ],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "receiver-73/clean": {
+   "subgroup": "receiver_tone",
+   "label": "doorbell",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "receiver-73/10dB": {
+   "subgroup": "receiver_tone",
+   "label": "doorbell",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [
+     2500
+    ],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [
+     2500
+    ],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "receiver-73/0dB": {
+   "subgroup": "receiver_tone",
+   "label": "doorbell",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [
+     1750
+    ],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [
+     1750
+    ],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "receiver-77/clean": {
+   "subgroup": "receiver_tone",
+   "label": "doorbell",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [
+     2500
+    ],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [
+     2500
+    ],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "receiver-77/10dB": {
+   "subgroup": "receiver_tone",
+   "label": "doorbell",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [
+     1750
+    ],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [
+     1750
+    ],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "receiver-77/0dB": {
+   "subgroup": "receiver_tone",
+   "label": "doorbell",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [
+     1500
+    ],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [
+     1500
+    ],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "receiver-127/clean": {
+   "subgroup": "receiver_tone",
+   "label": "doorbell",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [
+     2250
+    ],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [
+     2250
+    ],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "receiver-127/10dB": {
+   "subgroup": "receiver_tone",
+   "label": "doorbell",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [
+     2250
+    ],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [
+     2250
+    ],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  },
+  "receiver-127/0dB": {
+   "subgroup": "receiver_tone",
+   "label": "doorbell",
+   "previous_enhanced": {
+    "knock": [],
+    "doorbell": [
+     2250
+    ],
+    "uncertain_ring": [],
+    "alarm": []
+   },
+   "candidate_enhanced": {
+    "knock": [],
+    "doorbell": [
+     2250
+    ],
+    "uncertain_ring": [],
+    "alarm": []
+   }
+  }
+ }
+}

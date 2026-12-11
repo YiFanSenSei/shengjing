@@ -100,6 +100,11 @@ public final class ListeningService extends Service {
                 if(index<0) throw new IllegalStateException("Missing label");
                 targetIndices[kind.ordinal()]=index;
             }
+            var impactDetector=new org.shengjing.core.KnockImpacts();
+            int doorIndex=Arrays.asList(labels).indexOf("Door");
+            int woodIndex=Arrays.asList(labels).indexOf("Wood");
+            int chimeIndex=Arrays.asList(labels).indexOf("Ding-dong");
+            if (Math.min(doorIndex, Math.min(woodIndex,chimeIndex))<0) throw new IllegalStateException("Missing acoustic labels");
             if(!active(token)) return;
             stage=State.MICROPHONE;
             int minimum=AudioRecord.getMinBufferSize(16000,AudioFormat.CHANNEL_IN_MONO,AudioFormat.ENCODING_PCM_16BIT);
@@ -155,7 +160,6 @@ public final class ListeningService extends Service {
                 stage=State.INFERENCE;
                 long started=SystemClock.elapsedRealtime();
                 classifier.run(samples,output);
-                long at=SystemClock.elapsedRealtime(),inferenceMs=at-started;
                 if(!active(token)) break;
                 float[] scores=new float[Policy.Kind.values().length];Arrays.fill(scores,Float.NaN);
                 String highestLabel=null;float highestScore=-1;
@@ -168,6 +172,10 @@ public final class ListeningService extends Service {
                     float value=output[0][targetIndices[kind.ordinal()]];
                     if(Float.isFinite(value) && value>=0 && value<=1) scores[kind.ordinal()]=value;
                 }
+                final boolean paired=app.policy.isTemporal() && impactDetector.matches(samples,
+                    scores[Policy.Kind.KNOCK.ordinal()],output[0][doorIndex],output[0][woodIndex]);
+                long at=SystemClock.elapsedRealtime(),inferenceMs=at-started;
+                final float bellHint=Math.max(scores[Policy.Kind.DOORBELL.ordinal()],output[0][chimeIndex]);
                 final String topLabel=highestLabel;final float topScore=highestScore;
                 final byte probe=app.fieldRound.collectingWindows()?doorbellProbe.compare(output[0]):0;
                 // Only diagnostics cross to the UI; audio remains on this worker.
@@ -178,11 +186,12 @@ public final class ListeningService extends Service {
                     for(Policy.Kind kind:Policy.Kind.values()) {
                         int i=kind.ordinal();
                         if(!Float.isFinite(scores[i])) continue;
-                        Policy.Decision decision=app.policy.observe(kind,scores[i],at);reasons[i]=decision.reason;
+                        Policy.Decision decision=app.policy.observeWindow(kind,scores[i],at,paired,bellHint);reasons[i]=decision.reason;
                         if(decision.alert!=null) Alerts.show(this,decision.alert);
                     }
                     app.fieldRound.recordWindow(at,scores,reasons,probe);
-                    app.diagnostics=diagnostics.updateLevel(dbfs,scores,reasons,topLabel,topScore,inferenceMs,app.policy.isEnhanced());
+                    app.diagnostics=diagnostics.updateLevel(dbfs,scores,reasons,topLabel,topScore,inferenceMs,app.policy.isEnhanced())
+                        +(app.policy.isTemporal() ? "\n门铃与敲门多窗口识别已开启" : "");
                     app.diagnosticsUpdatedAt=at;
                 });
             }

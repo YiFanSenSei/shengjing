@@ -1,0 +1,147 @@
+[
+ {
+  "id": "fs-728289",
+  "subgroup": "double",
+  "label": "knock",
+  "split": "additional",
+  "file": "recognition-015/fs-728289.ogg",
+  "sha256": "a417b60c33323bd81ea0cdc1246b10e604b2a7cebdf2f9d99b3de6b566a0f8f6",
+  "url": "https://cdn.freesound.org/previews/728/728289_14191618-hq.ogg",
+  "source": "https://freesound.org/people/aoimotion/sounds/728289/"
+ },
+ {
+  "id": "fs-541271",
+  "subgroup": "double",
+  "label": "knock",
+  "split": "additional",
+  "file": "recognition-015/fs-541271.ogg",
+  "sha256": "679876aacc594f1ab6085a885b5bd7f75740c952b23359d24267fafa19e41d90",
+  "url": "https://cdn.freesound.org/previews/541/541271_10945366-hq.ogg",
+  "source": "https://freesound.org/people/melakoma/sounds/541271/"
+ },
+ {
+  "id": "fs-830321",
+  "subgroup": "double",
+  "label": "knock",
+  "split": "additional",
+  "file": "recognition-015/fs-830321.ogg",
+  "sha256": "f5804446008efe2c6c5e7830d87a8d2fb1d58ab0fa21782b1521f47936272dcf",
+  "url": "https://cdn.freesound.org/previews/830/830321_14812331-hq.ogg",
+  "source": "https://freesound.org/people/AkiYaSuShi/sounds/830321/"
+ },
+ {
+  "id": "fs-635282",
+  "subgroup": "soft",
+  "label": "knock",
+  "split": "additional",
+  "file": "recognition-015/fs-635282.ogg",
+  "sha256": "b784700de46b3adb6229e894951a886f6cd9b50c65faf84491dd57f4686e259b",
+  "url": "https://cdn.freesound.org/previews/635/635282_10249017-hq.ogg",
+  "source": "https://freesound.org/people/DrFahrts/sounds/635282/"
+ },
+ {
+  "id": "fs-470598",
+  "subgroup": "soft",
+  "label": "knock",
+  "split": "additional",
+  "file": "recognition-015/fs-470598.ogg",
+  "sha256": "875ec635a710577947a0a401bbde5fd20d4937f73d6636c9478b5b7e64eb5d11",
+  "url": "https://cdn.freesound.org/previews/470/470598_781461-hq.ogg",
+  "source": "https://freesound.org/people/mrrap4food/sounds/470598/"
+ },
+ {
+  "id": "fs-464231",
+  "subgroup": "doorbell",
+  "label": "doorbell",
+  "split": "additional",
+  "file": "recognition-015/fs-464231.ogg",
+  "sha256": "6c5879c33a1892545c8e9af631a4ddc1b803772153f8134433edfe43a7204d2d",
+  "url": "https://cdn.freesound.org/previews/464/464231_1043086-hq.ogg",
+  "source": "https://freesound.org/people/Dionysuspsi/sounds/464231/"
+ },
+ {
+  "id": "fs-500217",
+  "subgroup": "doorbell",
+  "label": "doorbell",
+  "split": "additional",
+  "file": "recognition-015/fs-500217.ogg",
+  "sha256": "faf47773d5e47017be679e6ffe2aaaf8b942fe227c9d1970d755de9fd1a13f57",
+  "url": "https://cdn.freesound.org/previews/500/500217_2462-hq.ogg",
+  "source": "https://freesound.org/people/urupin/sounds/500217/"
+ },
+ {
+  "id": "fs-506431",
+  "subgroup": "doorbell",
+  "label": "doorbell",
+  "split": "additional",
+  "file": "recognition-015/fs-506431.ogg",
+  "sha256": "899dadac6481db94bb060d41c94a2d0a34b03f687f54de0dcf44d13a9433d896",
+  "url": "https://cdn.freesound.org/previews/506/506431_1648170-hq.ogg",
+  "source": "https://freesound.org/people/klankbeeld/sounds/506431/"
+ },
+ {
+  "id": "fs-134071",
+  "subgroup": "doorbell",
+  "label": "doorbell",
+  "split": "additional",
+  "file": "recognition-015/fs-134071.ogg",
+  "sha256": "973c76b56a418d81913634b875d72814239edf1d14357ed3978ab902af19b2fc",
+  "url": "https://cdn.freesound.org/previews/134/134071_2452753-hq.ogg",
+  "source": "https://freesound.org/people/Bassmonkey91/sounds/134071/"
+ },
+ {
+  "id": "fs-136424",
+  "subgroup": "alarm",
+  "label": "alarm",
+  "split": "additional",
+  "file": "recognition-015/fs-136424.ogg",
+  "sha256": "14efd68fb5c5e82d1db47d3a42a7938e64373438d6251d4d3a78625c7d3b7040",
+  "url": "https://cdn.freesound.org/previews/136/136424_2056891-hq.ogg",
+  "source": "https://freesound.org/people/mefrancis13/sounds/136424/"
+ },
+ {
+  "id": "fs-324459",
+  "label": "alarm",
+  "subgroup": "alarm",
+  "split": "additional",
+  "file": "recognition-015/324459.wav",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/324459.wav",
+  "sha256": "8e2be63a7c750ebb87add18126581ac8d0ed8a5d423a3975edcd0b544ea66aaf"
+ },
+ {
+  "id": "fs-128910",
+  "label": "alarm",
+  "subgroup": "alarm",
+  "split": "additional",
+  "file": "recognition-015/128910.wav",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/128910.wav",
+  "sha256": "8ffaaa146a8f6f7162448004ca0f1c02779d5d9587bfa403d1e0bc43a4142b2b"
+ },
+ {
+  "id": "fs-185708",
+  "label": "alarm",
+  "subgroup": "alarm",
+  "split": "additional",
+  "file": "recognition-015/185708.wav",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/185708.wav",
+  "sha256": "02538cbbd67410e3549b03c7863aa68a6e1cb6caa7a76234db1af9ec8ec43724"
+ },
+ {
+  "id": "fs-238390",
+  "label": "alarm",
+  "subgroup": "alarm",
+  "split": "additional",
+  "file": "recognition-015/238390.wav",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/238390.wav",
+  "sha256": "3b6072259f5b450b8d9f31ee2707ec4691414de829c2e91c391c49d157ecf106"
+ },
+ {
+  "id": "fs-265769",
+  "label": "alarm",
+  "subgroup": "alarm",
+  "split": "additional",
+  "file": "recognition-015/265769.wav",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/265769.wav",
+  "sha256": "44e4b0d8328f3c856cd9d28b88f696401ea6437293628b102aceb1a058b2a47b"
+ }
+]

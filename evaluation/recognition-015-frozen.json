@@ -1,0 +1,101 @@
+[
+ {
+  "id": "fs-84423",
+  "label": "alarm",
+  "subgroup": "alarm",
+  "split": "frozen",
+  "file": "recognition-015/84423.wav",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/84423.wav",
+  "sha256": "7d4c8ea48968285c7d725f4d676e48245968bd793b2b456062fffac1e8c68ec3"
+ },
+ {
+  "id": "fs-268823",
+  "label": "alarm",
+  "subgroup": "alarm",
+  "split": "frozen",
+  "file": "recognition-015/268823.wav",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/268823.wav",
+  "sha256": "29306c3002f91f6c074128e5836986368e1dc83bdae9a7419ff0f93146449457"
+ },
+ {
+  "id": "fs-15813",
+  "label": "alarm",
+  "subgroup": "alarm",
+  "split": "frozen",
+  "file": "recognition-015/15813.wav",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/15813.wav",
+  "sha256": "b2566318344b0c83187d1698c4ff7308468c0d14fa5b59610e830bba071b4ab6"
+ },
+ {
+  "id": "receiver-0",
+  "label": "doorbell",
+  "subgroup": "receiver_tone",
+  "split": "frozen",
+  "file": "recognition-015/receiver-0.mp3",
+  "url": "https://secure.1800doorbell.com/wp-content/uploads/sounds/lra/lra-dcrxa-l/Ding%20Dong-1.mp3",
+  "sha256": "7b79172bcaee50b6208fe74ea1572d937c704996e5f238bc27639a3d94065a57"
+ },
+ {
+  "id": "receiver-4",
+  "label": "doorbell",
+  "subgroup": "receiver_tone",
+  "split": "frozen",
+  "file": "recognition-015/receiver-4.mp3",
+  "url": "https://secure.1800doorbell.com/wp-content/uploads/sounds/lra/lra-dcrxa-l/Ding%20Dong%20Played%20Twice-5.mp3",
+  "sha256": "56c0b66adf32cd62132d8be537928106b411a9f30f34f90eea368d74e249118f"
+ },
+ {
+  "id": "receiver-6",
+  "label": "doorbell",
+  "subgroup": "receiver_tone",
+  "split": "frozen",
+  "file": "recognition-015/receiver-6.mp3",
+  "url": "https://secure.1800doorbell.com/wp-content/uploads/sounds/lra/lra-dcrxa-l/Westminster%20Chime%208-note-7.mp3",
+  "sha256": "0f02db7427fe687814b88e5e3cd8ad02b781a7bbf6445480f04af3eaee7ab3af"
+ },
+ {
+  "id": "receiver-31",
+  "label": "doorbell",
+  "subgroup": "receiver_tone",
+  "split": "frozen",
+  "file": "recognition-015/receiver-31.mp3",
+  "url": "https://secure.1800doorbell.com/wp-content/uploads/sounds/lra/lra-dcrxa-l/Digital%20Trill-32.mp3",
+  "sha256": "53e27e14d531e1eba8d2b889e8535717f0c5f1f4950c1b623352de5d7f783134"
+ },
+ {
+  "id": "receiver-50",
+  "label": "doorbell",
+  "subgroup": "receiver_tone",
+  "split": "frozen",
+  "file": "recognition-015/receiver-50.mp3",
+  "url": "https://secure.1800doorbell.com/wp-content/uploads/sounds/era/1-ding-dong-high.mp3",
+  "sha256": "9bb917c2f22fe127ea1edd4b79a99043299905ec1d1500a72339afba04c5fbb6"
+ },
+ {
+  "id": "receiver-73",
+  "label": "doorbell",
+  "subgroup": "receiver_tone",
+  "split": "frozen",
+  "file": "recognition-015/receiver-73.mp3",
+  "url": "https://secure.1800doorbell.com/wp-content/uploads/sounds/ss-chimes/S005-corsica-doorbell.mp3",
+  "sha256": "a32937e249258f4d91c20e011b4ab5708b026a0ff47d06b67b62c8c412fd25e6"
+ },
+ {
+  "id": "receiver-77",
+  "label": "doorbell",
+  "subgroup": "receiver_tone",
+  "split": "frozen",
+  "file": "recognition-015/receiver-77.mp3",
+  "url": "https://secure.1800doorbell.com/wp-content/uploads/sounds/ss-chimes/S009-ding-dong-chime.mp3",
+  "sha256": "0f65f373d327172c45f55b62a28b4754e3288492e3cd712ece529b4d6259a2bc"
+ },
+ {
+  "id": "receiver-127",
+  "label": "doorbell",
+  "subgroup": "receiver_tone",
+  "split": "frozen",
+  "file": "recognition-015/receiver-127.mp3",
+  "url": "https://secure.1800doorbell.com/wp-content/uploads/sounds/misc/EZChime-Sound.mp3",
+  "sha256": "74dd87f99b2e1bedd8b943ed17970ef021b9283e34ee661414144834c55b4115"
+ }
+]

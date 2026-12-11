@@ -1,0 +1,1496 @@
+[
+ {
+  "id": "110165",
+  "file": "fsd-subset/110165.wav",
+  "sha256": "43e3626c8950c11e9e8f256cb04b2f185a3582aaddf4795fba5535a41cb3a5c6",
+  "label": "control",
+  "split": "train",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/110165.wav",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "125967",
+  "file": "fsd-subset/125967.wav",
+  "sha256": "31fdd42a48a9eceeb7e03003d3a64322efb6ead5a54e06bf5cdf2ef6f41ba118",
+  "label": "control",
+  "split": "train",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/125967.wav",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "371782",
+  "file": "fsd-subset/371782.wav",
+  "sha256": "f3a126bd55c7b8c599bb345ed57d14dad09e247af15146272d1858c7fe780940",
+  "label": "control",
+  "split": "train",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/371782.wav",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "223671",
+  "file": "fsd-subset/223671.wav",
+  "sha256": "44a6f7952e67279ce0b6ff3d01ca88d83c921de3e23b88c074bc694e20c3cb80",
+  "label": "control",
+  "split": "train",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/223671.wav",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "203944",
+  "file": "fsd-subset/203944.wav",
+  "sha256": "e0e3b821a7d930a80ed4ad79b4e0dc53c98e342ce898e05bcb8d6d10d6238c6c",
+  "label": "control",
+  "split": "train",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/203944.wav",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "88243",
+  "file": "fsd-subset/88243.wav",
+  "sha256": "b798e6a1581066c570716223089d413efcb88d1ec9a7a0c8422041df98878993",
+  "label": "control",
+  "split": "train",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/88243.wav",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "242494",
+  "file": "fsd-subset/242494.wav",
+  "sha256": "f378a819be956da678221464bf7e25ad01e21c032be093534f5cd31ca38f70ba",
+  "label": "control",
+  "split": "train",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/242494.wav",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "203946",
+  "file": "fsd-subset/203946.wav",
+  "sha256": "36f7de3c1a69ffa509b01f5a9ff8b411a9f2bec1d5578ec266c690a21d1a8f9a",
+  "label": "control",
+  "split": "train",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/203946.wav",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "203945",
+  "file": "fsd-subset/203945.wav",
+  "sha256": "874a49c9e925956ca0555ecb0b4f8ee54b25c649544c4eedccc6d2c8c2d2f698",
+  "label": "control",
+  "split": "train",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/203945.wav",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "203941",
+  "file": "fsd-subset/203941.wav",
+  "sha256": "9fdcf2e007108b4dd65639df27bafa0786859ac57c5ec1470344f4ade8328243",
+  "label": "control",
+  "split": "train",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/203941.wav",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "203942",
+  "file": "fsd-subset/203942.wav",
+  "sha256": "d64588933fa940d318658502b9baf505a72c05afafd588ce156f076f71856a09",
+  "label": "control",
+  "split": "train",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/203942.wav",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "187306",
+  "file": "fsd-subset/187306.wav",
+  "sha256": "c0146b62034b889c5aa9c17cb90dca4a6452c5c4c76645ed46661a788009cc6b",
+  "label": "control",
+  "split": "train",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/187306.wav",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "223673",
+  "file": "fsd-subset/223673.wav",
+  "sha256": "cbee8f5082ddebaa1e3377dd17bfcdd16900dcd8a0222abaa11a8ffaa55c74f6",
+  "label": "control",
+  "split": "train",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/223673.wav",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "31133",
+  "file": "fsd-subset/31133.wav",
+  "sha256": "53e68bfbd70cd62c1f5bc33804f81fc382ea7239282d04139f80c07a97ee9374",
+  "label": "control",
+  "split": "train",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/31133.wav",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "171755",
+  "file": "fsd-subset/171755.wav",
+  "sha256": "428b175d0e57f6b45fe4e511387ed682c6c09dd800c381d34969505f78770eeb",
+  "label": "control",
+  "split": "train",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/171755.wav",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "347677",
+  "file": "fsd-subset/347677.wav",
+  "sha256": "34a1647902fbb2e1d8d431605faee9eed7ddbf7019526996334c8fc0b7d4a5a2",
+  "label": "control",
+  "split": "train",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/347677.wav",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "399205",
+  "file": "fsd-subset/399205.wav",
+  "sha256": "9fd4307edf1e8b398c7d0cfde740918449920fb0eef94a894d8935617170ef4c",
+  "label": "control",
+  "split": "train",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/399205.wav",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "203947",
+  "file": "fsd-subset/203947.wav",
+  "sha256": "5cd4267e77afa30553af21c9e0c972fb885c8c517a411e243314bd69f2f449d5",
+  "label": "control",
+  "split": "train",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/203947.wav",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "218317",
+  "file": "fsd-subset/218317.wav",
+  "sha256": "040c09196530d19628f5b71731a8534022131e18c1ce4a553ea79381205dd231",
+  "label": "control",
+  "split": "train",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/218317.wav",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "422668",
+  "file": "fsd-subset/422668.wav",
+  "sha256": "fc1716fa12d63ced3bd591fc63e41911bd1becc2c1f7d6eaddc5db6a1fd37814",
+  "label": "control",
+  "split": "train",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/422668.wav",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "418074",
+  "file": "fsd-subset/418074.wav",
+  "sha256": "6918472497fe183690bcfaa28a8e6382caea058f4ff02bbc14596b5c4ea8be6f",
+  "label": "control",
+  "split": "train",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/418074.wav",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "151893",
+  "file": "fsd-subset/151893.wav",
+  "sha256": "8c261e213718763227c17c20bd215da1b28df2baf8b5365c00d13568d24e42f6",
+  "label": "control",
+  "split": "train",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/151893.wav",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "203943",
+  "file": "fsd-subset/203943.wav",
+  "sha256": "cc9e3a0cc79c3900a4ae4e70fa4b7d5a179fe22cca626ef02fb698f0a5685e17",
+  "label": "control",
+  "split": "train",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/203943.wav",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "187314",
+  "file": "fsd-subset/187314.wav",
+  "sha256": "2f758583345725a684600dc8dcf03c98bda85a53fad45aad6010305a95c91276",
+  "label": "control",
+  "split": "train",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/187314.wav",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "223672",
+  "file": "fsd-subset/223672.wav",
+  "sha256": "b6b8c00825fe8803f4a5121ce6495ab56ed1f462173e628c19f80a0d0bf5e618",
+  "label": "control",
+  "split": "train",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/223672.wav",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "203948",
+  "file": "fsd-subset/203948.wav",
+  "sha256": "ff135a24b988878d1e33f2a6e83d8a545ab6a91658b23ebef34a3dd44288ce95",
+  "label": "control",
+  "split": "train",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/203948.wav",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "349291",
+  "file": "fsd-subset/349291.wav",
+  "sha256": "eeca0b9104fad927c01922ef00f699fc9697396935b7136d88e64f2c382218dc",
+  "label": "knock",
+  "split": "train",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/349291.wav",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "342551",
+  "file": "fsd-subset/342551.wav",
+  "sha256": "cd693745c041a806e04024340e4ef5526a9d871b308a624441c706497d83a8c6",
+  "label": "knock",
+  "split": "train",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/342551.wav",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "193853",
+  "file": "fsd-subset/193853.wav",
+  "sha256": "7942c65c9098549ea774f7a1e6cbc073f243e11a3e791dba583b835a0bd15ba1",
+  "label": "knock",
+  "split": "train",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/193853.wav",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "265003",
+  "file": "fsd-subset/265003.wav",
+  "sha256": "74471303fd25847f5e3688b5bf804335aa1b4a1e0b05b7113ca0fd84b58b43c8",
+  "label": "knock",
+  "split": "train",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/265003.wav",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "412855",
+  "file": "fsd-subset/412855.wav",
+  "sha256": "b3042aa69e19b4a02bf1db989ec7f3bb8797d14438661563eb293eeec7e334cf",
+  "label": "knock",
+  "split": "train",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/412855.wav",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "349294",
+  "file": "fsd-subset/349294.wav",
+  "sha256": "f55c4e64d82bb6d2105d7637ec9e47d56d1300c28f736121b96b7fd70f25c927",
+  "label": "knock",
+  "split": "train",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/349294.wav",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "349310",
+  "file": "fsd-subset/349310.wav",
+  "sha256": "52fba5101ea3041c0d32c17b217d1e0a20a6e7ee76431bf974a6ebefdfffe46a",
+  "label": "knock",
+  "split": "train",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/349310.wav",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "349306",
+  "file": "fsd-subset/349306.wav",
+  "sha256": "c6bb5b901276865921b6e7fb5286cd3f174757c8d853d9bbc237d3f6c7436d84",
+  "label": "knock",
+  "split": "train",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/349306.wav",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "349286",
+  "file": "fsd-subset/349286.wav",
+  "sha256": "cc7698309ddd4b530a38ec83dbb78528fb82ded69977af2aa67b717e6a1aef8c",
+  "label": "knock",
+  "split": "train",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/349286.wav",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "193832",
+  "file": "fsd-subset/193832.wav",
+  "sha256": "18859e1a213ca564805ee388e30cdadb1428565d2ea3a81fc22f935b3a53270c",
+  "label": "knock",
+  "split": "train",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/193832.wav",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "193848",
+  "file": "fsd-subset/193848.wav",
+  "sha256": "41642349c341610d0aa480d9186c78876c1649d10d8fecc30f7321c4e02621a4",
+  "label": "knock",
+  "split": "train",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/193848.wav",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "193872",
+  "file": "fsd-subset/193872.wav",
+  "sha256": "4da752018af5257fdb6a326b328e3583584e4382f993c14bee7ca9c28966faa3",
+  "label": "knock",
+  "split": "train",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/193872.wav",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "193870",
+  "file": "fsd-subset/193870.wav",
+  "sha256": "80d71bf15d9e46a1e2d9c3985e9ebbdf1305f0035585ef5e0559108fceb54b6d",
+  "label": "knock",
+  "split": "train",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/193870.wav",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "349284",
+  "file": "fsd-subset/349284.wav",
+  "sha256": "4fdbf62eefa60d7e0cdf6893ac93727caf49226c873523455632ecbf69725097",
+  "label": "knock",
+  "split": "train",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/349284.wav",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "349298",
+  "file": "fsd-subset/349298.wav",
+  "sha256": "ccf57958581a099af77d9eeb4906f137edc53cf070fcebd685457e41aa0cbe7d",
+  "label": "knock",
+  "split": "train",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/349298.wav",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "193835",
+  "file": "fsd-subset/193835.wav",
+  "sha256": "5a6cadfee133c36b791fdbe4db2f781c17add1b1044acea8cdf2cfd8bb3a04f4",
+  "label": "knock",
+  "split": "train",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/193835.wav",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "349302",
+  "file": "fsd-subset/349302.wav",
+  "sha256": "c08550e0023ebcb3af068d6c72e64a862ea7566d284e14f483ff340ca61432b6",
+  "label": "knock",
+  "split": "train",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/349302.wav",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "349299",
+  "file": "fsd-subset/349299.wav",
+  "sha256": "1698b49de6b3aa3daf3b3761666c5e3c80f307ca4738d9faad7edae817a0b0c8",
+  "label": "knock",
+  "split": "train",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/349299.wav",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "323122",
+  "file": "fsd-subset/323122.wav",
+  "sha256": "6fc069ddd59e0aa6aa5c210bb1875eb39144d39ef1971e0b54a87e8e7e23a087",
+  "label": "control",
+  "split": "train",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/323122.wav",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "383594",
+  "file": "fsd-subset/383594.wav",
+  "sha256": "4e87a7a4633500de0b61f706bb1986b594df11369a1d9077fb57b1aa24b64385",
+  "label": "control",
+  "split": "train",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/383594.wav",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "383599",
+  "file": "fsd-subset/383599.wav",
+  "sha256": "aef06cf53f7433b1e445567642894f9fb34677f87beb589a00678e67febf8838",
+  "label": "control",
+  "split": "train",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/383599.wav",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "156124",
+  "file": "fsd-subset/156124.wav",
+  "sha256": "dd46e10130d5ea3d4f074bfb890bdd4920d9cd7ae92f2015507d88383ca97c4a",
+  "label": "control",
+  "split": "train",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/156124.wav",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "383596",
+  "file": "fsd-subset/383596.wav",
+  "sha256": "5bb3938fc0c68addee727861bd6cd5f538c9a3c93d9e5c3c9f7e226994958f19",
+  "label": "control",
+  "split": "train",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/383596.wav",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "383624",
+  "file": "fsd-subset/383624.wav",
+  "sha256": "8f1d1386f39068cccfbc6d0dcd79b647a51b16c80d8fe8f83e8d2fed08c7dfaa",
+  "label": "control",
+  "split": "train",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/383624.wav",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "323130",
+  "file": "fsd-subset/323130.wav",
+  "sha256": "74b9c71f9341167758662c1c5a9cf92de76968d773b0028a5e5ab8737db11f26",
+  "label": "control",
+  "split": "train",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/323130.wav",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "219055",
+  "file": "fsd-subset/219055.wav",
+  "sha256": "b7af638b5948831d659cd2ef72ef96ee67a9e39e26bef7fc08981c9cd4d77e05",
+  "label": "control",
+  "split": "train",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/219055.wav",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "55033",
+  "file": "fsd-subset/55033.wav",
+  "sha256": "f5b71a4278fc19affd475a03be334bd5a5f16f6cc39dd15c59de80f4479d1043",
+  "label": "control",
+  "split": "train",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/55033.wav",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "55044",
+  "file": "fsd-subset/55044.wav",
+  "sha256": "d43d894a52d3bebe86de14eb219ad1ac7fe2a3961cf9eaadccea76176aa51eac",
+  "label": "control",
+  "split": "train",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/55044.wav",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "219050",
+  "file": "fsd-subset/219050.wav",
+  "sha256": "ac026412ed95787b58699873b1b1e5fdf38c1f65239232060a7e692541b30c19",
+  "label": "control",
+  "split": "train",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/219050.wav",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "245688",
+  "file": "fsd-subset/245688.wav",
+  "sha256": "9c6e4c9806739d3572f1ab079acd2d0331fb303df27a44d1b21c19b14315b647",
+  "label": "control",
+  "split": "train",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/245688.wav",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "426216",
+  "file": "fsd-subset/426216.wav",
+  "sha256": "3792889104f5343f1e9077a6a2b54a2483d3b4465647c4c789be3043f984ec07",
+  "label": "control",
+  "split": "train",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/426216.wav",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "344424",
+  "file": "fsd-subset/344424.wav",
+  "sha256": "cad327c4eb5af39eab6809f5437910dfdd8ae9ec9cb66f26602989cbd0921c66",
+  "label": "control",
+  "split": "train",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/344424.wav",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "164690",
+  "file": "fsd-subset/164690.wav",
+  "sha256": "2480c31a75e6c1ba955c19d314e9d41fe8fe4bb209141a4ff952d0af62866376",
+  "label": "control",
+  "split": "train",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/164690.wav",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "267969",
+  "file": "fsd-subset/267969.wav",
+  "sha256": "4bf86959949fe4430534c8130ce1d3c13eb5375d1ec1fad0792c871a302e30a0",
+  "label": "control",
+  "split": "train",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/267969.wav",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "167538",
+  "file": "fsd-subset/167538.wav",
+  "sha256": "813d864884c57224f58fe36ce1ad6233fde189ca8f603348ecc216b42c877f65",
+  "label": "control",
+  "split": "train",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/167538.wav",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "265755",
+  "file": "fsd-subset/265755.wav",
+  "sha256": "71eef76410bfa9d5e6debb5ca9585d3c0e1d5fe70c5379bd30c7dac26824ef9d",
+  "label": "control",
+  "split": "train",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/265755.wav",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "50403",
+  "file": "fsd-subset/50403.wav",
+  "sha256": "296aafbf4ceae95f4a9b13068da46c696665bfe86b6aae54439ad730b9e39ce5",
+  "label": "control",
+  "split": "train",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/50403.wav",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "273891",
+  "file": "fsd-subset/273891.wav",
+  "sha256": "ce6cf8307d579200cc7b387f0453eebfbfbd413d4af6547b1ae4696aba13d4a3",
+  "label": "control",
+  "split": "train",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/273891.wav",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "273886",
+  "file": "fsd-subset/273886.wav",
+  "sha256": "8547b8425d2703e438ad7ee7815ad81f52eb7ed53019b83014aae0816bb9e948",
+  "label": "control",
+  "split": "train",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/273886.wav",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "273893",
+  "file": "fsd-subset/273893.wav",
+  "sha256": "a83bc69dd950857312d1594b5cf4d1983b3551dc65c42d46731f307478603f25",
+  "label": "control",
+  "split": "train",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/273893.wav",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "390155",
+  "file": "fsd-subset/390155.wav",
+  "sha256": "9cb3666695a0effe0c2580284a46328c7a2c8b6f6c8a7ab9d766e489118b9786",
+  "label": "control",
+  "split": "train",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/390155.wav",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "185560",
+  "file": "fsd-subset/185560.wav",
+  "sha256": "b4b164e988807a8a4f8f01142de619433f5734863d70e9076d8cbc8779628534",
+  "label": "control",
+  "split": "train",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/185560.wav",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "371294",
+  "file": "fsd-subset/371294.wav",
+  "sha256": "47af3bc7dd540f06cb96d2d91ef8656e47c6eb2063a88a80d13ef1c08a1832b6",
+  "label": "control",
+  "split": "train",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/371294.wav",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "237325",
+  "file": "fsd-subset/237325.wav",
+  "sha256": "102595e29e616229585def2604b46c73647dd4c20b388f3ea782d15136ebb69b",
+  "label": "control",
+  "split": "train",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/237325.wav",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "238679",
+  "file": "fsd-subset/238679.wav",
+  "sha256": "103b808e82b7e125dd342c61d6f5ef9fa81165910e9b9198aefeb990cad7c35e",
+  "label": "control",
+  "split": "train",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/238679.wav",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "339069",
+  "file": "fsd-subset/339069.wav",
+  "sha256": "3ed497b9cabc310bf713eb7007fc8207391f098071b76a7ab2302ad8ee5444b7",
+  "label": "control",
+  "split": "train",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/339069.wav",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "103998",
+  "file": "recognition-014/103998.wav",
+  "sha256": "d4b4d80d62140f005d6d7a1254a5ad52badc2d3786fdc12532de11dd0ab0cfc9",
+  "label": "knock",
+  "split": "train",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/103998.wav",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "193838",
+  "file": "recognition-014/193838.wav",
+  "sha256": "f287921d197a30bb6cd21cc2a71d730d9c07c156ccafe5705049767d7d2cf43d",
+  "label": "knock",
+  "split": "train",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/193838.wav",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "413270",
+  "file": "recognition-014/413270.wav",
+  "sha256": "a676dd2e3c9961ce0428277ff6a5bd0cbb36b0a620e54ba15bbcab1b39c6e106",
+  "label": "knock",
+  "split": "train",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/413270.wav",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "251426",
+  "file": "recognition-014/251426.wav",
+  "sha256": "092c07470013e7abaf229db019aff0080d1941e5e4d7664cd3ab7d1e5742a2b9",
+  "label": "knock",
+  "split": "train",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/251426.wav",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "164571",
+  "file": "recognition-014/164571.wav",
+  "sha256": "e300611e9287ec0554921dc9bd75390c338bf40b905dec1f2d77436df38c3661",
+  "label": "knock",
+  "split": "train",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/164571.wav",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "193844",
+  "file": "recognition-014/193844.wav",
+  "sha256": "58c04b4d22cce800259f59198625075c25217932aba1304c6f893addc3e2c6cb",
+  "label": "knock",
+  "split": "train",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/193844.wav",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "148951",
+  "file": "recognition-014/148951.wav",
+  "sha256": "19b3ddc0935576850eed3debe04284df6f9983c01a56410b27996d8d557ae0d0",
+  "label": "knock",
+  "split": "train",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/148951.wav",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "144947",
+  "file": "recognition-014/144947.wav",
+  "sha256": "45911c04fd928a40850c9fe4095cf11c1669a890abd348d38ba456c98f5fe9fd",
+  "label": "knock",
+  "split": "train",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/144947.wav",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "349289",
+  "file": "recognition-014/349289.wav",
+  "sha256": "ad703f1ccd4b10ac56fdd6330a691953f2bf71388191ae445aea329838b81fdb",
+  "label": "knock",
+  "split": "train",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/349289.wav",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "144946",
+  "file": "recognition-014/144946.wav",
+  "sha256": "210bb850adbc694f57f5e7a9791d262af5cbfb12d9679fe0ec104db293d21899",
+  "label": "knock",
+  "split": "train",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/144946.wav",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "148945",
+  "file": "recognition-014/148945.wav",
+  "sha256": "76d485f9a1a729b8277ead6011aef5ef5a43042dbacf8a032b3dab58d25c906e",
+  "label": "knock",
+  "split": "train",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/148945.wav",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "267931",
+  "file": "recognition-014/267931.wav",
+  "sha256": "1fe5774a47757678500e55f061c9bb166dd9ff7c97071c841523d848bb164f2b",
+  "label": "knock",
+  "split": "train",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/267931.wav",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "336392",
+  "file": "recognition-014/336392.wav",
+  "sha256": "e5216f069e7d1150fdaf12446651e7890f46b43c5c3135546cd4fde12be29c97",
+  "label": "knock",
+  "split": "train",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/336392.wav",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "144942",
+  "file": "recognition-014/144942.wav",
+  "sha256": "fd852128465e2fd4d62231696277cea6ac6cbecde5d65a2a6df39cce769227b3",
+  "label": "knock",
+  "split": "train",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/144942.wav",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "148946",
+  "file": "recognition-014/148946.wav",
+  "sha256": "b20a5e39c746c92de19642eab91662229db3d2d7556d88d803ecb4d9ce14956e",
+  "label": "knock",
+  "split": "train",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/148946.wav",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "144950",
+  "file": "recognition-014/144950.wav",
+  "sha256": "60fef8f2dae844377a830120d1ad96f47e3e0e40dd8dafebb5f5c5eddd36eab4",
+  "label": "knock",
+  "split": "train",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/144950.wav",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "193846",
+  "file": "recognition-014/193846.wav",
+  "sha256": "6e61b1c7c99ab28e131725a433a7c99438d16684f14ec8f64e8b4df8909f75a1",
+  "label": "knock",
+  "split": "train",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/193846.wav",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "103999",
+  "file": "recognition-014/103999.wav",
+  "sha256": "ad3a86b2ea350d15a074e7331f3bd03c1888bce847d1090df5e979e017225f99",
+  "label": "knock",
+  "split": "train",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/103999.wav",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "349308",
+  "file": "recognition-014/349308.wav",
+  "sha256": "ae1b99758d3b5fc931bd8541a983a064ad726a8d1352d8ab7a2d335f08145150",
+  "label": "knock",
+  "split": "train",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/349308.wav",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "133889",
+  "file": "recognition-014/133889.wav",
+  "sha256": "41393d29e879a795fce619b2eb79111aae08baa140380dde8cc0ba2749e26e7e",
+  "label": "knock",
+  "split": "train",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/133889.wav",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "360481",
+  "file": "recognition-014/360481.wav",
+  "sha256": "af7e2665f52beefbcd613f16fdd88555bfdc8b69dcfe4ac19d98820fbd637ba3",
+  "label": "knock",
+  "split": "train",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/360481.wav",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "144943",
+  "file": "recognition-014/144943.wav",
+  "sha256": "ba55ed2d4dd289694f9c72cba847e327c26dec32835945f4460f91eb90223df8",
+  "label": "knock",
+  "split": "train",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/144943.wav",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "148947",
+  "file": "recognition-014/148947.wav",
+  "sha256": "e658a8557b7985ca52bed6484e0614b9829080cd0ff6dddc70bc91e1c14aed02",
+  "label": "knock",
+  "split": "train",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/148947.wav",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "193863",
+  "file": "recognition-014/193863.wav",
+  "sha256": "80dc8824c29cdaf20dd7425220b80328498407e0ad6b4fadce3e9380a979a7ee",
+  "label": "knock",
+  "split": "train",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/193863.wav",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "412858",
+  "file": "recognition-014/412858.wav",
+  "sha256": "669d987eb31cbdad356cf61128ceded1dd249d43ad133824f8f599d069cabbf1",
+  "label": "knock",
+  "split": "train",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/412858.wav",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "349290",
+  "file": "recognition-014/349290.wav",
+  "sha256": "32c23192e0564a8bdd9ff2af87f2da28a0c7c83fe7f2db038b8c52d18d57a14e",
+  "label": "knock",
+  "split": "train",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/349290.wav",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "104002",
+  "file": "recognition-014/104002.wav",
+  "sha256": "2045ee1ce5a734e07f24e22139d34e5fb4b130f7fe191c3167cbdb37ae1e3eb4",
+  "label": "knock",
+  "split": "train",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/104002.wav",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "193841",
+  "file": "recognition-014/193841.wav",
+  "sha256": "bd25733ee3ccc9033c5cb24e61be2884bb0009391358178e90f3d4508346c70f",
+  "label": "knock",
+  "split": "train",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/193841.wav",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "349292",
+  "file": "recognition-014/349292.wav",
+  "sha256": "481636463055c588cf6fd636d43d4cb93af9e2b61c1dea1060ffe51b00742de9",
+  "label": "knock",
+  "split": "train",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/349292.wav",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "103995",
+  "file": "recognition-014/103995.wav",
+  "sha256": "9856bdffef1fa3e71c64e1c12d19de5ceb05df9bf3f377a642b37e73c7187b76",
+  "label": "knock",
+  "split": "train",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/103995.wav",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "83479",
+  "file": "recognition-014/83479.wav",
+  "sha256": "d54dd4e52f92ce95701954f3da4887878f3110ed551a137e752203d449d22487",
+  "label": "knock",
+  "split": "train",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/83479.wav",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "193855",
+  "file": "recognition-014/193855.wav",
+  "sha256": "80f13dc86d8cce5c35cdd7931091bd0c9744473e430267784bee217b0b138f78",
+  "label": "knock",
+  "split": "train",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/193855.wav",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "193861",
+  "file": "recognition-014/193861.wav",
+  "sha256": "4cb8894b0b0a58f68cab2ad2071c01c1bb71910c7488719bb4eb690575206983",
+  "label": "knock",
+  "split": "train",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/193861.wav",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "342552",
+  "file": "recognition-014/342552.wav",
+  "sha256": "e55bb2adce275f8816b9acb8015a533d14bf3b88457c147191a324d5b7c75169",
+  "label": "knock",
+  "split": "train",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/342552.wav",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "412856",
+  "file": "recognition-014/412856.wav",
+  "sha256": "18d70bb0c033bb59d22a4289238a481d8446cc7c3b4b1e1a50211c23e5f1d43a",
+  "label": "knock",
+  "split": "train",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/412856.wav",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "193829",
+  "file": "recognition-014/193829.wav",
+  "sha256": "c26e21b613e1cabdb21c582c7e61d05da3375db7484ef3b40083ef54ce0d5591",
+  "label": "knock",
+  "split": "train",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/193829.wav",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "349304",
+  "file": "recognition-014/349304.wav",
+  "sha256": "e32c81039100c8804fffa5beafb1333ff912ed7f7b5b3c0d87873dcf32306547",
+  "label": "knock",
+  "split": "train",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/349304.wav",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "133851",
+  "file": "recognition-014/133851.wav",
+  "sha256": "54f72299f91e76d9bd6c9be01fe7467cdda74ef1a9d4ad5a2dbc0921b26a0dab",
+  "label": "knock",
+  "split": "train",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/133851.wav",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "144510",
+  "file": "recognition-014/144510.wav",
+  "sha256": "bc51351e16a91d0c2913225f3b623bd6ad4698b2c719ed50cf9ab8db2fead9b5",
+  "label": "knock",
+  "split": "train",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/144510.wav",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "148944",
+  "file": "recognition-014/148944.wav",
+  "sha256": "de154fd8d3ca6fd004e557520f85bce624c5dab12826105f3452f46d85477a9b",
+  "label": "knock",
+  "split": "train",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/148944.wav",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "429312",
+  "file": "recognition-014/429312.wav",
+  "sha256": "aaf48918e3719aab9b31a2f203a4ce7ebb48917c7b5f774b4d11173ca1cd00a3",
+  "label": "knock",
+  "split": "train",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/429312.wav",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "193869",
+  "file": "recognition-014/193869.wav",
+  "sha256": "1e2fe36619f39117d337c16de1269a4ba130c8a4f7895ac7c0c094c27b685cb6",
+  "label": "knock",
+  "split": "train",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/193869.wav",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "193868",
+  "file": "recognition-014/193868.wav",
+  "sha256": "85db193f174400b46fd039f6fff2609c1ab53afeb4d07a943e7a920474ca3942",
+  "label": "knock",
+  "split": "train",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/193868.wav",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "349293",
+  "file": "recognition-014/349293.wav",
+  "sha256": "98b38d8d79d29926bacfcd15ed4684ffdd46cf0f36c1ab6100e3bf2347ce5cfa",
+  "label": "knock",
+  "split": "train",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/349293.wav",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "349287",
+  "file": "recognition-014/349287.wav",
+  "sha256": "421899e0f1d89207d7be2268389976c679577e16b458da697fa464aa0b637485",
+  "label": "knock",
+  "split": "train",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/349287.wav",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "426736",
+  "file": "recognition-014/426736.wav",
+  "sha256": "f0ac98a1d7aa9baef26eea25f115344156b21e1ea174aed4b4fa4924a931083d",
+  "label": "knock",
+  "split": "train",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/426736.wav",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "193831",
+  "file": "recognition-014/193831.wav",
+  "sha256": "bc684a0c9482136bc4799bb0d1821763f9959497d6fe4be4fd1120a277deee7e",
+  "label": "knock",
+  "split": "train",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/193831.wav",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "193842",
+  "file": "recognition-014/193842.wav",
+  "sha256": "baf2e7c7b1d03bc5d0891b9e994700a1a89f8b916777fd820d6d4c656227c41b",
+  "label": "knock",
+  "split": "train",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/193842.wav",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "209222",
+  "file": "recognition-014/209222.wav",
+  "sha256": "d1992a303283fc962f22e6d76ce1980366254a9a096804e1efc2ff3c3a9c7c71",
+  "label": "knock",
+  "split": "train",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/209222.wav",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "104000",
+  "file": "recognition-014/104000.wav",
+  "sha256": "7556f5484ebc04baabfefc6da89c22e0e7374ed56d31e9811bf631259d2b564f",
+  "label": "knock",
+  "split": "train",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/104000.wav",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "193871",
+  "file": "recognition-014/193871.wav",
+  "sha256": "235d46841b890b2322090e8c54dce79999cea49b92a1c17c3f867f72a3a2a507",
+  "label": "knock",
+  "split": "train",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/193871.wav",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "336390",
+  "file": "recognition-014/336390.wav",
+  "sha256": "643492843d730ab0fead89389092879f4ac2c26bf7eaf1868655d688b063d6a1",
+  "label": "knock",
+  "split": "train",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/336390.wav",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "193864",
+  "file": "recognition-014/193864.wav",
+  "sha256": "bf783bdf533c7cb36fa4aa642b227f6819a49cae4ebe57fb51e8e01af824a515",
+  "label": "knock",
+  "split": "train",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/193864.wav",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "193860",
+  "file": "recognition-014/193860.wav",
+  "sha256": "f4ef759e2e1ee8a61c38f91b3241cfb533e261db4e24ede9c5d451bd5786ff51",
+  "label": "knock",
+  "split": "train",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/193860.wav",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "193845",
+  "file": "recognition-014/193845.wav",
+  "sha256": "79f15dddb386ec75b1fa2987c56f9fee8775565795105a699a6ba2e78d3546a8",
+  "label": "knock",
+  "split": "train",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/193845.wav",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "193873",
+  "file": "recognition-014/193873.wav",
+  "sha256": "80c0ebc4971feef7053633d7c869bb647215f9caf5b702fa5bf844d392181260",
+  "label": "knock",
+  "split": "train",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/193873.wav",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "406275",
+  "file": "recognition-014/406275.wav",
+  "sha256": "44d7d5de570ce7cd141ce4acbb3ac4f45dbd2ddc94dd1356a137bd818c999683",
+  "label": "control",
+  "split": "train",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/406275.wav",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "162865",
+  "file": "recognition-014/162865.wav",
+  "sha256": "2e9985c09b22623085741a981bbba9f19f3ee41cfb8566589eb64f195045215c",
+  "label": "control",
+  "split": "train",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/162865.wav",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "235496",
+  "file": "recognition-014/235496.wav",
+  "sha256": "d280a33c1886aec06e7bbbdce048e51f80c0d5dd030be222c9bffc83bafd8bae",
+  "label": "control",
+  "split": "train",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/235496.wav",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "51038",
+  "file": "recognition-014/51038.wav",
+  "sha256": "16800c9521dbe8bd98f6bf4bc4bff07ebdab1208504a4466430e437e3fc6a957",
+  "label": "control",
+  "split": "train",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/51038.wav",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "422332",
+  "file": "recognition-014/422332.wav",
+  "sha256": "0145d0ed12b95e7e24c41cea1edbfdb84dfeda681c6d3596f24e2092de5f930e",
+  "label": "control",
+  "split": "train",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/422332.wav",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "324509",
+  "file": "recognition-014/324509.wav",
+  "sha256": "519bb7063dceef6809c684bc66ac6c6be8cce0be957663d1fa515fac278c2dc2",
+  "label": "control",
+  "split": "train",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/324509.wav",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "349141",
+  "file": "recognition-014/349141.wav",
+  "sha256": "07c2602c90fae567190d628f896a8b3e5f158b9d507f88cd7bf6d2e9eb701bc3",
+  "label": "control",
+  "split": "train",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/349141.wav",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "123007",
+  "file": "recognition-014/123007.wav",
+  "sha256": "57e4cd75ab4b12053045e5eabb3ec9fbad6a3d57b71093a17f47683f41e00b2c",
+  "label": "control",
+  "split": "train",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/123007.wav",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "138084",
+  "file": "recognition-014/138084.wav",
+  "sha256": "510250e471c2d2f08829da7a1b8ca8dea666217d0cc3c85043ed517beefcbf35",
+  "label": "control",
+  "split": "train",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/138084.wav",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "13898",
+  "file": "recognition-014/13898.wav",
+  "sha256": "145fe20db8fc78c343ace5f704568f93360ca39aeda66a126f8d9c7c06c294ef",
+  "label": "control",
+  "split": "train",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/13898.wav",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "369114",
+  "file": "recognition-014/369114.wav",
+  "sha256": "e25b4bd0cfa0611ea9e35df7e5a5ece5794d7985f9ef602f32d18cd5308361db",
+  "label": "control",
+  "split": "train",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/369114.wav",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "13857",
+  "file": "recognition-014/13857.wav",
+  "sha256": "ccff9af5bd9febee66997f7b4a570410b6b8aafc14cd174e1aee423e445ea37f",
+  "label": "control",
+  "split": "train",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/13857.wav",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "369073",
+  "file": "recognition-014/369073.wav",
+  "sha256": "380060ea331b412802541f7f684013eabe1f920c08bba4e410cabdaaa561699c",
+  "label": "control",
+  "split": "train",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/369073.wav",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "369086",
+  "file": "recognition-014/369086.wav",
+  "sha256": "544e46914f2db78d37e127900d0be69a9e183ea59b282bb86d8774953ec9374d",
+  "label": "control",
+  "split": "train",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/369086.wav",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "39473",
+  "file": "recognition-014/39473.wav",
+  "sha256": "fc4c4f858da8545519d2bef75d7aa9cf6dab3b28d46d47bda59d238e83c71bc6",
+  "label": "control",
+  "split": "train",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/39473.wav",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "13868",
+  "file": "recognition-014/13868.wav",
+  "sha256": "14fd0ef0b7499e5680139d91a509bd2c4909a5e2dfc8d195a3f5e4772b362637",
+  "label": "control",
+  "split": "train",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/13868.wav",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "369138",
+  "file": "recognition-014/369138.wav",
+  "sha256": "2b3cb46343b13ef63dae124b285decbfd55634eff73bd31aca2f6cdb7252c778",
+  "label": "control",
+  "split": "train",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/369138.wav",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "369076",
+  "file": "recognition-014/369076.wav",
+  "sha256": "eb8b7929d7e3a1ff52d2fd6fbe3bcf8fdfbf65d0b5f4af822096568e8a7d8eeb",
+  "label": "control",
+  "split": "train",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/369076.wav",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "430173",
+  "file": "recognition-014/430173.wav",
+  "sha256": "ce09ece93cc4ac875c1a33d032afe89d62db97df388d3ecc593afc9976df8aba",
+  "label": "control",
+  "split": "train",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/430173.wav",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "379207",
+  "file": "recognition-014/379207.wav",
+  "sha256": "55bd0c797e06635d85c2a4e5ed103746904aa22222c9b7ccbc5f139123e50a35",
+  "label": "control",
+  "split": "train",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/379207.wav",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "258004",
+  "file": "recognition-014/258004.wav",
+  "sha256": "2abb04e291e7862e78e717f5b42d3cab4add654fbf3166544b16a94e564f41b8",
+  "label": "control",
+  "split": "train",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/258004.wav",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "379212",
+  "file": "recognition-014/379212.wav",
+  "sha256": "006da07a197dd28e399513aa1c1bdc87b09dc8a7382309f1bbb0baa009c16ca1",
+  "label": "control",
+  "split": "train",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/379212.wav",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "429310",
+  "file": "recognition-014/429310.wav",
+  "sha256": "b6360750c3deb6feb60bc31c952d4ed8fcf36719ce397af06de61c0d922e699b",
+  "label": "control",
+  "split": "train",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/429310.wav",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "364458",
+  "file": "recognition-014/364458.wav",
+  "sha256": "78aa929b6a55bd3834e11d7ee3fe0d33639ec65d2d61ac521c90a985aa436113",
+  "label": "control",
+  "split": "train",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/364458.wav",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "364244",
+  "file": "recognition-014/364244.wav",
+  "sha256": "3eb6685775fa40f8629542ebc180af783368f930796df2663dab12255aa8d423",
+  "label": "control",
+  "split": "train",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/364244.wav",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "166295",
+  "file": "recognition-014/166295.wav",
+  "sha256": "56b3a4679adc6326069c439488a9c53870cf9da2053472bb46708ad64b65c8bc",
+  "label": "control",
+  "split": "train",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/166295.wav",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "421134",
+  "file": "recognition-014/421134.wav",
+  "sha256": "9eedbc70951e7d2f18e19823764a26c72606649348db374c909c83487d4c11e2",
+  "label": "control",
+  "split": "train",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/421134.wav",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "152702",
+  "file": "recognition-014/152702.wav",
+  "sha256": "5e46159c2188e59d1e2af13c2d358b9d626277a9ee64c5279d308e4c073a16d0",
+  "label": "control",
+  "split": "train",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/152702.wav",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "360601",
+  "file": "recognition-014/360601.wav",
+  "sha256": "20ea93e1bdf28423de26c95f4455401d12da937ef4bdffcbb388de651334ac40",
+  "label": "control",
+  "split": "train",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/360601.wav",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "257259",
+  "file": "recognition-014/257259.wav",
+  "sha256": "dae1ef4c9f5b0628ae1368d51cffa6aafcbdd0b02899e8610a07334b4dadbd68",
+  "label": "control",
+  "split": "train",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/257259.wav",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "417548",
+  "file": "recognition-014/417548.wav",
+  "sha256": "dcc981fca087d4078884d3d716e3b40f7ee7385cc72bbc6336f8ef79fd981763",
+  "label": "control",
+  "split": "train",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/417548.wav",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "392159",
+  "file": "recognition-014/392159.wav",
+  "sha256": "af2d65e33b7ee35372f24d9bd032ede86570e349df35185f83d935ab173bd62d",
+  "label": "control",
+  "split": "train",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/392159.wav",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "263036",
+  "file": "recognition-014/263036.wav",
+  "sha256": "60a491626307b597375db1aadeb2246d363a9068ba63c440a5a45f90d1ffbae2",
+  "label": "control",
+  "split": "train",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/263036.wav",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "319529",
+  "file": "recognition-014/319529.wav",
+  "sha256": "37990de989cce34cffe463d167398b3678630e3ab64ffca0f7629c8d1598522c",
+  "label": "control",
+  "split": "train",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/319529.wav",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "323783",
+  "file": "recognition-014/323783.wav",
+  "sha256": "1e80544594df210bbf5fa3483c4ed6af8f87c395e555b012dd09e5ffca79cabe",
+  "label": "control",
+  "split": "train",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/323783.wav",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "408762",
+  "file": "recognition-014/408762.wav",
+  "sha256": "42ca6fd7e771e0718d9b60d2b5270e170ab5775a9a22a6e7b712691f829420e4",
+  "label": "control",
+  "split": "train",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/408762.wav",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "337097",
+  "file": "recognition-014/337097.wav",
+  "sha256": "24d641947caf73cff1d639dc653cdc7e42882d028927495e1284e50ae799d971",
+  "label": "control",
+  "split": "train",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/337097.wav",
+  "license": "CC0-1.0"
+ },
+ {
+  "id": "180135",
+  "file": "recognition-014/180135.wav",
+  "sha256": "410353aa532180a0145db84ffd5d985251e2cbb9604df2fa72a35c3d467d4ebe",
+  "label": "control",
+  "split": "train",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/180135.wav",
+  "license": "CC0-1.0"
+ }
+]

@@ -13,17 +13,23 @@ public final class EventHistory {
         public final Policy.Kind kind;
         public final Policy.Scene scene;
         public final float score;
-        public final boolean simulated;
+        public final boolean simulated, uncertainRing;
+        public String title() { return uncertainRing ? Policy.UNCERTAIN_TITLE : kind.title; }
         public final Delivery delivery;
         public final Feedback feedback;
         public Entry(long id,long time,Policy.Kind kind,Policy.Scene scene,float score,boolean simulated,Delivery delivery,Feedback feedback) {
+            this(id,time,kind,scene,score,simulated,delivery,feedback,false);
+        }
+        public Entry(long id,long time,Policy.Kind kind,Policy.Scene scene,float score,boolean simulated,Delivery delivery,Feedback feedback,boolean uncertainRing) {
+            if (uncertainRing && (kind!=Policy.Kind.ALARM || simulated)) throw new IllegalArgumentException("Invalid ring");
+            this.uncertainRing=uncertainRing;
             if(id<=0 || time<0 || kind==null || scene==null || delivery==null || feedback==null || !Float.isFinite(score) || score<0 || score>1)
                 throw new IllegalArgumentException("Invalid history entry");
             this.id=id;this.time=time;this.kind=kind;this.scene=scene;this.score=score;
             this.simulated=simulated;this.delivery=delivery;this.feedback=feedback;
         }
-        Entry withFeedback(Feedback value) { return new Entry(id,time,kind,scene,score,simulated,delivery,value); }
-        Entry withDelivery(Delivery value) { return new Entry(id,time,kind,scene,score,simulated,value,feedback); }
+        Entry withFeedback(Feedback value) { return new Entry(id,time,kind,scene,score,simulated,delivery,value,uncertainRing); }
+        Entry withDelivery(Delivery value) { return new Entry(id,time,kind,scene,score,simulated,value,feedback,uncertainRing); }
     }
     private final List<Entry> entries=new ArrayList<>();
     private long sequence;
@@ -38,7 +44,7 @@ public final class EventHistory {
     public EventHistory() { this(0,new ArrayList<>()); }
     public synchronized Entry add(Policy.Alert alert,long wallTime,Delivery delivery) {
         long id=Math.max(Math.addExact(sequence,1),wallTime);
-        Entry entry=new Entry(id,wallTime,alert.kind,alert.scene,alert.score,alert.simulated,delivery,Feedback.PENDING);
+        Entry entry=new Entry(id,wallTime,alert.kind,alert.scene,alert.score,alert.simulated,delivery,Feedback.PENDING,alert.uncertainRing);
         sequence=id;entries.add(entry);trim();return entry;
     }
     private void trim() { while(entries.size()>LIMIT) entries.remove(0); }

@@ -13,6 +13,12 @@ class FieldReviewTests(unittest.TestCase):
         self.observer = dict(schema='shengjing.observer.v1', round='aaaabbcc', complete=True,
                              observed_s=46, truth=[], wrist=[])
 
+    def test_uncertain_ring_does_not_score_as_correct_alarm(self):
+        self.phone['phone']=[dict(n=1,label='uncertain_ring',at_s=2,delivery='requested')]
+        self.observer['truth']=[dict(label='alarm',onset_s=1,offset_s=3)]
+        page=render(self.phone,self.observer)
+        self.assertIn('有 1 条待确认提醒',page)
+
     def test_old_files_and_empty_observations(self):
         page = render(self.phone, self.observer, practice=True)
         for text in ('合成演练', '旧版', '无样本', '样本为 0 次', '未采集独立'):
@@ -29,6 +35,8 @@ class FieldReviewTests(unittest.TestCase):
         page = render(self.phone, self.observer)
         for text in ('现场观察 · 单场结果', '中途改动', '学习场景', '60 秒', '未获命中证据', '完整观察 0 项'):
             self.assertIn(text, page)
+        self.phone['configuration_at_start']['temporal'] = True
+        self.assertIn('多窗口识别开启', render(self.phone, self.observer))
         self.phone['configuration_at_start']['enabled']['alarm'] = 'invalid'
         with self.assertRaises(ValueError):
             render(self.phone, self.observer)

@@ -6,6 +6,7 @@ import java.util.Map;
 
 /** Deterministic notification policy. All times are monotonic milliseconds. */
 public final class Policy {
+    public static final String UNCERTAIN_TITLE="铃声待确认（门铃或闹钟）";
     public enum Scene {
         HOME("居家"), STUDY("学习");
         public final String title;
@@ -20,10 +21,12 @@ public final class Policy {
     public static final class Alert {
         public final long id, detectedAt;
         public final Kind kind;
-        public final boolean simulated;
+        public final boolean simulated, uncertainRing;
+        public String title() { return uncertainRing ? UNCERTAIN_TITLE : kind.title; }
         public final float score;
         public final Scene scene;
-        Alert(long id, Kind kind, float score, long now, boolean simulated, Scene scene) {
+        Alert(long id, Kind kind, float score, long now, boolean simulated, boolean uncertainRing, Scene scene) {
+            this.uncertainRing=uncertainRing;
             this.id=id; this.kind=kind; this.score=score; this.detectedAt=now; this.simulated=simulated;
             this.scene=scene;
         }
@@ -33,7 +36,51 @@ public final class Policy {
         public final String reason;
         Decision(Alert alert, String reason) { this.alert=alert; this.reason=reason; }
     }
-    private static final class State { long lastSeen=-1, lastAlert=-1; }
+    private static final class State {
+        long lastSeen=-1, lastAlert=-1, lastWindow=-1;
+        int weakWindows;
+        boolean corroborated(Kind kind, float score, long now) {
+            if (kind == Kind.ALARM) return false;
+            // Nominal 250 ms hop. A stalled or backlogged input starts a new sequence.
+            long gap = now - lastWindow;
+            if (lastWindow < 0 || gap < 125 || gap > 375) weakWindows = 0;
+            lastWindow = now;
+            float floor = kind == Kind.DOORBELL ? .18f : .10f;
+            weakWindows = ((weakWindows << 1) | (score >= floor ? 1 : 0)) & 31;
+            int required = kind == Kind.DOORBELL ? 3 : 17;
+            return (weakWindows & required) == required;
+        }
+    }
+    private long lastBellHint=-1, lastAlarmWindow=-1;
+    private int clearAlarmWindows;
+    private boolean previousBellHint;
+    private long pendingRingAt=-1;
+    private void resetBellContext() {
+        lastBellHint=-1; lastAlarmWindow=-1; clearAlarmWindows=0; previousBellHint=false;
+    }
+    private boolean competingBell(float alarm, float bell, long now) {
+        if (lastAlarmWindow<0 || now-lastAlarmWindow<125 || now-lastAlarmWindow>375)
+            resetBellContext();
+        lastAlarmWindow=now;
+        if (!Float.isFinite(bell) || bell<0 || bell>1) {
+            resetBellContext();
+            return false;
+        }
+        if (bell>=.08f && previousBellHint) lastBellHint=now;
+        previousBellHint=bell>=.08f;
+        clearAlarmWindows=alarm>=THRESHOLD && bell<.02f ? Math.min(4,clearAlarmWindows+1) : 0;
+        return lastBellHint>=0 && now-lastBellHint<5000 && clearAlarmWindows<4;
+    }
+    private boolean temporal;
+    public synchronized boolean isTemporal() { return temporal; }
+    public synchronized void setTemporal(boolean value) {
+        if (temporal != value) {
+            for (State state : states.values()) state.weakWindows = 0;
+            resetBellContext();
+            pendingRingAt=-1;
+            temporal = value;
+        }
+    }
     private final Map<Kind, State> states = new EnumMap<>(Kind.class);
     private final Map<Long, Alert> pending = new HashMap<>();
     private final Map<Kind, Boolean> enabled = new EnumMap<>(Kind.class);
@@ -85,32 +132,46 @@ public final class Policy {
     public synchronized boolean isQuiet() { return quiet; }
     public synchronized boolean isEnabled(Kind kind) { return enabled.get(kind); }
     public synchronized Decision observe(Kind kind, float score, long now) {
+        return observeWindow(kind,score,now,false,Float.NaN);
+    }
+    public synchronized Decision observeWindow(Kind kind,float score,long now,boolean pairedKnock,float bellHint) {
         if (kind==null || !Float.isFinite(score) || score<0 || score>1 || now<0 || now<clock)
             return new Decision(null,"invalid_event");
         clock=now;
-        if (score<threshold(kind)) return new Decision(null,"below_threshold");
         State s=states.get(kind);
+        boolean corroborated=temporal && s.corroborated(kind,score,now);
+        boolean impact=temporal && kind==Kind.KNOCK && pairedKnock;
+        boolean bellConflict=temporal && kind==Kind.ALARM && competingBell(score,bellHint,now);
+        boolean weak=score<threshold(kind);
+        if (weak && !corroborated && !impact) return new Decision(null,"below_threshold");
         boolean continuing=s.lastSeen>=0 && now-s.lastSeen<=SILENCE_GAP_MS;
         s.lastSeen=now;
         if (!enabled.get(kind)) return new Decision(null,"disabled");
         if (quiet) return new Decision(null,"quiet_mode");
-        if (continuing) return new Decision(null,"same_event");
-        if (s.lastAlert>=0 && now-s.lastAlert<cooldown(kind)) return new Decision(null,"cooldown");
+        boolean confirmed=kind==Kind.ALARM && temporal && !bellConflict && clearAlarmWindows>=4
+                && pendingRingAt>=0 && now-pendingRingAt<=5000 && continuing;
+        if (!confirmed && continuing) return new Decision(null,"same_event");
+        if (!confirmed && s.lastAlert>=0 && now-s.lastAlert<cooldown(kind)) return new Decision(null,"cooldown");
         s.lastAlert=now;
-        return new Decision(add(kind,score,now,false),"new_event");
+        if (kind==Kind.ALARM) pendingRingAt=bellConflict ? now : -1;
+        String reason=bellConflict ? "uncertain_ring" : confirmed ? "confirmed_alarm" : "new_event";
+        if (weak) reason=corroborated ? "temporal_event" : "impact_pair";
+        return new Decision(add(kind,score,now,false,bellConflict),reason);
     }
     public synchronized Alert simulate(Kind kind, long now) {
         // Simulation never touches live classification cooldown state.
-        return add(kind,1f,now,true);
+        return add(kind,1f,now,true,false);
     }
-    private Alert add(Kind kind,float score,long now,boolean simulated) {
+    private Alert add(Kind kind,float score,long now,boolean simulated,boolean uncertainRing) {
         if (pending.size()>=100) pending.clear(); // bounded in-memory prototype state
-        Alert alert=new Alert(++sequence,kind,score,now,simulated,scene);
+        Alert alert=new Alert(++sequence,kind,score,now,simulated,uncertainRing,scene);
         pending.put(alert.id,alert);
         return alert;
     }
     public synchronized Alert feedback(long id) { return pending.remove(id); }
     public synchronized void resetListeningSession() {
+        resetBellContext();
+        pendingRingAt=-1;
         clock=-1;
         for (Kind k:Kind.values()) states.put(k,new State());
         pending.clear();

@@ -18,6 +18,9 @@ final class Alerts {
                 k==Policy.Kind.DOORBELL ? new long[]{0,400,150,200} : new long[]{0,500,200,500});
             nm.createNotificationChannel(channel);
         }
+        NotificationChannel ring=new NotificationChannel("uncertain_ring",Policy.UNCERTAIN_TITLE,NotificationManager.IMPORTANCE_HIGH);
+        ring.setSound(null,null);ring.enableVibration(true);ring.setVibrationPattern(new long[]{0,300});
+        nm.createNotificationChannel(ring);
         NotificationChannel study=new NotificationChannel("study_knock","学习场景敲门提醒",NotificationManager.IMPORTANCE_HIGH);
         study.setSound(null,null);study.enableVibration(true);study.setVibrationPattern(new long[]{0,180});
         nm.createNotificationChannel(study);
@@ -59,10 +62,14 @@ final class Alerts {
         long at=android.os.SystemClock.elapsedRealtime();
         String channel=channel(alert.kind,alert.scene);
         boolean allowed=available(c,channel);
+        if (alert.uncertainRing) {
+            channel="uncertain_ring";
+            allowed=allowed && available(c,channel);
+        }
         EventHistory.Entry entry=app.history.add(alert,System.currentTimeMillis(),allowed?EventHistory.Delivery.REQUESTED:EventHistory.Delivery.BLOCKED);
         app.policy.feedback(alert.id);
         app.latestId=entry.id;
-        app.lastEvent=(alert.simulated?"[模拟] ":"[识别] ")+alert.kind.title+" · 分数 "+String.format(java.util.Locale.ROOT,"%.2f",alert.score);
+        app.lastEvent=(alert.simulated?"[模拟] ":"[识别] ")+alert.title()+" · 分数 "+String.format(java.util.Locale.ROOT,"%.2f",alert.score);
         // Remove notifications whose records have been evicted; feedback must always address retained metadata.
         NotificationManager manager=c.getSystemService(NotificationManager.class);
         for(android.service.notification.StatusBarNotification active:manager.getActiveNotifications()) {
@@ -76,7 +83,7 @@ final class Alerts {
         Intent detail=new Intent(c,HistoryActivity.class).putExtra("eventId",entry.id)
             .setData(android.net.Uri.parse("shengjing://event/"+entry.id));
         Notification.Builder b=new Notification.Builder(c,channel)
-            .setSmallIcon(android.R.drawable.ic_dialog_info).setContentTitle((alert.simulated?"测试提醒：":"检测到可能的")+alert.kind.title)
+            .setSmallIcon(android.R.drawable.ic_dialog_info).setContentTitle(alert.uncertainRing ? alert.title() : (alert.simulated?"测试提醒：":"检测到可能的")+alert.title())
             .setContentText(alert.scene.title+"场景 · 点此查看这条提醒")
             .setContentIntent(PendingIntent.getActivity(c,0,detail,PendingIntent.FLAG_IMMUTABLE)).setAutoCancel(true)
             .setVisibility(Notification.VISIBILITY_PRIVATE).setOnlyAlertOnce(true);

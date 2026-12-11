@@ -36,6 +36,10 @@ final class FieldWindows {
             case "disabled":return 4;
             case "quiet_mode":return 5;
             case "new_event":return 6;
+            case "temporal_event":return 7;
+            case "impact_pair":return 8;
+            case "uncertain_ring":return 9;
+            case "confirmed_alarm":return 10;
             default:return 0;
         }
     }
