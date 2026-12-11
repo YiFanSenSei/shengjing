@@ -6,7 +6,7 @@ import struct
 
 ROW = struct.Struct('>ihBhBhB')
 LABELS = ('knock', 'doorbell', 'alarm')
-REASONS = ('无有效判定', '低于阈值', '同串合并', '间隔抑制', '类别已关', '提醒暂停', '产生提醒', '多窗口产生提醒')
+REASONS = ('无有效判定', '低于阈值', '同串合并', '间隔抑制', '类别已关', '提醒暂停', '产生提醒', '多窗口产生提醒', '双敲产生提醒', '铃声待确认提醒', '闹钟确认提醒')
 LIMIT = 16384
 
 
@@ -44,7 +44,7 @@ def background_coverage(device):
         return 0
     if any(b-a>.75 for a,b in zip(times,times[1:])):
         return 0
-    if any(reason not in (1,2,3,6,7) for row in frames for reason in row[2::2]):
+    if any(reason not in (1,2,3,6,7,8,9,10) for row in frames for reason in row[2::2]):
         return 0
     return times[-1]-times[0]
 

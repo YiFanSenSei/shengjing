@@ -70,10 +70,10 @@ public final class HistoryActivity extends PhoneScreen {
     private void renderEntry(EventHistory.Entry e){
         DateFormat dates=DateFormat.getDateTimeInstance(DateFormat.SHORT,DateFormat.MEDIUM);
         LinearLayout item=card(records);
-        heading(item,(e.simulated?"模拟 · ":"识别 · ")+e.kind.title+" · "+e.scene.title,20);
+        heading(item,(e.simulated?"模拟 · ":"识别 · ")+e.title()+" · "+e.scene.title,20);
         text(item,dates.format(new Date(e.time))+"\n"+
             deliveryText(e.delivery)+" · "+feedbackText(e.feedback),16);
-        if(!e.simulated)text(item,"模型分数 "+String.format(Locale.ROOT,"%.3f",e.score),16);
+        if(!e.simulated)text(item,(e.uncertainRing ? "铃声类别待确认 · 闹钟模型分数 " : "模型分数 ")+String.format(Locale.ROOT,"%.3f",e.score),16);
         if(e.feedback==EventHistory.Feedback.PENDING) {
             button(item,"已看到",()->feedback(e.id,"ACK"));
             button(item,"声音认错了",()->feedback(e.id,"FALSE_ALARM"));

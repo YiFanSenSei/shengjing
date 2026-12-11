@@ -88,7 +88,7 @@ public final class MainActivity extends PhoneScreen {
         displayedRevision=app.historyRevision;
         EventHistory.Entry e=app.history.find(app.latestId);
         detail.setVisibility(e==null?Button.GONE:Button.VISIBLE);
-        show(latest,e==null?"还没有提醒记录":(e.simulated?"模拟 · ":"识别 · ")+e.kind.title+"\n"+date(e.time)+" · "+
+        show(latest,e==null?"还没有提醒记录":(e.simulated?"模拟 · ":"识别 · ")+e.title()+"\n"+date(e.time)+" · "+
             HistoryActivity.deliveryText(e.delivery)+" · "+HistoryActivity.feedbackText(e.feedback));
         int count=0;
         for(Policy.Scene scene:Policy.Scene.values())for(Policy.Kind kind:Policy.Kind.values())

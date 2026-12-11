@@ -16,7 +16,7 @@ def summarize(session, *, timed_hits=None):
     duration = session['duration_s']
     truth = session['truth']
     phone = session['phone']
-    if any(row['label'] not in KINDS for row in truth + phone):
+    if any(row['label'] not in KINDS for row in truth) or any(row['label'] not in KINDS | {'uncertain_ring'} for row in phone):
         raise ValueError('Unexpected sound label')
     requests = observed = seen = 0
     for event in phone:
@@ -45,7 +45,7 @@ def summarize(session, *, timed_hits=None):
     if timed_hits is not None:
         timed_hits.extend(latencies)
     return {'source':source, 'duration_s':duration, 'phone':phone_metrics,
-            'requested':requests,'blocked':sum(e['delivery']=='blocked' for e in phone),
+            'uncertain_rings':sum(e['label']=='uncertain_ring' for e in phone),'requested':requests,'blocked':sum(e['delivery']=='blocked' for e in phone),
             'failed':sum(e['delivery']=='failed' for e in phone),
             'wrist_seen':seen,'wrist_missed':observed-seen,'wrist_unknown':requests-observed,
             'wrist_seen_per_observed_request':seen/observed if observed else None,

@@ -120,6 +120,44 @@ public final class PolicyTest {
         check(multi.observe(bell,.18f,750).reason.equals("disabled"),"weak bell respects category");
         for (int i=0;i<6;i++)
             check(multi.observe(Policy.Kind.ALARM,.39f,1000+i*250).alert==null,"alarm excluded");
+        Policy acoustic=new Policy();
+        var alarm=Policy.Kind.ALARM;
+        var knock=Policy.Kind.KNOCK;
+        acoustic.setTemporal(true);
+        check(acoustic.observeWindow(knock,.02f,0,true,0).reason.equals("impact_pair"),"short pair can trigger");
+        check(acoustic.observeWindow(knock,.02f,250,true,0).reason.equals("same_event"),"pair merges");
+        acoustic.setQuiet(true);
+        check(acoustic.observeWindow(knock,.02f,4000,true,0).reason.equals("quiet_mode"),"pair obeys pause");
+        acoustic.setQuiet(false);acoustic.setTemporal(false);
+        check(acoustic.observeWindow(knock,.02f,8000,true,0).alert==null,"pair opt-in required");
+        acoustic.setTemporal(true);acoustic.resetListeningSession();
+        acoustic.observeWindow(alarm,.1f,750,false,.3f);
+        var ring=acoustic.observeWindow(alarm,.8f,1000,false,.4f);
+        check(ring.alert!=null && ring.alert.uncertainRing && ring.reason.equals("uncertain_ring"),"ambiguity still notifies");
+        EventHistory history=new EventHistory();
+        var event=history.add(ring.alert,1000,EventHistory.Delivery.REQUESTED);
+        check(history.feedback(event.id,EventHistory.Feedback.ACK).uncertainRing,"feedback preserves uncertainty");
+        for(int j=1;j<=5;j++) {
+            var confirmation=acoustic.observeWindow(alarm,.8f,1000+250*j,false,0);
+            check((confirmation.alert!=null)==(j==4),"clear windows confirm only once");
+            if (j==4) check(!confirmation.alert.uncertainRing,"confirmed title");
+        }
+        acoustic.resetListeningSession();
+        check(!acoustic.observeWindow(alarm,.7f,1000,false,0).alert.uncertainRing,"isolated alarm immediate");
+        acoustic.resetListeningSession();
+        acoustic.observeWindow(alarm,.1f,750,false,.8f);
+        acoustic.observeWindow(alarm,.1f,1000,false,.8f);
+        for(int j=1;j<20;j++) acoustic.observeWindow(alarm,.1f,1000+250*j,false,0);
+        check(!acoustic.observeWindow(alarm,.8f,6000,false,0).alert.uncertainRing,"five-second bound");
+        acoustic.resetListeningSession();acoustic.setEnabled(alarm,false);
+        check(acoustic.observeWindow(alarm,.8f,1000,false,.4f).alert==null,"ambiguous ring respects disabled alarm");
+        KnockImpacts detector=new KnockImpacts();
+        float[] waveform=new float[15600];
+        for(int j=0;j<160;j++) waveform[80+160*24+j]=.2f;
+        check(!detector.matches(waveform,.2f,0,0),"one isolated transient");
+        for(int j=0;j<160;j++) waveform[80+160*52+j]=.15f;
+        check(detector.matches(waveform,.2f,0,0),"two separate transients");
+        check(!detector.matches(waveform,0,0,0),"acoustic pair alone is insufficient");
         System.out.println("Policy tests passed: "+checks);
     }
 }

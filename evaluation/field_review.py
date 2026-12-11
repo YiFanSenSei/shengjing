@@ -87,6 +87,8 @@ def render(device, observer, *, practice=False):
     cards = ''.join(f'<div>{label}<strong>{value}</strong><small>{detail}</small></div>' for label,value,detail in metrics)
     section('本轮结果', f'<div class="metrics">{cards}</div>')
     section('手机开场配置', configuration(device))
+    if result.get('uncertain_rings'):
+        section('铃声待确认',f"有 {result['uncertain_rings']} 条待确认提醒，单独统计，不计入门铃或闹钟识别命中。")
     if 'windows' in device:
         evidence = window_evidence(device, observer['truth'])
         rows = []

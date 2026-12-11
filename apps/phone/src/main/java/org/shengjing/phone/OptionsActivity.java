@@ -42,7 +42,7 @@ public final class OptionsActivity extends PhoneScreen {
         temporal.setChecked(app.policy.isTemporal());
         layout.addView(temporal);
         temporal.setOnCheckedChangeListener((button,on)->{app.policy.setTemporal(on);app.saveSettings();});
-        text(layout,"门铃连续出现，或约一秒前后两次出现敲门特征时，也可提醒。可单独开启；相似铃声和其他敲击声也可能触发。",16);
+        text(layout,"也能识别紧接的两下敲击。遇到相似铃声时，会振动并显示“铃声待确认”；若随后出现持续清晰的闹钟，可再提醒一次。键盘、锤击等仍可能误报。",16);
         for(Policy.Kind k:Policy.Kind.values()) {
             Switch enabled=new Switch(this); enabled.setText("关注："+k.title); enabled.setChecked(app.policy.isEnabled(k)); layout.addView(enabled);
             enabled.setOnCheckedChangeListener((b,on)->{app.policy.setEnabled(k,on);app.saveSettings();});

@@ -44,7 +44,7 @@ final class LocalStore {
                     JSONObject e=data.getJSONObject(i);
                     entries.add(new EventHistory.Entry(e.getLong("id"),e.getLong("time"),Policy.Kind.valueOf(e.getString("kind")),
                         Policy.Scene.valueOf(e.getString("scene")),(float)e.getDouble("score"),e.getBoolean("simulated"),
-                        EventHistory.Delivery.valueOf(e.getString("delivery")),EventHistory.Feedback.valueOf(e.getString("feedback"))));
+                        EventHistory.Delivery.valueOf(e.getString("delivery")),EventHistory.Feedback.valueOf(e.getString("feedback")),e.optBoolean("uncertain_ring",false)));
                 } catch(JSONException | IllegalArgumentException ignored) { /* Skip invalid metadata, never log user records. */ }
             }
         } catch(JSONException ignored) { /* Recovery leaves settings intact. */ }
@@ -74,7 +74,7 @@ final class LocalStore {
         for(EventHistory.Entry e:history.snapshot()) {
             try {
                 data.put(new JSONObject().put("id",e.id).put("time",e.time).put("kind",e.kind.name()).put("scene",e.scene.name())
-                    .put("score",(double)e.score).put("simulated",e.simulated).put("delivery",e.delivery.name()).put("feedback",e.feedback.name()));
+                    .put("score",(double)e.score).put("simulated",e.simulated).put("uncertain_ring",e.uncertainRing).put("delivery",e.delivery.name()).put("feedback",e.feedback.name()));
             } catch(JSONException e1) { throw new IllegalStateException("Invalid local metadata",e1); }
         }
         prefs.edit().putLong("sequence",history.sequence()).putString("history",data.toString()).apply();
