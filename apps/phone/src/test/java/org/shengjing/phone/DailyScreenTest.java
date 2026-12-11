@@ -26,9 +26,53 @@ public class DailyScreenTest {
         try (var screen=Robolectric.buildActivity(MainActivity.class).setup()) {
             MainActivity home=screen.get();
             findButton(home.layout,"开始监听").performClick();
-            assertEquals(SetupActivity.class.getName(),
-                shadowOf(home).getNextStartedActivity().getComponent().getClassName());
+            var intent=shadowOf(home).getNextStartedActivity();
+            assertEquals(SetupActivity.class.getName(),intent.getComponent().getClassName());
+            assertTrue(intent.getBooleanExtra(SetupActivity.START_REQUEST,false));
             assertNull(shadowOf(app).getNextStartedService());
+        }
+    }
+
+    @Test public void permissionsReturnToPendingStartWithoutOpeningTheMicAutomatically() {
+        var intent=new android.content.Intent(app,SetupActivity.class).putExtra(SetupActivity.START_REQUEST,true);
+        shadowOf(app).denyPermissions(Manifest.permission.RECORD_AUDIO);
+        shadowOf(app).grantPermissions(Manifest.permission.POST_NOTIFICATIONS);
+        try(var screen=Robolectric.buildActivity(SetupActivity.class,intent).setup()){
+            SetupActivity setup=screen.get();
+            Button start=findButton(setup.layout,"权限就绪，开始监听");
+            assertEquals(View.GONE,start.getVisibility());
+            shadowOf(app).grantPermissions(Manifest.permission.RECORD_AUDIO);
+            setup.refresh();
+            assertEquals(View.VISIBLE,start.getVisibility());
+            assertNull(shadowOf(app).getNextStartedService());
+            start.performClick();
+            assertEquals(ListeningService.class.getName(),shadowOf(app).getNextStartedService().getComponent().getClassName());
+            assertTrue(setup.isFinishing());
+        }
+        try(var screen=Robolectric.buildActivity(SetupActivity.class).setup()){
+            assertNull(findButton(screen.get().layout,"权限就绪，开始监听"));
+        }
+    }
+
+    @Test public void channelHelpTracksSelectedSceneAndEnabledSounds() {
+        shadowOf(app).grantPermissions(Manifest.permission.POST_NOTIFICATIONS);
+        var manager=app.getSystemService(android.app.NotificationManager.class);
+        manager.deleteNotificationChannel("study_knock");
+        app.policy.setScene(org.shengjing.core.Policy.Scene.STUDY);
+        try(var screen=Robolectric.buildActivity(MainActivity.class).setup()){
+            MainActivity home=screen.get();
+            Button fix=findButton(home.layout,"敲门通知已关闭，去设置");
+            assertEquals(View.VISIBLE,fix.getVisibility());
+            fix.performClick();
+            assertEquals(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS,
+                shadowOf(home).getNextStartedActivity().getAction());
+            app.policy.setEnabled(org.shengjing.core.Policy.Kind.KNOCK,false);
+            home.refresh();
+            assertEquals(View.GONE,fix.getVisibility());
+            app.policy.setEnabled(org.shengjing.core.Policy.Kind.KNOCK,true);
+            app.policy.setScene(org.shengjing.core.Policy.Scene.HOME);
+            home.refresh();
+            assertEquals(View.GONE,fix.getVisibility());
         }
     }
 

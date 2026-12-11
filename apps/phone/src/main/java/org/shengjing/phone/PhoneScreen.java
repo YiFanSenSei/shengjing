@@ -93,11 +93,23 @@ abstract class PhoneScreen extends Activity {
     void show(TextView view,String value){if(!value.contentEquals(view.getText()))view.setText(value);}
     void go(Class<? extends Activity> screen){startActivity(new Intent(this,screen));}
     void toggleListening(){
-        if(app.listening){startService(new Intent(this,ListeningService.class).setAction("STOP"));return;}
-        if(!microphone() || !notifications()){go(SetupActivity.class);return;}
-        try{startForegroundService(new Intent(this,ListeningService.class));}
-        catch(RuntimeException e){app.status="无法启动监听，请检查权限后重试";}
+        if(app.listening){startService(Alerts.listeningAction(this,"STOP"));return;}
+        if(!microphone() || !notifications()){
+            startActivity(new Intent(this,SetupActivity.class).putExtra(SetupActivity.START_REQUEST,true));
+            return;
+        }
+        requestListening();
         refresh();
+    }
+    boolean requestListening(){
+        if(app.listening)return true;
+        if(!microphone() || !notifications())return false;
+        try{startForegroundService(new Intent(this,ListeningService.class));return true;}
+        catch(RuntimeException e){
+            app.status="无法启动监听，请检查权限后重试";
+            Toast.makeText(this,app.status,Toast.LENGTH_LONG).show();
+            return false;
+        }
     }
     boolean microphone(){return checkSelfPermission(Manifest.permission.RECORD_AUDIO)==PackageManager.PERMISSION_GRANTED;}
     boolean notifications(){return getSystemService(android.app.NotificationManager.class).areNotificationsEnabled()

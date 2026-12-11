@@ -35,13 +35,17 @@ final class Alerts {
     static PendingIntent open(Context c) {
         return PendingIntent.getActivity(c,0,new Intent(c,MainActivity.class),PendingIntent.FLAG_IMMUTABLE|PendingIntent.FLAG_UPDATE_CURRENT);
     }
-    static Notification listening(Context c) {
-        Intent stop=new Intent(c,ListeningService.class).setAction("STOP");
+    static Intent listeningAction(Context c,String action) {
         App app=(App)c.getApplicationContext();
-        boolean quiet=app.policy.isQuiet();
-        Intent change=new Intent(c,ListeningService.class).setAction(quiet?"RESUME_ALERTS":"PAUSE_ALERTS")
+        return new Intent(c,ListeningService.class).setAction(action)
             .setData(android.net.Uri.parse("shengjing://listening/"+app.audioSession))
             .putExtra("session",app.audioSession);
+    }
+    static Notification listening(Context c) {
+        Intent stop=listeningAction(c,"STOP");
+        App app=(App)c.getApplicationContext();
+        boolean quiet=app.policy.isQuiet();
+        Intent change=listeningAction(c,quiet?"RESUME_ALERTS":"PAUSE_ALERTS");
         return new Notification.Builder(c,"listening").setSmallIcon(android.R.drawable.ic_btn_speak_now)
             .setContentTitle(quiet?"声境正在监听 · 提醒已暂停":"声境正在本机监听").setContentText("停止监听可释放麦克风")
             .setContentIntent(open(c)).setOngoing(true).setLocalOnly(true)

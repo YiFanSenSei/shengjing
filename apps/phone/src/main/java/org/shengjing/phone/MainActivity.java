@@ -12,6 +12,8 @@ import org.shengjing.core.Policy;
 public final class MainActivity extends PhoneScreen {
     private TextView status, mode, latest, watch;
     private Button listen, history, setup, recovery, quiet, detail;
+    private Button notificationsHelp;
+    private final java.util.EnumMap<Policy.Kind,Button> channelHelp=new java.util.EnumMap<>(Policy.Kind.class);
     private long displayedRevision=-1;
     @Override public void onCreate(Bundle state){
         super.onCreate(state);
@@ -22,6 +24,14 @@ public final class MainActivity extends PhoneScreen {
         listen=button(monitor,"开始监听",this::toggleListening);primary(listen);
         quiet=button(monitor,"暂停真实提醒",()->{app.setQuiet(!app.policy.isQuiet());refresh();});
         recovery=button(monitor,"检查设备设置",()->go(SetupActivity.class));
+        notificationsHelp=button(monitor,"开启手机通知",()->go(SetupActivity.class));
+        for(Policy.Kind kind:Policy.Kind.values()){
+            channelHelp.put(kind,button(monitor,"",()->{
+                String id=Alerts.channel(kind,app.policy.getScene());
+                if(getSystemService(android.app.NotificationManager.class).getNotificationChannel(id)==null)systemSettings(true);
+                else channelSettings(id);
+            }));
+        }
         LinearLayout recent=card();
         heading(recent,"最近提醒",22);
         latest=text(recent,"",19);
@@ -43,12 +53,23 @@ public final class MainActivity extends PhoneScreen {
         show(quiet,app.policy.isQuiet()?"恢复真实提醒":"暂停真实提醒");
         recovery.setVisibility(app.sessionReport.state.needsAttention()?Button.VISIBLE:Button.GONE);
         int enabled=0,available=0;
+        boolean notify=notifications();
+        notificationsHelp.setVisibility(notify?Button.GONE:Button.VISIBLE);
+        android.app.NotificationManager manager=getSystemService(android.app.NotificationManager.class);
         java.util.StringJoiner names=new java.util.StringJoiner("、");
         for(Policy.Kind k:Policy.Kind.values()){
-            if(!app.policy.isEnabled(k))continue;
+            Button fix=channelHelp.get(k);
+            if(!app.policy.isEnabled(k)){fix.setVisibility(Button.GONE);continue;}
             enabled++;
             names.add(k.title);
-            if(Alerts.available(this,Alerts.channel(k,app.policy.getScene())))available++;
+            if(!notify){fix.setVisibility(Button.GONE);continue;}
+            android.app.NotificationChannel channel=manager.getNotificationChannel(Alerts.channel(k,app.policy.getScene()));
+            boolean open=channel!=null && channel.getImportance()!=android.app.NotificationManager.IMPORTANCE_NONE;
+            if(open)available++;
+            if(!open || !channel.shouldVibrate()){
+                show(fix,k.title+(open?"手机通知未启用振动，去设置":"通知已关闭，去设置"));
+                fix.setVisibility(Button.VISIBLE);
+            }else fix.setVisibility(Button.GONE);
         }
         String delivery=app.policy.isQuiet()?"真实提醒已暂停":enabled==0?"所有声音类别已关闭":
             available==0?"声音通知被阻止":available<enabled?"部分声音通知被阻止":"已关注 "+enabled+" 类声音";
@@ -58,7 +79,7 @@ public final class MainActivity extends PhoneScreen {
         String waiting=app.policy.getScene()==Policy.Scene.STUDY && app.policy.isEnabled(Policy.Kind.KNOCK)
             ? "\n敲门提醒间隔 "+app.policy.cooldown(Policy.Kind.KNOCK)/1000+" 秒" : "";
         show(mode,app.policy.getScene().title+"场景 · "+delivery+(enabled>0?"\n关注："+names:"")+waiting+stalled);
-        boolean ready=microphone() && notifications();
+        boolean ready=microphone() && notify;
         long confirmed=app.store.watchConfirmedAt();
         String lastTest=confirmed==0?"手表同步待测试":"上次手动确认手表收到测试提醒："+date(confirmed);
         show(watch,(ready?"手机权限已开启":"手机权限待设置")+"\n"+lastTest);

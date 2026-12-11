@@ -36,8 +36,11 @@ public final class ListeningService extends Service {
             if(worker==null)stopSelf(startId);
             return START_NOT_STICKY;
         }
-        if(intent!=null && "STOP".equals(intent.getAction())) {
-            stopRequested=true;running=false;stopSelf();return START_NOT_STICKY;
+        if("STOP".equals(action)) {
+            if(running && intent.hasExtra("session") && intent.getLongExtra("session",-1)==session){
+                stopRequested=true;running=false;stopSelf();
+            }else if(worker==null)stopSelf(startId);
+            return START_NOT_STICKY;
         }
         if(worker!=null) return START_NOT_STICKY;
         session=++app.audioSession;
