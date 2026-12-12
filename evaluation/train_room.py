@@ -46,7 +46,7 @@ def dataset(folder, rows, hops, root, views=None):
                 priors.append(smooth(np.stack([bell, clock], axis=1), hops))
                 vectors.append(windows(e[offset:end], hops, root))
                 sizes.append(size)
-                labels.append(r['label'])
+                labels.append(r.get('audited_label', r['label']))
                 weights.append(1. if i < 5 else .65)
             offset = end
     x = np.vstack(vectors)

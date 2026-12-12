@@ -1,0 +1,127 @@
+{
+  "epoch": 24,
+  "metrics": {
+    "cnn/alarm/0dB": {
+      "average_precision": 0.54384,
+      "negatives": 445,
+      "positives": 23,
+      "roc_auc": 0.8466
+    },
+    "cnn/alarm/clean": {
+      "average_precision": 0.55796,
+      "negatives": 445,
+      "positives": 23,
+      "roc_auc": 0.84739
+    },
+    "cnn/alarm/filtered": {
+      "average_precision": 0.54854,
+      "negatives": 361,
+      "positives": 23,
+      "roc_auc": 0.83657
+    },
+    "cnn/doorbell/0dB": {
+      "average_precision": 0.59713,
+      "negatives": 371,
+      "positives": 97,
+      "roc_auc": 0.80854
+    },
+    "cnn/doorbell/clean": {
+      "average_precision": 0.57827,
+      "negatives": 371,
+      "positives": 97,
+      "roc_auc": 0.79587
+    },
+    "cnn/doorbell/filtered": {
+      "average_precision": 0.59987,
+      "negatives": 287,
+      "positives": 97,
+      "roc_auc": 0.79417
+    },
+    "room/alarm/0dB": {
+      "average_precision": 0.56457,
+      "negatives": 445,
+      "positives": 23,
+      "roc_auc": 0.93483
+    },
+    "room/alarm/clean": {
+      "average_precision": 0.67341,
+      "negatives": 445,
+      "positives": 23,
+      "roc_auc": 0.932
+    },
+    "room/alarm/filtered": {
+      "average_precision": 0.56656,
+      "negatives": 361,
+      "positives": 23,
+      "roc_auc": 0.88631
+    },
+    "room/doorbell/0dB": {
+      "average_precision": 0.63703,
+      "negatives": 371,
+      "positives": 97,
+      "roc_auc": 0.84917
+    },
+    "room/doorbell/clean": {
+      "average_precision": 0.70275,
+      "negatives": 371,
+      "positives": 97,
+      "roc_auc": 0.87432
+    },
+    "room/doorbell/filtered": {
+      "average_precision": 0.64981,
+      "negatives": 287,
+      "positives": 97,
+      "roc_auc": 0.79037
+    },
+    "yamnet/alarm/0dB": {
+      "average_precision": 0.46028,
+      "negatives": 445,
+      "positives": 23,
+      "roc_auc": 0.8065
+    },
+    "yamnet/alarm/clean": {
+      "average_precision": 0.60432,
+      "negatives": 445,
+      "positives": 23,
+      "roc_auc": 0.85799
+    },
+    "yamnet/alarm/filtered": {
+      "average_precision": 0.55258,
+      "negatives": 361,
+      "positives": 23,
+      "roc_auc": 0.84042
+    },
+    "yamnet/doorbell/0dB": {
+      "average_precision": 0.53685,
+      "negatives": 371,
+      "positives": 97,
+      "roc_auc": 0.80889
+    },
+    "yamnet/doorbell/clean": {
+      "average_precision": 0.59201,
+      "negatives": 371,
+      "positives": 97,
+      "roc_auc": 0.81556
+    },
+    "yamnet/doorbell/filtered": {
+      "average_precision": 0.58616,
+      "negatives": 287,
+      "positives": 97,
+      "roc_auc": 0.7642
+    }
+  },
+  "selection_ap": {
+    "6": 0.5147733333333334,
+    "12": 0.5256533333333333,
+    "18": 0.5691366666666667,
+    "24": 0.570935
+  },
+  "thresholds": {
+    "cnn/alarm": 2.072019338607788,
+    "cnn/doorbell": 3.2462680339813232,
+    "room/alarm": 1.4788398742675781,
+    "room/doorbell": 1.6788448095321655,
+    "yamnet/alarm": 0.7382813096046448,
+    "yamnet/doorbell": 0.5000000596046448
+  }
+}

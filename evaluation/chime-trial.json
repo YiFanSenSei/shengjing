@@ -1,0 +1,737 @@
+{
+  "bytes": 92924,
+  "conditions": {
+    "0dB": {
+      "beta7": {
+        "alarm": {
+          "extra_alerts": 3,
+          "first_alarm": 1,
+          "first_silent": 2,
+          "total": 3
+        },
+        "control": {
+          "extra_alerts": 1,
+          "first_alarm": 2,
+          "first_silent": 6,
+          "total": 8
+        },
+        "doorbell": {
+          "extra_alerts": 0,
+          "first_alarm": 1,
+          "first_doorbell": 5,
+          "first_silent": 4,
+          "total": 10
+        }
+      },
+      "cnn": {
+        "alarm": {
+          "extra_alerts": 0,
+          "first_silent": 3,
+          "total": 3
+        },
+        "control": {
+          "extra_alerts": 1,
+          "first_alarm": 1,
+          "first_doorbell": 1,
+          "first_silent": 6,
+          "total": 8
+        },
+        "doorbell": {
+          "extra_alerts": 0,
+          "first_doorbell": 2,
+          "first_silent": 8,
+          "total": 10
+        }
+      },
+      "combined": {
+        "alarm": {
+          "extra_alerts": 3,
+          "first_alarm": 1,
+          "first_silent": 2,
+          "total": 3
+        },
+        "control": {
+          "extra_alerts": 1,
+          "first_alarm": 2,
+          "first_silent": 6,
+          "total": 8
+        },
+        "doorbell": {
+          "extra_alerts": 0,
+          "first_alarm": 1,
+          "first_doorbell": 5,
+          "first_silent": 4,
+          "total": 10
+        }
+      },
+      "combined_changes": {},
+      "regression_free": true
+    },
+    "10dB": {
+      "beta7": {
+        "alarm": {
+          "extra_alerts": 3,
+          "first_alarm": 2,
+          "first_silent": 1,
+          "total": 3
+        },
+        "control": {
+          "extra_alerts": 0,
+          "first_alarm": 2,
+          "first_silent": 6,
+          "total": 8
+        },
+        "doorbell": {
+          "extra_alerts": 0,
+          "first_alarm": 1,
+          "first_doorbell": 7,
+          "first_silent": 2,
+          "total": 10
+        }
+      },
+      "cnn": {
+        "alarm": {
+          "extra_alerts": 0,
+          "first_silent": 3,
+          "total": 3
+        },
+        "control": {
+          "extra_alerts": 1,
+          "first_alarm": 1,
+          "first_doorbell": 1,
+          "first_silent": 6,
+          "total": 8
+        },
+        "doorbell": {
+          "extra_alerts": 0,
+          "first_doorbell": 3,
+          "first_silent": 7,
+          "total": 10
+        }
+      },
+      "combined": {
+        "alarm": {
+          "extra_alerts": 3,
+          "first_alarm": 2,
+          "first_silent": 1,
+          "total": 3
+        },
+        "control": {
+          "extra_alerts": 0,
+          "first_alarm": 2,
+          "first_silent": 6,
+          "total": 8
+        },
+        "doorbell": {
+          "extra_alerts": 0,
+          "first_alarm": 1,
+          "first_doorbell": 7,
+          "first_silent": 2,
+          "total": 10
+        }
+      },
+      "combined_changes": {},
+      "regression_free": true
+    },
+    "clean": {
+      "beta7": {
+        "alarm": {
+          "extra_alerts": 0,
+          "first_alarm": 2,
+          "first_silent": 1,
+          "total": 3
+        },
+        "control": {
+          "extra_alerts": 0,
+          "first_alarm": 1,
+          "first_knock": 1,
+          "first_silent": 6,
+          "total": 8
+        },
+        "doorbell": {
+          "extra_alerts": 0,
+          "first_doorbell": 7,
+          "first_silent": 3,
+          "total": 10
+        }
+      },
+      "cnn": {
+        "alarm": {
+          "extra_alerts": 0,
+          "first_silent": 3,
+          "total": 3
+        },
+        "control": {
+          "extra_alerts": 1,
+          "first_alarm": 1,
+          "first_doorbell": 1,
+          "first_silent": 6,
+          "total": 8
+        },
+        "doorbell": {
+          "extra_alerts": 0,
+          "first_doorbell": 3,
+          "first_silent": 7,
+          "total": 10
+        }
+      },
+      "combined": {
+        "alarm": {
+          "extra_alerts": 0,
+          "first_alarm": 2,
+          "first_silent": 1,
+          "total": 3
+        },
+        "control": {
+          "extra_alerts": 0,
+          "first_alarm": 1,
+          "first_knock": 1,
+          "first_silent": 6,
+          "total": 8
+        },
+        "doorbell": {
+          "extra_alerts": 0,
+          "first_doorbell": 7,
+          "first_silent": 3,
+          "total": 10
+        }
+      },
+      "combined_changes": {},
+      "regression_free": true
+    }
+  },
+  "first_by_clip": {
+    "72197": {
+      "0dB": {
+        "beta7": "silent",
+        "cnn": "silent",
+        "combined": "silent"
+      },
+      "10dB": {
+        "beta7": "silent",
+        "cnn": "silent",
+        "combined": "silent"
+      },
+      "clean": {
+        "beta7": "silent",
+        "cnn": "silent",
+        "combined": "silent"
+      }
+    },
+    "commons-DoorBell_003": {
+      "0dB": {
+        "beta7": "silent",
+        "cnn": "silent",
+        "combined": "silent"
+      },
+      "10dB": {
+        "beta7": "doorbell",
+        "cnn": "silent",
+        "combined": "doorbell"
+      },
+      "clean": {
+        "beta7": "doorbell",
+        "cnn": "silent",
+        "combined": "doorbell"
+      }
+    },
+    "commons-DoorBell_006": {
+      "0dB": {
+        "beta7": "silent",
+        "cnn": "silent",
+        "combined": "silent"
+      },
+      "10dB": {
+        "beta7": "doorbell",
+        "cnn": "doorbell",
+        "combined": "doorbell"
+      },
+      "clean": {
+        "beta7": "doorbell",
+        "cnn": "doorbell",
+        "combined": "doorbell"
+      }
+    },
+    "commons-Mechanical_doorbel": {
+      "0dB": {
+        "beta7": "doorbell",
+        "cnn": "doorbell",
+        "combined": "doorbell"
+      },
+      "10dB": {
+        "beta7": "doorbell",
+        "cnn": "doorbell",
+        "combined": "doorbell"
+      },
+      "clean": {
+        "beta7": "doorbell",
+        "cnn": "doorbell",
+        "combined": "doorbell"
+      }
+    },
+    "kr-13242992": {
+      "0dB": {
+        "beta7": "silent",
+        "cnn": "silent",
+        "combined": "silent"
+      },
+      "10dB": {
+        "beta7": "silent",
+        "cnn": "silent",
+        "combined": "silent"
+      },
+      "clean": {
+        "beta7": "silent",
+        "cnn": "silent",
+        "combined": "silent"
+      }
+    },
+    "kr-13254217": {
+      "0dB": {
+        "beta7": "silent",
+        "cnn": "silent",
+        "combined": "silent"
+      },
+      "10dB": {
+        "beta7": "silent",
+        "cnn": "silent",
+        "combined": "silent"
+      },
+      "clean": {
+        "beta7": "silent",
+        "cnn": "silent",
+        "combined": "silent"
+      }
+    },
+    "kr-13254432": {
+      "0dB": {
+        "beta7": "doorbell",
+        "cnn": "silent",
+        "combined": "doorbell"
+      },
+      "10dB": {
+        "beta7": "doorbell",
+        "cnn": "silent",
+        "combined": "doorbell"
+      },
+      "clean": {
+        "beta7": "doorbell",
+        "cnn": "silent",
+        "combined": "doorbell"
+      }
+    },
+    "kr-13254434": {
+      "0dB": {
+        "beta7": "alarm",
+        "cnn": "silent",
+        "combined": "alarm"
+      },
+      "10dB": {
+        "beta7": "alarm",
+        "cnn": "silent",
+        "combined": "alarm"
+      },
+      "clean": {
+        "beta7": "silent",
+        "cnn": "silent",
+        "combined": "silent"
+      }
+    },
+    "kr-13254437": {
+      "0dB": {
+        "beta7": "silent",
+        "cnn": "silent",
+        "combined": "silent"
+      },
+      "10dB": {
+        "beta7": "silent",
+        "cnn": "silent",
+        "combined": "silent"
+      },
+      "clean": {
+        "beta7": "silent",
+        "cnn": "silent",
+        "combined": "silent"
+      }
+    },
+    "kr-13254438": {
+      "0dB": {
+        "beta7": "doorbell",
+        "cnn": "silent",
+        "combined": "doorbell"
+      },
+      "10dB": {
+        "beta7": "doorbell",
+        "cnn": "silent",
+        "combined": "doorbell"
+      },
+      "clean": {
+        "beta7": "doorbell",
+        "cnn": "silent",
+        "combined": "doorbell"
+      }
+    },
+    "kr-13254462": {
+      "0dB": {
+        "beta7": "alarm",
+        "cnn": "silent",
+        "combined": "alarm"
+      },
+      "10dB": {
+        "beta7": "alarm",
+        "cnn": "silent",
+        "combined": "alarm"
+      },
+      "clean": {
+        "beta7": "alarm",
+        "cnn": "silent",
+        "combined": "alarm"
+      }
+    },
+    "kr-13254468": {
+      "0dB": {
+        "beta7": "alarm",
+        "cnn": "silent",
+        "combined": "alarm"
+      },
+      "10dB": {
+        "beta7": "alarm",
+        "cnn": "silent",
+        "combined": "alarm"
+      },
+      "clean": {
+        "beta7": "silent",
+        "cnn": "silent",
+        "combined": "silent"
+      }
+    },
+    "kr-13254499": {
+      "0dB": {
+        "beta7": "alarm",
+        "cnn": "alarm",
+        "combined": "alarm"
+      },
+      "10dB": {
+        "beta7": "alarm",
+        "cnn": "alarm",
+        "combined": "alarm"
+      },
+      "clean": {
+        "beta7": "alarm",
+        "cnn": "alarm",
+        "combined": "alarm"
+      }
+    },
+    "kr-13254501": {
+      "0dB": {
+        "beta7": "silent",
+        "cnn": "silent",
+        "combined": "silent"
+      },
+      "10dB": {
+        "beta7": "alarm",
+        "cnn": "silent",
+        "combined": "alarm"
+      },
+      "clean": {
+        "beta7": "alarm",
+        "cnn": "silent",
+        "combined": "alarm"
+      }
+    },
+    "kr-13254506": {
+      "0dB": {
+        "beta7": "silent",
+        "cnn": "silent",
+        "combined": "silent"
+      },
+      "10dB": {
+        "beta7": "silent",
+        "cnn": "silent",
+        "combined": "silent"
+      },
+      "clean": {
+        "beta7": "silent",
+        "cnn": "silent",
+        "combined": "silent"
+      }
+    },
+    "kr-13254513": {
+      "0dB": {
+        "beta7": "silent",
+        "cnn": "doorbell",
+        "combined": "silent"
+      },
+      "10dB": {
+        "beta7": "silent",
+        "cnn": "doorbell",
+        "combined": "silent"
+      },
+      "clean": {
+        "beta7": "silent",
+        "cnn": "doorbell",
+        "combined": "silent"
+      }
+    },
+    "kr-13254673": {
+      "0dB": {
+        "beta7": "doorbell",
+        "cnn": "doorbell",
+        "combined": "doorbell"
+      },
+      "10dB": {
+        "beta7": "doorbell",
+        "cnn": "doorbell",
+        "combined": "doorbell"
+      },
+      "clean": {
+        "beta7": "doorbell",
+        "cnn": "doorbell",
+        "combined": "doorbell"
+      }
+    },
+    "kr-13254676": {
+      "0dB": {
+        "beta7": "doorbell",
+        "cnn": "silent",
+        "combined": "doorbell"
+      },
+      "10dB": {
+        "beta7": "doorbell",
+        "cnn": "silent",
+        "combined": "doorbell"
+      },
+      "clean": {
+        "beta7": "doorbell",
+        "cnn": "silent",
+        "combined": "doorbell"
+      }
+    },
+    "kr-13254970": {
+      "0dB": {
+        "beta7": "silent",
+        "cnn": "silent",
+        "combined": "silent"
+      },
+      "10dB": {
+        "beta7": "silent",
+        "cnn": "silent",
+        "combined": "silent"
+      },
+      "clean": {
+        "beta7": "silent",
+        "cnn": "silent",
+        "combined": "silent"
+      }
+    },
+    "kr-13264352": {
+      "0dB": {
+        "beta7": "silent",
+        "cnn": "silent",
+        "combined": "silent"
+      },
+      "10dB": {
+        "beta7": "silent",
+        "cnn": "silent",
+        "combined": "silent"
+      },
+      "clean": {
+        "beta7": "silent",
+        "cnn": "silent",
+        "combined": "silent"
+      }
+    },
+    "kr-13264623": {
+      "0dB": {
+        "beta7": "silent",
+        "cnn": "silent",
+        "combined": "silent"
+      },
+      "10dB": {
+        "beta7": "silent",
+        "cnn": "silent",
+        "combined": "silent"
+      },
+      "clean": {
+        "beta7": "knock",
+        "cnn": "silent",
+        "combined": "knock"
+      }
+    }
+  },
+  "fresh28": {
+    "beta7": {
+      "alarm": {
+        "extra_alerts": 6,
+        "first_alarm": 5,
+        "first_silent": 4,
+        "total": 9
+      },
+      "control": {
+        "extra_alerts": 1,
+        "first_alarm": 5,
+        "first_knock": 1,
+        "first_silent": 18,
+        "total": 24
+      },
+      "doorbell": {
+        "extra_alerts": 0,
+        "first_alarm": 2,
+        "first_doorbell": 19,
+        "first_silent": 9,
+        "total": 30
+      }
+    },
+    "cnn": {
+      "alarm": {
+        "extra_alerts": 0,
+        "first_silent": 9,
+        "total": 9
+      },
+      "control": {
+        "extra_alerts": 3,
+        "first_alarm": 3,
+        "first_doorbell": 3,
+        "first_silent": 18,
+        "total": 24
+      },
+      "doorbell": {
+        "extra_alerts": 0,
+        "first_doorbell": 8,
+        "first_silent": 22,
+        "total": 30
+      }
+    },
+    "combined": {
+      "alarm": {
+        "extra_alerts": 6,
+        "first_alarm": 5,
+        "first_silent": 4,
+        "total": 9
+      },
+      "control": {
+        "extra_alerts": 1,
+        "first_alarm": 5,
+        "first_knock": 1,
+        "first_silent": 18,
+        "total": 24
+      },
+      "doorbell": {
+        "extra_alerts": 0,
+        "first_alarm": 2,
+        "first_doorbell": 19,
+        "first_silent": 9,
+        "total": 30
+      }
+    },
+    "combined_changes": {},
+    "regression_free": true
+  },
+  "history": {
+    "beta7": {
+      "alarm": {
+        "extra_alerts": 26,
+        "first_alarm": 210,
+        "first_doorbell": 6,
+        "first_silent": 74,
+        "first_uncertain_ring": 6,
+        "total": 296
+      },
+      "control": {
+        "extra_alerts": 13,
+        "first_alarm": 31,
+        "first_doorbell": 19,
+        "first_knock": 73,
+        "first_silent": 2079,
+        "first_uncertain_ring": 5,
+        "total": 2207
+      },
+      "doorbell": {
+        "extra_alerts": 44,
+        "first_alarm": 15,
+        "first_doorbell": 269,
+        "first_knock": 4,
+        "first_silent": 186,
+        "first_uncertain_ring": 18,
+        "total": 492
+      },
+      "knock": {
+        "extra_alerts": 2,
+        "first_knock": 1635,
+        "first_silent": 186,
+        "total": 1821
+      }
+    },
+    "cnn": {
+      "alarm": {
+        "extra_alerts": 9,
+        "first_alarm": 131,
+        "first_doorbell": 2,
+        "first_silent": 163,
+        "total": 296
+      },
+      "control": {
+        "extra_alerts": 8,
+        "first_alarm": 56,
+        "first_doorbell": 52,
+        "first_silent": 2099,
+        "total": 2207
+      },
+      "doorbell": {
+        "extra_alerts": 4,
+        "first_alarm": 2,
+        "first_doorbell": 165,
+        "first_silent": 325,
+        "total": 492
+      },
+      "knock": {
+        "extra_alerts": 0,
+        "first_doorbell": 3,
+        "first_silent": 1818,
+        "total": 1821
+      }
+    },
+    "combined": {
+      "alarm": {
+        "extra_alerts": 26,
+        "first_alarm": 210,
+        "first_doorbell": 6,
+        "first_silent": 74,
+        "first_uncertain_ring": 6,
+        "total": 296
+      },
+      "control": {
+        "extra_alerts": 13,
+        "first_alarm": 32,
+        "first_doorbell": 24,
+        "first_knock": 73,
+        "first_silent": 2073,
+        "first_uncertain_ring": 5,
+        "total": 2207
+      },
+      "doorbell": {
+        "extra_alerts": 44,
+        "first_alarm": 15,
+        "first_doorbell": 271,
+        "first_knock": 4,
+        "first_silent": 184,
+        "first_uncertain_ring": 18,
+        "total": 492
+      },
+      "knock": {
+        "extra_alerts": 2,
+        "first_knock": 1635,
+        "first_silent": 186,
+        "total": 1821
+      }
+    },
+    "combined_changes": {
+      "extra_control_alert": 6,
+      "extra_control_as_alarm": 1,
+      "extra_control_as_doorbell": 5,
+      "recovered_doorbell": 2
+    },
+    "regression_free": false
+  },
+  "sha256": "be6cd0ca72ba1090ff0b591a5ebba27d3803719455e8d1976f87f5f654d6c713"
+}
