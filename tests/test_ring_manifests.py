@@ -214,6 +214,16 @@ class RingSourcesTest(unittest.TestCase):
         self.assertFalse(regression_free(compare_tracks([('test', 'd', 'control', 'clean', 0,
                                                          ([], [('doorbell', True, 1200)]))])))
 
+    def test_knock_guard_catches_extra_alert_even_when_the_alarm_still_rings(self):
+        alarm = [('alarm', False, 1500)]
+        knock = [('knock', False, 1800)]
+        rows = [('test', 'a', 'alarm', 'clean', 0, (alarm, alarm + knock)),
+                ('test', 'b', 'knock', '0dB', 0, ([], knock))]
+        changes = compare_tracks(rows)
+        self.assertEqual(changes, {'extra_alarm_as_knock': 1, 'recovered_knock': 1})
+        self.assertFalse(regression_free(changes))
+        self.assertTrue(regression_free(compare_tracks(rows[1:])))
+
     def test_esc_exclusion_list(self):
         excluded = self.read('esc-ring-exclusions')
         self.assertEqual(len(excluded),519)

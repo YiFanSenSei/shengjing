@@ -47,6 +47,7 @@ public final class ListeningService extends Service {
         session=++app.audioSession;
         app.sounds.melody.restart(SystemClock.elapsedRealtime());
         app.sessionReport.begin(SystemClock.elapsedRealtime());
+        app.conditions.reset();
         try {
             if(Build.VERSION.SDK_INT>=30) startForeground(Alerts.SERVICE_ID,Alerts.listening(this),ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE);
             else startForeground(Alerts.SERVICE_ID,Alerts.listening(this));
@@ -185,6 +186,7 @@ public final class ListeningService extends Service {
             return;
         }
         app.sessionReport.completedWindow(at);
+        if (!app.policy.isQuiet()) app.conditions.observe(at,dbfs);
         app.tickAgents(SystemClock.elapsedRealtime());
         if(app.levelListener!=null)app.levelListener.accept(dbfs);
         app.featuresAvailable = frame.embedding != null;
@@ -295,6 +297,7 @@ public final class ListeningService extends Service {
             app.endWait();
             app.home.stopGroup(true,SystemClock.elapsedRealtime());
             app.scenes.reset();
+            app.conditions.reset();
             app.sounds.cancel();
             app.companion.stop();
             app.featuresAvailable = false;

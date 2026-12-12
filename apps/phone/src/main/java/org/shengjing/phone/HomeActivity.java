@@ -22,8 +22,10 @@ import java.util.List;
 import org.shengjing.core.EventHistory;
 import org.shengjing.core.HomeAgent;
 import org.shengjing.core.HomeAgent.Choice;
+import org.shengjing.core.HomeAgent.Guidance;
 import org.shengjing.core.HomeAgent.Plan;
 import org.shengjing.core.HomeAgent.State;
+import org.shengjing.core.HomeAgent.Step;
 import org.shengjing.core.HomeAgent.Task;
 import org.shengjing.core.HomePractice;
 import org.shengjing.core.PlanReview;
@@ -59,6 +61,7 @@ public final class HomeActivity extends PhoneScreen {
     private EditText input;
     private TextView issue, banner;
     private Button start, fix;
+    private AlertDialog extension;
     private Plan draft;
     private long source=-1, fromEvent=-1;
     private boolean adding;
@@ -185,9 +188,18 @@ public final class HomeActivity extends PhoneScreen {
             if (offer) offer(t);
         }
         boolean stale=fromEvent>0 && !agent.linked(fromEvent);
-        String key=(demo==null?"live":"demo")+"/"+agent.revision()+"/"+stale;
+        Guidance guide=agent.guidance();
+        // Crossing the last-minute boundary can change the decision without any new sound.
+        String key=(demo==null?"live":"demo")+"/"+agent.revision()+"/"+stale+"/"+guide.step+"/"+guide.reason;
+        boolean reviewFirst=guide.step==Step.REVIEW || guide.step==Step.BLOCKED || guide.optional();
+        if (reviewFirst!=(layout.indexOfChild(suggestions)>layout.indexOfChild(content))) {
+            // Keep the option to add an uncovered sound, but don't put it ahead of an existing task.
+            layout.removeView(suggestions);
+            layout.addView(suggestions,layout.indexOfChild(content)+(reviewFirst ? 1 : 0));
+        }
         if (!key.equals(shown) && (input==null || shown.isEmpty() || stale)) {
             shown=key;
+            closeExtension();
             discardPanel();
             pairTools=null;
             content.removeAllViews();
@@ -205,7 +217,7 @@ public final class HomeActivity extends PhoneScreen {
                 if (demo!=null) practiceControls();
                 if (agent.tasks().isEmpty()) compose(false);
                 else {
-                    board();
+                    board(guide);
                     if (demo==null) { if (assisted) pairControls(content); practiceButton(content); }
                 }
                 memory();
@@ -548,13 +560,51 @@ public final class HomeActivity extends PhoneScreen {
         text(content,"每项单独计时，超时自动结束。原有的普通提醒不变。",16);
     }
 
-    private void board() {
+    private void closeExtension() {
+        if (extension!=null) extension.dismiss();
+        extension=null;
+    }
+    private void guidance(LinearLayout header,Guidance guide) {
+        heading(header,guide.summary,21).setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
+        if (!guide.reason.isEmpty()) text(header,guide.reason,17);
+        if (!guide.optional()) return;
+        HomeAgent owner=agent;
+        if (guide.step==Step.EXTEND) {
+            String duration=HomeAgent.EXTRA_MINUTES+" 分钟";
+            button(header,"再等 "+duration,()->extension=new AlertDialog.Builder(this)
+                    .setTitle("延长「"+name(guide.task)+"」？")
+                    .setMessage("只把这项的结束时间推迟 "+duration+"。其他任务和下次的时长不变。")
+                    .setNegativeButton("先不改",null)
+                    .setPositiveButton("确认延长",(dialog,which)->{
+                        if (dialog!=extension || owner!=agent || isFinishing() || isDestroyed()) return;
+                        extension=null;
+                        boolean ok=(demo!=null || app.activeIssue().isEmpty()) && agent.extend(guide,now());
+                        if (ok && demo==null) app.fieldRound.markChanged();
+                        if (!ok) message="当前情况已变化，请重新核对。没有延长任务。";
+                        rebuild();
+                    }).show());
+        } else if (demo==null) {
+            button(header,"核对家里的声音",()->{
+                if (agent.dismiss(guide,now())) go(SoundLearningActivity.class);
+                rebuild();
+            });
+        }
+        button(header,guide.step==Step.EXTEND ? "这轮不再建议延长" : "这轮不再建议核对声音",()->{
+            agent.dismiss(guide,now());
+            rebuild();
+        });
+    }
+
+    private void board(Guidance guide) {
         if (agent.count()>0) {
             LinearLayout header=card(content);
-            heading(header,agent.focus(),21).setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
+            guidance(header,guide);
             prompt(header);
-            if (agent.pending(true)!=null) check(true);
-            if (agent.pending(false)!=null) check(false);
+            if (guide.step==Step.REVIEW) {
+                boolean first=guide.task.clock();
+                check(first);
+                if (agent.pending(!first)!=null) check(!first);
+            }
             if (agent.count()<HomeAgent.LIMIT) button(content,"再加一项任务",()->{adding=true;fromEvent=-1;rebuild();});
             for (Task t:agent.tasks()) if (t.active()) {
                 LinearLayout tile=card(content);
@@ -677,6 +727,7 @@ public final class HomeActivity extends PhoneScreen {
         updatePairTools();
     }
     @Override protected void onPause() {
+        closeExtension();
         if (panel!=null) {
             discardPanel();
             if (input!=null) input.setEnabled(true);

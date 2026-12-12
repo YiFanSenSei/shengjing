@@ -16,22 +16,32 @@ import android.net.Uri;
 import android.view.View;
 import android.view.Gravity;
 import android.widget.*;
+import java.util.WeakHashMap;
 
 abstract class PhoneScreen extends Activity {
     static final int INK=0xff102846, BLUE=0xff154f9d;
     static final int MUTED=0xff38516d, WHITE=0xffffffff, WARNING=0xff88370b;
     ScrollView scroller;
     boolean solid;
-    private boolean reduceMotion;
+    private boolean reduceMotion,readable;
+    // Pages such as the history rebuild their contents. Do not retain discarded rows.
+    private final WeakHashMap<TextView,TypeSpec> typeSpecs=new WeakHashMap<>();
+    private record TypeSpec(int sp,int targetDp) {}
     boolean largeType(){return getResources().getConfiguration().fontScale>1.24f;}
     boolean motionEnabled(){return Glass.motion(reduceMotion);}
     void appearance(){
         reduceMotion=app.store.visual("reduce_motion");
+        boolean big=app.store.visual("readable");
+        if(readable!=big){
+            readable=big;
+            typeSpecs.forEach(this::applyType);
+        }
         boolean next=app.store.visual("opaque");
         if(solid!=next){
             solid=next;
             Glass.applyMaterial(scroller,solid);
         }
+        if(!motionEnabled())Glass.settle(scroller);
     }
     App app;
     LinearLayout layout;
@@ -42,6 +52,7 @@ abstract class PhoneScreen extends Activity {
         super.onCreate(state);
         app=(App)getApplication();
         solid=app.store.visual("opaque");
+        readable=app.store.visual("readable");
         reduceMotion=app.store.visual("reduce_motion");
         ScrollView scroll=scroller=new ScrollView(this);
         scroll.setFillViewport(true);
@@ -60,7 +71,7 @@ abstract class PhoneScreen extends Activity {
         }
         layout=new LinearLayout(this);
         layout.setOrientation(LinearLayout.VERTICAL);
-        int side=dp(Math.max(16,(getResources().getConfiguration().screenWidthDp-600)/2));
+        int side=dp(Math.max(compact()?12:16,(getResources().getConfiguration().screenWidthDp-600)/2));
         layout.setPadding(side,dp(8),side,dp(28));
         scroll.addView(layout);
         setContentView(scroll);
@@ -69,19 +80,36 @@ abstract class PhoneScreen extends Activity {
             back.setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.ic_back,0,0,0);
             back.setCompoundDrawablePadding(dp(3));
             back.setBackground(Glass.control(this,Glass.SHEET,28));
-            back.setTextSize(17);
-            back.setMinHeight(dp(48));
+            type(back,18,48);
             back.setLayoutParams(new LinearLayout.LayoutParams(-2,-2));
         }
     }
     int dp(int n){return Math.round(n*getResources().getDisplayMetrics().density);}
+    private boolean compact(){return largeType() || getResources().getConfiguration().screenWidthDp<=340;}
+
+    // Store requested SP, never converted PX. Toggling twice must restore the exact
+    // original sizes even when Android's nonlinear system font scaling is active.
+    void type(TextView view,int sp){
+        TypeSpec previous=typeSpecs.get(view);
+        type(view,sp,previous==null ? 0 : previous.targetDp());
+    }
+    void type(TextView view,int sp,int targetDp){
+        TypeSpec spec=new TypeSpec(sp,targetDp);
+        typeSpecs.put(view,spec);
+        applyType(view,spec);
+    }
+    private void applyType(TextView view,TypeSpec spec){
+        view.setTextSize(Math.max(readable?20:16,spec.sp()));
+        if(spec.targetDp()>0)view.setMinHeight(dp(readable?Math.max(60,spec.targetDp()):spec.targetDp()));
+    }
     LinearLayout card(){
         return card(layout);
     }
     LinearLayout card(LinearLayout parent){
         LinearLayout box=new LinearLayout(this);
         box.setOrientation(LinearLayout.VERTICAL);
-        box.setPadding(dp(18),dp(13),dp(18),dp(14));
+        int inset=dp(compact()?13:18);
+        box.setPadding(inset,dp(13),inset,dp(14));
         box.setBackground(new Glass.Surface(this,Glass.SHEET,26));
         box.setElevation(dp(2));
         if(Build.VERSION.SDK_INT>=28){
@@ -95,7 +123,7 @@ abstract class PhoneScreen extends Activity {
     }
     TextView text(LinearLayout parent,String value,int size){
         TextView view=new TextView(this);
-        view.setText(value);view.setTextSize(Math.max(16,size));view.setTextColor(size<19?MUTED:INK);
+        view.setText(value);type(view,size);view.setTextColor(size<19?MUTED:INK);
         view.setLineSpacing(0,1.10f);
         view.setTextDirection(View.TEXT_DIRECTION_LOCALE);
         view.setPadding(0,dp(5),0,dp(5));view.setTextIsSelectable(false);
@@ -109,7 +137,7 @@ abstract class PhoneScreen extends Activity {
     }
     Button button(LinearLayout parent,String title,Runnable action){
         Button b=new Glass.Action(this);b.setText(title);b.setAllCaps(false);b.setSingleLine(false);
-        b.setTextSize(18);b.setMinHeight(dp(52));
+        type(b,18,52);
         b.setTextColor(new ColorStateList(new int[][]{{-android.R.attr.state_enabled},{}},new int[]{MUTED,BLUE}));
         b.setBackgroundTintList(null);
         b.setGravity(Gravity.CENTER);b.setPadding(dp(12),dp(10),dp(12),dp(10));
@@ -120,9 +148,9 @@ abstract class PhoneScreen extends Activity {
     }
     void primary(Button b){
         b.setTypeface(Typeface.DEFAULT,Typeface.BOLD);
-        b.setTextColor(WHITE);
+        b.setTextColor(new ColorStateList(new int[][]{{-android.R.attr.state_enabled},{}},new int[]{MUTED,WHITE}));
         b.setBackground(Glass.control(this,Glass.PRIMARY,30));
-        b.setMinHeight(dp(56));
+        type(b,typeSpecs.get(b).sp(),56);
     }
     void navigation(LinearLayout parent,String title,int icon,Class<? extends Activity> target) {
         linkStyle(button(parent,title,()->go(target)),icon);
@@ -138,8 +166,7 @@ abstract class PhoneScreen extends Activity {
     Switch toggle(LinearLayout parent,String label,boolean selected,CompoundButton.OnCheckedChangeListener action) {
         Switch view=new Switch(this);
         view.setText(label);
-        view.setMinHeight(dp(56));
-        view.setTextSize(19);
+        type(view,19,56);
         view.setTextColor(INK);
         // Platform switch drawables can attenuate the tint twice. Give the moving
         // thumb a solid high-contrast track, keeping Switch's checked semantics.
@@ -165,7 +192,10 @@ abstract class PhoneScreen extends Activity {
         view.setSingleLine(false);
         view.setSwitchPadding(dp(12));
         view.setChecked(selected);
-        view.setOnCheckedChangeListener(action);
+        view.setOnCheckedChangeListener((control,value)->{
+            action.onCheckedChanged(control,value);
+            if(!motionEnabled())control.jumpDrawablesToCurrentState();
+        });
         parent.addView(view,new LinearLayout.LayoutParams(-1,-2));
         return view;
     }
@@ -175,8 +205,7 @@ abstract class PhoneScreen extends Activity {
         choice.setTextColor(INK);
         choice.setButtonTintList(ColorStateList.valueOf(BLUE));
         choice.setSingleLine(false);
-        choice.setMinHeight(dp(52));
-        choice.setTextSize(19);
+        type(choice,19,52);
         choice.setId(View.generateViewId());
         group.addView(choice,new RadioGroup.LayoutParams(-1,-2));
         choice.setChecked(selected);

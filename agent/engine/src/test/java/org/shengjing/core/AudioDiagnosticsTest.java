@@ -4,6 +4,7 @@ public final class AudioDiagnosticsTest {
     private static int checks;
     private static void check(boolean value,String message) { checks++;if(!value)throw new AssertionError(message); }
     public static void main(String[] args) {
+        listeningConditions();
         check(AudioDiagnostics.rmsDbfs(new float[]{0,0})==Double.NEGATIVE_INFINITY,"silence has no finite level");
         check(Math.abs(AudioDiagnostics.rmsDbfs(new float[]{1,-1}))<0.0001,"full scale");
         check(Math.abs(AudioDiagnostics.rmsDbfs(new float[]{.5f,-.5f})+6.0206)<0.0001,"half amplitude is -6 dBFS");
@@ -38,5 +39,38 @@ public final class AudioDiagnosticsTest {
         check(probe.compare(outputs)==0,"invalid candidate features remain unknown");
         check(Float.isNaN(new AudioDiagnostics().peak(Policy.Kind.ALARM)),"new session resets peaks");
         System.out.println("Audio diagnostics tests passed: "+checks);
+    }
+
+    private static void listeningConditions() {
+        var meter=new ListeningConditions();
+        var none=ListeningConditions.Hint.NONE;
+        var high=ListeningConditions.Hint.HIGH_INPUT;
+        for (int t=0;t<6000;t+=250) meter.observe(t,-53);
+        for (int t=6000;t<18000;t+=250) meter.observe(t,-35);
+        check(meter.current(18000)==none,"need sustained evidence, not just elapsed UI time");
+        meter.observe(18000,-35);
+        check(meter.current(18000)==high,"sustained relative rise after quiet");
+        for (int t=18250;t<20000;t+=250) meter.observe(t,-50);
+        check(meter.current(19750)==high,"small dip does not flicker");
+        meter.hidePlacement();
+        check(meter.current(19750)==none,"user can hide placement");
+        for (int t=20000;t<=25000;t+=250) meter.observe(t,Double.NEGATIVE_INFINITY);
+        check(meter.current(25000)==ListeningConditions.Hint.NO_SIGNAL,"zero audio remains visible");
+        meter.observe(25250,-70);
+        check(meter.current(25250)==none,"quiet audio is not zero audio");
+        meter.reset();
+        for (int t=0;t<=20000;t+=250) meter.observe(t,t%5000<1000?-12:-52);
+        check(meter.current(20000)==none,"brief knocks cannot create a sustained signal");
+        for (int t=21000;t<=33000;t+=250) meter.observe(t,-24);
+        check(meter.current(33000)==high,"loud start without quiet baseline");
+        check(meter.current(35000)==none,"stale windows cannot guide placement");
+        meter.observe(35500,-24);
+        check(meter.current(35500)==none,"capture gap starts over");
+        for (int t=35750;t<=47500;t+=250) meter.observe(t,-24);
+        for (int t=47750;t<=50500;t+=250) meter.observe(t,-60);
+        check(meter.current(50500)==none,"sustained recovery clears placement");
+        meter.reset();
+        for (int t=0;t<=22000;t+=250) meter.observe(t,t<6000?-75:-50);
+        check(meter.current(22000)==none,"relative rise at very low levels ignored");
     }
 }

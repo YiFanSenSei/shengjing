@@ -17,14 +17,22 @@ public final class KnockImpacts {
     };
     private static final double BIAS=-1.81931618753;
     private static final double MIN_LOGIT=Math.log(.765/.235);
+    private static final double SUPPORTED_LOGIT=Math.log(.60/.40);
+    private static final double MAX_LOG_DIFFERENCE=Math.log(.125);
     private final double[] energy=new double[COUNT], contrast=new double[COUNT];
     private final double[][] shape=new double[COUNT][FEATURES];
     private final boolean[] ready=new boolean[COUNT];
 
     public boolean matches(float[] samples, float knock, float door, float wood) {
+        return matches(samples, knock, door, wood, 0);
+    }
+
+    /** The extra evidence must be from this same window with both experimental modes on. */
+    public boolean matches(float[] samples, float knock, float door, float wood, double confidence) {
         boolean usePeaks=knock + .7*Math.sqrt(door*wood)>=.09;
         boolean useShape=knock>=.012f;
-        if (!usePeaks && !useShape) return false;
+        boolean supported=knock>0 && knock<=1 && confidence>=.875 && confidence<=1;
+        if (!usePeaks && !useShape && !supported) return false;
         if (samples.length!=15600) throw new IllegalArgumentException("Expected phone inference window");
         for (int i=0; i<COUNT; i++) {
             double sum=0;
@@ -45,13 +53,22 @@ public final class KnockImpacts {
             for (int j=Math.max(6,i-60);j<=i-8;j++) {
                 if (contrast[j]<=2.5 || Math.min(center,energy[j])<.12*Math.max(center,energy[j])) continue;
                 if (usePeaks && Math.min(contrast[i],contrast[j])>=6) return true;
-                if (useShape && relatedShapes(samples,i,j)) return true;
+                // Similar impact levels (within 6 dB) make an isolated loud clatter
+                // plus a weak fluctuation poor evidence, even with embedding support.
+                boolean balanced=supported && Math.min(center,energy[j])>=.25*Math.max(center,energy[j]);
+                if (!useShape && !balanced) continue;
+                double logit=shapeLogit(samples,i,j);
+                if (useShape && logit>=MIN_LOGIT) return true;
+                // LAGS[1] = 2 samples. Limit the geometric mean of the normalized
+                // difference energies to favour dull impacts over sharp clicks.
+                if (balanced && logit>=SUPPORTED_LOGIT &&
+                        .5*(shape[i][1]+shape[j][1])<=MAX_LOG_DIFFERENCE) return true;
             }
         }
         return false;
     }
 
-    private boolean relatedShapes(float[] samples,int a,int b) {
+    private double shapeLogit(float[] samples,int a,int b) {
         describe(samples,a);
         describe(samples,b);
         double logit=BIAS;
@@ -59,7 +76,7 @@ public final class KnockImpacts {
             double first=shape[a][j], second=shape[b][j];
             logit+=WEIGHTS[j]*.5*(first+second)+WEIGHTS[j+FEATURES]*Math.abs(first-second);
         }
-        return logit>=MIN_LOGIT;
+        return logit;
     }
 
     private void describe(float[] samples,int i) {

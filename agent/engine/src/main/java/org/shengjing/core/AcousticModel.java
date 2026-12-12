@@ -80,14 +80,24 @@ public final class AcousticModel {
 
     /** Raw transfer evidence for the temporal model, before applying the single-frame gate. */
     static double bellConfidence(float[] embedding) {
-        double energy = 0, bell = 0;
+        return confidence(embedding, AcousticWeights.DOORBELL, AcousticWeights.DOORBELL_BIAS);
+    }
+
+    /** Support for two physical impacts only. This never raises a direct alert score. */
+    public static double knockConfidence(float[] embedding) {
+        return confidence(embedding, AcousticWeights.KNOCK, AcousticWeights.KNOCK_BIAS);
+    }
+
+    private static double confidence(float[] embedding, short[] weights, int bias) {
+        if (embedding == null || embedding.length != DIMENSIONS) return Double.NaN;
+        double energy = 0, dot = 0;
         for (int i=0; i<DIMENSIONS; i++) {
             float value = embedding[i];
             if (!(value >= 0 && value <= 255)) return Double.NaN;
             energy += value * value;
-            bell += value * AcousticWeights.DOORBELL[i];
+            dot += value * weights[i];
         }
-        return energy == 0 ? 0 : logistic(bell / Math.sqrt(energy) + AcousticWeights.DOORBELL_BIAS);
+        return energy == 0 ? 0 : logistic(dot / Math.sqrt(energy) + bias);
     }
 
     private static double logistic(double milliLogit) {

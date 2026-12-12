@@ -125,6 +125,93 @@ public class DailyScreenTest {
         }
     }
 
+    @Test public void twoRealRemindersSurviveATestAndCanBeReadIndividually() {
+        shadowOf(app).grantPermissions(Manifest.permission.POST_NOTIFICATIONS);
+        Alerts.show(app,app.policy.observe(Policy.Kind.KNOCK,.9f,1000).alert);
+        long door=app.latestId;
+        Alerts.show(app,app.policy.observe(Policy.Kind.ALARM,.9f,2000).alert);
+        long alarm=app.latestId;
+        Alerts.show(app,app.policy.simulate(Policy.Kind.DOORBELL,3000));
+        long test=app.latestId;
+        try(var page=Robolectric.buildActivity(MainActivity.class).setup()){
+            MainActivity home=page.get();
+            Button list=findButton(home.layout,"待反馈的真实提醒（2 条）");
+            assertEquals(View.VISIBLE,list.getVisibility());
+            list.performClick();
+            var intent=shadowOf(home).getNextStartedActivity();
+            assertTrue(intent.getBooleanExtra(HistoryActivity.PENDING_ONLY,false));
+            try(var screen=Robolectric.buildActivity(HistoryActivity.class,intent).setup()){
+                var pageBody=screen.get().layout;
+                assertTrue(((android.widget.CheckBox)findButton(pageBody,"只看待反馈的真实提醒")).isChecked());
+                assertEquals(View.GONE,findButton(pageBody,"清空全部提醒记录").getVisibility());
+                assertFalse(PlanPanelTest.shows(pageBody,"测试提醒 · "));
+                assertNotNull(findButton(pageBody,"已看到"));
+            }
+            Button ack=findButton(home.layout,"已看到");
+            ack.performClick();
+            shadowOf(Looper.getMainLooper()).idle();
+            home.refresh();
+            assertEquals(EventHistory.Feedback.ACK,app.history.find(alarm).feedback);
+            assertEquals(EventHistory.Feedback.PENDING,app.history.find(door).feedback);
+            assertEquals(View.VISIBLE,ack.getVisibility());
+            findButton(home.layout,"查看这条提醒").performClick();
+            assertEquals(door,shadowOf(home).getNextStartedActivity().getLongExtra("eventId",-1));
+            ack.performClick();
+            shadowOf(Looper.getMainLooper()).idle();
+            home.refresh();
+            assertEquals(EventHistory.Feedback.ACK,app.history.find(door).feedback);
+            assertEquals(EventHistory.Feedback.PENDING,app.history.find(test).feedback);
+            assertEquals(View.GONE,ack.getVisibility());
+            assertEquals(View.GONE,list.getVisibility());
+        }
+    }
+
+    @Test public void oldPendingEntriesStayInHistoryWithoutCoveringTheMonitor() {
+        shadowOf(app).grantPermissions(Manifest.permission.POST_NOTIFICATIONS);
+        // Stored events use wall time. Advancing the main looper only changes uptime.
+        long sixMinutesAgo=System.currentTimeMillis()-6*60_000L;
+        app.latestId=app.history.add(app.policy.observe(Policy.Kind.KNOCK,.9f,1000).alert,
+                sixMinutesAgo,EventHistory.Delivery.REQUESTED).id;
+        app.saveHistory();
+        try(var page=Robolectric.buildActivity(MainActivity.class).setup()){
+            assertEquals(View.GONE,findButton(page.get().layout,"已看到").getVisibility());
+            assertEquals(View.VISIBLE,findButton(page.get().layout,"待反馈的真实提醒（1 条）").getVisibility());
+            assertEquals(EventHistory.Feedback.PENDING,app.history.find(app.latestId).feedback);
+            Alerts.show(app,app.policy.observe(Policy.Kind.ALARM,.9f,2000).alert);
+            page.get().refresh();
+            assertEquals(View.VISIBLE,findButton(page.get().layout,"已看到").getVisibility());
+            assertEquals(View.VISIBLE,findButton(page.get().layout,"待反馈的真实提醒（2 条）").getVisibility());
+        }
+    }
+
+    @Test public void placementAdviceIsLocalAndDoesNotStartOrFinishAWait() {
+        shadowOf(app).grantPermissions(Manifest.permission.RECORD_AUDIO,Manifest.permission.POST_NOTIFICATIONS);
+        app.listening=true;
+        app.status="正在本机监听";
+        long start=SystemClock.elapsedRealtime();
+        app.sessionReport.begin(start);
+        app.beginWait();
+        long token=app.events.waitId();
+        for(int i=0;i<=48;i++){
+            if(i>0)shadowOf(Looper.getMainLooper()).idleFor(250,java.util.concurrent.TimeUnit.MILLISECONDS);
+            long now=SystemClock.elapsedRealtime();
+            app.sessionReport.completedWindow(now);
+            app.conditions.observe(now,-22);
+        }
+        try(var page=Robolectric.buildActivity(MainActivity.class).setup()){
+            MainActivity home=page.get();
+            Button hide=findButton(home.layout,"收起这次建议");
+            assertTrue(hide.isShown());
+            assertTrue(PlanPanelTest.shows(home.layout,"手机放近门口"));
+            hide.performClick();
+            assertFalse(hide.isShown());
+            assertEquals(token,app.events.waitId());
+            assertTrue(app.waitRemainingMs()>0);
+            assertTrue(app.history.snapshot().isEmpty());
+            assertNull(shadowOf(app).getNextStartedService());
+        }
+    }
+
     @Test public void recheckSurfacesThePromptAndNeverStartsAnotherService() {
         app.listening=true;
         app.featuresAvailable=true;

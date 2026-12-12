@@ -9,6 +9,7 @@ import org.shengjing.core.HomeRequest;
 import org.shengjing.core.HomeRequest.Goal;
 import org.shengjing.core.RoutineMemory;
 import org.shengjing.core.SceneAdvisor;
+import org.shengjing.core.ListeningConditions;
 import org.shengjing.core.VisitIntent.Mode;
 import org.shengjing.core.Policy;
 import org.shengjing.core.EventHistory;
@@ -25,6 +26,7 @@ public final class App extends Application {
     HomeAgent home;
     RoutineMemory routines;
     SceneAdvisor scenes;
+    final ListeningConditions conditions=new ListeningConditions();
     PersonalSounds sounds;
     final CompanionLink companion = new CompanionLink();
     boolean featuresAvailable;
@@ -180,6 +182,7 @@ public final class App extends Application {
 
     void saveSettings() {
         scenes.reset();
+        conditions.reset();
         if (policy.isQuiet() || !policy.isEnabled(Policy.Kind.ALARM))
             home.stopGroup(true,SystemClock.elapsedRealtime());
         if (policy.isQuiet() || (!policy.isEnabled(Policy.Kind.KNOCK) && !policy.isEnabled(Policy.Kind.DOORBELL))) {

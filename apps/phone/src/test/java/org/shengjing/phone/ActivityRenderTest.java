@@ -293,6 +293,7 @@ public class ActivityRenderTest {
             HomeActivityTest.frame(service.get(),8000,Policy.Kind.ALARM);
             assertNotNull(app.home.pending(true));
             preview(HomeActivity.class,prefix+"house-both",w,h,scale,true);
+            preview(MainActivity.class,prefix+"inbox-visitor",w,h,scale,false);
             var clock=app.home.pending(true);
             assertTrue(app.answerHome(clock.id,clock.event(),true));
             assertTrue(app.home.remember(clock.id,false));
@@ -390,6 +391,9 @@ public class ActivityRenderTest {
         try {
             visit();
             preview(MainActivity.class, "large-visitor", 320,600,2f,true);
+            app.store.visual("readable",true);
+            preview(MainActivity.class,"large-readable-visitor",320,600,2f,false);
+            app.store.visual("readable",false);
             preview(HistoryActivity.class, "large-history", 320,600,2f,true);
             preview(OptionsActivity.class, "large-preferences", 320,600,2f,true);
             preview(SoundLearningActivity.class, "large-learning", 320,600,2f,true);

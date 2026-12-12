@@ -93,7 +93,7 @@ final class SoundDetector implements AutoCloseable {
 
     void restartEvidence() { rings.reset(); }
 
-    Result infer(float[] samples, boolean collectProbe, long at, boolean analyzeRings) {
+    Result infer(float[] samples, boolean collectProbe, long at, boolean analyzeTemporal) {
         Result frame = new Result();
         if (dual) {
             try {
@@ -106,7 +106,9 @@ final class SoundDetector implements AutoCloseable {
         }
         if (!dual) interpreter.run(samples, output);
         for (int i = 0; i < selected.length; i++) frame.raw[i] = output[0][selected[i]];
-        frame.pair = detector.matches(samples, frame.raw[0], frame.raw[3], frame.raw[4]);
+        double support = analyzeTemporal && dual && frame.raw[0] > 0
+                ? AcousticModel.knockConfidence(frame.embedding) : 0;
+        frame.pair = detector.matches(samples, frame.raw[0], frame.raw[3], frame.raw[4], support);
         for (int i = 0; i < labels.length; i++) {
             float value = output[0][i];
             if (value >= 0 && value <= 1 && value > frame.topScore) {
@@ -114,7 +116,7 @@ final class SoundDetector implements AutoCloseable {
                 frame.topScore = value;
             }
         }
-        if (analyzeRings && dual) {
+        if (analyzeTemporal && dual) {
             frame.ring = rings.observe(samples, output[0], frame.embedding, at);
             frame.pitches = rings.pitches();
         } else rings.reset();

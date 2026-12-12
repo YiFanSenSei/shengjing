@@ -18,7 +18,7 @@ def compare_tracks(records):
                 changes['recovered_' + label] += 1
         elif len(new) > len(old):
             changes['extra_control_alert'] += 1
-        for kind in ('alarm', 'doorbell'):
+        for kind in ('alarm', 'doorbell', 'knock'):
             if kind == label:
                 continue
             # An extra vibration is a regression even if an existing history

@@ -3,6 +3,7 @@ package org.shengjing.phone;
 import static org.junit.Assert.*;
 import static org.robolectric.Shadows.shadowOf;
 import static org.shengjing.phone.PreferenceFlowTest.findButton;
+import static org.shengjing.phone.PlanPanelTest.shows;
 import android.Manifest;
 import android.app.NotificationManager;
 import android.os.Looper;
@@ -171,6 +172,52 @@ public final class HomeActivityTest {
             assertTrue(app.history.snapshot().isEmpty());
             assertFalse(app.store.routines().hasMemory());
             assertNotNull(input(s.layout));
+        }
+    }
+
+    @Test public void acknowledgingClockMovesUnseenDoorFirstWithoutCompletingEither() {
+        listen();
+        var service=Robolectric.buildService(ListeningService.class).create();
+        try (var page=Robolectric.buildActivity(HomeActivity.class).setup()) {
+            var s=page.get();
+            click(s,"等家人 ＋ 留意闹钟");
+            click(s,"确认并开始");
+            frame(service.get(),500,Kind.KNOCK);
+            frame(service.get(),8000,Kind.ALARM);
+            s.refresh();
+            assertTrue(shows(s.layout,"先核对闹钟"));
+            click(s,"已看到，稍后确认");
+            assertTrue(shows(s.layout,"先核对门口"));
+            assertTrue(app.home.pending(true).seen());
+            assertFalse(app.home.pending(false).seen());
+            assertEquals(2,app.home.count());
+            click(s,"声音认错了");
+            assertNull(app.home.pending(false));
+            assertNotNull(app.home.pending(true));
+            assertEquals(2,app.home.count());
+        } finally { service.destroy(); }
+    }
+
+    @Test public void practiceExtensionNeedsConfirmationAndOnlyChangesOneTask() {
+        try (var page=Robolectric.buildActivity(HomeActivity.class).setup()) {
+            var s=page.get();
+            click(s,"不接设备，先演练");
+            input(s.layout).setText("等家人2分钟，留意闹钟5分钟");
+            click(s,"生成家庭计划");
+            click(s,"确认模拟任务");
+            click(s,"快进一分钟");
+            assertTrue(shows(s.layout,"等家人 · 余 1 分钟"));
+            click(s,"再等 10 分钟");
+            assertTrue(shows(s.layout,"等家人 · 余 1 分钟"));
+            org.robolectric.shadows.ShadowAlertDialog.getLatestAlertDialog()
+                    .getButton(android.content.DialogInterface.BUTTON_POSITIVE).performClick();
+            shadowOf(Looper.getMainLooper()).idle();
+            assertTrue(shows(s.layout,"等家人 · 余 11 分钟"));
+            assertTrue(shows(s.layout,"留意闹钟或计时器 · 余 4 分钟"));
+            assertNull(findButton(s.layout,"再等 10 分钟"));
+            click(s,"退出演练");
+            assertEquals(0,app.home.count());
+            assertTrue(app.history.snapshot().isEmpty());
         }
     }
 
