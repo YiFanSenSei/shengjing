@@ -42,6 +42,37 @@ class RingSourcesTest(unittest.TestCase):
             self.assertEqual(urlsplit(x['url']).scheme, 'https')
             self.assertRegex(x['file'],r'^(holdout21|holdout22|ringtrain21)/[A-Za-z0-9_-]+\.(wav|ogg|mp3)$')
 
+    def test_replay_accounting_and_alarm_guard(self):
+        report = self.read('ring-results')
+        first = self.read('ring-first-pass')
+        self.assertEqual(sum(r['beta2']['clips'] for r in report.values()), 4567)
+        for group, pair in report.items():
+            source, _, label = group.split('/')
+            old, new = pair['beta1'], pair['beta2']
+            self.assertEqual(old['clips'], new['clips'])
+            if source == 'blind':
+                for key, value in first[group]['beta1'].items():
+                    self.assertEqual(old[key], value)
+            if source == 'holdout':
+                self.assertEqual(old['clips'], 16 if label == 'doorbell' else 11)
+            for values in pair.values():
+                initial = sum(values['first_'+k] for k in ('alarm','knock','doorbell','uncertain'))
+                self.assertEqual(initial + values['missed'], values['clips'])
+                if label != 'control':
+                    self.assertEqual(values['first_'+label], values['first_correct'])
+                for k in ('alarm','doorbell'):
+                    self.assertLessEqual(values['first_'+k], values[k])
+                    self.assertLessEqual(values[k], values[k+'_with_revision'])
+            if label in ('alarm','knock'):
+                self.assertGreaterEqual(new['first_correct'], old['first_correct'], group)
+                self.assertGreaterEqual(new['hits'], old['hits'], group)
+            if label == 'control':
+                self.assertLessEqual(new['doorbell'], old['doorbell'], group)
+                self.assertGreaterEqual(new['missed'], old['missed'], group)
+            if label == 'doorbell':
+                self.assertLessEqual(new['first_alarm'], old['first_alarm'], group)
+                self.assertGreaterEqual(new['first_correct'], old['first_correct'], group)
+
     def test_esc_exclusion_list(self):
         excluded = self.read('esc-ring-exclusions')
         self.assertEqual(len(excluded),519)

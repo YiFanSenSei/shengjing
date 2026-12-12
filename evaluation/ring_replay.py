@@ -13,7 +13,7 @@ import zipfile
 
 import numpy as np
 
-from audio_baseline import DEMAND, ESC_SHA, digest, mix_at_snr, read_audio
+from audio_baseline import DEMAND, ESC_SHA, MODEL_SHA, digest, mix_at_snr, read_audio
 from continuous_background import ROOT, read_background
 from home_replay import bundle, tracks
 from impact_replay import LABELS, sources
@@ -48,8 +48,8 @@ def validation(name='holdout21'):
 
 def blind(folder, fetch, name='holdout21'):
     noises = []
-    for name in ('OHALLWAY_16k.zip', 'DWASHING_16k.zip'):
-        with bundle(folder, name, fetch) as archive:
+    for archive_name in ('OHALLWAY_16k.zip', 'DWASHING_16k.zip'):
+        with bundle(folder, archive_name, fetch) as archive:
             channel, = [n for n in archive.namelist() if n.endswith('ch01.wav')]
             noises.append(load_ogg(io.BytesIO(archive.read(channel)))[0])
     for item in validation(name):
@@ -91,6 +91,8 @@ def esc(folder):
 
 def prepare(model, streams, binary):
     import tensorflow as tf
+    if digest(model) != MODEL_SHA:
+        raise ValueError('Wrong YAMNet graph')
     graph = expose_embedding(model.read_bytes())
     with zipfile.ZipFile(model) as archive:
         names = archive.read('yamnet_label_list.txt').decode().splitlines()
@@ -138,6 +140,10 @@ def summarize(records):
             revised = [k for k,update,t in actions if update and t>=start]
             measures = result.setdefault(version,Counter())
             measures.update(clips=1, first_correct=int(emitted[:1]==[label]), hits=int(label in emitted),
+                            first_alarm=int(emitted[:1]==['alarm']),
+                            first_doorbell=int(emitted[:1]==['doorbell']),
+                            first_uncertain=int(emitted[:1]==['uncertain_ring']),
+                            first_knock=int(emitted[:1]==['knock']),
                             silent_revisions=len(revised), missed=int(not emitted), requests=len(emitted),
                             alarm=int('alarm' in emitted), doorbell=int('doorbell' in emitted),
                             uncertain=int('uncertain_ring' in emitted),
