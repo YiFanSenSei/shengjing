@@ -86,7 +86,34 @@ public final class MainActivity extends PhoneScreen {
         navigation(devices,"学习家里的声音",R.drawable.ic_sound,SoundLearningActivity.class);
         navigation(devices,"连接辅助设备",R.drawable.ic_devices,CompanionActivity.class);
         text(layout,"声音在本机处理，不保存录音。请勿将声境用于紧急报警。",16);
+        button(layout,"隐私与数据管理",this::privacy);
         button(layout,"诊断与测试工具",()->go(DiagnosticsActivity.class));
+    }
+
+    private void privacy(){
+        android.widget.ScrollView scroll=new android.widget.ScrollView(this);
+        LinearLayout body=new LinearLayout(this);
+        body.setOrientation(LinearLayout.VERTICAL);
+        body.setPadding(dp(20),dp(8),dp(20),dp(12));
+        scroll.addView(body);
+        heading(body,"麦克风与通知",20);
+        text(body,"监听时在本机识别声音，锁屏后也可能继续收音。暂停提醒仍在收音，请在首页点“停止监听”关闭麦克风。",17);
+        text(body,"手机通知可同步到手表。连接辅助设备时，通过蓝牙交换声音分数和数据新鲜度，不传录音。可在“连接辅助设备”里断开。",17);
+        button(body,"管理系统权限",()->systemSettings(false));
+        heading(body,"本机保存的数据",20);
+        text(body,"保留最近 100 条提醒。在记录页点“清空全部提醒记录”也会删除反馈、家庭习惯和来访偏好，并结束助手任务。",17);
+        button(body,"管理提醒记录",()->go(HistoryActivity.class));
+        text(body,"你确认记住的家庭习惯可在“家庭助手”逐类忘记。保存过的声音特征需在“学习家里的声音”中单独删除。",17);
+        button(body,"管理声音特征",()->go(SoundLearningActivity.class));
+        heading(body,"家庭计划",20);
+        if(BuildConfig.CLOUD_PLANS){
+            text(body,"默认在本机规划。每次点“同意并发送这一次”，才会将核对的原句、任务类别和场景线索发给所选服务。真实模式会转交 DeepSeek。不上传录音、提醒记录或家庭习惯。",17);
+            text(body,"发送前可点“返回本机规划”取消。已经发出的内容无法撤回。下次仍需单独同意。",17);
+            if(PhonePair.enabled()) text(body,"在“家庭助手”点“忘记电脑配对”可移除临时连接信息。",17);
+        } else text(body,"此版本只在本机规划，不联网发送任务。",17);
+        button(body,"查看家庭助手与习惯",()->go(HomeActivity.class));
+        new android.app.AlertDialog.Builder(this).setTitle("隐私与数据管理").setView(scroll)
+                .setPositiveButton("关闭",null).show();
     }
 
     private TextView titled(LinearLayout parent,String title,int size,int icon) {

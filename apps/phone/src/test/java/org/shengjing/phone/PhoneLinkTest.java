@@ -29,7 +29,7 @@ public final class PhoneLinkTest {
 
     static void install(App app) throws Exception {
         String path=System.getenv("SHENGJING_TEST_PAIR");
-        Assume.assumeTrue(BuildConfig.CLOUD_PLANS && path!=null);
+        Assume.assumeTrue(BuildConfig.CLOUD_PLANS && BuildConfig.DEBUG && path!=null);
         byte[] bytes=Files.readAllBytes(Path.of(path));
         PhonePair pair=PhonePair.parse(bytes,System.currentTimeMillis()/1000L);
         assertEquals("mock",pair.mode);
@@ -90,7 +90,7 @@ public final class PhoneLinkTest {
     }
 
     @Test public void damagedPairCanAlwaysBeForgotten() throws Exception {
-        Assume.assumeTrue(BuildConfig.CLOUD_PLANS);
+        Assume.assumeTrue(BuildConfig.CLOUD_PLANS && BuildConfig.DEBUG);
         Path path=app.getFilesDir().toPath().resolve("phone-session.json");
         Files.write(path,new byte[]{1,2,3});
         try (var page=Robolectric.buildActivity(HomeActivity.class).setup()) {

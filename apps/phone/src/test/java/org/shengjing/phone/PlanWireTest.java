@@ -128,6 +128,12 @@ public final class PlanWireTest {
         assertEquals(1, once.items.get(0).minutes);
     }
 
+    @Test public void rejectPairCodesAndDomainInText() {
+        assertFalse(PlanWire.validText("等家人，example.top"));
+        assertFalse(PlanWire.validText("等家人，sj_" + "a".repeat(32)));
+        assertTrue(PlanWire.validEndpoint("https://example.top"));
+    }
+
     @Test public void noOutboundRequestForInvalidOriginCredentialsOrContext() throws IOException {
         assertTrue(PlanWire.validEndpoint(HOST));
         assertTrue(PlanWire.validEndpoint("https://relay.example.invalid"));

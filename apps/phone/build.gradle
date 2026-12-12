@@ -2,7 +2,13 @@ plugins { id 'com.android.application' }
 android {
     namespace 'org.shengjing.phone'
     compileSdk 35
-    defaultConfig { applicationId 'org.shengjing.phone'; minSdk 26; targetSdk 35; versionCode 31; versionName '2.0.0-beta13' }
+    defaultConfig {
+        applicationId 'org.shengjing.phone'
+        minSdk 26
+        targetSdk 35
+        versionCode 32
+        versionName '2.0.0-rc1'
+    }
     buildFeatures { buildConfig true }
     buildTypes {
         debug { buildConfigField 'boolean', 'CLOUD_PLANS', 'false' }
@@ -11,6 +17,13 @@ android {
             initWith debug
             matchingFallbacks = ['debug']
             versionNameSuffix '-assisted'
+            buildConfigField 'boolean', 'CLOUD_PLANS', 'true'
+        }
+        connected {
+            initWith release
+            matchingFallbacks = ['release']
+            debuggable false
+            signingConfig = null
             buildConfigField 'boolean', 'CLOUD_PLANS', 'true'
         }
     }

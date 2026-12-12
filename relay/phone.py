@@ -222,7 +222,7 @@ def main():
     if not sys.stdin.isatty():
         raise SystemExit("请在本机终端操作，或使用 --self-test。")
     print("声境 · 手机配对服务    |    每次最多 30 分钟\n")
-    print("请先在手机安装 Beta 13 可选联网版。初次配对用 USB 连接电脑并授权调试。")
+    print("请先在手机安装 RC1 或 Beta 13 可选联网调试版。初次配对用 USB 连接电脑并授权调试。")
     print("1   USB 演练（默认，免费）")
     print("2   家庭 Wi-Fi 演练（先用 USB 配对，免费）")
     print("3   仅在电脑自检，无需手机")

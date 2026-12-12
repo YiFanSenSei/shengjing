@@ -38,6 +38,24 @@ public class ActivityRenderTest {
     private static final String OUTPUT = System.getenv("SHENGJING_UI_DIR");
     private final App app = (App) RuntimeEnvironment.getApplication();
 
+    /** Use the same adaptive icon resource as the launcher, with the Android test device's mask. */
+    @Test public void connectedLauncherIcon() throws IOException {
+        org.junit.Assume.assumeTrue(BuildConfig.CLOUD_PLANS && !BuildConfig.DEBUG && OUTPUT!=null);
+        File folder=new File(OUTPUT);
+        assertTrue(folder.isDirectory() || folder.mkdirs());
+        var icon = app.getApplicationInfo().loadIcon(app.getPackageManager());
+        assertNotNull(icon);
+        Bitmap bitmap=Bitmap.createBitmap(512,512,Bitmap.Config.ARGB_8888);
+        try (FileOutputStream stream=new FileOutputStream(new File(folder,"connected-icon.png"))) {
+            icon.setBounds(0,0,512,512);
+            icon.draw(new Canvas(bitmap));
+            assertNotEquals(0,bitmap.getPixel(256,256));
+            assertTrue(bitmap.compress(Bitmap.CompressFormat.PNG,100,stream));
+        } finally {
+            bitmap.recycle();
+        }
+    }
+
     private static void checkText(View view, int touch, PrintWriter out) {
         if (view.getVisibility() != View.VISIBLE) return;
         if (view instanceof TextView text && text.length() > 0) {
@@ -269,7 +287,7 @@ public class ActivityRenderTest {
     }
 
     @Test public void assistedConsentPaired() throws Exception {
-        org.junit.Assume.assumeTrue(OUTPUT!=null && !OUTPUT.isEmpty());
+        org.junit.Assume.assumeTrue(BuildConfig.CLOUD_PLANS && BuildConfig.DEBUG && OUTPUT!=null && !OUTPUT.isEmpty());
         PhoneLinkTest.install(app);
         try {
             preview(HomeActivity.class,"house-paired",390,844,1f,true);
@@ -279,7 +297,7 @@ public class ActivityRenderTest {
 
     @Test @Config(sdk=35, qualifiers="zh-rCN-w320dp-h600dp-port-xhdpi")
     public void assistedConsentPairedLarge() throws Exception {
-        org.junit.Assume.assumeTrue(OUTPUT!=null && !OUTPUT.isEmpty());
+        org.junit.Assume.assumeTrue(BuildConfig.CLOUD_PLANS && BuildConfig.DEBUG && OUTPUT!=null && !OUTPUT.isEmpty());
         PhoneLinkTest.install(app);
         RuntimeEnvironment.setFontScale(2f);
         try {

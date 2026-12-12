@@ -22,7 +22,7 @@ final class PlanPanel {
     private final PlanReview review;
     private final PhonePair pair;
     private String sentence;
-    private PlanWire pending;
+    private volatile PlanWire pending;
     private final Runnable timeout=()->failed("等候超时。可以继续使用本机计划。");
     private boolean closed;
     private boolean attempted;
@@ -49,7 +49,7 @@ final class PlanPanel {
             page.text(panel,mock ? "仅发给配对电脑。电脑使用固定示例回答，不能启动真实任务。" :
                     "只将上面的内容经配对电脑交给 DeepSeek。它会生成草稿，执行前还要由你确认。",17);
         } else {
-            page.text(panel,"仅本次发送上面的原句、任务类别和声音线索。团队服务会把这些内容交给 DeepSeek 生成草稿。",16);
+            page.text(panel,"本次将上面的原句、任务类别和声音线索发送到你填写的团队服务。真实模式会转交 DeepSeek 生成草稿，模拟模式只返回示例。",16);
             page.heading(panel,"连接你的团队服务",19);
             page.text(panel,"只填写可信团队提供的地址与配对码。请勿填写模型密钥。离开页面会清空。",16);
             server=editor("服务地址",InputType.TYPE_TEXT_VARIATION_URI);
@@ -117,7 +117,7 @@ final class PlanPanel {
         page.plannerExecutor.execute(()->{
             PlanWire.Reply output=null;
             try {
-                if (pair==null || pair.current(page))
+                if (pending==call && (pair==null || pair.current(page)))
                     output=call.request(endpoint,pairing,request,review.active,review.scene);
             }
             catch (IOException | RuntimeException ignored) { /* no secret-bearing messages */ }
@@ -144,7 +144,8 @@ final class PlanPanel {
             return;
         }
         if ("mock".equals(result.source) && !"PLAN".equals(result.status)) {
-            report("已连到电脑演练服务。这句话没有对应计划，请用固定示例试连。");
+            report(pair==null ? "已连接模拟服务，仅支持固定示例。请返回本机规划。" :
+                    "已连到电脑演练服务。这句话没有对应计划，请用固定示例试连。");
             return;
         }
         if (!"PLAN".equals(result.status)) {

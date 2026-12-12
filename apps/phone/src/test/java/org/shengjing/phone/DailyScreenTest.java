@@ -25,6 +25,32 @@ import org.shengjing.core.Policy;
 public class DailyScreenTest {
     private final App app=(App) RuntimeEnvironment.getApplication();
 
+    @Test public void privacyControlsDescribeRealDataAndOpenSettings() {
+        try (var page=Robolectric.buildActivity(MainActivity.class).setup()) {
+            MainActivity home=page.get();
+            findButton(home.layout,"隐私与数据管理").performClick();
+            var dialog=org.robolectric.shadows.ShadowAlertDialog.getLatestAlertDialog();
+            assertTrue(dialog.isShowing());
+            View body=dialog.getWindow().getDecorView();
+            assertTrue(PlanPanelTest.shows(body,"停止监听"));
+            assertTrue(PlanPanelTest.shows(body,"最近 100 条"));
+            assertTrue(PlanPanelTest.shows(body,"单独删除"));
+            assertEquals(BuildConfig.CLOUD_PLANS,PlanPanelTest.shows(body,"无法撤回"));
+            assertEquals(BuildConfig.CLOUD_PLANS,PlanPanelTest.shows(body,"DeepSeek"));
+            assertEquals(BuildConfig.CLOUD_PLANS && BuildConfig.DEBUG,PlanPanelTest.shows(body,"忘记电脑配对"));
+            assertNotNull(findButton(body,"管理提醒记录"));
+            assertNotNull(findButton(body,"管理声音特征"));
+            assertNotNull(findButton(body,"查看家庭助手与习惯"));
+            assertFalse(app.listening);
+            assertNull(shadowOf(app).getNextStartedService());
+            findButton(body,"管理系统权限").performClick();
+            var intent=shadowOf(home).getNextStartedActivity();
+            assertEquals(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,intent.getAction());
+            assertEquals("package:"+home.getPackageName(),intent.getDataString());
+            dialog.dismiss();
+        }
+    }
+
     @Test public void meterIsForegroundOnlyAndAppearanceDoesNotChangeListening() {
         assertNull(app.levelListener);
         try(var page=Robolectric.buildActivity(MainActivity.class).setup()) {

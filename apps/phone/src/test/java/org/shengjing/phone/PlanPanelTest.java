@@ -61,7 +61,7 @@ public final class PlanPanelTest {
         }
         return null;
     }
-    private static boolean shows(View v,String value) {
+    static boolean shows(View v,String value) {
         if (v.getVisibility()!=View.VISIBLE) return false;
         if (v instanceof TextView t && t.getText().toString().contains(value)) return true;
         if (v instanceof ViewGroup group) for (int i=0; i<group.getChildCount(); i++)
@@ -99,6 +99,33 @@ public final class PlanPanelTest {
         shadowOf(Looper.getMainLooper()).idle();
         assertEquals(1,fake.calls);
         assertEquals(0,app.home.count());
+    }
+
+    @Test public void teamConsentDoesNotUseComputerTools() {
+        try (var page=Robolectric.buildActivity(HomeActivity.class).setup()) {
+            var s=page.get();
+            assertEquals(BuildConfig.CLOUD_PLANS && BuildConfig.DEBUG,
+                    findButton(s.layout,"检查电脑配对")!=null);
+            open(s);
+            assertTrue(shows(s.layout,"团队服务"));
+            assertTrue(shows(s.layout,"DeepSeek"));
+            assertTrue(shows(s.layout,"无法撤回"));
+            EditText code=field(s.layout,"配对码");
+            EditText server=field(s.layout,"服务地址");
+            click(s,"返回本机规划");
+            assertEquals(0,code.length());
+            assertEquals(0,server.length());
+            assertEquals(0,fake.calls);
+            click(s,CLOUD);
+            assertEquals(0,field(s.layout,"配对码").length());
+            assertEquals(0,field(s.layout,"服务地址").length());
+            field(s.layout,"服务地址").setText("https://example.org");
+            field(s.layout,"配对码").setText("EXAMPLE_PAIRING_1234");
+            fake.reply=new PlanWire.Reply("mock","CLARIFY",Collections.emptyList());
+            send(s);
+            assertTrue(shows(s.layout,"已连接模拟服务"));
+            assertFalse(shows(s.layout,"电脑演练"));
+        }
     }
 
     @Test public void exactConsentThenIndependentLocalConfirmation() {
@@ -188,6 +215,7 @@ public final class PlanPanelTest {
                 assertTrue(fake.cancelled);
                 delayed[0].run();
                 shadowOf(Looper.getMainLooper()).idle();
+                assertEquals(0,fake.calls);
                 assertNull(findButton(s.layout,"确认并开始"));
                 assertEquals(0,app.home.count());
                 fake.calls=0;
