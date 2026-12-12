@@ -55,6 +55,8 @@ try {
 
 ## 手机联调需要 HTTPS
 
+从 Beta 13 起，单台开发手机可直接使用[临时配对服务](phone-service.md)。它为本轮建立独立的 HTTPS 通路。下文说明如何为原始回环服务配置长期团队站点。
+
 此服务面向开发和小范围验证。[Python 的内置 HTTP 服务器](https://docs.python.org/3.11/library/http.server.html)只在本机回环地址监听。安卓联网版只接受有受信任证书的 HTTPS 地址。电脑上运行成功并不表示手机已经可以访问。不要将 8787 端口直接开放到局域网或公网。
 
 如团队已有测试域名、证书和受控访问环境，可在与服务同一台主机上使用 [Caddy 反向代理](https://caddyserver.com/docs/caddyfile/directives/reverse_proxy)。将以下示意中的保留域名换为团队控制的域名，并通过网关或防火墙只放行受邀设备。确认证书、域名解析及端口满足 [HTTPS 部署条件](https://caddyserver.com/docs/automatic-https)。在网关上关闭正文及认证头日志、关闭上游重试、设置请求大小和速率限制。

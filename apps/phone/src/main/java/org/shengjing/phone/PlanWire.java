@@ -10,6 +10,7 @@ import java.io.OutputStream;
 import java.io.OutputStreamWriter;
 import java.io.StringReader;
 import java.net.CookieHandler;
+import java.net.Proxy;
 import java.net.URI;
 import java.net.URL;
 import java.nio.ByteBuffer;
@@ -44,8 +45,12 @@ class PlanWire {
             "@|://|https?:|www\\.|[a-z0-9-]\\.(?:com|org|net|cn|io)(?![a-z0-9])|sk-[a-z0-9_-]{12}");
     private static final Pattern LONG_DIGITS = Pattern.compile("\\p{Nd}{7}");
     private final AtomicBoolean started = new AtomicBoolean();
+    private final PhonePair pair;
     private volatile boolean cancelled;
     private volatile HttpsURLConnection current;
+
+    PlanWire() { this(null); }
+    PlanWire(PhonePair pair) { this.pair=pair; }
 
     static boolean validEndpoint(String origin) {
         if (origin == null || origin.length() > 270
@@ -90,7 +95,7 @@ class PlanWire {
 
     HttpsURLConnection open(URL url) throws IOException {
         if (CookieHandler.getDefault() != null) throw invalid();
-        return (HttpsURLConnection) url.openConnection();
+        return (HttpsURLConnection) (pair==null ? url.openConnection() : url.openConnection(Proxy.NO_PROXY));
     }
 
     private static IOException invalid() {
@@ -98,7 +103,8 @@ class PlanWire {
     }
 
     private void check() throws IOException {
-        if (cancelled || Thread.currentThread().isInterrupted()) throw invalid();
+        if (cancelled || Thread.currentThread().isInterrupted() ||
+                (pair!=null && !pair.validNow())) throw invalid();
     }
 
     Reply request(String endpoint, String token, String text, List<Goal> active, String scene)
@@ -107,6 +113,7 @@ class PlanWire {
         try {
             check();
             if (!validEndpoint(endpoint) || !validToken(token) || !validText(text)
+                    || (pair!=null && (!pair.origin.equals(endpoint) || !pair.token.equals(token)))
                     || text.contains(token) || active == null || active.size() > 2
                     || scene == null || !scene.matches("NONE|DOOR|CLOCK|BOTH|UNCERTAIN")) throw invalid();
             EnumSet<Goal> goals = EnumSet.noneOf(Goal.class);
@@ -115,6 +122,7 @@ class PlanWire {
             HttpsURLConnection c = open(new URL(endpoint + "/v1/plan"));
             current = c;
             check();
+            if (pair!=null) pair.configure(c);
             c.setInstanceFollowRedirects(false);
             c.setUseCaches(false);
             c.setAllowUserInteraction(false);
@@ -143,6 +151,8 @@ class PlanWire {
                 result = decode(read(in), goals);
             }
             check();
+            if (pair!=null && !("live".equals(pair.mode) ? "deepseek" : "mock").equals(result.source))
+                throw invalid();
             return result;
         } catch (IOException | RuntimeException rejected) {
             // Transport details, captured URLs and untrusted JSON must not escape to UI/logs.

@@ -88,6 +88,9 @@ public class ActivityRenderTest {
         try (var page=Robolectric.buildActivity(type).setup()) {
             T activity=page.get();
             activity.refresh();
+            if (name.endsWith("house-connected")) {
+                HomeActivityTest.click(activity,"用示例试连电脑");
+            }
             if (name.endsWith("house-consent")) {
                 HomeActivityTest.input(activity.layout).setText(org.shengjing.core.PlanReview.EXAMPLE);
                 HomeActivityTest.click(activity,"试试云端规划");
@@ -263,6 +266,29 @@ public class ActivityRenderTest {
             assertTrue(app.home.remember(clock.id,false));
             preview(HomeActivity.class,prefix+"house-after",w,h,scale,true);
         } finally { service.destroy(); }
+    }
+
+    @Test public void assistedConsentPaired() throws Exception {
+        org.junit.Assume.assumeTrue(OUTPUT!=null && !OUTPUT.isEmpty());
+        PhoneLinkTest.install(app);
+        try {
+            preview(HomeActivity.class,"house-paired",390,844,1f,true);
+            preview(HomeActivity.class,"house-connected",390,844,1f,true);
+        } finally { PhonePair.forget(app); }
+    }
+
+    @Test @Config(sdk=35, qualifiers="zh-rCN-w320dp-h600dp-port-xhdpi")
+    public void assistedConsentPairedLarge() throws Exception {
+        org.junit.Assume.assumeTrue(OUTPUT!=null && !OUTPUT.isEmpty());
+        PhoneLinkTest.install(app);
+        RuntimeEnvironment.setFontScale(2f);
+        try {
+            preview(HomeActivity.class,"large-house-paired",320,600,2f,true);
+            preview(HomeActivity.class,"large-house-connected",320,600,2f,true);
+        } finally {
+            PhonePair.forget(app);
+            RuntimeEnvironment.setFontScale(1f);
+        }
     }
 
     @Test public void assistedConsent() throws Exception {
