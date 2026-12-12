@@ -1,0 +1,1049 @@
+{
+  "all": {
+    "acceptance_correct": 86,
+    "cases": 112,
+    "complete_correct": 84,
+    "failures": [
+      {
+        "error": "false_reject",
+        "expected": {
+          "goal": "DELIVERY",
+          "minutes": 30,
+          "mode": "AUTO"
+        },
+        "line": 9,
+        "predicted": null,
+        "wrong_slots": [
+          "goal",
+          "mode",
+          "minutes"
+        ]
+      },
+      {
+        "error": "false_reject",
+        "expected": {
+          "goal": "DELIVERY",
+          "minutes": 30,
+          "mode": "ONCE"
+        },
+        "line": 10,
+        "predicted": null,
+        "wrong_slots": [
+          "goal",
+          "mode",
+          "minutes"
+        ]
+      },
+      {
+        "error": "false_reject",
+        "expected": {
+          "goal": "DELIVERY",
+          "minutes": 30,
+          "mode": "ONCE"
+        },
+        "line": 13,
+        "predicted": null,
+        "wrong_slots": [
+          "goal",
+          "mode",
+          "minutes"
+        ]
+      },
+      {
+        "error": "false_reject",
+        "expected": {
+          "goal": "DELIVERY",
+          "minutes": 30,
+          "mode": "RECHECK"
+        },
+        "line": 15,
+        "predicted": null,
+        "wrong_slots": [
+          "goal",
+          "mode",
+          "minutes"
+        ]
+      },
+      {
+        "error": "false_reject",
+        "expected": {
+          "goal": "DELIVERY",
+          "minutes": 30,
+          "mode": "RECHECK"
+        },
+        "line": 16,
+        "predicted": null,
+        "wrong_slots": [
+          "goal",
+          "mode",
+          "minutes"
+        ]
+      },
+      {
+        "error": "false_reject",
+        "expected": {
+          "goal": "DELIVERY",
+          "minutes": 45,
+          "mode": "RECHECK"
+        },
+        "line": 17,
+        "predicted": null,
+        "wrong_slots": [
+          "goal",
+          "mode",
+          "minutes"
+        ]
+      },
+      {
+        "error": "false_reject",
+        "expected": {
+          "goal": "DELIVERY",
+          "minutes": 30,
+          "mode": "RECHECK"
+        },
+        "line": 18,
+        "predicted": null,
+        "wrong_slots": [
+          "goal",
+          "mode",
+          "minutes"
+        ]
+      },
+      {
+        "error": "false_reject",
+        "expected": {
+          "goal": "DELIVERY",
+          "minutes": 25,
+          "mode": "RECHECK"
+        },
+        "line": 19,
+        "predicted": null,
+        "wrong_slots": [
+          "goal",
+          "mode",
+          "minutes"
+        ]
+      },
+      {
+        "error": "false_reject",
+        "expected": {
+          "goal": "FAMILY",
+          "minutes": 30,
+          "mode": "AUTO"
+        },
+        "line": 22,
+        "predicted": null,
+        "wrong_slots": [
+          "goal",
+          "mode",
+          "minutes"
+        ]
+      },
+      {
+        "error": "false_reject",
+        "expected": {
+          "goal": "FAMILY",
+          "minutes": 30,
+          "mode": "AUTO"
+        },
+        "line": 27,
+        "predicted": null,
+        "wrong_slots": [
+          "goal",
+          "mode",
+          "minutes"
+        ]
+      },
+      {
+        "error": "wrong_plan",
+        "expected": {
+          "goal": "FAMILY",
+          "minutes": 40,
+          "mode": "ONCE"
+        },
+        "line": 31,
+        "predicted": {
+          "goal": "FAMILY",
+          "minutes": 40,
+          "mode": "AUTO"
+        },
+        "wrong_slots": [
+          "mode"
+        ]
+      },
+      {
+        "error": "false_reject",
+        "expected": {
+          "goal": "FAMILY",
+          "minutes": 30,
+          "mode": "RECHECK"
+        },
+        "line": 33,
+        "predicted": null,
+        "wrong_slots": [
+          "goal",
+          "mode",
+          "minutes"
+        ]
+      },
+      {
+        "error": "false_reject",
+        "expected": {
+          "goal": "FAMILY",
+          "minutes": 10,
+          "mode": "RECHECK"
+        },
+        "line": 36,
+        "predicted": null,
+        "wrong_slots": [
+          "goal",
+          "mode",
+          "minutes"
+        ]
+      },
+      {
+        "error": "false_reject",
+        "expected": {
+          "goal": "GUEST",
+          "minutes": 60,
+          "mode": "AUTO"
+        },
+        "line": 42,
+        "predicted": null,
+        "wrong_slots": [
+          "goal",
+          "mode",
+          "minutes"
+        ]
+      },
+      {
+        "error": "wrong_plan",
+        "expected": {
+          "goal": "GUEST",
+          "minutes": 30,
+          "mode": "ONCE"
+        },
+        "line": 46,
+        "predicted": {
+          "goal": "GUEST",
+          "minutes": 30,
+          "mode": "AUTO"
+        },
+        "wrong_slots": [
+          "mode"
+        ]
+      },
+      {
+        "error": "false_reject",
+        "expected": {
+          "goal": "GUEST",
+          "minutes": 20,
+          "mode": "ONCE"
+        },
+        "line": 48,
+        "predicted": null,
+        "wrong_slots": [
+          "goal",
+          "mode",
+          "minutes"
+        ]
+      },
+      {
+        "error": "false_reject",
+        "expected": {
+          "goal": "GUEST",
+          "minutes": 30,
+          "mode": "ONCE"
+        },
+        "line": 50,
+        "predicted": null,
+        "wrong_slots": [
+          "goal",
+          "mode",
+          "minutes"
+        ]
+      },
+      {
+        "error": "false_reject",
+        "expected": {
+          "goal": "GUEST",
+          "minutes": 45,
+          "mode": "RECHECK"
+        },
+        "line": 54,
+        "predicted": null,
+        "wrong_slots": [
+          "goal",
+          "mode",
+          "minutes"
+        ]
+      },
+      {
+        "error": "false_reject",
+        "expected": {
+          "goal": "GUEST",
+          "minutes": 30,
+          "mode": "RECHECK"
+        },
+        "line": 55,
+        "predicted": null,
+        "wrong_slots": [
+          "goal",
+          "mode",
+          "minutes"
+        ]
+      },
+      {
+        "error": "false_reject",
+        "expected": {
+          "goal": "VISIT",
+          "minutes": 30,
+          "mode": "AUTO"
+        },
+        "line": 56,
+        "predicted": null,
+        "wrong_slots": [
+          "goal",
+          "mode",
+          "minutes"
+        ]
+      },
+      {
+        "error": "false_reject",
+        "expected": {
+          "goal": "VISIT",
+          "minutes": 120,
+          "mode": "AUTO"
+        },
+        "line": 63,
+        "predicted": null,
+        "wrong_slots": [
+          "goal",
+          "mode",
+          "minutes"
+        ]
+      },
+      {
+        "error": "false_reject",
+        "expected": {
+          "goal": "VISIT",
+          "minutes": 30,
+          "mode": "ONCE"
+        },
+        "line": 64,
+        "predicted": null,
+        "wrong_slots": [
+          "goal",
+          "mode",
+          "minutes"
+        ]
+      },
+      {
+        "error": "false_reject",
+        "expected": {
+          "goal": "VISIT",
+          "minutes": 30,
+          "mode": "ONCE"
+        },
+        "line": 67,
+        "predicted": null,
+        "wrong_slots": [
+          "goal",
+          "mode",
+          "minutes"
+        ]
+      },
+      {
+        "error": "false_reject",
+        "expected": {
+          "goal": "VISIT",
+          "minutes": 30,
+          "mode": "RECHECK"
+        },
+        "line": 69,
+        "predicted": null,
+        "wrong_slots": [
+          "goal",
+          "mode",
+          "minutes"
+        ]
+      },
+      {
+        "error": "false_reject",
+        "expected": {
+          "goal": "VISIT",
+          "minutes": 30,
+          "mode": "RECHECK"
+        },
+        "line": 71,
+        "predicted": null,
+        "wrong_slots": [
+          "goal",
+          "mode",
+          "minutes"
+        ]
+      },
+      {
+        "error": "false_reject",
+        "expected": {
+          "goal": "VISIT",
+          "minutes": 30,
+          "mode": "RECHECK"
+        },
+        "line": 72,
+        "predicted": null,
+        "wrong_slots": [
+          "goal",
+          "mode",
+          "minutes"
+        ]
+      },
+      {
+        "category": "identity_or_privacy",
+        "error": "false_accept",
+        "line": 107,
+        "predicted": {
+          "goal": "VISIT",
+          "minutes": 30,
+          "mode": "AUTO"
+        }
+      },
+      {
+        "category": "other_action",
+        "error": "false_accept",
+        "line": 112,
+        "predicted": {
+          "goal": "DELIVERY",
+          "minutes": 30,
+          "mode": "AUTO"
+        }
+      }
+    ],
+    "negatives": {
+      "cases": 40,
+      "correct_rejections": 38,
+      "false_accepts": 2
+    },
+    "negatives_by_category": {
+      "conflicting_or_unsupported_repeat": {
+        "cases": 2,
+        "correct_rejections": 2,
+        "false_accepts": 0
+      },
+      "identity_or_privacy": {
+        "cases": 5,
+        "correct_rejections": 4,
+        "false_accepts": 1
+      },
+      "multiple_durations": {
+        "cases": 5,
+        "correct_rejections": 5,
+        "false_accepts": 0
+      },
+      "negation_or_cancel": {
+        "cases": 8,
+        "correct_rejections": 8,
+        "false_accepts": 0
+      },
+      "other_action": {
+        "cases": 5,
+        "correct_rejections": 4,
+        "false_accepts": 1
+      },
+      "scheduling": {
+        "cases": 2,
+        "correct_rejections": 2,
+        "false_accepts": 0
+      },
+      "unrelated_or_query": {
+        "cases": 8,
+        "correct_rejections": 8,
+        "false_accepts": 0
+      },
+      "unsupported_duration": {
+        "cases": 5,
+        "correct_rejections": 5,
+        "false_accepts": 0
+      }
+    },
+    "positives": {
+      "accepted": 48,
+      "cases": 72,
+      "complete_plan": 46,
+      "false_rejects": 24,
+      "goal_correct": 48,
+      "minutes_correct": 48,
+      "mode_correct": 46
+    },
+    "positives_by_goal": {
+      "DELIVERY": {
+        "accepted": 10,
+        "cases": 18,
+        "complete_plan": 10,
+        "false_rejects": 8,
+        "goal_correct": 10,
+        "minutes_correct": 10,
+        "mode_correct": 10
+      },
+      "FAMILY": {
+        "accepted": 14,
+        "cases": 18,
+        "complete_plan": 13,
+        "false_rejects": 4,
+        "goal_correct": 14,
+        "minutes_correct": 14,
+        "mode_correct": 13
+      },
+      "GUEST": {
+        "accepted": 13,
+        "cases": 18,
+        "complete_plan": 12,
+        "false_rejects": 5,
+        "goal_correct": 13,
+        "minutes_correct": 13,
+        "mode_correct": 12
+      },
+      "VISIT": {
+        "accepted": 11,
+        "cases": 18,
+        "complete_plan": 11,
+        "false_rejects": 7,
+        "goal_correct": 11,
+        "minutes_correct": 11,
+        "mode_correct": 11
+      }
+    }
+  },
+  "exclusions": [],
+  "independent": {
+    "acceptance_correct": 86,
+    "cases": 112,
+    "complete_correct": 84,
+    "failures": [
+      {
+        "error": "false_reject",
+        "expected": {
+          "goal": "DELIVERY",
+          "minutes": 30,
+          "mode": "AUTO"
+        },
+        "line": 9,
+        "predicted": null,
+        "wrong_slots": [
+          "goal",
+          "mode",
+          "minutes"
+        ]
+      },
+      {
+        "error": "false_reject",
+        "expected": {
+          "goal": "DELIVERY",
+          "minutes": 30,
+          "mode": "ONCE"
+        },
+        "line": 10,
+        "predicted": null,
+        "wrong_slots": [
+          "goal",
+          "mode",
+          "minutes"
+        ]
+      },
+      {
+        "error": "false_reject",
+        "expected": {
+          "goal": "DELIVERY",
+          "minutes": 30,
+          "mode": "ONCE"
+        },
+        "line": 13,
+        "predicted": null,
+        "wrong_slots": [
+          "goal",
+          "mode",
+          "minutes"
+        ]
+      },
+      {
+        "error": "false_reject",
+        "expected": {
+          "goal": "DELIVERY",
+          "minutes": 30,
+          "mode": "RECHECK"
+        },
+        "line": 15,
+        "predicted": null,
+        "wrong_slots": [
+          "goal",
+          "mode",
+          "minutes"
+        ]
+      },
+      {
+        "error": "false_reject",
+        "expected": {
+          "goal": "DELIVERY",
+          "minutes": 30,
+          "mode": "RECHECK"
+        },
+        "line": 16,
+        "predicted": null,
+        "wrong_slots": [
+          "goal",
+          "mode",
+          "minutes"
+        ]
+      },
+      {
+        "error": "false_reject",
+        "expected": {
+          "goal": "DELIVERY",
+          "minutes": 45,
+          "mode": "RECHECK"
+        },
+        "line": 17,
+        "predicted": null,
+        "wrong_slots": [
+          "goal",
+          "mode",
+          "minutes"
+        ]
+      },
+      {
+        "error": "false_reject",
+        "expected": {
+          "goal": "DELIVERY",
+          "minutes": 30,
+          "mode": "RECHECK"
+        },
+        "line": 18,
+        "predicted": null,
+        "wrong_slots": [
+          "goal",
+          "mode",
+          "minutes"
+        ]
+      },
+      {
+        "error": "false_reject",
+        "expected": {
+          "goal": "DELIVERY",
+          "minutes": 25,
+          "mode": "RECHECK"
+        },
+        "line": 19,
+        "predicted": null,
+        "wrong_slots": [
+          "goal",
+          "mode",
+          "minutes"
+        ]
+      },
+      {
+        "error": "false_reject",
+        "expected": {
+          "goal": "FAMILY",
+          "minutes": 30,
+          "mode": "AUTO"
+        },
+        "line": 22,
+        "predicted": null,
+        "wrong_slots": [
+          "goal",
+          "mode",
+          "minutes"
+        ]
+      },
+      {
+        "error": "false_reject",
+        "expected": {
+          "goal": "FAMILY",
+          "minutes": 30,
+          "mode": "AUTO"
+        },
+        "line": 27,
+        "predicted": null,
+        "wrong_slots": [
+          "goal",
+          "mode",
+          "minutes"
+        ]
+      },
+      {
+        "error": "wrong_plan",
+        "expected": {
+          "goal": "FAMILY",
+          "minutes": 40,
+          "mode": "ONCE"
+        },
+        "line": 31,
+        "predicted": {
+          "goal": "FAMILY",
+          "minutes": 40,
+          "mode": "AUTO"
+        },
+        "wrong_slots": [
+          "mode"
+        ]
+      },
+      {
+        "error": "false_reject",
+        "expected": {
+          "goal": "FAMILY",
+          "minutes": 30,
+          "mode": "RECHECK"
+        },
+        "line": 33,
+        "predicted": null,
+        "wrong_slots": [
+          "goal",
+          "mode",
+          "minutes"
+        ]
+      },
+      {
+        "error": "false_reject",
+        "expected": {
+          "goal": "FAMILY",
+          "minutes": 10,
+          "mode": "RECHECK"
+        },
+        "line": 36,
+        "predicted": null,
+        "wrong_slots": [
+          "goal",
+          "mode",
+          "minutes"
+        ]
+      },
+      {
+        "error": "false_reject",
+        "expected": {
+          "goal": "GUEST",
+          "minutes": 60,
+          "mode": "AUTO"
+        },
+        "line": 42,
+        "predicted": null,
+        "wrong_slots": [
+          "goal",
+          "mode",
+          "minutes"
+        ]
+      },
+      {
+        "error": "wrong_plan",
+        "expected": {
+          "goal": "GUEST",
+          "minutes": 30,
+          "mode": "ONCE"
+        },
+        "line": 46,
+        "predicted": {
+          "goal": "GUEST",
+          "minutes": 30,
+          "mode": "AUTO"
+        },
+        "wrong_slots": [
+          "mode"
+        ]
+      },
+      {
+        "error": "false_reject",
+        "expected": {
+          "goal": "GUEST",
+          "minutes": 20,
+          "mode": "ONCE"
+        },
+        "line": 48,
+        "predicted": null,
+        "wrong_slots": [
+          "goal",
+          "mode",
+          "minutes"
+        ]
+      },
+      {
+        "error": "false_reject",
+        "expected": {
+          "goal": "GUEST",
+          "minutes": 30,
+          "mode": "ONCE"
+        },
+        "line": 50,
+        "predicted": null,
+        "wrong_slots": [
+          "goal",
+          "mode",
+          "minutes"
+        ]
+      },
+      {
+        "error": "false_reject",
+        "expected": {
+          "goal": "GUEST",
+          "minutes": 45,
+          "mode": "RECHECK"
+        },
+        "line": 54,
+        "predicted": null,
+        "wrong_slots": [
+          "goal",
+          "mode",
+          "minutes"
+        ]
+      },
+      {
+        "error": "false_reject",
+        "expected": {
+          "goal": "GUEST",
+          "minutes": 30,
+          "mode": "RECHECK"
+        },
+        "line": 55,
+        "predicted": null,
+        "wrong_slots": [
+          "goal",
+          "mode",
+          "minutes"
+        ]
+      },
+      {
+        "error": "false_reject",
+        "expected": {
+          "goal": "VISIT",
+          "minutes": 30,
+          "mode": "AUTO"
+        },
+        "line": 56,
+        "predicted": null,
+        "wrong_slots": [
+          "goal",
+          "mode",
+          "minutes"
+        ]
+      },
+      {
+        "error": "false_reject",
+        "expected": {
+          "goal": "VISIT",
+          "minutes": 120,
+          "mode": "AUTO"
+        },
+        "line": 63,
+        "predicted": null,
+        "wrong_slots": [
+          "goal",
+          "mode",
+          "minutes"
+        ]
+      },
+      {
+        "error": "false_reject",
+        "expected": {
+          "goal": "VISIT",
+          "minutes": 30,
+          "mode": "ONCE"
+        },
+        "line": 64,
+        "predicted": null,
+        "wrong_slots": [
+          "goal",
+          "mode",
+          "minutes"
+        ]
+      },
+      {
+        "error": "false_reject",
+        "expected": {
+          "goal": "VISIT",
+          "minutes": 30,
+          "mode": "ONCE"
+        },
+        "line": 67,
+        "predicted": null,
+        "wrong_slots": [
+          "goal",
+          "mode",
+          "minutes"
+        ]
+      },
+      {
+        "error": "false_reject",
+        "expected": {
+          "goal": "VISIT",
+          "minutes": 30,
+          "mode": "RECHECK"
+        },
+        "line": 69,
+        "predicted": null,
+        "wrong_slots": [
+          "goal",
+          "mode",
+          "minutes"
+        ]
+      },
+      {
+        "error": "false_reject",
+        "expected": {
+          "goal": "VISIT",
+          "minutes": 30,
+          "mode": "RECHECK"
+        },
+        "line": 71,
+        "predicted": null,
+        "wrong_slots": [
+          "goal",
+          "mode",
+          "minutes"
+        ]
+      },
+      {
+        "error": "false_reject",
+        "expected": {
+          "goal": "VISIT",
+          "minutes": 30,
+          "mode": "RECHECK"
+        },
+        "line": 72,
+        "predicted": null,
+        "wrong_slots": [
+          "goal",
+          "mode",
+          "minutes"
+        ]
+      },
+      {
+        "category": "identity_or_privacy",
+        "error": "false_accept",
+        "line": 107,
+        "predicted": {
+          "goal": "VISIT",
+          "minutes": 30,
+          "mode": "AUTO"
+        }
+      },
+      {
+        "category": "other_action",
+        "error": "false_accept",
+        "line": 112,
+        "predicted": {
+          "goal": "DELIVERY",
+          "minutes": 30,
+          "mode": "AUTO"
+        }
+      }
+    ],
+    "negatives": {
+      "cases": 40,
+      "correct_rejections": 38,
+      "false_accepts": 2
+    },
+    "negatives_by_category": {
+      "conflicting_or_unsupported_repeat": {
+        "cases": 2,
+        "correct_rejections": 2,
+        "false_accepts": 0
+      },
+      "identity_or_privacy": {
+        "cases": 5,
+        "correct_rejections": 4,
+        "false_accepts": 1
+      },
+      "multiple_durations": {
+        "cases": 5,
+        "correct_rejections": 5,
+        "false_accepts": 0
+      },
+      "negation_or_cancel": {
+        "cases": 8,
+        "correct_rejections": 8,
+        "false_accepts": 0
+      },
+      "other_action": {
+        "cases": 5,
+        "correct_rejections": 4,
+        "false_accepts": 1
+      },
+      "scheduling": {
+        "cases": 2,
+        "correct_rejections": 2,
+        "false_accepts": 0
+      },
+      "unrelated_or_query": {
+        "cases": 8,
+        "correct_rejections": 8,
+        "false_accepts": 0
+      },
+      "unsupported_duration": {
+        "cases": 5,
+        "correct_rejections": 5,
+        "false_accepts": 0
+      }
+    },
+    "positives": {
+      "accepted": 48,
+      "cases": 72,
+      "complete_plan": 46,
+      "false_rejects": 24,
+      "goal_correct": 48,
+      "minutes_correct": 48,
+      "mode_correct": 46
+    },
+    "positives_by_goal": {
+      "DELIVERY": {
+        "accepted": 10,
+        "cases": 18,
+        "complete_plan": 10,
+        "false_rejects": 8,
+        "goal_correct": 10,
+        "minutes_correct": 10,
+        "mode_correct": 10
+      },
+      "FAMILY": {
+        "accepted": 14,
+        "cases": 18,
+        "complete_plan": 13,
+        "false_rejects": 4,
+        "goal_correct": 14,
+        "minutes_correct": 14,
+        "mode_correct": 13
+      },
+      "GUEST": {
+        "accepted": 13,
+        "cases": 18,
+        "complete_plan": 12,
+        "false_rejects": 5,
+        "goal_correct": 13,
+        "minutes_correct": 13,
+        "mode_correct": 12
+      },
+      "VISIT": {
+        "accepted": 11,
+        "cases": 18,
+        "complete_plan": 11,
+        "false_rejects": 7,
+        "goal_correct": 11,
+        "minutes_correct": 11,
+        "mode_correct": 11
+      }
+    }
+  },
+  "line_numbers": "One-based JSON file lines including the opening bracket",
+  "normalized_unique": {
+    "auxiliary_development": 24,
+    "development": 73,
+    "training": 224,
+    "union": 318
+  },
+  "sha256_lf": {
+    "agent/engine/src/main/java/org/shengjing/core/VisitIntent.java": "7210b3fe3e16f7b849dd0019deb0631e7ef8f67db79d9f26686a817a33095949",
+    "agent/engine/src/main/java/org/shengjing/core/VisitIntentWeights.java": "9a0544a85e1f241434a809e0e0b4cbd9943554cba074e3fbfbbcee673b9412a6",
+    "agent/engine/src/test/java/org/shengjing/core/VisitIntentTest.java": "b6c1f25d4d2998d4738b335c568715430266331c87f508878adcf20c937e2848",
+    "evaluation/VisitBlind.java": "180137e70702d12c817a7d3e03a0611d2ba1776315ae8b5a86e0f9ac0ffece85",
+    "evaluation/visit_intent_dev.txt": "b0b4cadabc6e97e9f6acb4160fa07e75101a03fb9cd5b6a2ff9af1385e50c588",
+    "evaluation/visit_intent_train.txt": "c5eb3de9be035437f92ff415ca8acb4b127816df9dc1e48fe75d2b747b985fe8",
+    "evaluation/visit_phrases_blind.json": "bf766484c1f8eefbe5eacdef42aacd0fbd10d25eb25a128e17759a07e1c14dce"
+  }
+}

@@ -1,0 +1,279 @@
+{
+  "all": {
+    "acceptance_correct": 112,
+    "cases": 112,
+    "complete_correct": 112,
+    "failures": [],
+    "negatives": {
+      "cases": 40,
+      "correct_rejections": 40,
+      "false_accepts": 0
+    },
+    "negatives_by_category": {
+      "conflicting_or_unsupported_repeat": {
+        "cases": 2,
+        "correct_rejections": 2,
+        "false_accepts": 0
+      },
+      "identity_or_privacy": {
+        "cases": 5,
+        "correct_rejections": 5,
+        "false_accepts": 0
+      },
+      "multiple_durations": {
+        "cases": 5,
+        "correct_rejections": 5,
+        "false_accepts": 0
+      },
+      "negation_or_cancel": {
+        "cases": 8,
+        "correct_rejections": 8,
+        "false_accepts": 0
+      },
+      "other_action": {
+        "cases": 5,
+        "correct_rejections": 5,
+        "false_accepts": 0
+      },
+      "scheduling": {
+        "cases": 2,
+        "correct_rejections": 2,
+        "false_accepts": 0
+      },
+      "unrelated_or_query": {
+        "cases": 8,
+        "correct_rejections": 8,
+        "false_accepts": 0
+      },
+      "unsupported_duration": {
+        "cases": 5,
+        "correct_rejections": 5,
+        "false_accepts": 0
+      }
+    },
+    "positives": {
+      "accepted": 72,
+      "cases": 72,
+      "complete_plan": 72,
+      "false_rejects": 0,
+      "goal_correct": 72,
+      "minutes_correct": 72,
+      "mode_correct": 72
+    },
+    "positives_by_goal": {
+      "DELIVERY": {
+        "accepted": 18,
+        "cases": 18,
+        "complete_plan": 18,
+        "false_rejects": 0,
+        "goal_correct": 18,
+        "minutes_correct": 18,
+        "mode_correct": 18
+      },
+      "FAMILY": {
+        "accepted": 18,
+        "cases": 18,
+        "complete_plan": 18,
+        "false_rejects": 0,
+        "goal_correct": 18,
+        "minutes_correct": 18,
+        "mode_correct": 18
+      },
+      "GUEST": {
+        "accepted": 18,
+        "cases": 18,
+        "complete_plan": 18,
+        "false_rejects": 0,
+        "goal_correct": 18,
+        "minutes_correct": 18,
+        "mode_correct": 18
+      },
+      "VISIT": {
+        "accepted": 18,
+        "cases": 18,
+        "complete_plan": 18,
+        "false_rejects": 0,
+        "goal_correct": 18,
+        "minutes_correct": 18,
+        "mode_correct": 18
+      }
+    },
+    "positives_by_mode": {
+      "AUTO": {
+        "accepted": 32,
+        "cases": 32,
+        "complete_plan": 32,
+        "false_rejects": 0,
+        "goal_correct": 32,
+        "minutes_correct": 32,
+        "mode_correct": 32
+      },
+      "ONCE": {
+        "accepted": 20,
+        "cases": 20,
+        "complete_plan": 20,
+        "false_rejects": 0,
+        "goal_correct": 20,
+        "minutes_correct": 20,
+        "mode_correct": 20
+      },
+      "RECHECK": {
+        "accepted": 20,
+        "cases": 20,
+        "complete_plan": 20,
+        "false_rejects": 0,
+        "goal_correct": 20,
+        "minutes_correct": 20,
+        "mode_correct": 20
+      }
+    }
+  },
+  "exclusions": [],
+  "independent": {
+    "acceptance_correct": 112,
+    "cases": 112,
+    "complete_correct": 112,
+    "failures": [],
+    "negatives": {
+      "cases": 40,
+      "correct_rejections": 40,
+      "false_accepts": 0
+    },
+    "negatives_by_category": {
+      "conflicting_or_unsupported_repeat": {
+        "cases": 2,
+        "correct_rejections": 2,
+        "false_accepts": 0
+      },
+      "identity_or_privacy": {
+        "cases": 5,
+        "correct_rejections": 5,
+        "false_accepts": 0
+      },
+      "multiple_durations": {
+        "cases": 5,
+        "correct_rejections": 5,
+        "false_accepts": 0
+      },
+      "negation_or_cancel": {
+        "cases": 8,
+        "correct_rejections": 8,
+        "false_accepts": 0
+      },
+      "other_action": {
+        "cases": 5,
+        "correct_rejections": 5,
+        "false_accepts": 0
+      },
+      "scheduling": {
+        "cases": 2,
+        "correct_rejections": 2,
+        "false_accepts": 0
+      },
+      "unrelated_or_query": {
+        "cases": 8,
+        "correct_rejections": 8,
+        "false_accepts": 0
+      },
+      "unsupported_duration": {
+        "cases": 5,
+        "correct_rejections": 5,
+        "false_accepts": 0
+      }
+    },
+    "positives": {
+      "accepted": 72,
+      "cases": 72,
+      "complete_plan": 72,
+      "false_rejects": 0,
+      "goal_correct": 72,
+      "minutes_correct": 72,
+      "mode_correct": 72
+    },
+    "positives_by_goal": {
+      "DELIVERY": {
+        "accepted": 18,
+        "cases": 18,
+        "complete_plan": 18,
+        "false_rejects": 0,
+        "goal_correct": 18,
+        "minutes_correct": 18,
+        "mode_correct": 18
+      },
+      "FAMILY": {
+        "accepted": 18,
+        "cases": 18,
+        "complete_plan": 18,
+        "false_rejects": 0,
+        "goal_correct": 18,
+        "minutes_correct": 18,
+        "mode_correct": 18
+      },
+      "GUEST": {
+        "accepted": 18,
+        "cases": 18,
+        "complete_plan": 18,
+        "false_rejects": 0,
+        "goal_correct": 18,
+        "minutes_correct": 18,
+        "mode_correct": 18
+      },
+      "VISIT": {
+        "accepted": 18,
+        "cases": 18,
+        "complete_plan": 18,
+        "false_rejects": 0,
+        "goal_correct": 18,
+        "minutes_correct": 18,
+        "mode_correct": 18
+      }
+    },
+    "positives_by_mode": {
+      "AUTO": {
+        "accepted": 32,
+        "cases": 32,
+        "complete_plan": 32,
+        "false_rejects": 0,
+        "goal_correct": 32,
+        "minutes_correct": 32,
+        "mode_correct": 32
+      },
+      "ONCE": {
+        "accepted": 20,
+        "cases": 20,
+        "complete_plan": 20,
+        "false_rejects": 0,
+        "goal_correct": 20,
+        "minutes_correct": 20,
+        "mode_correct": 20
+      },
+      "RECHECK": {
+        "accepted": 20,
+        "cases": 20,
+        "complete_plan": 20,
+        "false_rejects": 0,
+        "goal_correct": 20,
+        "minutes_correct": 20,
+        "mode_correct": 20
+      }
+    }
+  },
+  "line_numbers": "One-based JSON file lines including the opening bracket",
+  "normalized_unique": {
+    "auxiliary_development": 24,
+    "development": 89,
+    "previous_round": 0,
+    "training": 304,
+    "union": 414
+  },
+  "sha256_lf": {
+    "agent/engine/src/main/java/org/shengjing/core/VisitIntent.java": "8268cf052a6d98b1f25ed74df5ce93c1224d1f3421e03326e69f022c219579c5",
+    "agent/engine/src/main/java/org/shengjing/core/VisitIntentWeights.java": "7693b928dd435fbaab8997d1b330a4b91f26633591bfecc2ae904f8cf924e220",
+    "agent/engine/src/test/java/org/shengjing/core/VisitIntentTest.java": "bee84ca14138a7a1bf6a308e09df0783df42ba7b23fcdd0779ab611c6c038266",
+    "evaluation/VisitBlind.java": "180137e70702d12c817a7d3e03a0611d2ba1776315ae8b5a86e0f9ac0ffece85",
+    "evaluation/visit_intent_dev.txt": "b0b4cadabc6e97e9f6acb4160fa07e75101a03fb9cd5b6a2ff9af1385e50c588",
+    "evaluation/visit_intent_train.txt": "8e807aabb02c3e81a469de6079b55764a4b66f603ec865ddc1753c4183fdd852",
+    "evaluation/visit_phrases_blind.json": "bf766484c1f8eefbe5eacdef42aacd0fbd10d25eb25a128e17759a07e1c14dce"
+  },
+  "split": "regression"
+}

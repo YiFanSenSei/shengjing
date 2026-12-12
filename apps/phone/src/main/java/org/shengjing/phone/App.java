@@ -3,6 +3,7 @@ package org.shengjing.phone;
 import android.app.Application;
 import android.os.SystemClock;
 import org.shengjing.core.EventEngine;
+import org.shengjing.core.VisitAgent;
 import org.shengjing.core.Policy;
 import org.shengjing.core.EventHistory;
 
@@ -14,6 +15,7 @@ public final class App extends Application {
     FieldRound fieldRound;
     EventHistory history;
     EventEngine events;
+    VisitAgent assistant;
     PersonalSounds sounds;
     final CompanionLink companion = new CompanionLink();
     boolean featuresAvailable;
@@ -32,6 +34,7 @@ public final class App extends Application {
     @Override public void onCreate() {
         super.onCreate();store=new LocalStore(this);store.restoreSettings(policy);history=store.loadHistory();
         events = new EventEngine(policy, history);
+        assistant = new VisitAgent(events,history,store.visitPreferences());
         sounds = new PersonalSounds(this);
         sessionReport=new ListeningSession(this);
         fieldRound=new FieldRound(this);
@@ -41,7 +44,40 @@ public final class App extends Application {
         if(!entries.isEmpty()) latestId=entries.get(entries.size()-1).id;
         Alerts.channels(this);
     }
+    boolean canDeliverVisit() {
+        for (Policy.Kind kind : new Policy.Kind[]{Policy.Kind.KNOCK,Policy.Kind.DOORBELL}) {
+            if (policy.isEnabled(kind) && Alerts.available(this,Alerts.channel(kind,policy.getScene()))) return true;
+        }
+        return false;
+    }
+
+    String waitIssue() {
+        if (policy.isQuiet()) return "请先恢复真实提醒。";
+        if (!listening) return "请先开启本机监听。";
+        if (checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) != android.content.pm.PackageManager.PERMISSION_GRANTED)
+            return "请先允许麦克风权限。";
+        if (!canDeliverVisit()) return "请开启敲门或门铃提醒，并允许对应的系统通知。";
+        if (sessionReport.windows == 0) return "正在等第一段声音数据。";
+        if (sessionReport.sinceLastWindow(SystemClock.elapsedRealtime()) >= 5000) return "声音处理已中断，请检查监听。";
+        return "";
+    }
+
+    boolean startPlan(VisitAgent.Plan draft) {
+        if (!waitIssue().isEmpty() || !assistant.start(draft,SystemClock.elapsedRealtime())) return false;
+        fieldRound.markChanged();
+        return true;
+    }
+
+    boolean answerVisit(long token, long id, boolean arrived) {
+        if (!assistant.answer(token,id,arrived,SystemClock.elapsedRealtime())) return false;
+        saveHistory();
+        Alerts.cancel(this,id);
+        if (arrived) fieldRound.markChanged();
+        return true;
+    }
+
     void beginWait() {
+        if (waitRemainingMs() > 0) return;
         if (!listening || policy.isQuiet() ||
                 (!policy.isEnabled(Policy.Kind.KNOCK) && !policy.isEnabled(Policy.Kind.DOORBELL))) return;
         events.setWaitingUntil(SystemClock.elapsedRealtime() + 30 * 60_000L);
@@ -50,12 +86,15 @@ public final class App extends Application {
 
     void endWait() {
         if (events.waitingUntil() == 0) return;
+        assistant.stop(SystemClock.elapsedRealtime());
         events.setWaitingUntil(0);
         fieldRound.markChanged();
     }
 
     long waitRemainingMs() {
-        return Math.max(0, events.waitingUntil() - SystemClock.elapsedRealtime());
+        long now = SystemClock.elapsedRealtime();
+        assistant.tick(now);
+        return Math.max(0, events.waitingUntil() - now);
     }
 
     void saveSettings() {
@@ -89,6 +128,8 @@ public final class App extends Application {
     }
     void clearHistory() {
         fieldRound.clear();
+        assistant.clear(SystemClock.elapsedRealtime());
+        store.saveVisitPreferences(assistant);
         for(EventHistory.Entry e:history.snapshot()) Alerts.cancel(this,e.id);
         history.clear();saveHistory();latestId=-1;lastEvent="暂无事件";lastFeedback="本机提醒记录已清空";
     }

@@ -160,6 +160,9 @@ public final class PolicyTest {
         check(!detector.matches(waveform,0,0,0),"acoustic pair alone is insufficient");
         System.out.println("Policy tests passed: "+checks);
         EventEngineTest.main(args);
+        VisitIntentTest.main(args);
+        VisitPreferencesTest.main(args);
+        VisitAgentTest.main(args);
         AcousticModelTest.main(args);
         ChimeContourTest.main(args);
         BellMelodyTest.main(args);

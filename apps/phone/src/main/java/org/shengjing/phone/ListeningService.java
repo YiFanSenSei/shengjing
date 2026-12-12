@@ -185,6 +185,7 @@ public final class ListeningService extends Service {
             return;
         }
         app.sessionReport.completedWindow(at);
+        app.assistant.tick(SystemClock.elapsedRealtime());
         if(app.levelListener!=null)app.levelListener.accept(dbfs);
         app.featuresAvailable = frame.embedding != null;
         float[] scores = Arrays.copyOf(frame.raw, 3);
