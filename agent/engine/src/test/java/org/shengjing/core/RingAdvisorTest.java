@@ -1,0 +1,92 @@
+package org.shengjing.core;
+
+import java.util.Arrays;
+import org.shengjing.core.Policy.Kind;
+import org.shengjing.core.RingAdvisor.Advice;
+
+/** Explicitly exercise the stream, including lookup order, reset and clock protection. */
+public final class RingAdvisorTest {
+    private static int checks;
+    private static void check(boolean ok, String message) {
+        checks++;
+        if (!ok) throw new AssertionError(message);
+    }
+
+    private static float[] bellVector() {
+        float[] values = new float[AcousticModel.DIMENSIONS];
+        values[667] = 40;
+        return values;
+    }
+
+    private static float[] signal(int start, int first, int second) {
+        float[] pcm = new float[15600];
+        for (int i=0; i<pcm.length; i++) {
+            int sample = start+i;
+            int frequency = sample<8000 ? first : second;
+            pcm[i]=(float)(.4*Math.sin(sample*frequency*Math.PI/8000));
+        }
+        return pcm;
+    }
+
+    private static void set(float[] raw, String label, float value) {
+        raw[Arrays.asList(RingAdvisor.labels()).indexOf(label)] = value;
+    }
+
+    public static void main(String[] args) {
+        RingAdvisor advisor = new RingAdvisor(RingAdvisor.labels());
+        float[] cues = new float[RingAdvisor.labels().length];
+        float[] v = bellVector();
+        set(cues,"Doorbell",.14f);
+        set(cues,"Ding-dong",.12f);
+        set(cues,"Ding",.7f);
+        set(cues,"Glockenspiel",.5f);
+        set(cues,"Mallet percussion",.5f);
+        check(advisor.observe(signal(0,880,660),cues,v,0)==Advice.NONE,"single weak hint");
+        check(advisor.observe(signal(4000,880,660),cues,v,250)==Advice.TWO_NOTES,"two-note cue");
+        check(advisor.observe(signal(8000,880,660),cues,v,500)==Advice.NONE,"only one promotion per chime");
+        check(advisor.observe(signal(0,880,660),cues,v,1000)==Advice.NONE,"discard stale context");
+        set(cues,"Wind chime",.8f);
+        check(advisor.observe(signal(4000,880,660),cues,v,1250)==Advice.NONE,"wind chime");
+        set(cues,"Wind chime",0);
+        for (int i=0; i<15; i++)
+            check(advisor.observe(signal(i%2*4000,880,660),cues,v,1500+i*250L)==Advice.NONE,"wind history");
+        advisor.reset();
+        Arrays.fill(cues,0);
+        set(cues,"Alarm clock",.6f);
+        set(cues,"Bicycle bell",.85f);
+        set(cues,"Ding",.3f);
+        check(advisor.observe(signal(0,3000,3000),cues,v,0)==Advice.CONFLICT,"metallic ring");
+        set(cues,"Beep, bleep",.7f);
+        check(advisor.observe(signal(4000,3000,3000),cues,v,250)==Advice.NONE,"alarm corroboration");
+        check(new RingAdvisor(new String[]{"Doorbell"}).observe(signal(0,3000,3000),cues,v,500)==Advice.NONE,
+                "unsupported output");
+        check(advisor.observe(signal(0,3000,3000),cues,null,500)==Advice.NONE,"missing embedding");
+        set(cues,"Ding",Float.NaN);
+        check(advisor.observe(signal(0,3000,3000),cues,v,750)==Advice.NONE,"invalid input");
+        float[] scores={0,.1f,.8f};
+        check(!Advice.CONFLICT.apply(scores) && scores[2]==.8f && scores[1]==.1f,"no relabel by conflict");
+        check(Advice.TWO_NOTES.apply(scores) && scores[1]==Policy.THRESHOLD && scores[2]==.8f,"bell promotion");
+        Policy p=new Policy();
+        p.setTemporal(true); p.setEnhanced(true);
+        EventHistory h=new EventHistory();
+        EventEngine events=new EventEngine(p,h);
+        float[] clock={0,0,.8f};
+        var uncertain=events.observe(0,clock,false,0,true).actions.get(0);
+        check(uncertain.alert.uncertainRing,"ambiguous ring still gets an alert");
+        var entry=events.record(uncertain,1000,EventHistory.Delivery.REQUESTED);
+        for (int t=250;t<750;t+=250)
+            check(events.observe(t,clock,false,0,true).actions.isEmpty(),"no duplicate");
+        var update=events.observe(750,clock,false,0,true).actions.get(0);
+        check(update.type==EventEngine.Type.UPDATE && !update.alert.uncertainRing,"sustained alarm clears ambiguity");
+        check(events.record(update,1750,EventHistory.Delivery.REQUESTED).id==entry.id,"keep event ID");
+        events.reset();
+        p.setEnhanced(false);
+        check(!events.observe(1000,clock,false,0,true).actions.get(0).alert.uncertainRing,"enhancement off");
+        events.reset();
+        p.setEnhanced(true); p.setEnabled(Kind.ALARM,false);
+        check(events.observe(2000,clock,false,0,true).actions.isEmpty(),"disabled category");
+        p.setEnabled(Kind.ALARM,true);p.setQuiet(true);
+        check(events.observe(2250,clock,false,0,true).actions.isEmpty(),"paused alerts");
+        System.out.println("Ring advisor tests passed: "+checks);
+    }
+}

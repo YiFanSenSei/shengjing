@@ -98,6 +98,11 @@ public final class EventEngine {
 
     /** Scores are in Policy.Kind order. Ignore stale windows before examining their scores. */
     public synchronized Frame observe(long now, float[] scores, boolean pairedKnock, float bellHint) {
+        return observe(now, scores, pairedKnock, bellHint, false);
+    }
+
+    public synchronized Frame observe(long now, float[] scores, boolean pairedKnock, float bellHint,
+                                      boolean mechanicalConflict) {
         if (scores.length != KINDS.length) throw new IllegalArgumentException("Wrong class count");
         Frame frame = new Frame();
         if (now < 0 || now <= lastFrame) {
@@ -108,6 +113,10 @@ public final class EventEngine {
         Evidence knock = eligible(frame, Kind.KNOCK, now, scores, pairedKnock, bellHint);
         Evidence bell = eligible(frame, Kind.DOORBELL, now, scores, pairedKnock, bellHint);
         Evidence ringing = eligible(frame, Kind.ALARM, now, scores, pairedKnock, bellHint);
+        if (mechanicalConflict && policy.isTemporal() && policy.isEnhanced() && ringing == Evidence.DIRECT) {
+            ringing = Evidence.UNCERTAIN;
+            frame.reasons[Kind.ALARM.ordinal()] = ringing.reason;
+        }
         if (bell != null) {
             lastBell = now;
             if (knock != null) frame.reasons[Kind.KNOCK.ordinal()] = "same_event";
