@@ -39,7 +39,55 @@ public final class AcousticModelTest {
         }
     }
 
+    private static void ignorePersonalDoorbellOnly() {
+        HomeSounds profile = new HomeSounds();
+        var bell = Policy.Kind.DOORBELL;
+        float[] visitor = activations(12);
+        float[] distraction = visitor.clone();
+        distraction[7] = 20;
+        float[] distinct = visitor.clone();
+        distinct[8] = 20;
+        float[] nearVisitor = visitor.clone();
+        nearVisitor[7] = 9;
+        float[] raw = {0, .18f, 0, 0, 0, 0};
+        if (profile.rememberIgnoredBell(distraction)) throw new AssertionError("No enrolled bell");
+        profile.remember(bell, visitor);
+        if (profile.bellCandidate(distraction, raw) < .84 || profile.match(distraction, raw) != bell)
+            throw new AssertionError("Distraction must actually resemble the enrolled bell");
+        if (profile.rememberIgnoredBell(visitor) || profile.rememberIgnoredBell(nearVisitor) ||
+                profile.rememberIgnoredBell(activations(1)) || profile.rememberIgnoredBell(new float[0]))
+            throw new AssertionError("Reject genuine or unrelated bells");
+        if (profile.ignoredBellCentroid(distraction, distinct) != null)
+            throw new AssertionError("Two different distractions");
+        float[] capture = profile.ignoredBellCentroid(distraction, distraction);
+        if (!profile.rememberIgnoredBell(capture)) throw new AssertionError("Expected a valid correction");
+        Arrays.fill(capture,0);
+        if (profile.match(distraction, raw) != null || profile.bellCandidate(distraction, raw) < .84)
+            throw new AssertionError("Correct only the personal match, not future enrollment");
+        if (profile.match(visitor,raw) != bell || profile.match(nearVisitor,raw) != bell ||
+                profile.match(distinct,raw) != bell || profile.match(visitor,raw,true) != null)
+            throw new AssertionError("Preserve likely visits and pause behavior");
+        float[] unchanged = raw.clone();
+        profile.match(distraction,raw);
+        if (!Arrays.equals(raw, unchanged)) throw new AssertionError("Do not alter generic scores");
+        for (var kind : new Policy.Kind[]{Policy.Kind.ALARM, Policy.Kind.KNOCK}) {
+            profile.remember(kind,distraction);
+            float[] other = new float[6];
+            other[kind.ordinal()] = .15f;
+            if (profile.match(distraction,other) != kind) throw new AssertionError("Never ignore " + kind);
+            profile.forget(kind);
+        }
+        if (!profile.hasIgnoredBell()) throw new AssertionError("Keep correction across unrelated edits");
+        profile.remember(bell,visitor);
+        if (profile.hasIgnoredBell() || profile.match(distraction,raw) != bell)
+            throw new AssertionError("Re-enrollment clears the correction");
+        profile.rememberIgnoredBell(distraction);
+        profile.forget(bell);
+        if (profile.hasIgnoredBell()) throw new AssertionError("Deletion clears the correction");
+    }
+
     public static void main(String[] args) {
+        ignorePersonalDoorbellOnly();
         householdDoorbell();
         float[] scores = {0.01f, 0.03f, 0.02f};
         float[] knock = activations(838, 130, 901, 980, 864, 344, 593, 263, 386, 669, 47, 178);

@@ -29,11 +29,17 @@ public final class ChimeContour {
     private final double[] peaks = new double[HISTORY];
     private int next, count;
     private long last = -1;
+    private final BellSpectrum spectrum;
+
+    public ChimeContour() { this(null); }
+
+    ChimeContour(BellSpectrum spectrum) { this.spectrum = spectrum; }
 
     public void reset() {
         last = -1;
         count = next = 0;
         falling = false;
+        if (spectrum != null) spectrum.reset();
     }
 
     /** Return 0 for no contour, 1 for a two-note chime, 2 for a sustained tone. */
@@ -83,11 +89,13 @@ public final class ChimeContour {
         for (int i = 15; i < 320; i++) {
             double power = real[i] * real[i] + imag[i] * imag[i];
             total += power;
+            if (spectrum != null) real[i] = power; // FFT output is no longer needed.
             if (power > peak) {
                 bin = i;
                 peak = power;
             }
         }
+        if (spectrum != null) spectrum.append(real, bin, peak, total);
         double fraction = peak / Math.max(total, 1e-12);
         bins[next] = fraction >= .075 ? bin : 0;
         highBins[next] = fraction >= .05 && bin >= 160 ? bin : 0;

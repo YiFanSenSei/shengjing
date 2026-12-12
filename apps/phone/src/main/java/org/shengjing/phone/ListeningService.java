@@ -203,6 +203,7 @@ public final class ListeningService extends Service {
                 case TWO_NOTES -> Basis.TWO_NOTES;
                 case MECHANICAL -> Basis.MECHANICAL;
                 case SPECIALIST -> Basis.SPECIALIST;
+                case SPECTRUM -> Basis.SPECTRUM;
                 default -> Basis.LONG_CHIME;
             };
         }

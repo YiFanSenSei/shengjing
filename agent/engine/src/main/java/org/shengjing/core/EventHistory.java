@@ -21,7 +21,8 @@ public final class EventHistory {
         REPEATED("等候期间再次听到来访声，上次还未确认，因此补提醒一次。"),
         REVISED("先前的铃声难以区分，后续声音让判断更明确。"),
         AMBIGUOUS("听到了相似的铃声，可能是门铃或闹钟。"),
-        SPECIALIST("连续几次听到微弱的铃声，门铃模型也判断它像门铃。");
+        SPECIALIST("连续几次听到微弱的铃声，门铃模型也判断它像门铃。"),
+        SPECTRUM("几次听到微弱的门铃声，音调和响度的变化也与门铃相似。");
 
         public final String explanation;
         Basis(String explanation) { this.explanation = explanation; }

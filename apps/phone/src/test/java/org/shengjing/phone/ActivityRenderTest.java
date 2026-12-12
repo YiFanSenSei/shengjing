@@ -162,6 +162,29 @@ public class ActivityRenderTest {
         app.sounds.save();
         assertTrue(app.sounds.beginCheck(Policy.Kind.DOORBELL,SystemClock.elapsedRealtime()));
         preview(SoundLearningActivity.class,prefix+"verify",width,height,scale,false);
+
+        // Show what the user sees on the second attempt, then the separate
+        // save decision. The same synthetic profile backs both screen sizes.
+        app.sounds.cancel();
+        float[] raw = {0,.10f,0,0,0,0};
+        float[] mistake = features.clone();
+        mistake[6] = .5f;
+        assertTrue(app.sounds.beginIgnore(0));
+        app.sounds.observe(1500,raw,mistake);
+        app.sounds.finishIgnore(4000);
+        assertEquals(2,app.sounds.ignoreStep());
+        assertTrue(app.sounds.beginIgnore(SystemClock.elapsedRealtime()));
+        preview(SoundLearningActivity.class,prefix+"ignore",width,height,scale,true);
+        app.sounds.cancel();
+        for (int i=0; i<2; i++) {
+            long at=5000L*i;
+            assertTrue(app.sounds.beginIgnore(at));
+            app.sounds.observe(at+1500,raw,mistake);
+            app.sounds.finishIgnore(at+4000);
+        }
+        assertTrue(app.sounds.ignoreReady());
+        preview(SoundLearningActivity.class,prefix+"ignore-confirm",width,height,scale,true);
+        assertFalse(app.sounds.hasIgnoredBell());
     }
 
     @Test public void ordinaryPhone() throws Exception {
