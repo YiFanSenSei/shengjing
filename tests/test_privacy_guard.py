@@ -12,6 +12,11 @@ guard = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(guard)
 
 class GuardTests(unittest.TestCase):
+    def test_team_codes_never_belong_in_git(self):
+        for prefix in ('sj_m_', 'sj_l_'):
+            value = 'Bearer ' + prefix + 'a_B-' * 8
+            self.assertIn('team-invite', guard.content_findings(value.encode()))
+
     def test_git_identity_addresses_and_message_content(self):
         address = 'member' + '@private.example.net'
         trailer = 'Co-authored-by: Teammate <' + address + '>'

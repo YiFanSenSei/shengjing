@@ -1,6 +1,7 @@
 package org.shengjing.phone;
 
 import android.text.InputType;
+import android.os.SystemClock;
 import android.view.View;
 import android.view.inputmethod.EditorInfo;
 import android.view.inputmethod.InputMethodManager;
@@ -18,7 +19,7 @@ final class PlanPanel {
     private final LinearLayout form, panel;
     private final EditText server, code;
     private final TextView status;
-    private final Button send;
+    private final Button send, probe;
     private final PlanReview review;
     private final PhonePair pair;
     private String sentence;
@@ -26,6 +27,8 @@ final class PlanPanel {
     private final Runnable timeout=()->failed("等候超时。可以继续使用本机计划。");
     private boolean closed;
     private boolean attempted;
+    private String verifiedOrigin="", verifiedCode="", verifiedSource="";
+    private long validUntil;
 
     PlanPanel(HomeActivity page, LinearLayout form, String sentence, PlanReview review, PhonePair pair) {
         this.pair=pair;
@@ -42,6 +45,7 @@ final class PlanPanel {
         if (pair!=null) {
             server=null;
             code=null;
+            probe=null;
             boolean mock="mock".equals(pair.mode);
             page.heading(panel,mock ? "电脑演练 · 不调用模型" : "电脑转交 DeepSeek · 按量计费",20);
             page.text(panel,pair.origin.startsWith("https://127.0.0.1:") ?
@@ -49,11 +53,13 @@ final class PlanPanel {
             page.text(panel,mock ? "仅发给配对电脑。电脑使用固定示例回答，不能启动真实任务。" :
                     "只将上面的内容经配对电脑交给 DeepSeek。它会生成草稿，执行前还要由你确认。",17);
         } else {
-            page.text(panel,"本次将上面的原句、任务类别和声音线索发送到你填写的团队服务。真实模式会转交 DeepSeek 生成草稿，模拟模式只返回示例。",16);
             page.heading(panel,"连接你的团队服务",19);
-            page.text(panel,"只填写可信团队提供的地址与配对码。请勿填写模型密钥。离开页面会清空。",16);
+            page.text(panel,"只填写可信团队的 HTTPS 地址和邀请码。请勿填写模型密钥。离开页面会清空。",16);
             server=editor("服务地址",InputType.TYPE_TEXT_VARIATION_URI);
-            code=editor("配对码",InputType.TYPE_TEXT_VARIATION_PASSWORD);
+            code=editor("邀请码",InputType.TYPE_TEXT_VARIATION_PASSWORD);
+            page.text(panel,"检查只向该地址发送邀请码，不发送上面的内容，不调用 DeepSeek。",16);
+            probe=page.button(panel,"检查邀请码",this::checkAccess);
+            page.primary(probe);
         }
         page.text(panel,"请先删去姓名、地址等隐私。不会上传录音、提醒记录或习惯。已经发出的内容无法撤回。",16);
         status=page.text(panel,"",17);
@@ -61,6 +67,10 @@ final class PlanPanel {
         status.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
         send=page.button(panel,"同意并发送这一次",this::start);
         page.primary(send);
+        if (pair==null) {
+            send.setVisibility(View.GONE);
+            send.setEnabled(false);
+        }
         page.button(panel,"返回本机规划",()->page.leavePanel(this,"已返回本机。"));
         page.scroller.scrollTo(0,0);
     }
@@ -89,24 +99,103 @@ final class PlanPanel {
 
     boolean valid() { return !closed && page.currentReview(review) && (pair==null || pair.current(page)); }
 
-    private void start() {
-        if (closed || attempted) return;
+    private void editing(boolean active) {
+        server.setEnabled(active);
+        code.setEnabled(active);
+        probe.setEnabled(active);
+        probe.setAlpha(active ? 1f : .5f);
+    }
+
+    private void checkAccess() {
+        if (closed || pair!=null || attempted || pending!=null || !verifiedCode.isEmpty()) return;
         if (!valid()) { page.leavePanel(this,"情况已变化，请重新核对。"); return; }
-        String endpoint=pair!=null ? pair.origin : server.getText().toString().trim();
-        String pairing=pair!=null ? pair.token : code.getText().toString().trim();
-        if (!PlanWire.validEndpoint(endpoint) || !PlanWire.validToken(pairing)) {
-            report("检查 HTTPS 地址和 16 到 64 位团队配对码。地址不要附加路径。");
+        String origin=server.getText().toString().trim();
+        String invite=code.getText().toString().trim();
+        if (!PlanWire.validEndpoint(origin) || PlanWire.invitationMode(invite)==null) {
+            report("请填写以 https:// 开头、不带路径的地址，使用团队发放的个人邀请码。旧配对码无法使用。");
             return;
         }
+        page.getSystemService(InputMethodManager.class).hideSoftInputFromWindow(panel.getWindowToken(),0);
+        editing(false);
+        report("正在检查邀请码。还没有发送任务。");
+        PlanWire call=page.wireFactory.get();
+        pending=call;
+        long started=SystemClock.elapsedRealtime();
+        page.handler.postDelayed(timeout,8000);
+        page.plannerExecutor.execute(()->{
+            PlanWire.Access output=null;
+            try {
+                if (pending==call) output=call.access(origin,invite);
+            } catch (IOException | RuntimeException ignored) { /* fixed messages only */ }
+            PlanWire.Access result=output;
+            page.handler.post(()->checked(call,origin,invite,started,result));
+        });
+    }
+
+    private static String problem(PlanWire call,String fallback) {
+        return switch (call.failure()) {
+            case CODE -> "邀请码不正确或所选服务不匹配。";
+            case EXPIRED -> "邀请码已过期或已撤销，请向团队申请新码。";
+            case VERSION -> "请检查地址，并确认服务已支持团队邀请。";
+            case LIMIT -> "请求过于频繁或今日次数已用完，请稍后再试。";
+            case BUSY -> "服务暂时繁忙。";
+            case TIMEOUT -> "连接超时。";
+            case MODE -> "服务模式与邀请码不一致，已停止。";
+            default -> fallback;
+        };
+    }
+
+    private void checked(PlanWire call,String origin,String invite,long started,PlanWire.Access result) {
+        if (closed || pending!=call) return;
+        pending=null;
+        page.handler.removeCallbacks(timeout);
+        if (!valid()) { page.leavePanel(this,"情况已变化，请重新核对。"); return; }
+        editing(true);
+        if (result==null) {
+            report(problem(call,"无法核实服务，请检查网络和地址。")+"未发送任务。");
+            return;
+        }
+        if (!origin.equals(server.getText().toString().trim()) ||
+                !invite.equals(code.getText().toString().trim()) ||
+                !result.source.equals(PlanWire.invitationMode(invite))) {
+            report("连接信息已变化，请重新检查。未发送任务。");
+            return;
+        }
+        validUntil=started+result.expiresIn*1000L;
+        if (SystemClock.elapsedRealtime()>=validUntil || result.remaining<1) {
+            report(result.remaining<1 ? "今日可用次数为 0。请返回本机规划。" :
+                    "邀请码已到期，请向团队申请新码。");
+            return;
+        }
+        verifiedOrigin=origin;
+        verifiedCode=invite;
+        verifiedSource=result.source;
+        editing(false);
+        code.setText("");
+        code.setVisibility(View.GONE);
+        probe.setText("已检查邀请码");
+        String note="mock".equals(result.source) ? "模拟演练 · 只返回固定示例，不能启动任务。" :
+                "真实规划 · 团队服务会把上面的内容转交 DeepSeek，按量计费。只生成草稿。";
+        report(note+"\n检查时今日可用 "+result.remaining+" 次。任务尚未发送。");
+        send.setEnabled(true);
+        send.setVisibility(View.VISIBLE);
+    }
+
+    private void start() {
+        if (closed || attempted || pending!=null || (pair==null && verifiedCode.isEmpty())) return;
+        if (!valid()) { page.leavePanel(this,"情况已变化，请重新核对。"); return; }
+        String endpoint=pair!=null ? pair.origin : verifiedOrigin;
+        String pairing=pair!=null ? pair.token : verifiedCode;
+        if (pair==null && (SystemClock.elapsedRealtime()>=validUntil ||
+                !endpoint.equals(server.getText().toString().trim()))) {
+            page.leavePanel(this,"邀请已到期或地址已变化，未发送。请重新检查。");
+            return;
+        }
+        verifiedCode="";
         attempted=true;
         send.setEnabled(false);
         send.setAlpha(.5f);
         page.getSystemService(InputMethodManager.class).hideSoftInputFromWindow(panel.getWindowToken(),0);
-        if (pair==null) {
-            server.setEnabled(false);
-            code.setText("");
-            code.setVisibility(View.GONE);
-        }
         report("正在整理这次计划。本机提醒照常工作。");
         PlanWire call=pair==null ? page.wireFactory.get() : new PlanWire(pair);
         pending=call;
@@ -117,7 +206,7 @@ final class PlanPanel {
         page.plannerExecutor.execute(()->{
             PlanWire.Reply output=null;
             try {
-                if (pending==call && (pair==null || pair.current(page)))
+                if (pending==call && (pair==null ? SystemClock.elapsedRealtime()<validUntil : pair.current(page)))
                     output=call.request(endpoint,pairing,request,review.active,review.scene);
             }
             catch (IOException | RuntimeException ignored) { /* no secret-bearing messages */ }
@@ -130,7 +219,8 @@ final class PlanPanel {
         if (closed || pending==null) return;
         pending.cancel();
         pending=null;
-        report(reason);
+        if (!attempted) editing(true);
+        report(attempted ? reason : "检查超时。未发送任务，可返回本机规划。");
     }
 
     private void complete(PlanWire call,PlanWire.Reply result) {
@@ -139,8 +229,12 @@ final class PlanPanel {
         page.handler.removeCallbacks(timeout);
         if (!valid()) { page.leavePanel(this,"任务或线索已变，未采用旧建议。"); return; }
         if (result==null) {
-            report(pair==null ? "未取得可用的计划。请检查配对、网络或今日额度。可以返回本机继续。" :
+            report(pair==null ? problem(call,"未取得可用的计划。请检查网络或服务。")+"可以返回本机继续。" :
                     "未取得结果。请检查电脑服务窗口和连接，必要时重新配对。本机提醒仍可使用。");
+            return;
+        }
+        if (pair==null && !verifiedSource.equals(result.source)) {
+            report("服务模式已变化，未采用建议。请返回本机规划。");
             return;
         }
         if ("mock".equals(result.source) && !"PLAN".equals(result.status)) {
@@ -171,6 +265,7 @@ final class PlanPanel {
     void close() {
         closed=true;
         sentence="";
+        verifiedCode=verifiedOrigin=verifiedSource="";
         page.handler.removeCallbacks(timeout);
         if (pending!=null) pending.cancel();
         pending=null;

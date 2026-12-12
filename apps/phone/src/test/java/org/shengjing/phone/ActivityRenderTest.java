@@ -109,9 +109,22 @@ public class ActivityRenderTest {
             if (name.endsWith("house-connected")) {
                 HomeActivityTest.click(activity,"用示例试连电脑");
             }
-            if (name.endsWith("house-consent")) {
+            if (name.endsWith("house-options")) {
+                HomeActivityTest.click(activity,"不用打字，选常用组合");
+            }
+            if (name.endsWith("house-consent") || name.endsWith("house-invited")) {
                 HomeActivityTest.input(activity.layout).setText(org.shengjing.core.PlanReview.EXAMPLE);
                 HomeActivityTest.click(activity,"试试云端规划");
+            }
+            if (name.endsWith("house-invited")) {
+                HomeActivity home=(HomeActivity)activity;
+                home.plannerExecutor=Runnable::run;
+                home.wireFactory=()->new PlanWire() {
+                    @Override Access access(String origin,String token) { return new Access("mock",3,3600); }
+                };
+                PlanPanelTest.field(home.layout,"服务地址").setText("https://example.org");
+                PlanPanelTest.field(home.layout,"邀请码").setText("sj_m_"+"a".repeat(32));
+                HomeActivityTest.click(home,"检查邀请码");
             }
             if (name.endsWith("house-example")) {
                 HomeActivityTest.click(activity,"不接设备，先演练");
@@ -265,6 +278,7 @@ public class ActivityRenderTest {
     private void houseScreens(String prefix,int w,int h,float scale) throws Exception {
         org.junit.Assume.assumeTrue(OUTPUT!=null && !OUTPUT.isEmpty());
         preview(HomeActivity.class,prefix+"house",w,h,scale,true);
+        preview(HomeActivity.class,prefix+"house-options",w,h,scale,true);
         preview(HomeActivity.class,prefix+"house-example",w,h,scale,true);
         preview(HomeActivity.class,prefix+"house-practice",w,h,scale,true);
         listen();
@@ -312,12 +326,16 @@ public class ActivityRenderTest {
     @Test public void assistedConsent() throws Exception {
         org.junit.Assume.assumeTrue(BuildConfig.CLOUD_PLANS && OUTPUT!=null && !OUTPUT.isEmpty());
         preview(HomeActivity.class,"house-consent",390,844,1f,true);
+        preview(HomeActivity.class,"house-invited",390,844,1f,true);
     }
     @Test @Config(sdk=35, qualifiers="zh-rCN-w320dp-h600dp-port-xhdpi")
     public void assistedConsentLarge() throws Exception {
         org.junit.Assume.assumeTrue(BuildConfig.CLOUD_PLANS && OUTPUT!=null && !OUTPUT.isEmpty());
         RuntimeEnvironment.setFontScale(2f);
-        try { preview(HomeActivity.class,"large-house-consent",320,600,2f,true); }
+        try {
+            preview(HomeActivity.class,"large-house-consent",320,600,2f,true);
+            preview(HomeActivity.class,"large-house-invited",320,600,2f,true);
+        }
         finally { RuntimeEnvironment.setFontScale(1f); }
     }
 

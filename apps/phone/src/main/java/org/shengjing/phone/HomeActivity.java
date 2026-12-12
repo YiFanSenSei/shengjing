@@ -4,7 +4,9 @@ import android.app.AlertDialog;
 import android.content.Intent;
 import android.os.Bundle;
 import android.os.SystemClock;
+import android.text.Editable;
 import android.text.InputType;
+import android.text.TextWatcher;
 import android.view.View;
 import android.view.WindowManager;
 import android.view.inputmethod.EditorInfo;
@@ -35,6 +37,15 @@ import org.shengjing.core.VisitIntent.Mode;
 
 /** Live and practice sessions have distinct policy, history, habit and task instances. */
 public final class HomeActivity extends PhoneScreen {
+    // These are ordinary local requests. Keep their wording visible until a task is edited.
+    private static final String[] COMBINATIONS={
+        "留意门口半小时，听已有的闹钟15分钟",
+        "等外卖20分钟，没确认请再提醒一次，留意厨房计时器10分钟",
+        "等快递15分钟，等维修师傅半小时",
+        "等家人半小时，别反复提醒，留意闹钟20分钟",
+        "等快递20分钟，等家人半小时，留意闹钟15分钟"
+    };
+    private String combination;
     private HomePractice demo;
     boolean assisted=BuildConfig.CLOUD_PLANS;
     java.util.function.Supplier<PlanWire> wireFactory=PlanWire::new;
@@ -181,6 +192,7 @@ public final class HomeActivity extends PhoneScreen {
             pairTools=null;
             content.removeAllViews();
             issue=null; start=fix=null; input=null;
+            if (draft==null) combination=null;
             times.clear(); clocks.clear();
             show(banner,demo==null?"家庭助手":"家庭助手 · 演练");
             if (!message.isEmpty()) text(content,message,17).setTextColor(WARNING);
@@ -274,7 +286,7 @@ public final class HomeActivity extends PhoneScreen {
         error.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
         Button prepare=button(box,"生成家庭计划",() -> {
             HomeRequest req=HomeRequest.parse(input.getText().toString());
-            if (req.understood) prepare(req.items,error);
+            if (req.understood) prepare(req.items,error,null);
             else { show(error,req.hint); error.setVisibility(View.VISIBLE); }
         });
         primary(prepare);
@@ -282,6 +294,7 @@ public final class HomeActivity extends PhoneScreen {
             if (a!=EditorInfo.IME_ACTION_DONE) return false;
             prepare.performClick();return true;
         });
+        if (demo==null && agent.count()+2<=HomeAgent.LIMIT) combinations(box,error);
         if (assisted && demo==null) {
             pairControls(box);
             text(box,"默认在本机处理。长句有困难时，可先核对内容，再选择是否发送。",16);
@@ -300,14 +313,60 @@ public final class HomeActivity extends PhoneScreen {
         if (extra) button(box,"返回任务",this::dashboard);
         else if (demo==null) practiceButton(box);
         if (agent.count()==0) {
-            button(box,"等家人 ＋ 留意闹钟",()->prepare(Arrays.asList(item(Goal.FAMILY),item(Goal.CLOCK)),error));
-            button(box,"等家人 ＋ 等快递",()->prepare(Arrays.asList(item(Goal.FAMILY),item(Goal.DELIVERY)),error));
+            shortcut(box,"等家人 ＋ 留意闹钟",Arrays.asList(item(Goal.FAMILY),item(Goal.CLOCK)),error,null);
+            shortcut(box,"等家人 ＋ 等快递",Arrays.asList(item(Goal.FAMILY),item(Goal.DELIVERY)),error,null);
         }
         for (Goal g:Goal.values()) {
             List<Item> one=Collections.singletonList(item(g));
-            if (agent.draft(one)!=null) button(box,HomeAgent.title(g),()->prepare(one,error));
+            if (agent.draft(one)!=null) shortcut(box,HomeAgent.title(g),one,error,null);
         }
         text(box,"门口声音不能辨认来人。闹钟任务只留意已有设备的响声，不能设闹钟或控制设备。",16);
+    }
+
+    private void shortcut(LinearLayout parent,String label,List<Item> items,TextView error,String phrase) {
+        button(parent,label,()->{
+            if (panel!=null || input==null || draft!=null || parent.getVisibility()!=View.VISIBLE) return;
+            if (demo==null && input.length()>0) {
+                show(error,"已保留你写的话。点「生成家庭计划」，或清空输入框后再点选。");
+                error.setVisibility(View.VISIBLE);
+                scroller.scrollTo(0,0);
+                return;
+            }
+            prepare(items,error,phrase);
+        });
+    }
+
+    private void combinations(LinearLayout box,TextView error) {
+        LinearLayout options=new LinearLayout(this);
+        options.setOrientation(LinearLayout.VERTICAL);
+        options.setVisibility(View.GONE);
+        for (String phrase:COMBINATIONS) {
+            HomeRequest req=HomeRequest.parse(phrase);
+            if (req.understood && agent.draft(req.items)!=null)
+                shortcut(options,phrase,req.items,error,phrase);
+        }
+        if (options.getChildCount()==0) return;
+        String open="不用打字，选常用组合";
+        class Picker implements TextWatcher {
+            final Button toggle=button(box,open,this::toggle);
+            void toggle() {
+                if (panel!=null || input==null || input.length()!=0) return;
+                boolean expand=options.getVisibility()!=View.VISIBLE;
+                options.setVisibility(expand ? View.VISIBLE : View.GONE);
+                show(toggle,expand ? "收起常用组合" : open);
+            }
+            @Override public void afterTextChanged(Editable text) {
+                options.setVisibility(View.GONE);
+                show(toggle,open);
+                toggle.setVisibility(text.length()==0 ? View.VISIBLE : View.GONE);
+            }
+            @Override public void beforeTextChanged(CharSequence s,int start,int count,int after) {}
+            @Override public void onTextChanged(CharSequence s,int start,int before,int count) {}
+        }
+        Picker picker=new Picker();
+        picker.toggle.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
+        input.addTextChangedListener(picker);
+        box.addView(options,new LinearLayout.LayoutParams(-1,-2));
     }
 
     private void showReview(LinearLayout box,String text,PhonePair pair) {
@@ -362,7 +421,7 @@ public final class HomeActivity extends PhoneScreen {
         });
     }
 
-    private void prepare(List<Item> items,TextView error) {
+    private void prepare(List<Item> items,TextView error,String phrase) {
         if (panel!=null) return;
         Plan p=agent.draft(items);
         if (p==null) {
@@ -374,11 +433,13 @@ public final class HomeActivity extends PhoneScreen {
             getSystemService(InputMethodManager.class).hideSoftInputFromWindow(input.getWindowToken(),0);
         }
         assistedDraft=null; exampleDraft=false;
+        combination=phrase;
         draft=p; source=-1; message="";
         rebuild();
     }
     private void change(Plan expected,Choice target,Item replacement) {
         if (draft!=expected || !agent.valid(expected)) return;
+        combination=null;
         List<Item> list=new ArrayList<>();
         for (Choice c:expected.add) {
             if (c!=target) list.add(c.requested);
@@ -438,6 +499,7 @@ public final class HomeActivity extends PhoneScreen {
         heading(box,exampleDraft ? "长句演练 · 核对两项安排" : assistedDraft!=null ?
                 "云端建议 · 请逐项核对" : source>0 ? "根据刚才的声音建议" : "确认这次安排",22);
         if (exampleDraft) text(box,"本机固定示例，未联网。\n“"+PlanReview.EXAMPLE+"”",17);
+        if (combination!=null) text(box,"本机组合 · 可逐项修改\n“"+combination+"”",17);
         if (assistedDraft!=null) text(box,"DeepSeek 给出了草稿，本机已检查任务范围。可修改或取消，确认前不会执行。",17);
         if (source>0) text(box,"只留意确认后新发生的声音。之前的提醒请在记录里核对。",17);
         for (Choice c:p.add) {
@@ -472,6 +534,16 @@ public final class HomeActivity extends PhoneScreen {
         });
         primary(start);
         for (Choice c:p.add) button(box,"修改 · "+HomeAgent.title(c.goal),()->edit(p,c));
+        if (combination!=null) button(box,"改写这句话",()->{
+            if (draft!=p || !agent.valid(p)) return;
+            String phrase=combination;
+            draft=null;
+            rebuild();
+            if (input!=null) {
+                input.setText(phrase);
+                input.setSelection(input.length());
+            }
+        });
         button(box,"取消这份计划",this::dashboard);
         text(content,"每项单独计时，超时自动结束。原有的普通提醒不变。",16);
     }

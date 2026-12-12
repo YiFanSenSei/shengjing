@@ -35,12 +35,23 @@ import org.shengjing.core.VisitIntent.Mode;
 public final class PlanPanelTest {
     private final App app=(App)RuntimeEnvironment.getApplication();
     private static final String CLOUD="试试云端规划", SEND="同意并发送这一次";
+    private static final String CHECK="检查邀请码";
+    private static final String MOCK="sj_m_"+"a".repeat(32), LIVE="sj_l_"+"b".repeat(32);
     private static final List<Item> EXAMPLE=Arrays.asList(
             new Item(Goal.FAMILY,30,false,Mode.AUTO),new Item(Goal.DELIVERY,30,false,Mode.AUTO));
     private static final class Fake extends PlanWire {
-        int calls;
+        int calls,checks;
+        int remaining=3,expires=3600;
+        boolean unavailable;
         boolean cancelled;
         Reply reply=new Reply("deepseek","PLAN",EXAMPLE);
+        @Override Access access(String endpoint,String token) throws IOException {
+            assertEquals("https://example.org",endpoint);
+            assertTrue(LIVE.equals(token)||MOCK.equals(token));
+            checks++;
+            if (unavailable) throw new IOException("sensitive-detail");
+            return new Access(invitationMode(token),remaining,expires);
+        }
         @Override Reply request(String endpoint,String token,String text,List<Goal> active,String scene) throws IOException {
             calls++;
             assertEquals(PlanReview.EXAMPLE,text);
@@ -53,7 +64,7 @@ public final class PlanPanelTest {
     }
     private final Fake fake=new Fake();
 
-    private static EditText field(View v,String hint) {
+    static EditText field(View v,String hint) {
         if (v instanceof EditText edit && hint.contentEquals(edit.getHint())) return edit;
         if (v instanceof ViewGroup group) for (int i=0; i<group.getChildCount(); i++) {
             EditText edit=field(group.getChildAt(i),hint);
@@ -69,7 +80,7 @@ public final class PlanPanelTest {
         return false;
     }
 
-    private void open(HomeActivity s) {
+    private void form(HomeActivity s) {
         assertEquals(BuildConfig.CLOUD_PLANS,findButton(s.layout,CLOUD)!=null);
         if (!s.assisted) {
             // The offline variant has no network permission. Exercise UI with a fake wire.
@@ -83,12 +94,22 @@ public final class PlanPanelTest {
         input(s.layout).setText(PlanReview.EXAMPLE);
         click(s,CLOUD);
         assertTrue(shows(s.layout,PlanReview.EXAMPLE));
-        click(s,SEND);
+        assertFalse(findButton(s.layout,SEND).isEnabled());
+        click(s,CHECK);
         assertEquals(0,fake.calls);
         field(s.layout,"服务地址").setText("https://example.org");
-        EditText code=field(s.layout,"配对码");
+        EditText code=field(s.layout,"邀请码");
         assertFalse(code.isSaveEnabled());
-        code.setText("EXAMPLE_PAIRING_1234");
+        code.setText(fake.reply!=null && fake.reply.source.equals("mock") ? MOCK : LIVE);
+        assertEquals(0,fake.calls);
+    }
+    private void open(HomeActivity s) {
+        form(s);
+        click(s,CHECK);
+        shadowOf(Looper.getMainLooper()).idle();
+        assertTrue(shows(s.layout,"今日可用 3 次"));
+        assertTrue(shows(s.layout,"任务尚未发送"));
+        assertEquals(0,field(s.layout,"邀请码").length());
         assertEquals(0,fake.calls);
     }
     private void send(HomeActivity s) {
@@ -110,18 +131,21 @@ public final class PlanPanelTest {
             assertTrue(shows(s.layout,"团队服务"));
             assertTrue(shows(s.layout,"DeepSeek"));
             assertTrue(shows(s.layout,"无法撤回"));
-            EditText code=field(s.layout,"配对码");
+            EditText code=field(s.layout,"邀请码");
             EditText server=field(s.layout,"服务地址");
             click(s,"返回本机规划");
             assertEquals(0,code.length());
             assertEquals(0,server.length());
             assertEquals(0,fake.calls);
             click(s,CLOUD);
-            assertEquals(0,field(s.layout,"配对码").length());
+            assertEquals(0,field(s.layout,"邀请码").length());
             assertEquals(0,field(s.layout,"服务地址").length());
             field(s.layout,"服务地址").setText("https://example.org");
-            field(s.layout,"配对码").setText("EXAMPLE_PAIRING_1234");
+            field(s.layout,"邀请码").setText(MOCK);
             fake.reply=new PlanWire.Reply("mock","CLARIFY",Collections.emptyList());
+            click(s,CHECK);
+            shadowOf(Looper.getMainLooper()).idle();
+            assertTrue(shows(s.layout,"模拟演练"));
             send(s);
             assertTrue(shows(s.layout,"已连接模拟服务"));
             assertFalse(shows(s.layout,"电脑演练"));
@@ -154,7 +178,7 @@ public final class PlanPanelTest {
             assertTrue(shows(s.layout,"未取得可用的计划"));
             assertFalse(shows(s.layout,"sensitive-detail"));
             click(s,"返回本机规划");
-            assertNull(field(s.layout,"配对码"));
+            assertNull(field(s.layout,"邀请码"));
             assertEquals(PlanReview.EXAMPLE,input(s.layout).getText().toString());
             input(s.layout).setText("等家人半小时");
             click(s,"生成家庭计划");
@@ -188,7 +212,7 @@ public final class PlanPanelTest {
         try (var page=Robolectric.buildActivity(HomeActivity.class).setup()) {
             HomeActivity s=page.get();
             open(s);
-            EditText code=field(s.layout,"配对码");
+            EditText code=field(s.layout,"邀请码");
             click(s,SEND);
             page.pause();
             assertTrue(fake.cancelled);
@@ -220,6 +244,83 @@ public final class PlanPanelTest {
                 assertEquals(0,app.home.count());
                 fake.calls=0;
             }
+        }
+    }
+
+    @Test public void noAutomaticFallbackOrDisclosureOnFailureAndZeroBudget() {
+        try (var page=Robolectric.buildActivity(HomeActivity.class).setup()) {
+            HomeActivity s=page.get();
+            form(s);
+            Button send=findButton(s.layout,SEND);
+            send.performClick();
+            assertEquals(0,fake.calls);
+            field(s.layout,"邀请码").setText("EXAMPLE_LEGACY_CODE");
+            click(s,CHECK);
+            assertEquals(0,fake.checks);
+            field(s.layout,"邀请码").setText(MOCK);
+            fake.unavailable=true;
+            click(s,CHECK);
+            shadowOf(Looper.getMainLooper()).idle();
+            assertTrue(shows(s.layout,"未发送任务"));
+            assertFalse(shows(s.layout,"sensitive-detail"));
+            fake.unavailable=false;
+            fake.remaining=0;
+            click(s,CHECK);
+            shadowOf(Looper.getMainLooper()).idle();
+            assertTrue(shows(s.layout,"今日可用次数为 0"));
+            assertFalse(send.isEnabled());
+            send.performClick();
+            assertEquals(2,fake.checks);
+            assertEquals(0,fake.calls);
+        }
+    }
+
+    @Test public void checkTimeoutOrPauseNeverGrantsConsent() {
+        for (boolean pause:new boolean[]{true,false}) {
+            try (var page=Robolectric.buildActivity(HomeActivity.class).setup()) {
+                HomeActivity s=page.get();
+                form(s);
+                EditText invite=field(s.layout,"邀请码");
+                Runnable[] work=new Runnable[1];
+                s.plannerExecutor=job->work[0]=job;
+                click(s,CHECK);
+                if (pause) { page.pause(); assertEquals(0,invite.length()); page.resume(); }
+                else shadowOf(Looper.getMainLooper()).idleFor(9,TimeUnit.SECONDS);
+                assertTrue(fake.cancelled);
+                work[0].run();
+                shadowOf(Looper.getMainLooper()).idle();
+                assertEquals(0,fake.checks);
+                assertEquals(0,fake.calls);
+                assertFalse(shows(s.layout,"任务尚未发送"));
+                fake.cancelled=false;
+            }
+        }
+    }
+
+    @Test public void staleOrChangedServiceNeverReceivesPlan() {
+        for (boolean expired:new boolean[]{true,false}) {
+            try (var page=Robolectric.buildActivity(HomeActivity.class).setup()) {
+                HomeActivity s=page.get();
+                fake.expires=2;
+                open(s);
+                if (expired) shadowOf(Looper.getMainLooper()).idleFor(3,TimeUnit.SECONDS);
+                else field(s.layout,"服务地址").setText("https://other.example.org");
+                click(s,SEND);
+                assertNull(findButton(s.layout,SEND));
+                assertEquals(0,fake.calls);
+            }
+        }
+    }
+
+    @Test public void noModeSwitchBetweenCheckAndPlan() {
+        fake.reply=new PlanWire.Reply("mock","PLAN",EXAMPLE);
+        try (var page=Robolectric.buildActivity(HomeActivity.class).setup()) {
+            HomeActivity s=page.get();
+            open(s);
+            fake.reply=new PlanWire.Reply("deepseek","PLAN",EXAMPLE);
+            send(s);
+            assertTrue(shows(s.layout,"服务模式已变化"));
+            assertNull(findButton(s.layout,"确认并开始"));
         }
     }
 

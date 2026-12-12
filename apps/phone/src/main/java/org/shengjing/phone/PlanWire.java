@@ -28,8 +28,22 @@ import org.shengjing.core.HomeRequest.Goal;
 import org.shengjing.core.HomeRequest.Item;
 import org.shengjing.core.VisitIntent.Mode;
 
-/** One foreground, consented draft. No global cookie jar, raw exceptions, retries or redirects. */
+/** One check OR one consented draft. No global cookie jar, raw exceptions, retries or redirects. */
 class PlanWire {
+    static final class Access {
+        final String source;
+        final int remaining, expiresIn;
+        Access(String source, int remaining, int expiresIn) {
+            this.source=source;
+            this.remaining=remaining;
+            this.expiresIn=expiresIn;
+        }
+    }
+
+    enum Failure { UNKNOWN, CODE, EXPIRED, VERSION, LIMIT, BUSY, TIMEOUT, MODE }
+    private Failure failure=Failure.UNKNOWN;
+    Failure failure() { return failure; }
+
     static final class Reply {
         final String source, status;
         final List<Item> items;
@@ -70,6 +84,11 @@ class PlanWire {
                 && !code.regionMatches(true, 0, "sk-", 0, 3);
     }
 
+    static String invitationMode(String code) {
+        if (code==null || !code.matches("sj_[ml]_[A-Za-z0-9_-]{32}")) return null;
+        return code.startsWith("sj_m_") ? "mock" : "deepseek";
+    }
+
     // A conservative preflight, not a guarantee that the sentence is anonymous.
     static boolean validText(String text) {
         if (text == null || text.isEmpty() || text.codePointCount(0, text.length()) > 160) return false;
@@ -107,6 +126,53 @@ class PlanWire {
                 (pair!=null && (!PhonePair.enabled() || !pair.validNow()))) throw invalid();
     }
 
+    private void checkSource(String token, String actual) throws IOException {
+        String expected = pair==null ? invitationMode(token) :
+                ("live".equals(pair.mode) ? "deepseek" : "mock");
+        if (expected!=null && !expected.equals(actual)) {
+            failure=Failure.MODE;
+            throw invalid();
+        }
+    }
+
+    // This method deliberately has no access to the review, sentence, or device context.
+    Access access(String endpoint, String token) throws IOException {
+        if (!started.compareAndSet(false,true)) throw invalid();
+        try {
+            if (pair!=null || !validEndpoint(endpoint) || invitationMode(token)==null) throw invalid();
+            String body=post(endpoint,token,"/v1/access",new byte[]{'{','}'});
+            String source=null;
+            int remaining=-1, expires=-1;
+            try (JsonReader json=new JsonReader(new StringReader(body))) {
+                json.beginObject();
+                while (json.hasNext()) {
+                    String key=json.nextName();
+                    if ("source".equals(key) && source==null) source=string(json);
+                    else if ("remaining".equals(key) && remaining<0) remaining=integer(json,10_000);
+                    else if ("expiresIn".equals(key) && expires<0) expires=integer(json,604_800);
+                    else throw invalid();
+                }
+                json.endObject();
+                if (json.peek()!=JsonToken.END_DOCUMENT || source==null || remaining<0 || expires<0)
+                    throw invalid();
+            }
+            checkSource(token,source);
+            check();
+            return new Access(source,remaining,expires);
+        } catch (IOException | RuntimeException rejected) {
+            throw invalid();
+        }
+    }
+
+    private static int integer(JsonReader json,int max) throws IOException {
+        if (json.peek()!=JsonToken.NUMBER) throw invalid();
+        String s=json.nextString();
+        if (!s.matches("0|[1-9][0-9]{0,5}")) throw invalid();
+        int n=Integer.parseInt(s);
+        if (n>max) throw invalid();
+        return n;
+    }
+
     Reply request(String endpoint, String token, String text, List<Goal> active, String scene)
             throws IOException {
         if (!started.compareAndSet(false, true)) throw invalid();
@@ -118,8 +184,20 @@ class PlanWire {
                     || scene == null || !scene.matches("NONE|DOOR|CLOCK|BOTH|UNCERTAIN")) throw invalid();
             EnumSet<Goal> goals = EnumSet.noneOf(Goal.class);
             byte[] body = encode(text, active, scene, goals);
+            Reply result=decode(post(endpoint,token,"/v1/plan",body),goals);
             check();
-            HttpsURLConnection c = open(new URL(endpoint + "/v1/plan"));
+            checkSource(token,result.source);
+            return result;
+        } catch (IOException | RuntimeException rejected) {
+            // Never propagate transport details, URLs, or untrusted JSON.
+            throw invalid();
+        }
+    }
+
+    private String post(String endpoint,String token,String path,byte[] body) throws IOException {
+        try {
+            check();
+            HttpsURLConnection c = open(new URL(endpoint + path));
             current = c;
             check();
             if (pair!=null) pair.configure(c);
@@ -142,20 +220,28 @@ class PlanWire {
                 out.write(body);
             }
             check();
-            if (c.getResponseCode() != 200 || c.getContentLengthLong() > LIMIT) throw invalid();
+            int status=c.getResponseCode();
+            if (status!=200) {
+                failure=switch (status) {
+                    case 401 -> Failure.CODE;
+                    case 403 -> Failure.EXPIRED;
+                    case 404 -> Failure.VERSION;
+                    case 429 -> Failure.LIMIT;
+                    case 503 -> Failure.BUSY;
+                    case 504 -> Failure.TIMEOUT;
+                    default -> Failure.UNKNOWN;
+                };
+                throw invalid();
+            }
+            if (c.getContentLengthLong() > LIMIT) throw invalid();
             String type = c.getContentType(), enc = c.getContentEncoding();
             if (type == null || !type.matches("(?i)application/json(\\s*;\\s*charset=(utf-8|\"utf-8\"))?")
                     || (enc != null && !"identity".equalsIgnoreCase(enc))) throw invalid();
-            Reply result;
             try (InputStream in = c.getInputStream()) {
-                result = decode(read(in), goals);
+                return read(in);
             }
-            check();
-            if (pair!=null && !("live".equals(pair.mode) ? "deepseek" : "mock").equals(result.source))
-                throw invalid();
-            return result;
-        } catch (IOException | RuntimeException rejected) {
-            // Transport details, captured URLs and untrusted JSON must not escape to UI/logs.
+        } catch (java.net.SocketTimeoutException slow) {
+            failure=Failure.TIMEOUT;
             throw invalid();
         } finally {
             HttpsURLConnection c = current;
@@ -211,11 +297,8 @@ class PlanWire {
             String key = json.nextName();
             if ("goal".equals(key) && goal == null) goal = Goal.valueOf(string(json));
             else if ("mode".equals(key) && mode == null) mode = Mode.valueOf(string(json));
-            else if ("minutes".equals(key) && minutes < 0 && json.peek() == JsonToken.NUMBER) {
-                String n = json.nextString();
-                if (!n.matches("0|[1-9][0-9]{0,2}")) throw invalid();
-                minutes = Integer.parseInt(n);
-            } else throw invalid();
+            else if ("minutes".equals(key) && minutes < 0) minutes=integer(json,120);
+            else throw invalid();
         }
         json.endObject();
         if (goal == null || mode == null || minutes < 0 || minutes > 120) throw invalid();
