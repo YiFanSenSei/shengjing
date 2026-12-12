@@ -49,6 +49,11 @@ public final class HomeRequest {
     private static final String TIME_HELP = "每件事只写一个从现在起的时长，范围为 1 至 120 分钟。";
     private static final String MAX = "最多同时安排三件事，请分开安排。";
     private static final String ACTION = "这里只能留意来访或已有闹钟的声音。不能识别人员、代办或控制设备。请重新选择。";
+    // These closed, present-tense descriptions are context, never commands. Never
+    // discard a free-form prefix, a time, a goal, a negation or an unknown clause.
+    private static final Pattern INTRO = Pattern.compile(
+            "^我(?:(?:正在|正|在)(?:厨房里?)?(?:做饭|炒菜|做菜|洗碗|洗衣服|打扫卫生|看电视|洗澡|洗头|休息)"
+            + "|戴着耳机|听不太清(?:楚)?|去洗个澡)[,;。]");
     private static final Pattern OTHER = Pattern.compile(
             "识别|是谁|什么人|名字|身份|人脸|声纹|报警|开门|开锁|关门|解锁|门锁|门禁|打开|录像|拍照|录音|摄像|"
             + "发送|发给|签收|传话|转告|微信|短信|电话|下单|联系|查询|查快递|吃药|煤气|燃气|火灾|烟雾|关火");
@@ -109,6 +114,7 @@ public final class HomeRequest {
         s = s.replace("闹钟或计时器","闹钟").replace("快递或外卖","快递");
         if (OTHER.matcher(s).find()) return reject(ACTION);
         if (unsupportedAction(s)) return reject(CLOCK_HELP);
+        s=INTRO.matcher(s).replaceFirst("");
 
         // Only a leading adverb of simultaneity can be dropped. Do not strip
         // an unknown first action merely because there is also a supported one.

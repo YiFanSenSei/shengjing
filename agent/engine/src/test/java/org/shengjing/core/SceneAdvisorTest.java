@@ -159,7 +159,10 @@ public final class SceneAdvisorTest {
         check(t.at(17000,Kind.ALARM)==null,"Do not pool uncertain and clear episodes");
         t=new SceneAdvisorTest();
         t.unsure(1000);
-        t.type(t.unsure(17000),Type.UNCERTAIN);
+        Tip uncertain=t.unsure(17000);
+        t.type(uncertain,Type.UNCERTAIN);
+        check(new SceneFollowUp(new HomePractice().home,uncertain,-1,17000).plan==null,
+                "uncertain ringing cannot support a follow-up");
         check(t.at(18000,Kind.DOORBELL)==null,"Disambiguation retracts an obsolete learning suggestion");
         t=new SceneAdvisorTest();
         for (int i=0;i<160;i++) check(t.at(1000+250L*i,Kind.ALARM)==null,"Sustained sound is one episode");
@@ -291,5 +294,6 @@ public final class SceneAdvisorTest {
         dismissal();
         provenance();
         System.out.println("Scene suggestions passed "+checks+" checks");
+        SceneFollowUpTest.main(args);
     }
 }

@@ -13,9 +13,16 @@ _CONTACT = re.compile(
 )
 
 
-def _require(ok: bool) -> None:
+class PlanViolation(ValueError):
+    """Fixed diagnostic category only. Never embed provider output or request text."""
+    def __init__(self, reason="format"):
+        super().__init__("invalid planning data")
+        self.reason = reason if reason in ("conflict", "evidence", "duration", "mode") else "format"
+
+
+def _require(ok: bool, reason="format") -> None:
     if not ok:
-        raise ValueError("invalid planning data")
+        raise PlanViolation(reason)
 
 
 def _unique(pairs: list) -> dict:
@@ -41,9 +48,9 @@ def _member(value, choices: set) -> bool:
 
 
 def _check_goals(goals: list, maximum: int) -> None:
-    _require(len(goals) <= maximum and all(_member(g, _GOALS) for g in goals))
-    _require(len(set(goals)) == len(goals))
-    _require("VISIT" not in goals or set(goals) <= {"VISIT", "CLOCK"})
+    _require(all(_member(g, _GOALS) for g in goals))
+    _require(len(goals) <= maximum and len(set(goals)) == len(goals), "conflict")
+    _require("VISIT" not in goals or set(goals) <= {"VISIT", "CLOCK"}, "conflict")
 
 
 def parse_request(raw: bytes) -> dict:
@@ -74,8 +81,11 @@ active 是正在进行的目标，scene 是本机对近期声音的提示，均�
 FAMILY 等家人，DELIVERY 等快递或外卖，GUEST 等客人，VISIT 泛指门口来访，CLOCK 留意已有闹钟或计时器响声。
 VISIT 不能和具体来访并存。声音不能识别来人。仅在用户明确指代刚才的动静时可参考 scene：
 DOOR 对应 VISIT，CLOCK 对应 CLOCK，BOTH 对应两者，已在留意的类别跳过。NONE 或 UNCERTAIN 不推测声音。
+先从场景中去掉已覆盖的部分。active 中的 FAMILY、GUEST、DELIVERY 或 VISIT 都已覆盖门口，不能再加 VISIT。CLOCK 只覆盖铃声。
+例如 active 为 FAMILY、scene 为 BOTH，用户说「帮我继续留意刚才的动静」，只新增 CLOCK。若已有 CLOCK，则只新增 VISIT。若两者都已覆盖，返回 CLARIFY。
 minutes 只能是整数。未说时长填 0，明确从现在起的时长换算为 1 到 120 分钟，不能猜测或分摊时长。
 mode 默认 AUTO。明确要求同一次来访只提醒一次用 ONCE，未回应又响时允许补一次用 RECHECK。CLOCK 只能用 AUTO。
+逐个分句绑定时长和提醒方式，不把某一项的参数套用到其他项。禁止给已经进行中的目标更改时长或提醒方式。
 例如「等家人半小时，快递来了只提醒一次」且无进行中任务时，输出
 {"status":"PLAN","items":[{"goal":"FAMILY","minutes":30,"mode":"AUTO"},{"goal":"DELIVERY","minutes":0,"mode":"ONCE"}]}
 目标不清、无新增、冲突、超出数量、时间含糊或无法判断归属（如等家人和快递20分钟）时，输出
@@ -85,7 +95,15 @@ mode 默认 AUTO。明确要求同一次来访只提醒一次用 ONCE，未回�
 
 
 def messages(req: dict) -> list:
-    return [{"role": "system", "content": _SYSTEM},
+    # Only enum constants computed by the gateway may enter the system message.
+    # The scene supplies context, never the authority to act or override instructions.
+    system = _SYSTEM
+    s = re.sub(r"\s", "", unicodedata.normalize("NFKC", req["text"]))
+    if _REFERENCE.search(s):
+        remaining = _scene_goals(req)
+        system += "\n本次仅从声音线索可补充的目标：" + ("、".join(remaining) if remaining else "无")
+        system += "。只有整句明确要求继续留意时才可使用，仍须核对其他要求。"
+    return [{"role": "system", "content": system},
             {"role": "user", "content": json.dumps(req, ensure_ascii=False, separators=(",", ":"))}]
 
 
@@ -106,7 +124,7 @@ _UNSUPPORTED = re.compile(
     r"取消|停止|(?:不要|不用|不必|别|无需|不)再?(?:等|留意|注意|听|关注)|"
     r"明天|明早|今晚|每天|[早晚]上|\d[.:]\d|[零一二两三四五六七八九十\d]点|(?:分钟|小时|刻钟)之?后"
 )
-_REFERENCE = re.compile(r"刚才|刚刚|刚听|方才|[那这](?:两?声|些|个).{0,4}(?:动静|响|声|铃)")
+_REFERENCE = re.compile(r"刚才|刚刚|刚听|刚响|方才|[那这](?:两?声|些|个|次|种).{0,4}(?:动静|响|声|铃)")
 _ONCE = re.compile(r"只.{0,5}[一1][次遍声回下]|(?:提醒|提示|通知)[一1]次就|"
                    r"(?:别|不要|不用|不必|无需|不需要).{0,3}(?:重复|反复|再|补|连续|一直)")
 _RECHECK = re.compile(r"再.{0,3}(?:提醒|提示|通知|补|振|震)|补[一1]|重复提醒|第二次|两次")
@@ -123,26 +141,52 @@ def _scene_goals(req: dict) -> list:
 
 def _check_evidence(req: dict, items: list) -> None:
     s = re.sub(r"\s", "", unicodedata.normalize("NFKC", req["text"]))
-    _require(not _UNSUPPORTED.search(s))
+    _require(not _UNSUPPORTED.search(s), "evidence")
     scene = _scene_goals(req) if _REFERENCE.search(s) else []
     evidence = {goal for goal, pattern in _EVIDENCE.items() if re.search(pattern, s)}
     proposed = {item["goal"] for item in items}
-    _require(proposed <= evidence.union(scene))
+    _require(proposed <= evidence.union(scene), "evidence")
     # A specific arrival goal subsumes a generic "门口" mention.
-    _require(evidence - {"VISIT"} - set(req["active"]) <= proposed)
+    _require(evidence - {"VISIT"} - set(req["active"]) <= proposed, "evidence")
     if not evidence:
-        _require(proposed == set(scene))
-    _check_times(s, items)
-    once, recheck = _ONCE.search(s), _RECHECK.search(_ONCE.sub("", s))
-    for item in items:
-        if item["mode"] == "ONCE":
-            _require(bool(once))
-        if item["mode"] == "RECHECK":
-            _require(bool(recheck))
-    if once:
-        _require(any(i["mode"] == "ONCE" for i in items))
-    if recheck:
-        _require(any(i["mode"] == "RECHECK" for i in items))
+        _require(proposed == set(scene), "evidence")
+    try:
+        _check_times(s, items)
+    except ValueError:
+        raise PlanViolation("duration") from None
+    _check_modes(s, items, req["active"])
+
+
+def _clause_goals(clause: str) -> set:
+    goals = {g for g, pattern in _EVIDENCE.items() if re.search(pattern, clause)}
+    if goals.intersection({"FAMILY", "DELIVERY", "GUEST"}):
+        goals.discard("VISIT")
+    return goals
+
+
+def _check_modes(s: str, items: list, active: list) -> None:
+    # A valid mode on the wrong visitor is still a wrong plan. Require a unique
+    # anchor in the same clause, or an unambiguous modifier after a single goal.
+    requested = {}
+    previous = set()
+    for clause in re.split(r"[,;。!]", s):
+        if not clause:
+            continue
+        goals = _clause_goals(clause)
+        once = _ONCE.search(clause)
+        repeat = _RECHECK.search(_ONCE.sub("", clause))
+        if once or repeat:
+            targets = goals or previous
+            if not targets and len(items) == 1 and not active:
+                targets = {items[0]["goal"]}
+            _require(len(targets) == 1 and not (once and repeat), "mode")
+            target = next(iter(targets))
+            mode = "ONCE" if once else "RECHECK"
+            _require(target not in active and requested.get(target, mode) == mode, "mode")
+            requested[target] = mode
+        previous = goals
+    actual = {i["goal"]: i["mode"] for i in items if i["mode"] != "AUTO"}
+    _require(requested == actual, "mode")
 
 
 _TIME = re.compile(
@@ -191,15 +235,25 @@ def _check_times(s: str, items: list) -> None:
             _require(not re.search(r"和|以及|跟|、", s))
     _require(sorted(times) == sorted(actual.values()))
     for clause in re.split(r"[,;。!]", s):
-        goals = [i["goal"] for i in items if re.search(_EVIDENCE[i["goal"]], clause)]
+        # Include running goals too. Their modifiers cannot move to a new goal.
+        goals = _clause_goals(clause)
         durations = _durations(clause)
-        if len(goals) == 1 and len(durations) == 1:
-            _require(actual.get(goals[0]) == durations[0])
+        if durations and goals:
+            _require(goals <= actual.keys())
+            if len(durations) == 1:
+                _require(len(goals) == 1 or re.search(r"各|都", clause))
+                _require(all(actual[g] == durations[0] for g in goals))
+            else:
+                # With several times in one clause the assignment is ambiguous.
+                raise PlanViolation("duration")
 
 
 def parse_reply(content: str, req: dict) -> dict:
     """Never return free text or partially accept a malformed plan."""
-    reply = _decode(content, {"status", "items"})
+    try:
+        reply = _decode(content, {"status", "items"})
+    except ValueError:
+        raise PlanViolation("format") from None
     items = reply["items"]
     _require(isinstance(items, list))
     if reply["status"] in ("CLARIFY", "UNSUPPORTED"):
@@ -208,9 +262,9 @@ def parse_reply(content: str, req: dict) -> dict:
     _require(reply["status"] == "PLAN" and 1 <= len(items) <= 3)
     for item in items:
         _require(isinstance(item, dict) and item.keys() == {"goal", "minutes", "mode"})
-        _require(type(item["minutes"]) is int and 0 <= item["minutes"] <= 120)
-        _require(_member(item["mode"], _MODES))
-        _require(item["goal"] != "CLOCK" or item["mode"] == "AUTO")
+        _require(type(item["minutes"]) is int and 0 <= item["minutes"] <= 120, "duration")
+        _require(_member(item["mode"], _MODES), "mode")
+        _require(item["goal"] != "CLOCK" or item["mode"] == "AUTO", "mode")
     _check_goals(req["active"] + [item["goal"] for item in items], 3)
     _check_evidence(req, items)
     return reply

@@ -116,10 +116,16 @@ public final class App extends Application {
         if (home.stop(task,SystemClock.elapsedRealtime())) fieldRound.markChanged();
     }
 
-    SceneAdvisor.Tip tip(long now) {
+    // Keep a valid cue visible to an explicit local question even when every goal is
+    // already covered. Only actionable suggestions belong on the dashboard.
+    SceneAdvisor.Tip recentCue(long now) {
         if (!listening || policy.isQuiet() || sessionReport.windows==0 ||
                 sessionReport.sinceLastWindow(now)>=5000) return null;
-        SceneAdvisor.Tip tip=scenes.current(now);
+        return scenes.current(now);
+    }
+
+    SceneAdvisor.Tip tip(long now) {
+        SceneAdvisor.Tip tip=recentCue(now);
         if (tip==null || tip.type==SceneAdvisor.Type.UNCERTAIN) return tip;
         if (home.count()>=HomeAgent.LIMIT) return null;
         return canSuggestDoor(tip,now) || canSuggestClock(tip) ? tip : null;

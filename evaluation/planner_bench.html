@@ -122,10 +122,12 @@ footer strong{color:var(--ink)}
     <dt>预期新增任务</dt><dd id="expected"></dd>
     <dt>本例用时</dt><dd id="latency"></dd>
     <dt>符合预期</dt><dd id="passed"></dd>
+    <dt>本机追问情境</dt><dd id="contexts"></dd>
+    <dt>两端离线核对</dt><dd id="matrix"></dd>
     <dt id="scope">真实调用统计</dt><dd id="calls"></dd>
     <dt>已统计的用量</dt><dd id="tokens"></dd>
    </dl>
-   <p class="caption">这里核对新增任务类别是否符合预期，没有评估所有时长和提醒方式。示例数量、用时和结果不能代表实际家庭中的识别准确率或手机提醒速度。用量只包含服务收到的计数，以供应商账单为准。</p>
+   <p class="caption">逐例核对返回状态、目标、指定时长和提醒方式。另用合成候选分别检查手机规则和服务端校验，不调用模型。这些结果不能衡量真实模型、家庭声音识别或手机提醒速度。用量以供应商账单为准。</p>
   </details>
  </article>
 </main>
@@ -146,14 +148,16 @@ const sources = new Map(Object.entries({mock:"本地服务 · 固定模拟回复
 const status = new Map(Object.entries({PLAN:"已生成草稿，等待本人确认",CLARIFY:"需要进一步说明",UNSUPPORTED:"有超出能力范围的要求",REJECTED:"回复未通过核对，已拦截",ERROR:"服务未能提供可用计划"}));
 const goals = value => (Array.isArray(value) ? value : String(value || "").split(","))
  .map(code => code.trim()).filter(Boolean).map(code => labels.get(code) || "未知任务");
+const modes = new Map([["AUTO","自动"],["ONCE","只提醒一次"],["RECHECK","未回应可补一次"]]);
 function tasks(name, value, empty) {
- const list = goals(value), target = id(name);
+ const list = (value || "").split(",").filter(Boolean), target = id(name);
  target.replaceChildren();
  if (!list.length) { target.textContent = empty; return; }
  const ul = document.createElement("ul");
- for (const title of list) {
+ for (const entry of list) {
+  const [goal, minutes, mode] = entry.split(":");
   const li = document.createElement("li");
-  li.textContent = title;
+  li.textContent = [labels.get(goal), Number(minutes) ? minutes+" 分钟" : "本机默认时长", modes.get(mode)].join(" · ");
   ul.append(li);
  }
  target.append(ul);
@@ -180,8 +184,8 @@ function show(index) {
  write("text",item.text);
  write("active","正在进行 · " + (goals(item.active).join("、") || "暂无任务"));
  write("scene","声音线索 · " + (scene.get(item.scene) || "未提供"));
- tasks("local",item.local,"未生成草稿");
- tasks("actual",item.actual,"未新增任务");
+ tasks("local",item.local_items,"未生成草稿");
+ tasks("actual",item.checked_items,"未新增任务");
  id("result").classList.toggle("warning",item.status !== "PLAN");
  write("decision",status.get(item.status) || "没有可用草稿");
  write("detail",item.detail || "");
@@ -212,6 +216,9 @@ id("prev").addEventListener("click",()=>show(selected-1));
 write("mode",data.live ? "真实请求与模拟检查 · 回放" : "电脑模拟演练 · 未调用大模型");
 write("count",cases.length + " 例");
 write("passed",cases.filter(x=>x.ok).length + " / " + cases.length + " 例");
+const matrix = data.offline_matrix;
+write("contexts",matrix.follow_contexts+" 种任务与声音组合");
+write("matrix",(matrix.total-matrix.failures.length)+" / "+matrix.total+" 个候选符合预期，其中应拦截 "+matrix.expected_rejections+" 个");
 const usage = data.usage || {};
 write("scope",data.live ? "生成当日服务累计" : "本次真实调用");
 write("calls",(usage.attempts || 0) + " 次尝试，" + (usage.metered || 0) + " 次有用量记录");

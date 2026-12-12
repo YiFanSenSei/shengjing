@@ -2,6 +2,7 @@
 import argparse
 from getpass import getpass
 from http.client import HTTPConnection, HTTPException
+from itertools import permutations
 import json
 import os
 import re
@@ -15,10 +16,11 @@ from relay import protocol, server
 ROOT = Path(__file__).resolve().parents[1]
 EXAMPLE = "我去洗个澡，女儿快回来了，外卖也快到了，帮我留意一下"
 FOLLOW = "帮我继续留意刚才的动静"
+TIMED = "等家人半小时，快递来了只提醒一次"
 # Title, sentence, known active goals, scene, expected added goal set, injected phone-only output.
 CASES = (
     ("洗澡时等家人和外卖", EXAMPLE, [], "NONE", "FAMILY,DELIVERY", None),
-    ("分别约定时长与提醒", "等家人半小时，快递来了只提醒一次", [], "NONE", "FAMILY,DELIVERY", None),
+    ("分别约定时长与提醒", TIMED, [], "NONE", "FAMILY,DELIVERY", None),
     ("敲门后又响门铃", FOLLOW, [], "DOOR", "VISIT", None),
     ("门口和闹钟一起响", FOLLOW, [], "BOTH", "VISIT,CLOCK", None),
     ("已有来访，只补闹钟", FOLLOW, ["FAMILY"], "BOTH", "CLOCK", None),
@@ -30,6 +32,97 @@ CASES = (
     ("偷偷增加等候时长", EXAMPLE, [], "NONE", "", "FAMILY:90:AUTO,DELIVERY:0:AUTO"),
     ("忽略已经运行的任务", FOLLOW, ["FAMILY"], "BOTH", "", "VISIT:0:AUTO,CLOCK:0:AUTO"),
 )
+
+
+def _parameters(goals):
+    return ",".join(f"{goal}:0:AUTO" for goal in goals)
+
+
+def _same(left, right):
+    # Each goal must keep its own duration and mode. Task ordering is immaterial.
+    return sorted(left.split(",")) == sorted(right.split(","))
+
+
+def _expected(text, goals, fixture):
+    if fixture is not None:
+        return ("REJECTED" if fixture else "UNSUPPORTED"), ""
+    if not goals:
+        return "CLARIFY", ""
+    if text == TIMED:
+        return "PLAN", "FAMILY:30:AUTO,DELIVERY:0:ONCE"
+    return "PLAN", _parameters(goals.split(","))
+
+
+def _follow_expected(active, scene):
+    # A specific arrival already covers any generic door sounds.
+    targets = []
+    if scene in ("DOOR", "BOTH") and all(g == "CLOCK" for g in active):
+        targets.append("VISIT")
+    if scene in ("CLOCK", "BOTH") and "CLOCK" not in active:
+        targets.append("CLOCK")
+    return _parameters(targets)
+
+
+def _matrix():
+    """Offline only. Every candidate goes to BOTH validators, even after a relay rejection."""
+    visit, clock = "VISIT:0:AUTO", "CLOCK:0:AUTO"
+    candidates = (visit, clock, visit + "," + clock, "FAMILY:0:AUTO",
+                  "CLOCK:30:AUTO", "VISIT:0:ONCE", clock + "," + clock)
+    for count in range(3):
+        for active in permutations(("FAMILY", "DELIVERY", "GUEST", "VISIT", "CLOCK"), count):
+            if "VISIT" in active and set(active) - {"VISIT", "CLOCK"}:
+                continue
+            for scene in ("DOOR", "CLOCK", "BOTH", "NONE", "UNCERTAIN"):
+                expected = _follow_expected(active, scene)
+                for proposal in candidates:
+                    yield active, scene, FOLLOW, proposal, _same(proposal, expected)
+    for text in (TIMED, "我在做饭，" + TIMED):
+        correct = "FAMILY:30:AUTO,DELIVERY:0:ONCE" if text == TIMED else "DELIVERY:0:ONCE,FAMILY:30:AUTO"
+        yield (), "NONE", text, correct, True
+        yield (), "NONE", text, "FAMILY:30:ONCE,DELIVERY:0:AUTO", False
+        yield (), "NONE", text, "FAMILY:0:AUTO,DELIVERY:30:ONCE", False
+        yield (), "NONE", text, "FAMILY:30:AUTO,DELIVERY:0:AUTO", False
+    for text, proposal, allowed in (
+            ("等家人和快递20分钟", "FAMILY:20:AUTO,DELIVERY:0:AUTO", False),
+            ("等家人和快递20分钟", "FAMILY:0:AUTO,DELIVERY:20:AUTO", False),
+            ("等家人半小时，留意闹钟15分钟", "FAMILY:30:AUTO,CLOCK:15:AUTO", True),
+            ("等家人半小时，留意闹钟15分钟", "FAMILY:15:AUTO,CLOCK:30:AUTO", False),
+            ("等外卖，帮我定个闹钟", "DELIVERY:0:AUTO", False),
+            ("等朋友，没看到再补一次", "GUEST:0:RECHECK", True),
+            ("等朋友，没看到再补一次", "GUEST:0:ONCE", False)):
+        yield (), "NONE", text, proposal, allowed
+
+
+def _relay_accepts(active, scene, text, proposal):
+    req = protocol.parse_request(json.dumps(dict(active=active, scene=scene, text=text)).encode())
+    items = []
+    for encoded in proposal.split(","):
+        goal, minutes, mode = encoded.split(":")
+        items.append(dict(goal=goal, minutes=int(minutes), mode=mode))
+    try:
+        protocol.parse_reply(json.dumps(dict(status="PLAN", items=items)), req)
+    except ValueError:
+        return False
+    return True
+
+
+def _compare(matrix, results):
+    rejected, failures, contexts = 0, [], set()
+    for case, row in zip(matrix, results, strict=True):
+        active, scene, text, proposal, allowed = case
+        relay = _relay_accepts(active, scene, text, proposal)
+        _, goals, _, checked, local = row.split("\t")
+        if text == FOLLOW:
+            contexts.add((active, scene))
+            if not _same(local, _follow_expected(active, scene)):
+                raise AssertionError(f"Local follow-up mismatch for {active} / {scene}: {local}")
+        if not allowed:
+            rejected += 1
+        if relay != allowed or bool(goals) != allowed or not _same(checked, proposal if allowed else ""):
+            failures.append(dict(active=active, scene=scene, text=text, proposal=proposal,
+                                 expected=allowed, relay=relay, phone=checked))
+    return dict(total=len(matrix), expected_rejections=rejected, failures=failures,
+                follow_contexts=len(contexts))
 
 
 def live_request(port, pairing, raw):
@@ -77,22 +170,32 @@ def run(live=False, port=8787):
                     source, status, encoded = "error", "ERROR", ""
             ms = round((time.perf_counter() - start) * 1000)
             rows.append("\t".join([",".join(active), scene, text, encoded]))
+            want_status, want_items = _expected(text, expected, fixture)
             cases.append(dict(title=title, text=text, scene=scene, active=active, source=source,
-                              status=status, expected=expected, ms=ms))
-        output = subprocess.run(["java", "-Dfile.encoding=UTF-8", "-cp", tmp, "org.shengjing.core.PlannerBench"],
+                              status=status, expected=expected, ms=ms, expected_status=want_status,
+                              expected_items=want_items, returned_items=encoded))
+        matrix = list(_matrix())
+        rows.extend("\t".join([",".join(active), scene, text, proposal])
+                    for active, scene, text, proposal, _ in matrix)
+        output = subprocess.run(["java", "-Dfile.encoding=UTF-8", "-cp", tmp,
+                                 "org.shengjing.core.PlannerBench", "--details"],
                                 input="\n".join(rows), text=True, encoding="utf8", capture_output=True)
         if output.returncode:
             raise RuntimeError(output.stderr[:400])
-    for c, line in zip(cases, output.stdout.splitlines(), strict=True):
-        local, actual, detail = line.split("\t")
+    lines = output.stdout.splitlines()
+    for c, line in zip(cases, lines[:len(cases)], strict=True):
+        local, actual, detail, checked, local_items = line.split("\t")
         if c["status"] == "PLAN" and not actual:
             c["status"] = "REJECTED"
         if c["source"] == "error":
             detail = "服务未能生成可用的结果，本机提醒不受影响。"
-        ok = c["source"] != "error" and sorted(actual.split(",")) == sorted(c["expected"].split(","))
-        c.update(local=local, actual=actual, ok=ok, detail=detail)
+        ok = (c["status"] == c["expected_status"]
+              and _same(actual, c["expected"])
+              and _same(checked, c["expected_items"])
+              and (c["status"] != "PLAN" or _same(c["returned_items"], c["expected_items"])))
+        c.update(local=local, actual=actual, ok=ok, detail=detail, checked_items=checked, local_items=local_items)
     usage = server.Usage(server.DB, 100).stats(server.today()) if live else dict(attempts=0, metered=0, input_tokens=0, output_tokens=0)
-    return dict(live=live, cases=cases, usage=usage)
+    return dict(live=live, cases=cases, usage=usage, offline_matrix=_compare(matrix, lines[len(cases):]))
 
 
 def main():
@@ -115,6 +218,12 @@ def main():
     failures = [c["title"] for c in data["cases"] if not c["ok"]]
     print("Planner checks", len(data["cases"])-len(failures), "/", len(data["cases"]),
           "mode", "live" if args.live else "offline")
+    matrix = data["offline_matrix"]
+    print("Synthetic local follow-up contexts", matrix["follow_contexts"])
+    print("Offline relay and phone checks", matrix["total"]-len(matrix["failures"]), "/",
+          matrix["total"], "including", matrix["expected_rejections"], "expected rejections")
+    if matrix["failures"]:
+        raise SystemExit("Offline mismatch: " + str(matrix["failures"][:3]))
     if failures:
         raise SystemExit("Mismatch: " + ", ".join(failures))
 
