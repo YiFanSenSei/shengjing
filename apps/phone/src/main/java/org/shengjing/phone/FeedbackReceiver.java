@@ -12,6 +12,7 @@ public final class FeedbackReceiver extends BroadcastReceiver {
         EventHistory.Entry alert=app.history.feedback(id,EventHistory.Feedback.valueOf(action));
         if(alert==null) { app.lastFeedback="该记录已处理、清空或超过保留数量"; return; }
         app.lastFeedback=(alert.simulated?"[模拟] ":"")+alert.title()+"："+HistoryActivity.feedbackText(alert.feedback);
+        app.assistant.feedback(alert,android.os.SystemClock.elapsedRealtime());
         app.saveHistory();Alerts.cancel(c,id);
     }
 }

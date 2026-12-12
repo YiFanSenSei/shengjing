@@ -13,10 +13,11 @@ import org.shengjing.core.Policy;
 
 public final class HistoryActivity extends PhoneScreen {
     private LinearLayout records;
-    private long shownRevision=-1;
+    private long shownRevision=-1, shownVisit=-1;
     private boolean pendingOnly;
     @Override void refresh(){
-        if(shownRevision!=app.historyRevision) render();
+        app.assistant.tick(android.os.SystemClock.elapsedRealtime());
+        if(shownRevision!=app.historyRevision || shownVisit!=app.assistant.linkedId()) render();
     }
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
@@ -41,13 +42,13 @@ public final class HistoryActivity extends PhoneScreen {
         filter.setChecked(pendingOnly);layout.addView(filter);
         filter.setOnCheckedChangeListener((v,checked)->{pendingOnly=checked;render();});
         button(layout,"清空全部提醒记录",()->new AlertDialog.Builder(this).setTitle("清空本机提醒记录？")
-            .setMessage("将删除全部记录和反馈，并撤回对应通知。清空后无法恢复。")
+            .setMessage("将删除记录、反馈和来访助手偏好，结束助手任务并撤回对应通知。清空后无法恢复。")
             .setNegativeButton("取消",null).setPositiveButton("清空",(dialog,which)->{app.clearHistory();render();}).show())
             .setTextColor(WARNING);
         records=new LinearLayout(this);records.setOrientation(LinearLayout.VERTICAL);layout.addView(records);render();
     }
     private void render() {
-        records.removeAllViews();shownRevision=app.historyRevision;
+        records.removeAllViews();shownRevision=app.historyRevision;shownVisit=app.assistant.linkedId();
         if(getIntent().hasExtra("eventId")){
             EventHistory.Entry selected=app.history.find(getIntent().getLongExtra("eventId",-1));
             if(selected==null)text(records,"这条提醒已清空或已超过最近 100 条的保留范围。",18);
@@ -83,6 +84,10 @@ public final class HistoryActivity extends PhoneScreen {
             else if(e.uncertainRing)text(item,"听到了相似的铃声，可能是门铃或闹钟。",18);
             if(e.delivery==EventHistory.Delivery.REQUESTED)
                 text(item,"已向手机系统请求通知，手表是否收到请在腕上核对。",17);
+            if (app.assistant.linkedId() == e.id) {
+                button(item,"处理这次等候",() -> startActivity(new Intent(this,VisitActivity.class)
+                        .putExtra("visitId",e.id)));
+            }
             button(item,"查看识别信息",()->new AlertDialog.Builder(this)
                 .setTitle("声音识别信息")
                 .setMessage((e.uncertainRing?"铃声":e.kind.title)+"综合判定分数 "+

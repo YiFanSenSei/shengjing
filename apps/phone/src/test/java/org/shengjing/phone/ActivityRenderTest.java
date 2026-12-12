@@ -88,6 +88,13 @@ public class ActivityRenderTest {
         try (var page=Robolectric.buildActivity(type).setup()) {
             T activity=page.get();
             activity.refresh();
+            if (name.endsWith("visit-plan") || name.endsWith("visit-practice")) {
+                PreferenceFlowTest.findButton(activity.layout,"等快递或外卖").performClick();
+                if (name.endsWith("visit-practice")) {
+                    PreferenceFlowTest.findButton(activity.layout,"先演练一次").performClick();
+                    PreferenceFlowTest.findButton(activity.layout,"模拟敲门").performClick();
+                }
+            }
             // Settle one-off entrance effects without trying to drain periodic refresh timers.
             shadowOf(Looper.getMainLooper()).idleFor(550, TimeUnit.MILLISECONDS);
             assertEquals(scale, activity.getResources().getConfiguration().fontScale, .01f);
@@ -197,6 +204,35 @@ public class ActivityRenderTest {
         assertTrue(app.sounds.ignoreReady());
         preview(SoundLearningActivity.class,prefix+"ignore-confirm",width,height,scale,true);
         assertFalse(app.sounds.hasIgnoredBell());
+    }
+
+    private void assistantScreens(String prefix, int w, int h, float scale) throws Exception {
+        org.junit.Assume.assumeTrue(OUTPUT != null && !OUTPUT.isEmpty());
+        listen();
+        preview(VisitActivity.class,prefix+"assistant",w,h,scale,true);
+        preview(VisitActivity.class,prefix+"visit-plan",w,h,scale,true);
+        preview(VisitActivity.class,prefix+"visit-practice",w,h,scale,true);
+        long now=SystemClock.elapsedRealtime();
+        app.sessionReport.completedWindow(now);
+        assertTrue(app.startPlan(app.assistant.draft(org.shengjing.core.VisitIntent.Goal.DELIVERY,
+                30,org.shengjing.core.VisitIntent.Mode.AUTO)));
+        for (var action : app.events.observe(now,new float[]{.93f,0,0},false,0).actions) Alerts.show(app,action);
+        assertTrue(app.assistant.linkedId() > 0);
+        preview(VisitActivity.class,prefix+"visit-check",w,h,scale,true);
+        assertTrue(app.answerVisit(app.assistant.token(),app.assistant.linkedId(),true));
+        preview(VisitActivity.class,prefix+"visit-done",w,h,scale,true);
+        assertNull(shadowOf(app).getNextStartedService());
+    }
+
+    @Test public void ordinaryAssistant() throws Exception {
+        assistantScreens("",390,844,1f);
+    }
+
+    @Test @Config(sdk=35, qualifiers="zh-rCN-w320dp-h600dp-port-xhdpi")
+    public void compactAssistant() throws Exception {
+        RuntimeEnvironment.setFontScale(2f);
+        try { assistantScreens("large-",320,600,2f); }
+        finally { RuntimeEnvironment.setFontScale(1f); }
     }
 
     @Test public void ordinaryPhone() throws Exception {

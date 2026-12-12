@@ -15,16 +15,22 @@ import org.shengjing.core.Policy.Kind;
 public final class EventEngine {
     private static final long RING_RESOLUTION_MS = 5000;
     private static final long FOLLOW_UP_MS = 4000;
+    private static final long RECHECK_WINDOW_MS = 1000;
     private static final long VISIT_BREAK_MS = 10000;
     private static final Kind[] KINDS = Kind.values();
 
     public enum Type { NEW, UPDATE, REPEAT }
+    public enum FollowUp { NONE, CORROBORATED, STANDARD }
 
     public static final class Action {
         public final Type type;
         public final Policy.Alert alert;
         private final Track track;
         private boolean recorded;
+        public long waitId() { return track.waitingTask; }
+        boolean recordedAs(EventHistory.Entry entry) {
+            return recorded && track.historyId == entry.id && alert.kind == entry.kind;
+        }
 
         private Action(Type type, Track track, Kind kind, float score, long now) {
             this.type = type;
@@ -47,7 +53,10 @@ public final class EventEngine {
         final Policy.Scene scene;
         long historyId;
         long lastSeen;
+        long weakAt = -1;
+        Kind weakKind;
         boolean repeated;
+        boolean alternateTried;
         boolean uncertain;
 
         Track(long sequence, long now, long waitingTask, Kind kind, Policy.Scene scene, boolean uncertain) {
@@ -68,7 +77,10 @@ public final class EventEngine {
     private long lastBell = -1;
     private long lastFrame = -1;
     private long sequence;
-    private long waitingUntil;
+    private long waitingFrom, waitingUntil;
+    private boolean planned;
+    private FollowUp followUp = FollowUp.STANDARD;
+    private final java.util.EnumSet<Kind> corrected = java.util.EnumSet.noneOf(Kind.class);
     private long task;
 
     public EventEngine(Policy policy, EventHistory history) {
@@ -86,14 +98,36 @@ public final class EventEngine {
 
     public synchronized void setWaitingUntil(long deadlineMs) {
         if (deadlineMs < 0) throw new IllegalArgumentException("Negative deadline");
-        if (waitingUntil != deadlineMs) task++;
+        if (waitingUntil != deadlineMs || planned) task++;
+        planned = false;
+        waitingFrom = 0;
         waitingUntil = deadlineMs;
+        followUp = FollowUp.STANDARD;
+        corrected.clear();
+    }
+
+    /** A new plan, even with an identical deadline, cannot adopt a previous visit. */
+    public synchronized long startWait(long now, long deadline, FollowUp mode) {
+        if (now < 0 || deadline <= now || mode == null) throw new IllegalArgumentException("Invalid plan");
+        planned = true;
+        waitingFrom = now;
+        waitingUntil = deadline;
+        followUp = mode;
+        corrected.clear();
+        return ++task;
+    }
+
+    public synchronized long waitId() { return task; }
+
+    /** After a correction in an adaptive plan, require a different sound for a follow-up. */
+    public synchronized void corrected(long plan, Kind kind) {
+        if (task == plan && kind != null && kind != Kind.ALARM) corrected.add(kind);
     }
 
     public synchronized long waitingUntil() { return waitingUntil; }
 
     public synchronized boolean isWaiting(long now) {
-        return now >= 0 && now < waitingUntil;
+        return now >= waitingFrom && now < waitingUntil;
     }
 
     /** Scores are in Policy.Kind order. Ignore stale windows before examining their scores. */
@@ -167,17 +201,45 @@ public final class EventEngine {
     // A blocked ambiguous channel cannot consume evidence on a different, enabled channel.
     // Entries that the user acknowledged or removed must never be resurrected.
     private boolean undeliveredRing(Track track) {
-        if (track == null || !track.uncertain) return false;
+        return track != null && track.uncertain && undelivered(track);
+    }
+
+    private boolean undelivered(Track track) {
         EventHistory.Entry entry = history.find(track.historyId);
         return entry != null && entry.feedback == EventHistory.Feedback.PENDING &&
                 (entry.delivery == EventHistory.Delivery.BLOCKED || entry.delivery == EventHistory.Delivery.FAILED);
     }
 
     private boolean canFollowUp(Kind kind, long now) {
+        if (followUp == FollowUp.NONE) return false;
+        if (followUp == FollowUp.CORROBORATED && kind == visit.initialKind &&
+                (now-visit.started < 7000 || corrected.contains(kind))) return false;
         return isWaiting(now) && visit.waitingTask == task && !visit.repeated &&
                 now - visit.started >= FOLLOW_UP_MS && policy.isEnabled(visit.initialKind) &&
                 !policy.isLessFrequent(policy.getScene(), visit.initialKind) &&
                 !policy.isLessFrequent(policy.getScene(), kind) && pending(visit);
+    }
+
+    // A soft first alert is useful. Repeating a soft sound is a different decision:
+    // require a direct second score, or two different sounds with a direct first score.
+    // Give the next overlapping windows one second to strengthen the SAME new onset.
+    private boolean considerFollowUp(Kind kind, float score, long gap, long now) {
+        if (gap <= Policy.SILENCE_GAP_MS && (visit.weakAt < 0 || visit.weakKind != kind ||
+                now - visit.weakAt > RECHECK_WINDOW_MS)) return false;
+        if (!canFollowUp(kind,now)) return false;
+        if (followUp != FollowUp.CORROBORATED || score >= Policy.THRESHOLD) return true;
+        EventHistory.Entry first = history.find(visit.historyId);
+        if (visit.initialKind != kind && first != null && first.score >= Policy.THRESHOLD) return true;
+        if (gap > Policy.SILENCE_GAP_MS) {
+            visit.weakAt = now;
+            visit.weakKind = kind;
+        }
+        return false;
+    }
+
+    synchronized long weakEvidenceAt(long token, long id) {
+        return visit != null && visit.waitingTask == token && visit.historyId == id && !visit.repeated
+                ? visit.weakAt : -1;
     }
 
     private void observeVisit(Frame frame, Kind kind, float score, long now) {
@@ -204,11 +266,17 @@ public final class EventEngine {
             long age = now - visit.started;
             visit.lastSeen = now;
             long cooldown = policy.cooldown(kind);
-            if (isWaiting(now) && !policy.isLessFrequent(policy.getScene(), kind)) {
+            if (isWaiting(now) && followUp != FollowUp.NONE && !policy.isLessFrequent(policy.getScene(), kind)) {
                 cooldown = Policy.COOLDOWN_MS;
             }
             if (gap < VISIT_BREAK_MS || age < cooldown) {
-                if (gap > Policy.SILENCE_GAP_MS && canFollowUp(kind, now)) {
+                // A failed first request must not consume the other channel. Keep its failure
+                // in history and try the other sound once, even for an ONCE plan. Never loop
+                // between two blocked channels or retry a failed follow-up.
+                if (planned && isWaiting(now) && visit.waitingTask == task &&
+                        kind != visit.initialKind && !visit.repeated && !visit.alternateTried && undelivered(visit)) {
+                    openVisit(frame,kind,score,now,true);
+                } else if (considerFollowUp(kind,score,gap,now)) {
                     visit.repeated = true;
                     frame.actions.add(new Action(Type.REPEAT, visit, kind, score, now));
                     frame.reasons[i] = "visit_repeat";
@@ -218,7 +286,12 @@ public final class EventEngine {
                 return;
             }
         }
+        openVisit(frame,kind,score,now,false);
+    }
+
+    private void openVisit(Frame frame, Kind kind, float score, long now, boolean alternate) {
         visit = new Track(++sequence, now, isWaiting(now) ? task : -1, kind, policy.getScene(), false);
+        visit.alternateTried = alternate;
         frame.actions.add(new Action(Type.NEW, visit, kind, score, now));
     }
 

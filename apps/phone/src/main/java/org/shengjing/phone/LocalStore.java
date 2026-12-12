@@ -14,6 +14,17 @@ import org.shengjing.core.Policy;
 final class LocalStore {
     private final SharedPreferences prefs;
     LocalStore(Context context) { prefs=context.getSharedPreferences("shengjing_local_v1",Context.MODE_PRIVATE); }
+    org.shengjing.core.VisitPreferences visitPreferences() {
+        try { return org.shengjing.core.VisitPreferences.decode(prefs.getString("visit_votes","")); }
+        catch (ClassCastException damaged) {
+            prefs.edit().remove("visit_votes").apply();
+            return new org.shengjing.core.VisitPreferences();
+        }
+    }
+    void saveVisitPreferences(org.shengjing.core.VisitAgent agent) {
+        if (agent.hasMemory()) prefs.edit().putString("visit_votes",agent.memory()).apply();
+        else prefs.edit().remove("visit_votes").apply();
+    }
     boolean visual(String key) { return prefs.getBoolean("display_"+key,false); }
     void visual(String key,boolean on) { prefs.edit().putBoolean("display_"+key,on).apply(); }
     void restoreSettings(Policy policy) {

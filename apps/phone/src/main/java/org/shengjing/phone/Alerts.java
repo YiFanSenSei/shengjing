@@ -74,6 +74,11 @@ final class Alerts {
     static void show(Context c, EventEngine.Action action, EventHistory.Basis basis) {
         show(c, action.alert, action, basis);
     }
+    private static void outcome(App app, EventEngine.Action action, EventHistory.Entry entry,
+                                long at, EventEngine.Type type) {
+        if (action != null) app.assistant.recorded(action,entry,at);
+        app.fieldRound.record(entry,at,type);
+    }
     private static void show(Context c, Policy.Alert alert, EventEngine.Action action, EventHistory.Basis basis) {
         EventEngine.Type type = action == null ? EventEngine.Type.NEW : action.type;
         App app=(App)c.getApplicationContext();
@@ -104,7 +109,7 @@ final class Alerts {
             app.lastEvent += " · 通知被系统设置阻止，请检查权限和类别通知";
             withdrawStaleRing(app, entry.id, type);
             app.saveHistory();
-            app.fieldRound.record(entry, at, type);
+            outcome(app,action,entry,at,type);
             return;
         }
         if (type == EventEngine.Type.UPDATE) {
@@ -114,7 +119,7 @@ final class Alerts {
             }
             if (!visible) {
                 app.saveHistory();
-                app.fieldRound.record(entry, at, type);
+                outcome(app,action,entry,at,type);
                 return;
             }
         }
@@ -133,6 +138,17 @@ final class Alerts {
             b.addAction(new Notification.Action.Builder(null,feedbackAction.equals("ACK")?"已看到":"声音认错了",
                 PendingIntent.getBroadcast(c,0,intent,PendingIntent.FLAG_IMMUTABLE|PendingIntent.FLAG_UPDATE_CURRENT)).build());
         }
+        if (action != null && app.assistant.active() && app.assistant.token() == action.waitId()
+                && !entry.uncertainRing && entry.kind != Policy.Kind.ALARM) {
+            b.setContentText(type == EventEngine.Type.REPEAT
+                    ? "又听到了来访声。还在等吗？"
+                    : "是你等的来访吗？点「查看等候」核对");
+            Intent visit = new Intent(c,VisitActivity.class)
+                    .setData(android.net.Uri.parse("shengjing://visit/"+entry.id))
+                    .putExtra("visitId",entry.id);
+            b.addAction(new Notification.Action.Builder(null,"查看等候",PendingIntent.getActivity(c,0,visit,
+                    PendingIntent.FLAG_IMMUTABLE|PendingIntent.FLAG_UPDATE_CURRENT)).build());
+        }
         app.saveHistory();
         try { manager.notify("event:"+entry.id,100,b.build()); }
         catch(RuntimeException e) {
@@ -141,6 +157,6 @@ final class Alerts {
             withdrawStaleRing(app, entry.id, type);
             app.saveHistory();
         }
-        app.fieldRound.record(app.history.find(entry.id),at,type);
+        outcome(app,action,app.history.find(entry.id),at,type);
     }
 }

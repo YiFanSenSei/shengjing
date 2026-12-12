@@ -20,12 +20,14 @@ import org.shengjing.core.EventHistory;
 import org.shengjing.core.Policy;
 
 public final class MainActivity extends PhoneScreen {
+    private Button assistant;
     private TextView status, mode, latest, watch, waitTitle, waitHint;
     private Button listen, history, setup, recovery, quiet, detail, acknowledge, waitAction, notificationsHelp;
     private final EnumMap<Policy.Kind,Button> channelHelp=new EnumMap<>(Policy.Kind.class);
     private long displayedRevision=-1;
     private long displayedId=-1;
     private boolean showingWait;
+    private long displayedWaitId;
     private SoundLens lens;
     private LinearLayout recent,arrival;
     private TextView scene, deliveryHint, latestMeta, recentTitle;
@@ -67,6 +69,8 @@ public final class MainActivity extends PhoneScreen {
         arrival=card();
         waitTitle=titled(arrival,"等人来访",22,R.drawable.ic_door);
         waitHint=text(arrival,"",17);
+        assistant=button(arrival,"来访助手",()->go(VisitActivity.class));
+        primary(assistant);
         waitAction=button(arrival,"等候 30 分钟",this::toggleWait);
         LinearLayout devices=card();
         heading(devices,"我的设备与声音",22);
@@ -211,6 +215,8 @@ public final class MainActivity extends PhoneScreen {
     private void updateWait(String sounds,boolean permissions,boolean stalled){
         long remaining=app.waitRemainingMs();
         boolean active=remaining>0;
+        if (waitAction.isPressed()) return;
+        displayedWaitId=app.events.waitId();
         if(active!=showingWait)
             arrival.setBackground(new Glass.Surface(this,active?Glass.ACCENT:Glass.SHEET,26));
         showingWait=active;
@@ -220,8 +226,16 @@ public final class MainActivity extends PhoneScreen {
         else if(app.policy.isQuiet())reason="提醒已暂停，恢复后才能收到来访提醒。";
         else if(stalled)reason="请先恢复声音处理。";
         else if(sounds.isEmpty())reason="请先开启敲门或门铃提醒和对应的系统通知。";
+        boolean planned = app.assistant.active();
+        show(assistant,planned ? (app.assistant.phase()==org.shengjing.core.VisitAgent.Phase.BLOCKED ? "检查来访通知" :
+                app.assistant.linkedId()>0 ? "查看来访并确认" : "查看等候进展") : "来访助手 · 帮我安排");
         show(waitTitle,active?"等候中 · 剩余 "+((remaining+59999)/60000)+" 分钟":"等人来访");
         show(waitHint,reason.isEmpty()?"关注"+sounds+"。若你未确认，又听到来访声，最多补提醒一次。":reason);
+        if (planned) {
+            show(waitTitle,org.shengjing.core.VisitAgent.title(app.assistant.plan().goal) + " · 剩余 "
+                    + ((remaining+59999)/60000) + " 分钟");
+            if (reason.isEmpty()) show(waitHint,app.assistant.latest());
+        }
         waitHint.setTextColor(active && !reason.isEmpty()?WARNING:MUTED);
         show(waitAction,active?"结束等候":"等候 30 分钟");
         waitAction.setEnabled(active || reason.isEmpty());
@@ -233,8 +247,10 @@ public final class MainActivity extends PhoneScreen {
 
     private void toggleWait(){
         // A tap on “end” during the final second must not start a new half hour.
-        if(showingWait)app.endWait();
-        else if(waitAction.isEnabled())app.beginWait();
+        if (displayedWaitId==app.events.waitId()) {
+            if(showingWait)app.endWait();
+            else if(waitAction.isEnabled())app.beginWait();
+        }
         refresh();
     }
 
