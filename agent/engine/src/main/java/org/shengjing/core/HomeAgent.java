@@ -84,19 +84,23 @@ public final class HomeAgent {
     }
 
     public static final class Task {
-        /** The original deadline stays fixed even if the user grants extra time. */
+        /** Keep the original choice and deadline for comparison. Use endsAt() for scheduling. */
         public final long id, start, deadline;
         public final Choice choice;
         private State state = State.LISTENING;
         private long event = -1, observed = -1;
         private boolean seen, learned;
-        private boolean extended;
+        private boolean manualDuration, extended;
+        private int totalMinutes;
+        private Mode mode;
         private long previousCorrection=-1, lastCorrection=-1;
         private Task(long id, long now, Choice choice) {
             this.id = id;
             start = now;
             this.choice = choice;
-            deadline = now + choice.minutes*60000L;
+            totalMinutes = choice.minutes;
+            mode = choice.mode;
+            deadline = now + totalMinutes*LAST_MINUTE;
         }
         public Goal goal() { return choice.goal; }
         public boolean clock() { return goal()==Goal.CLOCK; }
@@ -105,13 +109,43 @@ public final class HomeAgent {
         public boolean seen() { return seen; }
         public boolean learned() { return learned; }
         public boolean active() { return state==State.LISTENING || state==State.CHECK || state==State.BLOCKED; }
-        public long endsAt() { return deadline+(extended ? EXTRA_MINUTES*LAST_MINUTE : 0); }
-        public int remaining(long now) { return active() ? (int)Math.max(0,(endsAt()-now+59999)/60000) : 0; }
+        public Mode mode() { return mode; }
+        public int totalMinutes() { return totalMinutes; }
+        /** A one-off suggested extension doesn't change the duration offered for explicit learning. */
+        public int rememberMinutes() { return manualDuration ? totalMinutes : choice.minutes; }
+        public long endsAt() { return start+totalMinutes*LAST_MINUTE; }
+        public int remaining(long now) { return active() ? minutesLeft(start,endsAt(),now) : 0; }
         private void correction(long id) {
             previousCorrection=lastCorrection;
             lastCorrection=id;
         }
         private void reset(State to) { state=to; event=-1; seen=false; }
+    }
+
+    private static int minutesLeft(long start,long end,long now) {
+        return now>=end ? 0 : (int)((end-Math.max(start,now)+LAST_MINUTE-1)/LAST_MINUTE);
+    }
+
+    /** A one-use preview. The proposed deadline is fixed, even while the user reads it. */
+    public static final class Adjustment {
+        public final Task task;
+        public final int deltaMinutes, totalMinutes;
+        public final Mode mode, shared;
+        public final long endsAt;
+        private final long revision, created;
+
+        private Adjustment(HomeAgent owner,Task task,int delta,Mode mode,long now) {
+            this.task=task;
+            deltaMinutes=delta;
+            totalMinutes=task.totalMinutes+delta;
+            endsAt=task.start+totalMinutes*LAST_MINUTE;
+            this.mode=mode;
+            shared=owner.combined(Collections.emptyList(),task,mode);
+            revision=owner.revision;
+            created=now;
+        }
+
+        public int remaining(long now) { return minutesLeft(task.start,endsAt,now); }
     }
 
     /** An explanation of the next step. Reading it never changes tasks or sends a notification. */
@@ -212,7 +246,8 @@ public final class HomeAgent {
         Task due=null, retry=null;
         Policy.Kind kind=null;
         for (Task t:tasks) if (t.state==State.LISTENING) {
-            if (!skipExtensions && !t.extended && t.choice.minutes>1 && t.choice.minutes+EXTRA_MINUTES<=120 &&
+            if (!skipExtensions && !t.extended && !t.manualDuration &&
+                    t.totalMinutes>1 && t.totalMinutes+EXTRA_MINUTES<=120 &&
                     t.endsAt()-clock<=LAST_MINUTE && (due==null || t.endsAt()<due.endsAt())) due=t;
             if (!skipCorrections && (retry==null || retry.lastCorrection<t.lastCorrection)) {
                 Policy.Kind k=correctedTwice(t);
@@ -246,9 +281,37 @@ public final class HomeAgent {
     public boolean extend(Guidance proposal,long now) {
         if (proposal==null || proposal.step!=Step.EXTEND || !current(proposal,now)) return false;
         proposal.task.extended=true;
+        proposal.task.totalMinutes+=EXTRA_MINUTES;
         generation++;
         sync();
         log(now,"按你的选择，「"+title(proposal.task.goal())+"」延长 "+EXTRA_MINUTES+" 分钟。");
+        return true;
+    }
+
+    /** Change a single task relative to its current end, never restart it from the tap time. */
+    public Adjustment adjust(Task task,int deltaMinutes,Mode mode,long now) {
+        if (task==null || !tasks.contains(task) || !task.active() || mode==null ||
+                (task.clock() && mode!=Mode.AUTO) || (deltaMinutes==0 && mode==task.mode) ||
+                deltaMinutes<1-task.totalMinutes || deltaMinutes>120-task.totalMinutes ||
+                !tick(now) || !task.active()) return null;
+        Adjustment change=new Adjustment(this,task,deltaMinutes,mode,now);
+        return change.endsAt>now ? change : null;
+    }
+
+    public boolean apply(Adjustment change,long now) {
+        if (change==null || !tasks.contains(change.task) || !tick(now) || !change.task.active() ||
+                change.revision!=revision || now-change.created>=LAST_MINUTE || change.endsAt<=now) return false;
+        Task task=change.task;
+        boolean time=change.deltaMinutes!=0, strategy=task.mode!=change.mode;
+        task.totalMinutes=change.totalMinutes;
+        task.manualDuration|=time;
+        task.mode=change.mode;
+        generation++;
+        // Reuse the shared wait token and its acoustic track. Never consume pending feedback here.
+        sync();
+        String detail=time ? (change.deltaMinutes>0 ? "延长 " : "缩短 ")+Math.abs(change.deltaMinutes)+" 分钟" : "";
+        if (strategy) detail+=(time ? "，" : "")+"改为"+policy(task.mode);
+        log(now,"「"+title(task.goal())+"」"+detail+"。");
         return true;
     }
     private void log(long now, String message) {
@@ -263,8 +326,11 @@ public final class HomeAgent {
         return Mode.RECHECK;
     }
     private Mode combined(List<Choice> add) {
+        return combined(add,null,null);
+    }
+    private Mode combined(List<Choice> add,Task target,Mode replacement) {
         Mode mode=Mode.RECHECK;
-        for (Task t: tasks) if (t.active() && !t.clock()) mode=merge(mode,t.choice.mode);
+        for (Task t: tasks) if (t.active() && !t.clock()) mode=merge(mode,t==target ? replacement : t.mode);
         for (Choice c: add) if (c.goal!=Goal.CLOCK) mode=merge(mode,c.mode);
         return mode;
     }
@@ -423,7 +489,7 @@ public final class HomeAgent {
 
     public boolean remember(long id,boolean recheck) {
         for (Task t:tasks) if (t.id==id && t.state==State.DONE && !t.learned) {
-            memory.learn(t.goal(),t.choice.minutes,recheck);
+            memory.learn(t.goal(),t.rememberMinutes(),recheck);
             t.learned=true;
             revision++;
             return true;

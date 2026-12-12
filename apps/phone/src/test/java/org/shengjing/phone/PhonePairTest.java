@@ -93,6 +93,8 @@ public final class PhonePairTest {
         assertTrue(session.validNow());
         assertEquals(now+1800,session.expires);
         assertEquals("mock",session.mode);
+        assertEquals("mock",session.expectedSource());
+        assertEquals("deepseek",PhonePair.parse(data(json.replace("\"mock\"","\"live\"")),now).expectedSource());
         assertEquals("live",PhonePair.parse(data(json.replace("\"mock\"","\"live\"")),now).mode);
         PhonePair.parse(data(json.replace(expiration,Long.toString(now+3900))),now);
         for (String input:new String[]{json+json,"{}",json.replace("1,","1.0,"),

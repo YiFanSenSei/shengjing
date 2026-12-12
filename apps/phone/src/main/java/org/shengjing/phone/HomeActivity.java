@@ -28,6 +28,7 @@ import org.shengjing.core.HomeAgent.State;
 import org.shengjing.core.HomeAgent.Step;
 import org.shengjing.core.HomeAgent.Task;
 import org.shengjing.core.HomePractice;
+import org.shengjing.core.HouseholdHabits.Suggestion;
 import org.shengjing.core.PlanReview;
 import org.shengjing.core.HomeRequest;
 import org.shengjing.core.HomeRequest.Goal;
@@ -57,6 +58,10 @@ public final class HomeActivity extends PhoneScreen {
     private LinearLayout pairTools;
     private PlanReview assistedDraft;
     private SceneFollowUp inputScene, localFollowUp;
+    private final CombinationControls controls=new CombinationControls(this);
+    private TaskAdjustmentPanel adjustment;
+    private Suggestion routineDraft;
+    private boolean mutedPractice;
     private boolean exampleDraft;
     private HomeAgent agent;
     private LinearLayout content, suggestions;
@@ -158,6 +163,8 @@ public final class HomeActivity extends PhoneScreen {
 
     private void dashboard() {
         discardPanel();
+        adjustment=null;
+        routineDraft=null;
         inputScene=localFollowUp=null;
         assistedDraft=null; exampleDraft=false;
         adding=false; draft=null; source=fromEvent=-1;
@@ -202,6 +209,59 @@ public final class HomeActivity extends PhoneScreen {
         return context.current(agent,recent(at),otherVisit(at),at);
     }
 
+    boolean canEditHabits() {
+        if (demo!=null || adjustment!=null || panel!=null || draft!=null || isFinishing() || isDestroyed()) return false;
+        if (input==null || input.length()==0) return true;
+        android.widget.Toast.makeText(this,"请先处理输入框里的内容。",android.widget.Toast.LENGTH_SHORT).show();
+        return false;
+    }
+    void habitsChanged() { rebuild(); }
+
+    private Suggestion usual(long at) {
+        if (demo==null) return app.usual(at);
+        return mutedPractice || recent(at)!=null ? null : demo.habits.suggest(agent);
+    }
+    private boolean current(Suggestion suggestion,long at) {
+        return suggestion.current(agent) && usual(at)!=null;
+    }
+    private void offerRoutine(Suggestion next) {
+        LinearLayout box=card(suggestions);
+        box.setBackground(new Glass.Surface(this,Glass.ACCENT,26));
+        heading(box,agent.count()>0 ? "要补上常一起做的事吗？" : "要用常用组合吗？",21);
+        text(box,next.title,19);
+        text(box,(demo==null ? "" : "演练数据。")+next.explanation,17);
+        primary(button(box,"先核对常用组合",()->{
+            if (input!=null && input.length()!=0) return;
+            long at=now();
+            if (demo==null) app.tickAgents(at); else agent.tick(at);
+            if (current(next,at)) {
+                routineDraft=next;
+                draft=next.plan;
+                message="";
+            }
+            rebuild();
+        }));
+        button(box,demo==null ? "组合建议暂停 30 分钟" : "本轮收起组合建议",()->{
+            if ((input!=null && input.length()!=0) || !current(next,now())) return;
+            if (demo==null) app.quietHabitsUntil=now()+1_800_000L;
+            else mutedPractice=true;
+            rebuild();
+        });
+    }
+
+    void finishAdjustment(TaskAdjustmentPanel editor,HomeAgent.Adjustment change) {
+        if (editor!=adjustment) return;
+        if (change==null) { dashboard();return; }
+        long at=now();
+        if (demo==null) app.tickAgents(at); else agent.tick(at);
+        boolean applied=editor.current(agent,at) && agent.apply(change,at);
+        if (applied && demo==null) app.fieldRound.markChanged();
+        adjustment=null;
+        message=applied ? "已调整「"+name(change.task)+"」，其他任务的结束时间不变。" :
+                "任务或提醒已有变化，未应用刚才的调整。";
+        rebuild();
+    }
+
     private void follow(TextView error) {
         long at=now();
         if (demo==null) app.tickAgents(at);
@@ -230,34 +290,51 @@ public final class HomeActivity extends PhoneScreen {
         else agent.tick(at);
         if (panel!=null && !panel.valid()) leavePanel(panel,"任务、配对或线索已变化，请重新核对。");
         SceneAdvisor.Tip t=tip(at);
+        if (adjustment!=null && !adjustment.current(agent,at)) {
+            adjustment=null;
+            message="任务、提醒或时间已变化，请重新调整。";
+            shown="";
+        }
         if (draft!=null && (!agent.valid(draft) || (assistedDraft!=null && !currentReview(assistedDraft)) ||
+                (routineDraft!=null && !current(routineDraft,at)) ||
                 (localFollowUp!=null && !current(localFollowUp,at)) ||
                 (source>0 && (t==null || t.id!=source)))) {
             draft=null; source=-1; adding=false; assistedDraft=null; exampleDraft=false;
-            localFollowUp=null;
+            localFollowUp=null; routineDraft=null;
             message="刚才的建议已失效或任务已变化，没有开始新任务。";
             shown="";
         }
-        boolean offer=panel==null && draft==null && !adding && fromEvent<0 && t!=null;
-        String tipId=offer ? t.id+"/"+agent.revision()+"/"+otherVisit(at) : "-";
+        boolean eligible=panel==null && draft==null && !adding && fromEvent<0 && adjustment==null;
+        boolean offer=eligible && t!=null;
+        // After the last task ends, show its outcome. Wait for "安排新的家庭任务"
+        // before proposing another round of the same combination.
+        boolean betweenRounds=agent.count()==0 && !agent.tasks().isEmpty();
+        boolean newRound=betweenRounds && adding && panel==null && draft==null && adjustment==null;
+        Suggestion usual=t==null && ((eligible && !betweenRounds) || newRound) ? usual(at) : null;
+        String tipId=offer ? t.id+"/"+agent.revision()+"/"+otherVisit(at) :
+                usual==null ? "-" : "habit/"+agent.revision()+"/"+usual.title+"/"+usual.explanation;
         if (!tipKey.equals(tipId)) {
             tipKey=tipId;
             suggestions.removeAllViews();
             if (offer) offer(t);
+            else if (usual!=null) offerRoutine(usual);
         }
         boolean stale=fromEvent>0 && !agent.linked(fromEvent);
         Guidance guide=agent.guidance();
         // Crossing the last-minute boundary can change the decision without any new sound.
-        String key=(demo==null?"live":"demo")+"/"+agent.revision()+"/"+stale+"/"+guide.step+"/"+guide.reason;
+        String key=(demo==null?"live/"+app.habits.revision()+"/"+(at<app.quietHabitsUntil):"demo")+
+                "/"+agent.revision()+"/"+stale+"/"+guide.step+"/"+guide.reason;
         boolean reviewFirst=guide.step==Step.REVIEW || guide.step==Step.BLOCKED || guide.optional();
         if (reviewFirst!=(layout.indexOfChild(suggestions)>layout.indexOfChild(content))) {
             // Keep the option to add an uncovered sound, but don't put it ahead of an existing task.
             layout.removeView(suggestions);
             layout.addView(suggestions,layout.indexOfChild(content)+(reviewFirst ? 1 : 0));
         }
-        if (!key.equals(shown) && (input==null || shown.isEmpty() || stale)) {
+        if (!key.equals(shown) && (input==null || shown.isEmpty() || stale ||
+                (panel==null && input.length()==0 && !input.hasFocus()))) {
             shown=key;
             closeExtension();
+            controls.close();
             discardPanel();
             pairTools=null;
             content.removeAllViews();
@@ -270,7 +347,8 @@ public final class HomeActivity extends PhoneScreen {
             if (stale) {
                 text(content,"原提醒已处理、已过期或被更新。",18);
                 button(content,"查看当前任务",this::dashboard);
-            } else if (draft!=null) preview();
+            } else if (adjustment!=null) adjustment.render(content);
+            else if (draft!=null) preview();
             else if (adding) compose(true);
             else {
                 if (demo!=null) practiceControls();
@@ -280,8 +358,10 @@ public final class HomeActivity extends PhoneScreen {
                     if (demo==null) { if (assisted) pairControls(content); practiceButton(content); }
                 }
                 memory();
+                if (demo==null) controls.render(content,at);
             }
         }
+        if (adjustment!=null) adjustment.update(at);
         for (int i=0;i<times.size();i++) {
             Task task=clocks.get(i);
             show(times.get(i),name(task)+" · 余 "+task.remaining(at)+" 分钟");
@@ -334,6 +414,7 @@ public final class HomeActivity extends PhoneScreen {
     private void practiceButton(LinearLayout p) {
         button(p,"不接设备，先演练",() -> {
             demo=new HomePractice();
+            mutedPractice=false;
             agent=demo.home;
             dashboard();
         });
@@ -541,7 +622,7 @@ public final class HomeActivity extends PhoneScreen {
             else if (replacement!=null) list.add(replacement);
         }
         draft=agent.draft(list);
-        if (draft==null) { assistedDraft=null; exampleDraft=false; localFollowUp=null; source=-1; }
+        if (draft==null) { assistedDraft=null; exampleDraft=false; localFollowUp=null; routineDraft=null; source=-1; }
         rebuild();
     }
     private void edit(Plan plan,Choice c) {
@@ -591,13 +672,18 @@ public final class HomeActivity extends PhoneScreen {
         Plan p=draft;
         LinearLayout box=card(content);
         box.setBackground(new Glass.Surface(this,Glass.ACCENT,26));
-        heading(box,localFollowUp!=null ? "本机建议 · 根据刚才的声音" :
+        heading(box,routineDraft!=null ? "常用组合 · 请核对" : localFollowUp!=null ? "本机建议 · 根据刚才的声音" :
                 exampleDraft ? "长句演练 · 核对两项安排" : assistedDraft!=null ?
                 "云端建议 · 请逐项核对" : source>0 ? "根据刚才的声音建议" : "确认这次安排",22);
         if (exampleDraft) text(box,"本机固定示例，未联网。\n“"+PlanReview.EXAMPLE+"”",17);
         if (combination!=null) text(box,"本机组合 · 可逐项修改\n“"+combination+"”",17);
         if (assistedDraft!=null) text(box,"DeepSeek 给出了草稿，本机已检查任务范围。可修改或取消，确认前不会执行。",17);
         if (localFollowUp!=null) text(box,localFollowUp.explanation,18);
+        if (routineDraft!=null) text(box,(demo==null ? "" : "演练数据。")+routineDraft.explanation,17);
+        boolean manual=routineDraft==null && localFollowUp==null && source<0 && assistedDraft==null && !exampleDraft;
+        if (manual && demo==null && app.habits.enabled() && p.add.size()>1 &&
+                app.policy.getScene()==org.shengjing.core.Policy.Scene.HOME)
+            text(box,"组合学习已开启。确认开始后，本机会记住这组任务和时长。",16);
         if (source>0 || localFollowUp!=null)
             text(box,"只留意确认后新发生的声音。之前的提醒请在记录里核对。",17);
         for (Choice c:p.add) {
@@ -630,7 +716,12 @@ public final class HomeActivity extends PhoneScreen {
             }
             if (assistedDraft!=null && !currentReview(assistedDraft)) { rebuild();return; }
             if (source>0 && suggested(source)==null) { rebuild();return; }
-            boolean ok=demo==null ? app.startHome(p) : agent.start(p,now());
+            if (routineDraft!=null) {
+                long at=now();
+                if (demo==null) app.tickAgents(at); else agent.tick(at);
+                if (!current(routineDraft,at)) { rebuild();return; }
+            }
+            boolean ok=demo==null ? app.startHome(p,manual) : agent.start(p,now());
             if (ok) {
                 if (source>0) advisor().dismiss(source,now());
                 if (localFollowUp!=null) advisor().dismiss(localFollowUp.tipId(),now());
@@ -709,6 +800,13 @@ public final class HomeActivity extends PhoneScreen {
                 } else if (t.state()==State.CHECK) {
                     text(tile,t.seen() ? "已看到，等你核对。" : "等待核对。",17);
                 } else text(tile,t.clock() ? "留意已有设备的铃声。" : HomeAgent.policy(agent.shared())+"。",17);
+                button(tile,"调整 · "+name(t),()->{
+                    if (!t.active() || !agent.tasks().contains(t)) { rebuild();return; }
+                    fromEvent=-1;
+                    message="";
+                    adjustment=new TaskAdjustmentPanel(this,agent,t,this::now);
+                    rebuild();
+                });
                 button(tile,"停止 · "+name(t),()->{
                     if (demo==null) app.stopHome(t.id);else agent.stop(t.id,now());
                     dashboard();
@@ -724,7 +822,7 @@ public final class HomeActivity extends PhoneScreen {
                     t.state()==State.EXPIRED ? "已到期" : "已停止"),20);
             if (t.state()!=State.DONE) continue;
             if (t.learned()) { text(box,"已记下选择。"+habits().explain(t.goal()),17);continue; }
-            text(box,"下次也用 "+t.choice.minutes+" 分钟吗？不选就不学习。",17);
+            text(box,"下次也用 "+t.rememberMinutes()+" 分钟吗？不选就不学习。",17);
             if (t.clock()) button(box,"记住这个时长",()->remember(t,false));
             else {
                 button(box,"记住时长 · 只提醒一次",()->remember(t,false));
@@ -798,6 +896,10 @@ public final class HomeActivity extends PhoneScreen {
         text(box,app.listening ? "真实监听仍在后台运行，系统提醒来自真实声音。练习只改变这里的模拟任务。" :
                 "只用模拟事件。练习不会启动监听或发通知。离开练习后丢弃模拟习惯。",16);
         TextView status=text(box,demo.last(),18);
+        if (agent.count()==0 && !demo.habits.enabled()) button(box,"演练常用组合建议",()->{
+            if (input!=null && input.length()!=0) return;
+            if (demo.practiceRoutine()) dashboard();
+        });
         if (agent.count()==0) button(box,"体验长句规划示例",()->{
             String sample=PlanReview.EXAMPLE;
             long at=now();
@@ -828,6 +930,9 @@ public final class HomeActivity extends PhoneScreen {
     }
     @Override protected void onPause() {
         closeExtension();
+        controls.close();
+        if (adjustment!=null) { adjustment=null;shown=""; }
+        if (routineDraft!=null) { routineDraft=null;draft=null;shown=""; }
         if (panel!=null) {
             discardPanel();
             if (input!=null) input.setEnabled(true);

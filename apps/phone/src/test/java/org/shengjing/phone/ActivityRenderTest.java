@@ -139,6 +139,18 @@ public class ActivityRenderTest {
                 HomeActivityTest.click(activity,"模拟敲门");
                 HomeActivityTest.click(activity,"模拟门铃");
             }
+            if (name.endsWith("house-usual") || name.endsWith("house-adjust")) {
+                HomeActivityTest.click(activity,"不接设备，先演练");
+                HomeActivityTest.click(activity,"演练常用组合建议");
+                assertTrue(PlanPanelTest.shows(activity.layout,"先核对常用组合"));
+                if (name.endsWith("house-adjust")) {
+                    HomeActivityTest.click(activity,"先核对常用组合");
+                    HomeActivityTest.click(activity,"确认模拟任务");
+                    HomeActivityTest.click(activity,"调整 · 等家人");
+                    HomeActivityTest.click(activity,"缩短 5 分钟");
+                    assertTrue(PlanPanelTest.shows(activity.layout,"调整后还剩 25 分钟"));
+                }
+            }
             if (name.endsWith("house-follow")) {
                 HomeActivityTest.click(activity,"不接设备，先演练");
                 HomeActivityTest.click(activity,"等家人");
@@ -293,6 +305,8 @@ public class ActivityRenderTest {
         preview(HomeActivity.class,prefix+"house-example",w,h,scale,true);
         preview(HomeActivity.class,prefix+"house-practice",w,h,scale,true);
         preview(HomeActivity.class,prefix+"house-follow",w,h,scale,true);
+        preview(HomeActivity.class,prefix+"house-usual",w,h,scale,true);
+        preview(HomeActivity.class,prefix+"house-adjust",w,h,scale,true);
         listen();
         preview(HomeActivity.class,prefix+"house-plan",w,h,scale,true);
         var service=Robolectric.buildService(ListeningService.class).create();

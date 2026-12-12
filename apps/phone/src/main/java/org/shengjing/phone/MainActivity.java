@@ -131,6 +131,7 @@ public final class MainActivity extends PhoneScreen {
         text(body,"保留最近 100 条提醒。在记录页点“清空全部提醒记录”也会删除反馈、家庭习惯和来访偏好，并结束助手任务。",17);
         button(body,"管理提醒记录",()->go(HistoryActivity.class));
         text(body,"你确认记住的家庭习惯可在“家庭助手”逐类忘记。保存过的声音特征需在“学习家里的声音”中单独删除。",17);
+        text(body,"常用组合学习默认关闭。开启后只在本机保留最近 12 次主动安排的居家组合和时长，可撤回、清空或关闭。",17);
         button(body,"管理声音特征",()->go(SoundLearningActivity.class));
         heading(body,"家庭计划",20);
         if(BuildConfig.CLOUD_PLANS){
@@ -319,6 +320,14 @@ public final class MainActivity extends PhoneScreen {
             label="查看家庭建议";
         }
         boolean promote=guide.step!=HomeAgent.Step.WAIT || tip!=null;
+        if (!promote && permissions && !stalled && app.listening && app.home.count()>0) {
+            var usual=app.usual(now);
+            if (usual!=null) {
+                summary=summary+"\n"+usual.title;
+                label="核对常用组合";
+                promote=true;
+            }
+        }
         if(promotedHouse!=promote) {
             promotedHouse=promote;
             house.setBackground(new Glass.Surface(this,promote?Glass.ACCENT:Glass.SHEET,26));

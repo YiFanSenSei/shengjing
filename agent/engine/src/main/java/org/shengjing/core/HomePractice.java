@@ -9,6 +9,7 @@ public final class HomePractice {
     private final Policy policy = new Policy();
     public final EventHistory history = new EventHistory();
     public final RoutineMemory memory = new RoutineMemory();
+    public final HouseholdHabits habits = new HouseholdHabits();
     private final EventEngine events = new EventEngine(policy,history);
     public final HomeAgent home = new HomeAgent(events,history,memory);
     public final SceneAdvisor scenes = new SceneAdvisor(history);
@@ -24,6 +25,20 @@ public final class HomePractice {
     public int notices() { return notices; }
     public String last() { return last; }
     public boolean start(List<Item> choices) { return home.start(home.draft(choices),time); }
+
+    /** Three explicitly simulated prior choices and one waiting task in an isolated household. */
+    public boolean practiceRoutine() {
+        if (home.count()!=0 || habits.enabled()) return false;
+        var pair=HomeRequest.parse("等家人半小时，留意闹钟15分钟");
+        var one=HomeRequest.parse("等家人半小时");
+        if (!pair.understood || !one.understood) return false;
+        var bundle=home.draft(pair.items);
+        if (bundle==null || !start(one.items)) return false;
+        habits.setEnabled(true);
+        for (int i=0;i<3;i++) habits.record(bundle);
+        last="模拟了 3 次一起等家人和听闹钟。这次只选了等家人。";
+        return true;
+    }
 
     public void hear(Kind kind) {
         time+=kind==Kind.ALARM ? 8000 : 4000;

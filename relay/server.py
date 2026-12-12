@@ -13,6 +13,7 @@ from pathlib import Path
 import re
 import secrets
 import sqlite3
+import stat
 import sys
 from threading import BoundedSemaphore, Thread
 
@@ -145,6 +146,9 @@ class Planner:
         self.key, self.budget = key, budget
         self.slots = BoundedSemaphore(2)
 
+    def _provider(self, req):
+        return deepseek(req, self.key)
+
     def handle(self, raw, session=None, expired=None, *, grant=None):
         if expired is not None and expired():
             return 403, {"error": "expired"}
@@ -213,11 +217,15 @@ class Planner:
                 return
             if grant is not None:
                 grant.check()
-            result = deepseek(req, self.key)
+            result = self._provider(req)
             if isinstance(result.get("usage"), dict):
                 usage = result["usage"]
             # A request already in flight cannot be unsent. Count any reported
             # usage, but never return its draft to an expired or revoked invite.
+            if expired is not None and expired():
+                status, body = 403, {"error": "expired"}
+                failure = "expired"
+                return
             if grant is not None:
                 grant.check()
             body = {**reply(result, req), "source": "deepseek"}
@@ -360,6 +368,30 @@ class Relay(ThreadingHTTPServer):
         pass  # Fail closed on malformed transport or interrupted clients.
 
 
+def _provider_key(systemd_key):
+    """Only called in live mode. Never fall back from a service credential to an ambient key."""
+    if not systemd_key:
+        key = os.environ.get("DEEPSEEK_API_KEY", "")
+    else:
+        directory = Path(os.environ.get("CREDENTIALS_DIRECTORY", ""))
+        if not directory.is_absolute() or "DEEPSEEK_API_KEY" in os.environ:
+            raise ValueError("ambiguous or missing service credentials")
+        # LoadCredential= assigns this name to one private file. No user-selected
+        # path or secret appears on the command line. Allow one trailing newline.
+        path = directory / "deepseek"
+        if path.is_symlink() or not path.is_file():
+            raise ValueError("invalid credential")
+        with path.open("rb") as source:
+            mode = os.fstat(source.fileno()).st_mode
+            if not stat.S_ISREG(mode) or (os.name == "posix" and mode & 0o077):
+                raise ValueError("invalid credential permissions")
+            key = source.read(515).decode("ascii")
+        key = re.sub(r"\r?\n\Z", "", key)
+    if not re.fullmatch(r"[!-~]{16,512}", key) or key.lower().startswith("sj_"):
+        raise ValueError("invalid provider credential")
+    return key
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     mode = parser.add_mutually_exclusive_group()
@@ -369,19 +401,25 @@ def main(argv=None):
     parser.add_argument("--port", type=int, default=8787)
     parser.add_argument("--daily-limit", type=int, default=100)
     parser.add_argument("--team", action="store_true", help="accept only local relay.access invitations")
+    parser.add_argument("--systemd-key", action="store_true",
+                        help="use the deepseek service credential (requires --team --live)")
     parser.add_argument("--db", type=Path, default=DB, help="private usage and invitation database")
     args = parser.parse_args(argv)
     if not 1 <= args.daily_limit <= 10_000 or not 1 <= args.port <= 65535:
         parser.error("port must be 1..65535, daily limit must be 1..10000")
+    if args.systemd_key and not (args.team and args.live):
+        parser.error("--systemd-key requires --team --live")
     try:
         if args.stats:
             print(json.dumps(Usage(args.db, args.daily_limit).stats(today(), diagnostics=True)))
             return
         key = None
         if args.live:
-            key = os.environ.get("DEEPSEEK_API_KEY", "")
-            if not re.fullmatch(r"[!-~]{16,512}", key):
-                parser.error("set DEEPSEEK_API_KEY in this process")
+            try:
+                key = _provider_key(args.systemd_key)
+            except (OSError, ValueError):
+                parser.error("check the private deepseek service credential and unset DEEPSEEK_API_KEY"
+                             if args.systemd_key else "set DEEPSEEK_API_KEY in this process")
         token = os.environ.get("SHENGJING_RELAY_TOKEN")
         if args.team and token is not None:
             parser.error("unset SHENGJING_RELAY_TOKEN for --team")

@@ -8,6 +8,7 @@ import org.shengjing.core.HomeAgent;
 import org.shengjing.core.HomeRequest;
 import org.shengjing.core.HomeRequest.Goal;
 import org.shengjing.core.RoutineMemory;
+import org.shengjing.core.HouseholdHabits;
 import org.shengjing.core.SceneAdvisor;
 import org.shengjing.core.ListeningConditions;
 import org.shengjing.core.VisitIntent.Mode;
@@ -25,6 +26,8 @@ public final class App extends Application {
     VisitAgent assistant;
     HomeAgent home;
     RoutineMemory routines;
+    HouseholdHabits habits;
+    long quietHabitsUntil;
     SceneAdvisor scenes;
     final ListeningConditions conditions=new ListeningConditions();
     PersonalSounds sounds;
@@ -47,6 +50,7 @@ public final class App extends Application {
         events = new EventEngine(policy, history);
         assistant = new VisitAgent(events,history,store.visitPreferences());
         routines=store.routines();
+        habits=store.habits();
         home=new HomeAgent(events,history,routines);
         scenes=new SceneAdvisor(history);
         sounds = new PersonalSounds(this);
@@ -99,9 +103,28 @@ public final class App extends Application {
     }
 
     boolean startHome(HomeAgent.Plan plan) {
+        return startHome(plan,true);
+    }
+
+    boolean startHome(HomeAgent.Plan plan,boolean manual) {
         if (!homeIssue(plan).isEmpty() || !home.start(plan,SystemClock.elapsedRealtime())) return false;
+        if (manual && policy.getScene()==Policy.Scene.HOME && habits.record(plan))
+            store.saveHabits(habits);
         fieldRound.markChanged();
         return true;
+    }
+
+    // A past pattern never outranks a current observation or an outstanding task.
+    // This is a display hint only. Use the normal permission checks at confirmation.
+    HouseholdHabits.Suggestion usual(long now) {
+        if (!habits.enabled() || now<quietHabitsUntil || policy.getScene()!=Policy.Scene.HOME ||
+                policy.isQuiet() || recentCue(now)!=null || (home.count()>0 && !activeIssue().isEmpty()))
+            return null;
+        HouseholdHabits.Suggestion next=habits.suggest(home);
+        if (next==null || (next.plan.needsDoor && home.doorCount()==0 && events.isWaiting(now))) return null;
+        if (listening && ((next.plan.needsClock && !clockAvailable()) ||
+                (next.plan.needsDoor && !canDeliverVisit()))) return null;
+        return next;
     }
 
     boolean answerHome(long task,long event,boolean yes) {
@@ -224,6 +247,9 @@ public final class App extends Application {
         assistant.clear(SystemClock.elapsedRealtime());
         home.clear(SystemClock.elapsedRealtime());
         scenes.reset();
+        quietHabitsUntil=0;
+        habits.clear();
+        store.saveHabits(habits);
         store.saveRoutines(routines);
         store.saveVisitPreferences(assistant);
         for(EventHistory.Entry e:history.snapshot()) Alerts.cancel(this,e.id);

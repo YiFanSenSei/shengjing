@@ -222,7 +222,7 @@ final class PlanPanel {
 
     private boolean localFollowUpAvailable() {
         return !closed && attempted && pending==null && SceneFollowUp.matches(sentence) &&
-                "deepseek".equals(pair==null ? verifiedSource : pair.mode) &&
+                "deepseek".equals(pair==null ? verifiedSource : pair.expectedSource()) &&
                 ("DOOR".equals(review.scene) || "CLOCK".equals(review.scene) || "BOTH".equals(review.scene));
     }
 

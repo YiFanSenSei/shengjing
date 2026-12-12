@@ -37,6 +37,7 @@ final class PhonePair {
     private static final int LIMIT = 4096;
     // A provisioned file is never a trust anchor in a distribution or offline build.
     static boolean enabled() { return BuildConfig.CLOUD_PLANS && BuildConfig.DEBUG; }
+    String expectedSource() { return "live".equals(mode) ? "deepseek" : "mock"; }
     final String origin, token, mode;
     final long expires;
     private final X509Certificate leaf;
