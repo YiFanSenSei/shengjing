@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; media-src data: blob:; connect-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>声境 · 声音实验台</title>
+<style>
+:root{color-scheme:light;--ink:#142744;--sub:#465f7c;--blue:#175acb;--orange:#a84c15;--line:#a5c3dd59;--glass:#ffffffb8}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font:17px/1.54 -apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif;background:#edf4fc;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+body:before{content:'';position:fixed;inset:0;z-index:-1;background:radial-gradient(ellipse at 0 13%,#cae6ff,transparent 48%),radial-gradient(ellipse at 96% 12%,#bfeee985,transparent 48%),radial-gradient(ellipse at 70% 105%,#dee1ff,transparent 61%),linear-gradient(135deg,#f1f9ff,#e8f0fc);pointer-events:none}
+h1,h2,h3,p{margin:0}button,select,input{font:inherit;color:inherit}button,select{cursor:pointer}button{min-height:46px;border:0;transition:box-shadow .2s,transform .2s,background-color .2s}button:disabled{opacity:.5;cursor:default}button:active:enabled{transform:scale(.98)}
+*:focus-visible{outline:3px solid #1c63cf;outline-offset:3px}
+a{color:#174fa8;text-underline-offset:4px}
+svg{display:block}
+main{max-width:1300px;padding:25px 36px 40px;margin:auto}
+header,.row,.transport,.results,.brand,.local,.note,.legend,.status{display:flex;align-items:center;gap:12px}
+header{justify-content:space-between;margin-bottom:30px}
+.brand{font-weight:700;font-size:24px;letter-spacing:1px}
+.brand b{font-weight:500;color:#476386;border-left:1px solid #7595b781;padding-left:15px;font-size:16px;letter-spacing:.25px}
+.logo{background:linear-gradient(150deg,#fff,#e7f6ff99);color:var(--blue);padding:7px;border-radius:16px;box-shadow:inset 0 0 0 1px white,0 5px 16px #24579c20}
+.local{font-size:15px;color:#136457;background:#f9fffea8;border:1px solid #fff;border-radius:24px;padding:8px 16px;gap:8px;font-weight:600}
+.lead{margin:0 0 24px 3px}
+h1{font-size:clamp(32px,3.5vw,47px);letter-spacing:-.04em;line-height:1.16;font-weight:730}
+.lead p{margin-top:10px;color:var(--sub)}
+.layout{display:grid;grid-template-columns:minmax(285px,.78fr) minmax(0,2fr);gap:20px;align-items:start}
+.pane{min-width:0;border-radius:30px;background:var(--glass);border:1px solid #fff;box-shadow:0 18px 58px #204d8610,inset 0 1px 4px #fffe;backdrop-filter:blur(16px);padding:24px}
+h2{font-size:22px;font-weight:680;line-height:1.4}
+.small,small{color:var(--sub);font-size:15px}
+aside .small{margin-top:8px}
+.primary{display:flex;justify-content:center;align-items:center;gap:10px;width:100%;color:white;padding:14px 10px;border-radius:17px;background:linear-gradient(110deg,#236ee7,#154fbf);box-shadow:0 6px 18px #1b58bf2a;font-weight:600;margin:14px 0 0}
+.primary:hover,.play:enabled:hover{box-shadow:0 6px 22px #195bad60}
+.library{margin:23px 0 14px;justify-content:space-between;flex-wrap:wrap;gap:7px}
+select{font-size:15px;padding:6px 10px;border-radius:13px;background:#f9fdff;border:1px solid var(--line);min-height:44px;max-width:100%}
+#library{overflow:auto;max-height:401px;padding:3px;scrollbar-width:thin;scrollbar-color:#b7cee5 transparent}
+.track{text-align:left;width:100%;display:flex;align-items:center;padding:13px 11px;border-radius:17px;background:transparent;gap:11px;margin-bottom:3px}
+.track[aria-pressed=true]{background:#e1efff;color:#154b9e;box-shadow:inset 0 0 0 1px #91bcff99}
+.track:hover{background:#e6f1ff}
+.number{flex:none;display:grid;place-items:center;font-size:15px;font-weight:650;background:#fff9;color:#4b6b90;width:36px;height:36px;border-radius:13px}
+.track[aria-pressed=true] .number{background:#205cc5;color:white}
+.names{min-width:0;font-weight:620}
+.names small{display:block;font-weight:400;margin-top:3px}
+.names strong{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.35;font-size:16px}
+.panel-head{align-items:flex-start;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.kicker{display:flex;align-items:center;gap:8px;font-weight:650;font-size:15px;color:#285786;margin-bottom:6px}
+.kicker:before{content:'';width:8px;height:8px;background:#2f73e1;box-shadow:0 0 0 4px #cde4ff9f;border-radius:50%;margin-left:4px}
+#title{font-size:clamp(21px,1.9vw,28px);line-height:1.3;letter-spacing:-.02em}
+#meta{margin-top:7px}
+#notice{margin-top:6px;color:#915011}
+.transport{background:#f3f8ffad;border:1px solid var(--line);padding:12px 16px;border-radius:22px;gap:16px;margin:18px 0}
+.play{flex:none;width:53px;height:53px;border-radius:50%;background:#1658c7;color:white;display:grid;place-items:center}
+.seekbox{flex:1;min-width:0;position:relative;height:54px}
+#wave{width:100%;max-width:100%;height:54px;position:absolute;inset:0}
+#seek{position:absolute;inset:0;appearance:none;background:transparent;margin:0;width:100%;height:100%;cursor:pointer;border-radius:8px}
+#seek::-webkit-slider-thumb{appearance:none;width:4px;height:50px;border-radius:5px;background:#154eaf;box-shadow:0 0 0 2px #ffffffe0}
+#seek::-moz-range-thumb{width:4px;height:50px;background:#154eaf;border:0}
+#time{font:600 15px/1.6 ui-monospace,Consolas,monospace;color:#314f71;white-space:nowrap}
+.results{align-items:stretch;gap:12px}
+.card{padding:15px 19px;flex:1;min-width:0;color:#194fae;background:linear-gradient(125deg,#deebff,#f5f9ff);border-radius:21px;box-shadow:inset 0 1px 0 #fff}
+.card+.card{background:linear-gradient(125deg,#ffebd8,#fffbf4);color:var(--orange)}
+.card h3{font-weight:650;font-size:16px;display:flex;align-items:center;gap:9px}
+.card h3:before,.key:before{content:'';display:inline-block;width:22px;border-top:3px solid currentColor}
+.card+.card h3:before,.key.alt:before{border-top-style:dashed}
+.peak{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px}
+.peak strong{font-size:32px;font-weight:640;letter-spacing:-.03em;line-height:1.4}
+.peak span{font-size:15px}
+.card p{font-size:15px}
+.status{min-height:56px;margin:4px 0 8px;align-items:center;flex-wrap:wrap;gap:8px 12px;padding:8px 0}
+.status b{font-size:18px}
+.status progress{width:100%;height:8px;accent-color:var(--blue)}
+.legend{flex-wrap:wrap;justify-content:space-between;gap:6px;margin-bottom:4px}
+.legend h3{font-size:18px}
+#scroll{width:100%;overflow:auto;scrollbar-width:thin;scrollbar-color:#b7cee5 #f5faff;overscroll-behavior-x:contain}
+#chart{display:block;max-width:none;cursor:crosshair}
+.readout{font-size:15px;padding:8px 0 0;margin-bottom:8px;display:flex;gap:11px 20px;flex-wrap:wrap}
+.key{color:#164fa7;display:flex;align-items:center;gap:7px}
+.key.alt{color:var(--orange)}
+.tip{padding-top:12px;border-top:1px solid var(--line)}
+footer{color:#536781;font-size:15px;margin:19px 6px 0;line-height:1.65}
+[hidden]{display:none!important}
+@media(max-width:930px){
+main{padding:20px}.pane{padding:18px}.layout{gap:14px;grid-template-columns:minmax(240px, .75fr) minmax(0,1.6fr)}.transport{flex-wrap:wrap;gap:8px}.card{padding:13px}.small,small{font-size:14px}
+}
+@media(max-width:755px){
+main{padding:17px 12px 30px}.layout{display:flex;flex-direction:column}.pane{width:100%;padding:16px;border-radius:23px}header{margin-bottom:22px}.brand{font-size:21px}.brand b{display:none}.lead{margin-bottom:16px}.lead p{font-size:16px}.local{padding:7px 11px;font-size:14px}
+#library{display:flex;max-height:none;gap:6px;scroll-snap-type:x proximity;padding-bottom:6px}.track{width:206px;flex:none;scroll-snap-align:start;margin-bottom:0}.library{margin:15px 0 5px}.primary{margin-top:0}.transport{padding:12px;gap:10px}.play{width:48px;height:48px}.peak{display:block}.peak strong{display:block;font-size:27px}.card h3{font-size:15px}.card p{font-size:14px}.results{gap:7px}.card{padding:12px 10px}.readout{gap:6px 14px}.status{padding:8px 0}.status b{font-size:17px}
+}
+@media(max-width:520px){#time{width:100%;text-align:center}.card h3:before{width:14px}.card h3{gap:5px}}
+@media(prefers-reduced-motion:reduce){button{transition:none}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="brand"><span class="logo"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><path d="M3 14v4 M9.5 9v14 M16 3v26 M22.5 8v16 M29 13v6" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" fill="none"/></svg></span>声境<b>2.0　/　独立卷积网络</b></div>
+<div class="local"><svg width="17" height="19" viewBox="0 0 18 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="2" y="8" width="14" height="10" rx="3"/><path d="M5 8V6a4 4 0 1 1 8 0v2M9 12v2"/></svg>仅在本机分析</div>
+</header>
+<div class="lead"><h1>声音实验台</h1><p>选一段声音，看看模型在什么时候听出了门铃或闹钟。可以只看曲线，无需播放。</p></div>
+<div class="layout">
+<aside class="pane">
+<input type="file" accept="audio/*,.wav,.flac,.mp3,.ogg,.m4a,.aac" id="file" hidden>
+<button type="button" class="primary" id="pick"><svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8v11a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8M12 3v12m-5-7 5-5 5 5"/></svg>选择本机音频</button>
+<p class="small">只读取所选文件，最长分析前 60 秒。不调用麦克风，不上传。</p>
+<div class="library row"><h2>示例录音</h2><select id="filter" aria-label="按类别筛选录音"><option value="">全部类别</option></select></div>
+<div id="library" aria-label="示例录音列表"></div>
+</aside>
+<section class="pane" aria-label="录音和分析结果">
+<div class="panel-head"><div class="kicker" id="kind">当前录音</div><h2 id="title">请选择一段声音</h2>
+<div class="small" id="meta"></div><div class="small" id="notice" hidden></div></div>
+<div class="transport">
+<button class="play" id="play" type="button" aria-label="播放原声" title="播放原声" disabled><svg width="25" height="25" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path id="shape" d="M6 4 21 12 6 20Z"/></svg></button>
+<div class="seekbox"><canvas id="wave" aria-hidden="true"></canvas><input type="range" min="0" max="1" value="0" step=".01" id="seek" aria-label="原声播放位置" disabled></div>
+<output id="time" for="seek">0:00 / 0:00</output>
+</div>
+<div class="results">
+<div class="card"><h3>门铃证据</h3><div class="peak"><strong id="s0">—</strong><span>峰值</span></div><p id="hit0">等待分析</p></div>
+<div class="card"><h3>闹钟证据</h3><div class="peak"><strong id="s1">—</strong><span>峰值</span></div><p id="hit1">等待分析</p></div>
+</div>
+<div class="status" role="status" aria-live="polite"><b id="state">准备就绪</b><span id="message" class="small"></span><progress id="progress" max="1" value="0" aria-label="分析进度" hidden></progress></div>
+<div class="legend"><h3>声音证据随时间的变化</h3><span class="small">虚线零轴为判断阈值</span></div>
+<div id="scroll" tabindex="0" aria-label="证据图，可左右滚动"><canvas id="chart" aria-label="蓝色实线为门铃，橙色虚线为闹钟。下方可查看逐窗数值。"></canvas></div>
+<div class="readout"><strong id="stamp">0.00 秒</strong><span class="key" id="line0">门铃 —</span><span class="key alt" id="line1">闹钟 —</span></div>
+<p class="small tip">分数是模型输出减去各自阈值，非概率。达到 0 表示该类过线。模型回看最近 2 秒，每 0.25 秒更新一次。点击曲线可定位。分析时首尾各补 1 秒静音，横轴从原声起点算起，末尾灰色区域为补入的静音。</p>
+<details style="margin-top:12px"><summary style="cursor:pointer">查看逐窗数值</summary><div id="table" style="max-height:250px;overflow:auto"></div></details>
+<details id="trial" style="margin-top:12px" hidden>
+<summary style="cursor:pointer">对比三种方案的首次提醒</summary>
+<p class="small">下表来自这段示例的电脑回放。原声、轻度加噪（+10 dB）和等强噪声（0 dB）分别测试，表中的「无」表示没有发出提醒。上方曲线只分析原声。</p>
+<table style="width:100%;text-align:center;font-size:15px;line-height:2">
+<thead><tr><th>提醒方案</th><th>原声</th><th>+10 dB</th><th>0 dB</th></tr></thead><tbody id="outcomes"></tbody></table>
+<p class="small">Beta 7 使用现有手机算法。「仅 CNN」按阈值和提醒策略处理两类铃声。「联合」在现有判断不足时参考 CNN。三者均未使用个人声音档案。</p>
+</details>
+</section>
+</div>
+<footer>声境 · 离线研究演示　上方曲线展示独立卷积网络的判断，无法直接推断手机通知效果。21 条示例按来源标注分组，均保留原题与署名。录音提取音轨后混为单声道，重采样至 16 kHz 并转为 32 位浮点 WAV，沿用各条所列许可。只有主动打开来源或许可链接才会访问外部网站。</footer>
+</main>
+<script>
+/*__INFERENCE__*/
+const cutoffs=/*__CUTOFFS__*/null;
+const samples=/*__SAMPLES__*/null;
+(()=>{
+ const $=id=>document.getElementById(id), list=samples||[], seek=$("seek"), play=$("play"), progress=$("progress"), scroll=$("scroll"), chart=$("chart"), sr=16000;
+ const make=(tag,str,cls)=>{const n=document.createElement(tag);n.textContent=str;n.className=cls||"";return n};
+ let ctx,source,token=0,offset=0,dur=0,t=0,pcm=null,rows=[],scale=1,raf=0,choice=-1,lastFrame=-1;
+ const label=x=>Math.floor(x/60)+":"+String(Math.floor(x%60)).padStart(2,"0")+"."+Math.floor(x*10)%10;
+ const score=v=>v===0?"0.00":(v<0?"−":"+")+(Math.abs(v)<.005?Math.abs(v).toExponential(1):Math.abs(v).toFixed(2));
+ function status(a,b=""){$("state").textContent=a;$("message").textContent=b}
+ function canvas(el,w,h){
+   let d=Math.min(2,devicePixelRatio||1);el.width=w*d;el.height=h*d;el.style.width=w+"px";el.style.height=h+"px";
+   let c=el.getContext("2d");c.scale(d,d);return c
+ }
+ function wave(){
+   const el=$("wave"), w=el.parentElement.clientWidth,c=canvas(el,w,54);
+   if(!pcm)return;
+   let step=pcm.length/w;c.fillStyle="#5688cd";
+   for(let x=0;x<w;x+=4){let peak=0;for(let i=Math.floor(x*step);i<Math.min((x+4)*step,pcm.length);i++)peak=Math.max(peak,Math.abs(pcm[i]));
+    let h=Math.min(49,3+46*Math.sqrt(peak));c.fillRect(x,27-h/2,2.4,h)}
+ }
+ function plot(follow=false){
+   let end=rows.length?(rows.length-1)*.25:1,w=Math.max(scroll.clientWidth,Math.ceil(end*65)+75),c=canvas(chart,w,193);
+   if(!rows.length)return;
+   scale=(w-76)/end;
+   const x=s=>46+s*scale, vals=rows.flat(), gap=Math.max(1,Math.ceil(Math.max(...vals.map(Math.abs))/5));
+   const hi=Math.max(gap,Math.ceil(Math.max(...vals))),lo=Math.min(-gap,Math.floor(Math.min(...vals))),y=v=>13+148*(hi-v)/(hi-lo);
+   const stroke=(points,color,width,dash=[])=>{c.beginPath();c.strokeStyle=color;c.lineWidth=width;c.setLineDash(dash);points.forEach(([u,v],i)=>i?c.lineTo(u,v):c.moveTo(u,v));c.stroke()};
+   c.fillStyle="#e6eaf1";c.fillRect(x(dur),10,x(end)-x(dur),155);
+   c.font="14px Segoe UI, sans-serif";c.fillStyle="#3b536e";c.textAlign="right";
+   for(let v of [lo,0,hi]){stroke([[x(0),y(v)],[x(end),y(v)]],v?"#cedbea":"#637088",1,v?[]:[4,4]);c.fillText(v,x(0)-9,y(v)+5)}
+   c.textAlign="center";for(let i=0;i<=end;i+=scale<60?2:1)c.fillText(i+"s",x(i),185);
+   for(let j=0;j<2;j++)stroke(rows.map((r,i)=>[x(i*.25),y(r[j])]),j?"#a84c15":"#175acb",2.6,j?[8,5]:[]);
+   const frame=Math.min(Math.floor(t*4),rows.length-1), cursor=x(t);
+   stroke([[cursor,7],[cursor,165]],"#344464",1.5);
+   for(let j=0;j<2;j++){
+     let v=rows[frame][j];c.beginPath();c.arc(x(frame*.25),y(v),4,0,Math.PI*2);c.fillStyle=j?"#a84c15":"#175acb";c.fill();
+     $("line"+j).textContent=(j?"闹钟 ":"门铃 ")+score(v)
+   }
+   $("stamp").textContent=(frame*.25).toFixed(2)+" 秒";
+   if(follow&&(cursor>scroll.scrollLeft+scroll.clientWidth-40||cursor<scroll.scrollLeft+40))scroll.scrollLeft=Math.max(0,cursor-scroll.clientWidth*.3)
+ }
+ function update(follow=true){seek.value=Math.min(t,dur);$("time").textContent=label(Math.min(t,dur))+" / "+label(dur);plot(follow)}
+ function stop(){
+   if(source){source.onended=null;source.stop();source.disconnect();source=null}
+   cancelAnimationFrame(raf);play.setAttribute("aria-label",play.title="播放原声");$("shape").setAttribute("d","M6 4 21 12 6 20Z")
+ }
+ function tick(now){
+   if(!source)return;t=Math.min(dur,ctx.currentTime-offset);
+   if(now-lastFrame>50){lastFrame=now;update()}raf=requestAnimationFrame(tick)
+ }
+ function start(){
+   stop();if(t>=dur)t=0;
+   let b=ctx.createBuffer(1,pcm.length,sr);b.copyToChannel(pcm,0);source=ctx.createBufferSource();source.buffer=b;source.connect(ctx.destination);
+   source.onended=()=>{stop();t=dur;update()};offset=ctx.currentTime-t;source.start(0,t);play.setAttribute("aria-label",play.title="暂停");$("shape").setAttribute("d","M5 4h5v16H5zM14 4h5v16h-5z");raf=requestAnimationFrame(tick)
+ }
+ play.onclick=async()=>{if(source){stop();return}const prev=token;try{ctx=ctx||new AudioContext();await ctx.resume();if(prev===token&&pcm&&!source)start()}catch{alert("当前浏览器无法播放音频。请改用 Chrome 或 Edge。")}};
+ function jump(at){let resume=!!source;stop();t=at;update(false);if(resume&&at<dur)start()}
+ seek.oninput=()=>jump(+seek.value);
+ chart.onclick=e=>{if(rows.length)jump(Math.max(0,Math.min((rows.length-1)*.25,(e.offsetX-46)/scale)))};
+ function report(){
+   let hit=[];
+   for(let j=0;j<2;j++){
+     const first=rows.findIndex(r=>r[j]>=0);hit[j]=first>=0;
+     $("s"+j).textContent=score(Math.max(...rows.map(r=>r[j])));
+     $("hit"+j).textContent=hit[j]?"首次过线 "+(first*.25).toFixed(2)+" 秒":"全程未过线"
+   }
+   const expected=list[choice]?.kind, detected=hit[0]?"门铃":hit[1]?"闹钟":null;
+   if(hit[0]&&hit[1])status("两类均有证据","可能出现混淆，请结合原声和时间轴判断。");
+   else if(expected&&detected)status("检测到"+detected+"特征",expected===detected?"与示例标注一致。":"示例标为“"+expected+"”，此次发生误报。");
+   else if(expected)status("两类证据均不足",expected==="其他声音"?"与示例标注一致。":"示例标为“"+expected+"”，此次发生漏检。");
+   else if(hit[0]||hit[1])status(hit[0]?"检测到门铃特征":"检测到闹钟特征","至少一个时间窗达到阈值。");
+   else status("两类证据均不足","模型可能漏检，也可能是其他声音。");
+   let table=make("table","");table.style.cssText="width:100%;text-align:center;font-size:15px";
+   [["窗结束时间（秒）","门铃","闹钟"],...rows.map((r,i)=>[(i*.25).toFixed(2),score(r[0]),score(r[1])])].forEach((r,i)=>{let tr=table.insertRow();for(const v of r)tr.append(make(i?"td":"th",v))});
+   $("table").replaceChildren(table);update()
+ }
+ function mark(){for(const b of $("library").children)b.setAttribute("aria-pressed",String(+b.dataset.i===choice))}
+ async function loadAudio(i,file){
+   const key=++token,item=list[i];stop();choice=i;mark();rows=[];pcm=null;dur=t=0;scroll.scrollLeft=0;play.disabled=seek.disabled=true;seek.max=1;
+   $("kind").textContent=item?"示例录音 · "+item.kind:"本机音频";$("title").textContent=item?item.title:file.name;
+   $("meta").textContent=item?item.original+" · "+item.author:"仅在当前页面处理";
+   if(item)for(const [text,url] of [[item.license,item.licenseUrl],["查看来源 ↗",item.url]]){
+     if(!/^https:\/\//i.test(url))continue;
+     const a=make("a",text);a.href=url;a.target="_blank";a.rel="noopener noreferrer";$("meta").append("　",a)
+   }
+   $("trial").hidden=!item;
+   $("outcomes").replaceChildren();
+   if(item){
+     const kinds={doorbell:"门铃",alarm:"闹钟",knock:"敲门",silent:"无",uncertain_ring:"待确认"};
+     for(const [key,title] of [["beta7","Beta 7"],["cnn","仅 CNN"],["combined","联合"]]){
+       const tr=$("outcomes").insertRow();
+       tr.append(make("th",title));
+       for(const c of ["clean","10dB","0dB"])tr.append(make("td",kinds[item.first[c][key]]));
+     }
+   }
+   $("notice").hidden=true;$("table").replaceChildren();$("stamp").textContent="0.00 秒";progress.hidden=true;
+   for(let j=0;j<2;j++){$("s"+j).textContent="—";$("hit"+j).textContent="等待分析";$("line"+j).textContent=j?"闹钟 —":"门铃 —"}
+   status("读取音频中");wave();update();
+   try{
+     let bytes=file?await file.arrayBuffer():Uint8Array.from(atob(item.audio.split(",")[1]),s=>s.charCodeAt(0)).buffer;
+     const data=await new OfflineAudioContext(1,1,sr).decodeAudioData(bytes);if(key!==token)return;
+     const n=item?data.length:Math.min(60*sr,data.length);if(!n)throw Error();
+     if(n<data.length){$("notice").textContent="已截取前 60 秒进行试听和分析。";$("notice").hidden=false}
+     pcm=new Float32Array(n);
+     for(let c=0;c<data.numberOfChannels;c++){let ch=data.getChannelData(c);for(let k=0;k<n;k++)pcm[k]+=ch[k]/data.numberOfChannels}
+     dur=n/sr;seek.max=dur;play.disabled=seek.disabled=false;wave();update();
+     status("正在本机分析","可先试听原声。");progress.value=0;progress.hidden=false;
+     const padded=new Float32Array(n+2*sr);padded.set(pcm,sr);
+     const out=await predictChime(padded,v=>{if(key===token)progress.value=v});
+     if(key!==token)return;
+     if(!out.length||out.some(r=>!Number.isFinite(r[0])||!Number.isFinite(r[1])))throw Error();
+     rows=out.map(r=>[r[0]-cutoffs[0],r[1]-cutoffs[1]]);report()
+   }catch(e){if(key!==token)return;status(pcm?"分析未完成":"无法读取录音",pcm?"请确认已打开完整实验台。":"请尝试有效的 WAV 或 MP3 音频。");for(let j=0;j<2;j++)$("hit"+j).textContent="暂无结果"}
+   finally{if(key===token)progress.hidden=true}
+ }
+ function render(){
+   $("library").replaceChildren();
+   list.forEach((item,i)=>{
+    if($("filter").value&&$("filter").value!==item.kind)return;
+    const b=make("button","","track"),n=make("span","","names");b.dataset.i=i;n.append(make("strong",item.title),make("small",item.kind));
+    b.append(make("span",String(i+1).padStart(2,"0"),"number"),n);b.onclick=()=>loadAudio(i);$("library").append(b)
+   });mark()
+ }
+ $("pick").onclick=()=>$("file").click();
+ $("file").onchange=e=>{const file=e.target.files[0];if(file)loadAudio(-1,file);e.target.value=""};
+ for(let kind of new Set(list.map(x=>x.kind)))$("filter").add(new Option(kind,kind));
+ $("filter").onchange=render;render();
+ window.addEventListener("resize",()=>{wave();plot()});
+ if(list.length)loadAudio(0)
+})();
+</script>
+</body>
+</html>

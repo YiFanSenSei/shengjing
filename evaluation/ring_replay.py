@@ -20,6 +20,7 @@ from impact_replay import LABELS, sources
 from noisy_recognition import source_file
 from ring_guard import compare_tracks, regression_free
 from doorbell_probe import load_ogg
+from vorbis_audio import vorbis_audio
 from train_ring import NAMES, training_sources
 from transfer_audio import expose_embedding, manifest
 
@@ -39,20 +40,22 @@ def validation(name='holdout21'):
         existing += validation('holdout24')
         existing += json.loads((HERE/'specialist-training.json').read_text(encoding='utf8'))
         licenses.update({'CC-BY-SA-3.0','CC-BY-SA-4.0'})
-    if name in ('holdout26', 'holdout27'):
+    if name in ('holdout26', 'holdout27', 'holdout28'):
         # Different devices may share a recordist. Disallow any known training
         # author, and all source IDs and checksums from previous releases.
         existing += validation() + validation('holdout22') + validation('holdout24') + validation('holdout25')
         for file in ('specialist-training','spectrum-training'):
             existing += json.loads((HERE/(file+'.json')).read_text(encoding='utf8'))
-    if name == 'holdout27':
+    if name == 'holdout28':
+        existing += validation('holdout27')
+    if name in ('holdout27','holdout28'):
         existing += validation('holdout26')
         existing += json.loads((HERE/'room-training.json').read_text(encoding='utf8'))
         licenses.add('CC-BY-SA-3.0')
     ids = {r['id'].removeprefix('fs-') for r in existing}
     hashes = {r['sha256'] for r in existing}
     authors = {r.get('author', '').casefold() for r in existing}
-    if name in ('holdout26', 'holdout27'):
+    if name in ('holdout26', 'holdout27', 'holdout28'):
         authors = {r.get('author','').casefold() for r in existing if r.get('split') == 'train'}
     for row in held:
         key = row['id'].removeprefix('fs-')
@@ -61,7 +64,7 @@ def validation(name='holdout21'):
                 row['license'] not in licenses):
             raise ValueError('Unexpected holdout source: ' + key)
         ids.add(key)
-        if name not in ('holdout26', 'holdout27'):
+        if name not in ('holdout26', 'holdout27', 'holdout28'):
             authors.add(author)
         hashes.add(row['sha256'])
     return held
@@ -75,14 +78,15 @@ def blind(folder, fetch, name='holdout21'):
             noises.append(load_ogg(io.BytesIO(archive.read(channel)))[0])
     for item in validation(name):
         key = item['id']
-        audio = load_ogg(source_file(folder, item, fetch))[0]
+        path = source_file(folder, item, fetch)
+        audio = load_ogg(vorbis_audio(path.read_bytes()) if path.suffix=='.ogv' else path)[0]
         seed = int(hashlib.sha256(key.encode()).hexdigest()[:12], 16)
         room = noises[seed % 2]
         start = seed % (len(room)-len(audio)+1)
         for condition in ('clean', '10dB', '0dB'):
             mixed = audio if condition == 'clean' else mix_at_snr(
                 audio, room[start:start+len(audio)], int(condition[:-2]))[0]
-            group = {'holdout21':'blind','holdout22':'holdout','holdout24':'fresh24','holdout25':'fresh25','holdout26':'fresh26','holdout27':'fresh27'}[name]
+            group = {'holdout21':'blind','holdout22':'holdout','holdout24':'fresh24','holdout25':'fresh25','holdout26':'fresh26','holdout27':'fresh27','holdout28':'fresh28'}[name]
             yield group, key, item['label'], condition, np.pad(mixed, (16000,16000))
 
 
@@ -247,6 +251,8 @@ if __name__=='__main__':
     mode.add_argument('--room',action='store_true',
                       help='compare Beta 6 against the room-augmented classifier')
     batch = parser.add_mutually_exclusive_group()
+    batch.add_argument('--fresh28',action='store_true',
+                       help='independent benchmark for the log-mel experiment')
     batch.add_argument('--fresh27',action='store_true',
                        help='separate test on the new bell and clock collection')
     batch.add_argument('--fresh26',action='store_true',
@@ -259,12 +265,12 @@ if __name__=='__main__':
     parser.add_argument('--require-safe',action='store_true',
                         help='exit nonzero if any tested clip loses a correct first alert or gains a cross-error')
     args = parser.parse_args()
-    if (args.fresh24 or args.fresh25 or args.fresh26 or args.fresh27) and (args.development or args.esc):
+    if (args.fresh24 or args.fresh25 or args.fresh26 or args.fresh27 or args.fresh28) and (args.development or args.esc):
         parser.error('Fresh batches are separate from --development and --esc')
     if args.cue_report and (not args.fresh24 or not args.wideband or
                             args.cue_report.resolve()==args.output.resolve()):
         parser.error('--cue-report needs --fresh24 --wideband and a separate output path')
-    fresh = next((f'holdout{n}' for n in (24,25,26,27) if getattr(args, f'fresh{n}')), None)
+    fresh = next((f'holdout{n}' for n in (24,25,26,27,28) if getattr(args, f'fresh{n}')), None)
     streams = ([blind(args.downloads,args.fetch,fresh)] if fresh else
                [blind(args.downloads,args.fetch), blind(args.downloads,args.fetch,'holdout22')])
     if args.development:
