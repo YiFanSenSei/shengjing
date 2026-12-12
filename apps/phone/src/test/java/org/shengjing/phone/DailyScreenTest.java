@@ -168,14 +168,19 @@ public class DailyScreenTest {
 
     @Test public void oldPendingEntriesStayInHistoryWithoutCoveringTheMonitor() {
         shadowOf(app).grantPermissions(Manifest.permission.POST_NOTIFICATIONS);
-        Alerts.show(app,app.policy.observe(Policy.Kind.KNOCK,.9f,1000).alert);
+        // Stored events use wall time. Advancing the main looper only changes uptime.
+        long sixMinutesAgo=System.currentTimeMillis()-6*60_000L;
+        app.latestId=app.history.add(app.policy.observe(Policy.Kind.KNOCK,.9f,1000).alert,
+                sixMinutesAgo,EventHistory.Delivery.REQUESTED).id;
+        app.saveHistory();
         try(var page=Robolectric.buildActivity(MainActivity.class).setup()){
-            page.pause();
-            shadowOf(Looper.getMainLooper()).idleFor(6,java.util.concurrent.TimeUnit.MINUTES);
-            page.resume();
             assertEquals(View.GONE,findButton(page.get().layout,"已看到").getVisibility());
             assertEquals(View.VISIBLE,findButton(page.get().layout,"待反馈的真实提醒（1 条）").getVisibility());
             assertEquals(EventHistory.Feedback.PENDING,app.history.find(app.latestId).feedback);
+            Alerts.show(app,app.policy.observe(Policy.Kind.ALARM,.9f,2000).alert);
+            page.get().refresh();
+            assertEquals(View.VISIBLE,findButton(page.get().layout,"已看到").getVisibility());
+            assertEquals(View.VISIBLE,findButton(page.get().layout,"待反馈的真实提醒（2 条）").getVisibility());
         }
     }
 
