@@ -2,7 +2,7 @@ plugins { id 'com.android.application' }
 android {
     namespace 'org.shengjing.phone'
     compileSdk 35
-    defaultConfig { applicationId 'org.shengjing.phone'; minSdk 26; targetSdk 35; versionCode 23; versionName '2.0.0-beta5' }
+    defaultConfig { applicationId 'org.shengjing.phone'; minSdk 26; targetSdk 35; versionCode 24; versionName '2.0.0-beta6' }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
     androidResources { noCompress += 'tflite' }
     testOptions {

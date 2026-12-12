@@ -15,15 +15,17 @@ public final class RingAdvisor {
     private final boolean[] highMetal = new boolean[HOPS];
     private final int[] indices = new int[WIDTH];
     private final float[] peak = new float[WIDTH], sum = new float[WIDTH];
-    private final ChimeContour contour = new ChimeContour();
+    private final ChimeContour contour;
+    private final BellSpectrum spectrum;
+    private final double[] spectralScores = new double[HOPS];
     private int next, count;
     private long last = -1, windAt = -1, metalAt = -1;
     private int previousShape;
     private long corroboratedAt = -1;
     private long lastClock = -1;
 
-    public enum Advice { NONE, TWO_NOTES, LONG_CHIME, MECHANICAL, CONFLICT, SPECIALIST;
-        public boolean supportsBell() { return this == TWO_NOTES || this == LONG_CHIME || this == MECHANICAL || this == SPECIALIST; }
+    public enum Advice { NONE, TWO_NOTES, LONG_CHIME, MECHANICAL, CONFLICT, SPECIALIST, SPECTRUM;
+        public boolean supportsBell() { return this == TWO_NOTES || this == LONG_CHIME || this == MECHANICAL || this == SPECIALIST || this == SPECTRUM; }
         public boolean apply(float[] scores) {
             if (!supportsBell() || !(scores[1] < Policy.THRESHOLD)) return false;
             scores[1] = Policy.THRESHOLD;
@@ -48,7 +50,17 @@ public final class RingAdvisor {
         return new RingAdvisor(labels, false, true, true);
     }
 
+    public static RingAdvisor spectral(String[] labels) {
+        return new RingAdvisor(labels, false, true, true, new BellSpectrum());
+    }
+
     private RingAdvisor(String[] labels, boolean resonance, boolean wideband, boolean learned) {
+        this(labels, resonance, wideband, learned, null);
+    }
+
+    private RingAdvisor(String[] labels, boolean resonance, boolean wideband, boolean learned, BellSpectrum spectrum) {
+        this.spectrum = spectrum;
+        contour = new ChimeContour(spectrum);
         specialist = learned ? new double[HOPS] : null;
         this.resonance = resonance;
         this.wideband = wideband;
@@ -79,6 +91,7 @@ public final class RingAdvisor {
         if (!Double.isFinite(confidence)) return invalid();
         if (specialist != null) specialist[next] = projection(embedding);
         int shape = contour.observe(pcm, now);
+        if (spectrum != null) spectralScores[next] = spectrum.score();
         return evaluate(current, shape, contour.metallic(), confidence, now);
     }
 
@@ -118,6 +131,40 @@ public final class RingAdvisor {
         if (music >= .30f && music >= bell) return false;
         double logit = (SpecialistWeights.BIAS + sum/3) / 10000;
         return 1.0/(1.0 + Math.exp(-logit)) >= .72;
+    }
+
+    // The spectrum score can corroborate a weak bell, but high spectral
+    // confidence alone is insufficient: instruments can produce similar notes.
+    private boolean spectralBell(double head) {
+        double score = spectralScores[(next+HOPS-1)%HOPS];
+        float hint = Math.max(peak[0],peak[1]);
+        if (score < .62 || head < .60 || hint < .015f) return false;
+        int hints = 0;
+        for (int age = 0; age < Math.min(count,9); age++) {
+            float[] r = history[(next+HOPS-1-age)%HOPS];
+            if (age < 5 && Math.max(r[0],r[1]) >= .01f) hints++;
+            if (r[7]>=.25f || r[8]>=.25f || r[9]>=.25f || r[11]>=.25f || r[12]>=.25f ||
+                    r[14]>=.25f || r[17]>=.15f || r[18]>=.15f || r[20]>=.50f || r[22]>=.25f || r[23]>=.10f)
+                return false;
+            if (r[10]>=.50f || r[15]>=.50f || r[25]>=.50f || r[3]>=.30f || r[4]>=.30f ||
+                    r[21]>=.30f || r[27]>=.30f || r[19]>=.60f) return false;
+        }
+        if (score >= .90 && head >= .80 && hints >= 2) return true;
+        return hints >= 4 && hint >= .05f && peak[2] >= .10f && peak[19] < .30f &&
+                peak[20] < .40f && peak[12] < .15f && peak[28] < .15f;
+    }
+
+    // A borderline clock label with no corroborating alarm/beep evidence
+    // stays audible to the policy as an unresolved ring, never a confirmed visit.
+    private boolean disputedClock(float clock, double head) {
+        if (clock < Policy.ENHANCED_THRESHOLD || clock >= Policy.THRESHOLD ||
+                count < 5 || head < .60 || peak[8] >= .10f || peak[9] >= .15f ||
+                peak[12] >= .10f || peak[13] >= .10f || peak[22] >= .10f ||
+                peak[23] >= .10f || peak[7] >= Policy.THRESHOLD) return false;
+        for (int age = 0; age < 5; age++) {
+            if (spectralScores[(next+HOPS-1-age)%HOPS] >= .40) return true;
+        }
+        return false;
     }
 
     private Advice invalid() {
@@ -276,6 +323,7 @@ public final class RingAdvisor {
         // A gust can generate several separate note pairs after the wind chime is first recognized.
         if (windAt >= 0 && now-windAt < 10000) return Advice.NONE;
         if (corroboratedAt >= 0 && now-corroboratedAt < 5000) return Advice.NONE;
+        if (spectrum != null && disputedClock(current[7],bestHead)) return Advice.CONFLICT;
         Advice alternative = secondary();
         if (alternative == Advice.NONE && wideband && count>=2 && (lastClock<0 || now-lastClock>5000))
             alternative = extended();
@@ -292,6 +340,10 @@ public final class RingAdvisor {
         if (specialist != null && (lastClock < 0 || now-lastClock > 5000) && corroborates(bestHead, hints)) {
             corroboratedAt = now;
             return Advice.SPECIALIST;
+        }
+        if (spectrum != null && (lastClock < 0 || now-lastClock > 5000) && spectralBell(bestHead)) {
+            corroboratedAt = now;
+            return Advice.SPECTRUM;
         }
         // Require a stable pair, not the beginning of a multi-note melody.
         if (shape == 0 || !stable || hints < 2 || bestHead < .60 || recentVeto >= .4f) return Advice.NONE;

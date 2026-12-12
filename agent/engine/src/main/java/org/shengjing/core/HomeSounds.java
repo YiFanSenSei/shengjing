@@ -6,6 +6,7 @@ import java.util.EnumMap;
 public final class HomeSounds {
     public static final int SIZE = 1024;
     public static final int EXAMPLES = 3;
+    private float[] ignoredBell;
     private final EnumMap<Policy.Kind, float[]> profiles = new EnumMap<>(Policy.Kind.class);
 
     public static float[] normalized(float[] embedding) {
@@ -68,13 +69,62 @@ public final class HomeSounds {
         }
     }
 
-    public void forget(Policy.Kind kind) { profiles.remove(kind); }
+    public void forget(Policy.Kind kind) {
+        profiles.remove(kind);
+        if (kind == Policy.Kind.DOORBELL) clearIgnoredBell();
+    }
+
+    public boolean hasIgnoredBell() { return ignoredBell != null; }
+    public void clearIgnoredBell() { ignoredBell = null; }
+
+    // Only collect a sound that actually matches the personal bell. Use the unfiltered
+    // decision, so a user can replace an example even if the profile is paused.
+    public double bellCandidate(float[] features, float[] raw) {
+        float[] unit = normalized(features);
+        if (unit == null || raw == null || raw.length < 6) return 0;
+        for (float score : raw) if (!(score >= 0 && score <= 1)) return 0;
+        return classify(unit, raw, false) == Policy.Kind.DOORBELL
+                ? similarity(unit, profiles.get(Policy.Kind.DOORBELL)) : 0;
+    }
+
+    public boolean distinctBellExample(float[] example) {
+        float[] bell = profiles.get(Policy.Kind.DOORBELL);
+        float[] unit = normalized(example);
+        if (bell == null || unit == null) return false;
+        double score = similarity(unit, bell);
+        return score >= .84 && score < .95 && sameBellPattern(unit, bell);
+    }
+
+    // Require two independent captures with a consistent signature. Reject
+    // an average that collapses back onto the genuine doorbell.
+    public float[] ignoredBellCentroid(float[] first, float[] second) {
+        if (!distinctBellExample(first) || !distinctBellExample(second)) return null;
+        float[] a = normalized(first), b = normalized(second);
+        if (similarity(a, b) < .90 || !sameBellPattern(a, b)) return null;
+        float[] sum = new float[SIZE];
+        for (int i = 0; i < SIZE; i++) sum[i] = a[i] + b[i];
+        float[] mean = normalized(sum);
+        return distinctBellExample(mean) && closerToIgnored(a, mean) && closerToIgnored(b, mean) ? mean : null;
+    }
+
+    private boolean closerToIgnored(float[] sample, float[] candidate) {
+        double distractor = similarity(sample, candidate);
+        double bell = similarity(sample, profiles.get(Policy.Kind.DOORBELL));
+        return distractor >= .90 && distractor - bell >= .04 && sameBellPattern(sample, candidate);
+    }
+
+    public boolean rememberIgnoredBell(float[] example) {
+        if (!distinctBellExample(example)) return false;
+        ignoredBell = normalized(example);
+        return true;
+    }
     public boolean has(Policy.Kind kind) { return profiles.containsKey(kind); }
     public boolean empty() { return profiles.isEmpty(); }
 
     public boolean remember(Policy.Kind kind, float[] centroid) {
         float[] vector = normalized(centroid);
         if (vector == null) return false;
+        if (kind == Policy.Kind.DOORBELL) clearIgnoredBell();
         profiles.put(kind, vector);
         return true;
     }
@@ -98,6 +148,13 @@ public final class HomeSounds {
         if (empty()) return null;
         float[] unit = normalized(features);
         if (unit == null) return null;
+        Policy.Kind result = classify(unit, raw, skipDoorbell);
+        if (result == Policy.Kind.DOORBELL && ignoredBell != null && closerToIgnored(unit,ignoredBell))
+            return null;
+        return result;
+    }
+
+    private Policy.Kind classify(float[] unit, float[] raw, boolean skipDoorbell) {
         double best = 0, next = 0;
         Policy.Kind winner = null;
         for (var entry : profiles.entrySet()) {

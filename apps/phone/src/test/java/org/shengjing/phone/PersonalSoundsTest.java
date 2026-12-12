@@ -99,9 +99,187 @@ public class PersonalSoundsTest {
                 org.shengjing.core.EventHistory.Basis.SPECIALIST);
     }
 
+    @Test public void spectralReasonSurvivesLocalHistorySerialization() {
+        handleClock(false, org.shengjing.core.RingAdvisor.Advice.SPECTRUM,
+                org.shengjing.core.EventHistory.Basis.SPECTRUM);
+    }
+
+    @Test public void spectrumNeverOverridesEnrolledAlarm() {
+        handleClock(true, org.shengjing.core.RingAdvisor.Advice.SPECTRUM,
+                org.shengjing.core.EventHistory.Basis.SPECTRUM);
+    }
+
     @Test public void specialistNeverOverridesEnrolledAlarm() {
         handleClock(true, org.shengjing.core.RingAdvisor.Advice.SPECIALIST,
                 org.shengjing.core.EventHistory.Basis.SPECIALIST);
+    }
+
+    // Both distractors genuinely match the positive bell, but not each other.
+    private static float[] similarBell(int other) {
+        float[] values = feature(1);
+        values[other] = 5;
+        return values;
+    }
+
+    private static void ignoreSample(PersonalSounds sounds, float[] vector, long at) {
+        assertTrue(sounds.beginIgnore(at));
+        assertFalse(sounds.begin(Kind.DOORBELL,at));
+        assertFalse(sounds.beginAlarmCheck(at));
+        assertFalse(sounds.beginIgnore(at));
+        assertEquals(40,sounds.secondsLeft(at));
+        sounds.observe(at+1500,evidence(Kind.DOORBELL),vector);
+        sounds.finishIgnore(at+3999);
+        assertTrue(sounds.capturing());
+        sounds.finishIgnore(at+4000);
+        assertFalse(sounds.capturing());
+    }
+
+    @Test public void correctionNeedsTwoConsistentMatchesAndExplicitSave() {
+        PersonalSounds sounds = app.sounds;
+        assertFalse(sounds.beginIgnore(10));
+        enroll(sounds,Kind.DOORBELL,1);
+        var prefs = app.getSharedPreferences("home_yamnet_v1",Context.MODE_PRIVATE);
+        var original = prefs.getAll();
+        ignoreSample(sounds,feature(1),20_000);
+        assertEquals(1,sounds.ignoreStep());
+        ignoreSample(sounds,similarBell(2),25_000);
+        assertEquals(2,sounds.ignoreStep());
+        ignoreSample(sounds,similarBell(3),30_000);
+        assertFalse(sounds.ignoreReady());
+        sounds.saveIgnore();
+        assertEquals(original,prefs.getAll());
+        assertTrue(sounds.beginIgnore(35_000));
+        assertEquals(Kind.DOORBELL,sounds.observe(71_250,evidence(Kind.DOORBELL),similarBell(2)));
+        sounds.finishIfDue(75_000);
+        assertTrue(sounds.ignoreReady());
+        assertFalse(sounds.beginIgnore(76_000));
+        sounds.save();
+        assertEquals(original,prefs.getAll());
+        sounds.saveIgnore();
+        assertEquals(original.size()+1,prefs.getAll().size());
+        PersonalSounds restored = new PersonalSounds(app);
+        assertTrue(restored.hasIgnoredBell());
+        assertEquals(Kind.DOORBELL,restored.observe(80_000,evidence(Kind.DOORBELL),feature(1)));
+        assertNull(restored.observe(81_000,evidence(Kind.DOORBELL),similarBell(2)));
+        assertEquals(Kind.DOORBELL,restored.observe(82_000,evidence(Kind.DOORBELL),similarBell(3)));
+        restored.forgetIgnore();
+        assertEquals(original,prefs.getAll());
+        assertEquals(Kind.DOORBELL,new PersonalSounds(app).observe(83_000,evidence(Kind.DOORBELL),similarBell(2)));
+    }
+
+    @Test public void correctionCanBeTaughtWhilePausedAndSurvivesCancelledReplacements() {
+        PersonalSounds sounds = app.sounds;
+        enroll(sounds,Kind.DOORBELL,1);
+        sounds.setBellPaused(true);
+        assertTrue(sounds.beginIgnore(20_000));
+        assertNull(sounds.observe(20_950,evidence(Kind.DOORBELL),similarBell(2)));
+        float[] conflict = evidence(Kind.DOORBELL);
+        conflict[2]=.65f;
+        assertNull(sounds.observe(21_500,conflict,similarBell(2)));
+        sounds.finishIgnore(24_000);
+        assertEquals(1,sounds.ignoreStep());
+        ignoreSample(sounds,similarBell(2),25_000);
+        ignoreSample(sounds,similarBell(2),30_000);
+        sounds.saveIgnore();
+        assertTrue(sounds.bellPaused());
+        ignoreSample(sounds,similarBell(3),35_000);
+        ignoreSample(sounds,similarBell(3),40_000);
+        sounds.cancel();
+        sounds.setBellPaused(false);
+        assertNull(sounds.observe(45_000,evidence(Kind.DOORBELL),similarBell(2)));
+        assertEquals(Kind.DOORBELL,sounds.observe(46_000,evidence(Kind.DOORBELL),similarBell(3)));
+        enroll(sounds,Kind.ALARM,9);
+        assertTrue(sounds.hasIgnoredBell());
+        enroll(sounds,Kind.DOORBELL,1);
+        assertFalse(new PersonalSounds(app).hasIgnoredBell());
+        ignoreSample(sounds,similarBell(3),50_000);
+        ignoreSample(sounds,similarBell(3),55_000);
+        sounds.saveIgnore();
+        sounds.forget(Kind.DOORBELL);
+        assertFalse(new PersonalSounds(app).hasIgnoredBell());
+        assertTrue(sounds.has(Kind.ALARM));
+    }
+
+    @Test public void verificationExplainsAnIgnoredMatchAndDamagedCorrectionsFailOpen() {
+        PersonalSounds sounds = app.sounds;
+        enroll(sounds,Kind.DOORBELL,1);
+        ignoreSample(sounds,similarBell(2),20_000);
+        ignoreSample(sounds,similarBell(2),25_000);
+        sounds.saveIgnore();
+        assertTrue(sounds.beginCheck(Kind.DOORBELL,30_000));
+        for (int t=1000; t<=4000; t+=250)
+            assertNull(sounds.observe(30_000+t,evidence(Kind.DOORBELL),similarBell(2)));
+        assertTrue(sounds.message().contains("更像已保存的干扰声"));
+        assertTrue(sounds.beginAlarmCheck(40_000));
+        for (int t=1000; t<=8000; t+=250) {
+            float[] raw = t==1000 ? new float[]{0,0,.75f,0,0,0} : evidence(Kind.DOORBELL);
+            assertNull(sounds.observe(40_000+t,raw,similarBell(2)));
+        }
+        sounds.finishAlarmCheck(48_000);
+        assertTrue(sounds.message().contains("拦住了个人门铃匹配"));
+        var prefs = app.getSharedPreferences("home_yamnet_v1",Context.MODE_PRIVATE);
+        prefs.edit().putString("ignored_bell",prefs.getString(Kind.DOORBELL.name(),"")).apply();
+        PersonalSounds restored = new PersonalSounds(app);
+        assertFalse(restored.hasIgnoredBell());
+        assertFalse(prefs.contains("ignored_bell"));
+        assertEquals(Kind.DOORBELL,restored.observe(50_000,evidence(Kind.DOORBELL),similarBell(2)));
+    }
+
+    @Test public void aStrongGenericDoorbellStillReachesHistoryDuringCorrection() {
+        shadowOf(app).grantPermissions(android.Manifest.permission.POST_NOTIFICATIONS);
+        enroll(app.sounds,Kind.DOORBELL,1);
+        ignoreSample(app.sounds,similarBell(2),20_000);
+        ignoreSample(app.sounds,similarBell(2),25_000);
+        app.sounds.saveIgnore();
+        app.policy.setEnhanced(false);
+        app.policy.setTemporal(false);
+        var service = Robolectric.buildService(ListeningService.class).create();
+        try {
+            long now = SystemClock.elapsedRealtime();
+            app.sessionReport.begin(now);
+            SoundDetector.Result frame = new SoundDetector.Result();
+            frame.embedding = similarBell(2);
+            frame.raw[1] = .9f;
+            frame.topLabel = "Doorbell";
+            frame.topScore = .9f;
+            assertNull(app.sounds.observe(now,frame.raw,frame.embedding));
+            service.get().handleFrame(frame,now,new org.shengjing.core.AudioDiagnostics(),-24,10);
+            var event = app.store.loadHistory().find(app.latestId);
+            assertNotNull(event);
+            assertEquals(Kind.DOORBELL,event.kind);
+            assertEquals(org.shengjing.core.EventHistory.Basis.LOCAL,event.basis);
+        } finally { service.destroy(); }
+    }
+
+    @Test public void correctionPageDiscardsPendingWorkAndConfirmsDeletion() {
+        PersonalSounds sounds = app.sounds;
+        enroll(sounds,Kind.DOORBELL,1);
+        app.listening = app.featuresAvailable = true;
+        try (var page = Robolectric.buildActivity(SoundLearningActivity.class).setup()) {
+            var ui = page.get();
+            findButton(ui.layout,"学习干扰声").performClick();
+            assertTrue(sounds.teachingIgnore());
+            assertTrue(sounds.capturing());
+            assertEquals(View.GONE,findButton(ui.layout,"保存这三次示例").getVisibility());
+            page.pause();
+            assertFalse(sounds.teachingIgnore());
+            assertFalse(sounds.hasIgnoredBell());
+            page.resume();
+            ignoreSample(sounds,similarBell(2),20_000);
+            ignoreSample(sounds,similarBell(2),25_000);
+            ui.refresh();
+            var confirm = findButton(ui.layout,"确认保存干扰声");
+            assertEquals(View.VISIBLE,confirm.getVisibility());
+            confirm.performClick();
+            assertTrue(new PersonalSounds(app).hasIgnoredBell());
+            findButton(ui.layout,"删除干扰声").performClick();
+            assertTrue(sounds.hasIgnoredBell());
+            ShadowAlertDialog.getLatestAlertDialog().getButton(DialogInterface.BUTTON_POSITIVE).performClick();
+            shadowOf(Looper.getMainLooper()).idle();
+            assertFalse(new PersonalSounds(app).hasIgnoredBell());
+            assertTrue(sounds.has(Kind.DOORBELL));
+            assertTrue(app.listening);
+        }
     }
 
     @Test public void alarmChallengeCountsLateMatchesWithoutChangingLiveDecisions() {

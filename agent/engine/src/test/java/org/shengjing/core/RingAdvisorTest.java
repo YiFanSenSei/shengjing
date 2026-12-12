@@ -166,7 +166,58 @@ public final class RingAdvisorTest {
         check(model.observe(pcm,raw,v,2000)==Advice.SPECIALIST,"fresh evidence recovers");
     }
 
+    private static double note(double time, double frequency) {
+        return time < 0 ? 0 : .35*Math.sin(2*Math.PI*time*frequency)*Math.exp(-3*time);
+    }
+
+    private static void spectralTests() {
+        // Python trainer reference. A falling 880/660 Hz pair begins after 1 s.
+        double[] reference = {0,.156089,.429058,.662630,.887778,.956497,.958890,.867705,.685540,.685540};
+        float[] pair = new float[52000];
+        for (int i=0; i<pair.length; i++) {
+            double t = i/16000.0;
+            pair[i] = (float)(note(t-1,880)+note(t-1.5,660));
+        }
+        BellSpectrum spectrum = new BellSpectrum();
+        ChimeContour stream = new ChimeContour(spectrum);
+        RingAdvisor model = RingAdvisor.spectral(RingAdvisor.labels());
+        RingAdvisor clock = RingAdvisor.spectral(RingAdvisor.labels());
+        RingAdvisor veto = RingAdvisor.spectral(RingAdvisor.labels());
+        RingAdvisor unsupported = RingAdvisor.spectral(RingAdvisor.labels());
+        float[] vector = bellVector(), raw = new float[RingAdvisor.labels().length];
+        set(raw,"Doorbell",.02f);
+        float[] mixed = raw.clone();
+        set(mixed,"Speech",.6f);
+        float[] border = new float[raw.length];
+        int alerts = 0;
+        for (int i=0; i<reference.length; i++) {
+            int end = 16000+i*4000;
+            float[] block = Arrays.copyOfRange(pair,end-15600,end);
+            stream.observe(block,i*250L);
+            check(Math.abs(spectrum.score()-reference[i])<.00002,"spectral parity at "+i+" "+spectrum.score());
+            Advice result = model.observe(block,raw,vector,i*250L);
+            if (result==Advice.SPECTRUM) alerts++;
+            check(!unsupported.observe(block,new float[raw.length],vector,i*250L).supportsBell(),
+                    "spectral score alone cannot promote");
+            check(!veto.observe(block,mixed,vector,i*250L).supportsBell(),"speech veto");
+            if (i==5) set(border,"Alarm clock",.50f);
+            if (i==6) set(border,"Beep, bleep",.50f);
+            Advice decision = clock.observe(block,border,vector,i*250L);
+            check(decision==(i==5 ? Advice.CONFLICT : Advice.NONE),"uncertainty only with weak clock");
+        }
+        check(alerts==1,"single spectral reinforcement");
+        float[] empty = new float[15600];
+        stream.observe(empty,4000);
+        check(spectrum.score()==0,"gap clears spectrum");
+        stream.reset();
+        check(spectrum.score()==0,"manual reset clears spectrum");
+        float[] scores = {.20f,.01f,.35f};
+        check(Advice.SPECTRUM.apply(scores) && scores[0]==.20f && scores[2]==.35f,
+                "spectrum only raises doorbell");
+    }
+
     public static void main(String[] args) {
+        spectralTests();
         specialistTests();
         widebandTests();
         resonantStrikeTests();
