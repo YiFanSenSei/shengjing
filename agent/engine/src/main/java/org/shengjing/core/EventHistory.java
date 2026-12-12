@@ -24,7 +24,8 @@ public final class EventHistory {
         SPECIALIST("连续几次听到微弱的铃声，门铃模型也判断它像门铃。"),
         SPECTRUM("几次听到微弱的门铃声，音调和响度的变化也与门铃相似。"),
         ROOM_BELL("短促的铃声和随后一段声音都像门铃，可能有人来访。"),
-        ROOM_CLOCK("比较了前后几段声音，听起来像闹钟。");
+        ROOM_CLOCK("比较了前后几段声音，听起来像闹钟。"),
+        MELODY("铃音的变化和节奏与您保存的门铃旋律相似。");
 
         public final String explanation;
         Basis(String explanation) { this.explanation = explanation; }

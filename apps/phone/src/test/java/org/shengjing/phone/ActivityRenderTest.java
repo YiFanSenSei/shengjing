@@ -150,6 +150,9 @@ public class ActivityRenderTest {
     }
 
     private void showCheck(String prefix, int width,int height,float scale) throws IOException {
+        PersonalMelodyTest.draft(app.sounds);
+        preview(MelodyLearningActivity.class,prefix+"melody",width,height,scale,true);
+        app.sounds.cancel();
         // Synthetic features exercise the local recheck UI without storing a recording.
         float[] features = new float[HomeSounds.SIZE];
         features[3]=1f;

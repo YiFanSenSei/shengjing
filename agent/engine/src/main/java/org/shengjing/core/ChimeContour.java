@@ -23,6 +23,7 @@ public final class ChimeContour {
     // FFT scratch and a two-second ring buffer of descriptors. Never keep the PCM array.
     private final double[] real = new double[FFT], imag = new double[FFT];
     private final int[] bins = new int[HISTORY];
+    private final int[] pitches = new int[WINDOW / BLOCK];
     private final int[] highBins = new int[HISTORY];
     private final boolean[] treble = new boolean[HISTORY];
     private boolean falling;
@@ -61,6 +62,12 @@ public final class ChimeContour {
         return classify(false);
     }
 
+    /** Latest 950 ms. Only frequency bins leave the worker, never spectra or PCM. */
+    public int[] pitches() {
+        if (count < pitches.length) return null;
+        return pitches.clone();
+    }
+
     private boolean append(float[] samples, int offset) {
         Arrays.fill(real, 0);
         Arrays.fill(imag, 0);
@@ -84,12 +91,18 @@ public final class ChimeContour {
                 }
             }
         }
+        int pitch = 0;
+        double tonal = 0;
         int bin = 0;
         double peak = 0, total = 0;
         for (int i = 15; i < 320; i++) {
             double power = real[i] * real[i] + imag[i] * imag[i];
             total += power;
-            if (spectrum != null) real[i] = power; // FFT output is no longer needed.
+            if (i >= 20 && power > tonal) {
+                pitch = i;
+                tonal = power;
+            }
+            real[i] = power; // FFT output is no longer needed.
             if (power > peak) {
                 bin = i;
                 peak = power;
@@ -97,6 +110,18 @@ public final class ChimeContour {
         }
         if (spectrum != null) spectrum.append(real, bin, peak, total);
         double fraction = peak / Math.max(total, 1e-12);
+        System.arraycopy(pitches, 1, pitches, 0, pitches.length - 1);
+        int secondary = 0;
+        double limit = Math.max(.0009,.06*total);
+        if (tonal > limit) {
+            for (int i=20; i<319; i++) {
+                if (Math.abs(i-pitch) >= 4 && real[i] > limit && real[i] > real[i-1] && real[i] >= real[i+1]) {
+                    limit = real[i];
+                    secondary = i;
+                }
+            }
+        }
+        pitches[pitches.length - 1] = tonal > .0009 && tonal >= .055 * total ? pitch | (secondary << 9) : 0;
         bins[next] = fraction >= .075 ? bin : 0;
         highBins[next] = fraction >= .05 && bin >= 160 ? bin : 0;
         treble[next] = fraction >= .045 && bin >= 128;

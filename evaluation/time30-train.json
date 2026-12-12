@@ -1,0 +1,1251 @@
+[
+  {
+    "id": "realdesed-000521",
+    "split": "train",
+    "file": "realdesed-train/000521.wav",
+    "source": "https://zenodo.org/records/20056072",
+    "label": "doorbell",
+    "subgroup": "bell_ringing",
+    "member": "audio/000521.wav",
+    "offset": 5311105650,
+    "compressed": 1240670,
+    "sha256": "94b13fe4a84cfdafcf7017ad14dc865f930e41cd0466417452acdc9362c1a906",
+    "author": "Andreea Bobeica",
+    "license": "CC-BY-4.0",
+    "bell_ms": [
+      [
+        468,
+        2909
+      ],
+      [
+        4063,
+        10874
+      ],
+      [
+        12453,
+        16575
+      ]
+    ],
+    "segments_ms": [
+      [
+        0,
+        3390
+      ],
+      [
+        7350,
+        11330
+      ],
+      [
+        11810,
+        14350
+      ],
+      [
+        14610,
+        16550
+      ]
+    ]
+  },
+  {
+    "id": "realdesed-001308",
+    "split": "train",
+    "file": "realdesed-train/001308.wav",
+    "source": "https://zenodo.org/records/20056072",
+    "label": "doorbell",
+    "subgroup": "bell_ringing",
+    "member": "audio/001308.wav",
+    "offset": 3655086819,
+    "compressed": 1942844,
+    "sha256": "ac791c1e85c12fa838cd51b48634090581031312fd0b9cccf021ff3deae6f8a6",
+    "author": "Dmytro Bondarenko",
+    "license": "CC-BY-4.0",
+    "bell_ms": [
+      [
+        10193,
+        12839
+      ],
+      [
+        15935,
+        17680
+      ],
+      [
+        20073,
+        22541
+      ],
+      [
+        23987,
+        26580
+      ]
+    ],
+    "segments_ms": [
+      [
+        9300,
+        13300
+      ],
+      [
+        14600,
+        18600
+      ],
+      [
+        19000,
+        23000
+      ],
+      [
+        23350,
+        27350
+      ]
+    ]
+  },
+  {
+    "id": "realdesed-001902",
+    "split": "train",
+    "file": "realdesed-train/001902.wav",
+    "source": "https://zenodo.org/records/20056072",
+    "label": "doorbell",
+    "subgroup": "bell_ringing",
+    "member": "audio/001902.wav",
+    "offset": 2718022750,
+    "compressed": 1982412,
+    "sha256": "68cd7055a76e56b2225cb7fe8167b73c58a41a570684cbff223e49912fa888b0",
+    "author": "RealDESED (CC0)",
+    "license": "CC0-1.0",
+    "bell_ms": [
+      [
+        1049,
+        17123
+      ]
+    ],
+    "segments_ms": [
+      [
+        0,
+        4000
+      ],
+      [
+        4400,
+        8400
+      ],
+      [
+        9800,
+        13800
+      ],
+      [
+        14100,
+        18100
+      ]
+    ]
+  },
+  {
+    "id": "realdesed-002234",
+    "split": "train",
+    "file": "realdesed-train/002234.wav",
+    "source": "https://zenodo.org/records/20056072",
+    "label": "doorbell",
+    "subgroup": "bell_ringing",
+    "member": "audio/002234.wav",
+    "offset": 4238965411,
+    "compressed": 1274501,
+    "sha256": "1da9e0f432f473e9fe0edd21dfec2564c495c5dbc5d42dfbbc1c432e60ebd9a1",
+    "author": "RealDESED (CC0)",
+    "license": "CC0-1.0",
+    "bell_ms": [
+      [
+        354,
+        4821
+      ],
+      [
+        5521,
+        9936
+      ],
+      [
+        10623,
+        14570
+      ],
+      [
+        15826,
+        18537
+      ]
+    ],
+    "segments_ms": [
+      [
+        250,
+        4250
+      ],
+      [
+        5350,
+        9350
+      ],
+      [
+        10450,
+        14450
+      ],
+      [
+        14900,
+        18500
+      ]
+    ]
+  },
+  {
+    "id": "realdesed-003233",
+    "split": "train",
+    "file": "realdesed-train/003233.wav",
+    "source": "https://zenodo.org/records/20056072",
+    "label": "doorbell",
+    "subgroup": "bell_ringing",
+    "member": "audio/003233.wav",
+    "offset": 2356937577,
+    "compressed": 994605,
+    "sha256": "f144af62c83f3f76357e872474fa4656e4b9ca4c08a21373f20ba32e81a70d4e",
+    "author": "Matej Závora",
+    "license": "CC-BY-4.0",
+    "bell_ms": [
+      [
+        1435,
+        3630
+      ],
+      [
+        6648,
+        9239
+      ],
+      [
+        11901,
+        14354
+      ],
+      [
+        17114,
+        19526
+      ],
+      [
+        22306,
+        22570
+      ]
+    ],
+    "segments_ms": [
+      [
+        500,
+        4500
+      ],
+      [
+        5850,
+        9850
+      ],
+      [
+        11100,
+        15100
+      ],
+      [
+        16300,
+        20300
+      ]
+    ]
+  },
+  {
+    "id": "realdesed-003569",
+    "split": "train",
+    "file": "realdesed-train/003569.wav",
+    "source": "https://zenodo.org/records/20056072",
+    "label": "doorbell",
+    "subgroup": "bell_ringing",
+    "member": "audio/003569.wav",
+    "offset": 4546489116,
+    "compressed": 2250116,
+    "sha256": "3c8558b54a4c5c5303e9155dc4f4eddec9cd7009b24dc749a38dea03b3ee6640",
+    "author": "Mohammed Diae E Belaggoun",
+    "license": "CC-BY-4.0",
+    "bell_ms": [
+      [
+        4762,
+        5720
+      ],
+      [
+        8155,
+        9305
+      ],
+      [
+        11129,
+        12329
+      ],
+      [
+        13924,
+        15098
+      ]
+    ],
+    "segments_ms": [
+      [
+        3950,
+        6730
+      ],
+      [
+        6970,
+        9700
+      ],
+      [
+        9970,
+        12680
+      ],
+      [
+        12950,
+        15850
+      ]
+    ]
+  },
+  {
+    "id": "realdesed-003574",
+    "split": "train",
+    "file": "realdesed-train/003574.wav",
+    "source": "https://zenodo.org/records/20056072",
+    "label": "doorbell",
+    "subgroup": "bell_ringing",
+    "member": "audio/003574.wav",
+    "offset": 4954547082,
+    "compressed": 2341960,
+    "sha256": "def379f58e883d37123f69478509bcee01c20138daca5374656d788480e82745",
+    "author": "Mohammed Diae E Belaggoun",
+    "license": "CC-BY-4.0",
+    "bell_ms": [
+      [
+        6522,
+        7272
+      ],
+      [
+        7476,
+        9265
+      ],
+      [
+        12521,
+        14631
+      ],
+      [
+        16465,
+        27381
+      ]
+    ],
+    "segments_ms": [
+      [
+        7300,
+        10300
+      ],
+      [
+        11700,
+        14700
+      ],
+      [
+        15600,
+        18500
+      ],
+      [
+        18600,
+        21100
+      ],
+      [
+        21200,
+        23100
+      ]
+    ]
+  },
+  {
+    "id": "realdesed-004124",
+    "split": "train",
+    "file": "realdesed-train/004124.wav",
+    "source": "https://zenodo.org/records/20056072",
+    "label": "doorbell",
+    "subgroup": "bell_ringing",
+    "member": "audio/004124.wav",
+    "offset": 2284795324,
+    "compressed": 1042249,
+    "sha256": "611cb4e7ad5e6cd31c88ce3ed72377e0938c68922dc915404dcfa313d295cd55",
+    "author": "RealDESED (CC0)",
+    "license": "CC0-1.0",
+    "bell_ms": [
+      [
+        5986,
+        6928
+      ],
+      [
+        7772,
+        8771
+      ],
+      [
+        9727,
+        10797
+      ],
+      [
+        12344,
+        13230
+      ]
+    ],
+    "segments_ms": [
+      [
+        5520,
+        7310
+      ],
+      [
+        7390,
+        9170
+      ],
+      [
+        9230,
+        11100
+      ],
+      [
+        11720,
+        13600
+      ]
+    ]
+  },
+  {
+    "id": "realdesed-004826",
+    "split": "train",
+    "file": "realdesed-train/004826.wav",
+    "source": "https://zenodo.org/records/20056072",
+    "label": "doorbell",
+    "subgroup": "bell_ringing",
+    "member": "audio/004826.wav",
+    "offset": 3456165717,
+    "compressed": 1121611,
+    "sha256": "51905bc87af42f690dfc3bb7c45a84a5c2136b9e6061ec421fc6c92e9a4451a0",
+    "author": "Simon Gao",
+    "license": "CC-BY-4.0",
+    "bell_ms": [
+      [
+        197,
+        15267
+      ]
+    ],
+    "segments_ms": [
+      [
+        0,
+        1580
+      ],
+      [
+        1610,
+        3450
+      ],
+      [
+        3500,
+        5390
+      ],
+      [
+        5410,
+        7450
+      ],
+      [
+        7550,
+        9430
+      ],
+      [
+        9520,
+        11600
+      ]
+    ]
+  },
+  {
+    "id": "realdesed-005641",
+    "split": "train",
+    "file": "realdesed-train/005641.wav",
+    "source": "https://zenodo.org/records/20056072",
+    "label": "doorbell",
+    "subgroup": "bell_ringing",
+    "member": "audio/005641.wav",
+    "offset": 3276129151,
+    "compressed": 1285312,
+    "sha256": "8e9aca817b9d852d81e786bf341e11ea837ae2b36a0db75d84093f8e8e98464b",
+    "author": "Zsófia Fanni Fazekas",
+    "license": "CC-BY-4.0",
+    "bell_ms": [
+      [
+        247,
+        1998
+      ],
+      [
+        3003,
+        5034
+      ],
+      [
+        6394,
+        8511
+      ],
+      [
+        9544,
+        11621
+      ],
+      [
+        12499,
+        14380
+      ],
+      [
+        15305,
+        16832
+      ]
+    ],
+    "segments_ms": [
+      [
+        0,
+        2410
+      ],
+      [
+        2600,
+        5550
+      ],
+      [
+        6000,
+        8920
+      ],
+      [
+        14900,
+        16800
+      ]
+    ]
+  },
+  {
+    "id": "realdesed-000835",
+    "split": "train",
+    "file": "realdesed-train/000835.wav",
+    "source": "https://zenodo.org/records/20056072",
+    "label": "control",
+    "subgroup": "phone_ringing",
+    "member": "audio/000835.wav",
+    "offset": 3960564140,
+    "compressed": 1913107,
+    "sha256": "241be17c547838907f0be47facef3e424c76543cbedaa9d5c4c2c2b6648cd840",
+    "author": "RealDESED (CC0)",
+    "license": "CC0-1.0",
+    "bell_ms": [],
+    "segments_ms": [
+      [
+        11192,
+        15192
+      ],
+      [
+        15232,
+        18141
+      ],
+      [
+        18181,
+        21144
+      ],
+      [
+        21184,
+        23744
+      ]
+    ]
+  },
+  {
+    "id": "realdesed-000885",
+    "split": "train",
+    "file": "realdesed-train/000885.wav",
+    "source": "https://zenodo.org/records/20056072",
+    "label": "control",
+    "subgroup": "phone_ringing",
+    "member": "audio/000885.wav",
+    "offset": 3083439616,
+    "compressed": 1614609,
+    "sha256": "a831ab885645704d95124a54957c91f99d89eb656fc358acf7a32dc5d4c5fff8",
+    "author": "Bernát Somogyi",
+    "license": "CC-BY-4.0",
+    "bell_ms": [],
+    "segments_ms": [
+      [
+        0,
+        3986
+      ],
+      [
+        4542,
+        8542
+      ],
+      [
+        9554,
+        13554
+      ],
+      [
+        14668,
+        18668
+      ],
+      [
+        19640,
+        23640
+      ],
+      [
+        24652,
+        28652
+      ]
+    ]
+  },
+  {
+    "id": "realdesed-001062",
+    "split": "train",
+    "file": "realdesed-train/001062.wav",
+    "source": "https://zenodo.org/records/20056072",
+    "label": "control",
+    "subgroup": "phone_ringing",
+    "member": "audio/001062.wav",
+    "offset": 4017401942,
+    "compressed": 703760,
+    "sha256": "9a84f091a475f05bc5eef104a3df6de9cda2d8f085b6e74f05fd3e962eb76248",
+    "author": "RealDESED (CC0)",
+    "license": "CC0-1.0",
+    "bell_ms": [],
+    "segments_ms": [
+      [
+        5397,
+        9397
+      ],
+      [
+        9437,
+        11743
+      ],
+      [
+        11783,
+        13994
+      ],
+      [
+        14034,
+        16469
+      ]
+    ]
+  },
+  {
+    "id": "realdesed-001376",
+    "split": "train",
+    "file": "realdesed-train/001376.wav",
+    "source": "https://zenodo.org/records/20056072",
+    "label": "control",
+    "subgroup": "phone_ringing",
+    "member": "audio/001376.wav",
+    "offset": 1363992900,
+    "compressed": 1125496,
+    "sha256": "546a8155888b0f81c2a9e43f26395b77d50f481ad3a748162bc135cb2686fc12",
+    "author": "RealDESED (CC0)",
+    "license": "CC0-1.0",
+    "bell_ms": [],
+    "segments_ms": [
+      [
+        8331,
+        12331
+      ],
+      [
+        12371,
+        16371
+      ],
+      [
+        16630,
+        20630
+      ],
+      [
+        20670,
+        23274
+      ]
+    ]
+  },
+  {
+    "id": "realdesed-001541",
+    "split": "train",
+    "file": "realdesed-train/001541.wav",
+    "source": "https://zenodo.org/records/20056072",
+    "label": "control",
+    "subgroup": "phone_ringing",
+    "member": "audio/001541.wav",
+    "offset": 1857126038,
+    "compressed": 770574,
+    "sha256": "1c1b410471d892926a7e8ab88b276963c6f146f290f9b0298f08f223e71b912c",
+    "author": "RealDESED (CC0)",
+    "license": "CC0-1.0",
+    "bell_ms": [],
+    "segments_ms": [
+      [
+        1347,
+        5347
+      ],
+      [
+        5387,
+        8430
+      ],
+      [
+        11650,
+        15057
+      ],
+      [
+        15097,
+        18720
+      ]
+    ]
+  },
+  {
+    "id": "realdesed-001971",
+    "split": "train",
+    "file": "realdesed-train/001971.wav",
+    "source": "https://zenodo.org/records/20056072",
+    "label": "control",
+    "subgroup": "phone_ringing",
+    "member": "audio/001971.wav",
+    "offset": 2529954364,
+    "compressed": 1261285,
+    "sha256": "d1ccc256c55ac66f739cde8d5a023a0c0a5cbf0b273e90a03349487f26405544",
+    "author": "RealDESED (CC0)",
+    "license": "CC0-1.0",
+    "bell_ms": [],
+    "segments_ms": [
+      [
+        2,
+        4002
+      ],
+      [
+        4042,
+        6688
+      ],
+      [
+        6728,
+        9856
+      ],
+      [
+        9896,
+        12752
+      ],
+      [
+        12792,
+        15636
+      ],
+      [
+        15676,
+        18069
+      ]
+    ]
+  },
+  {
+    "id": "realdesed-002451",
+    "split": "train",
+    "file": "realdesed-train/002451.wav",
+    "source": "https://zenodo.org/records/20056072",
+    "label": "control",
+    "subgroup": "phone_ringing",
+    "member": "audio/002451.wav",
+    "offset": 586245211,
+    "compressed": 1010054,
+    "sha256": "af4ca984a8a1bbc4b6fcd382da9ebf4564e95529ae137f3a85b799ab390ccc3b",
+    "author": "Jürgen Fehrer",
+    "license": "CC-BY-4.0",
+    "bell_ms": [],
+    "segments_ms": [
+      [
+        1242,
+        5242
+      ],
+      [
+        5282,
+        7896
+      ],
+      [
+        7936,
+        10527
+      ],
+      [
+        10567,
+        14567
+      ]
+    ]
+  },
+  {
+    "id": "realdesed-003366",
+    "split": "train",
+    "file": "realdesed-train/003366.wav",
+    "source": "https://zenodo.org/records/20056072",
+    "label": "control",
+    "subgroup": "phone_ringing",
+    "member": "audio/003366.wav",
+    "offset": 891969772,
+    "compressed": 1540311,
+    "sha256": "3713cca5e5a860def4d1d7d24fbf885f0305d13454c4c4d56ac58ffaebbe2f3d",
+    "author": "Michael Hüttenberger",
+    "license": "CC-BY-4.0",
+    "bell_ms": [],
+    "segments_ms": [
+      [
+        0,
+        2883
+      ],
+      [
+        4165,
+        8165
+      ],
+      [
+        10009,
+        14009
+      ],
+      [
+        15378,
+        19378
+      ]
+    ]
+  },
+  {
+    "id": "realdesed-003474",
+    "split": "train",
+    "file": "realdesed-train/003474.wav",
+    "source": "https://zenodo.org/records/20056072",
+    "label": "control",
+    "subgroup": "phone_ringing",
+    "member": "audio/003474.wav",
+    "offset": 1720915562,
+    "compressed": 1181482,
+    "sha256": "cd7fc4c23ce5fd952746e50e5cfbb22f37ba772730fbf1a5a2764ea9dc353c04",
+    "author": "Minh Nguyen",
+    "license": "CC-BY-4.0",
+    "bell_ms": [],
+    "segments_ms": [
+      [
+        3459,
+        7459
+      ],
+      [
+        7499,
+        11447
+      ],
+      [
+        11487,
+        15018
+      ],
+      [
+        15128,
+        19128
+      ],
+      [
+        19168,
+        22799
+      ],
+      [
+        22839,
+        24512
+      ]
+    ]
+  },
+  {
+    "id": "realdesed-004382",
+    "split": "train",
+    "file": "realdesed-train/004382.wav",
+    "source": "https://zenodo.org/records/20056072",
+    "label": "control",
+    "subgroup": "phone_ringing",
+    "member": "audio/004382.wav",
+    "offset": 923484322,
+    "compressed": 1418667,
+    "sha256": "90cbef5bff3b2c9602c08c1d6d5d249bcf10913b82776ef623b48edf73dfb569",
+    "author": "Raphael Brandstötter",
+    "license": "CC-BY-4.0",
+    "bell_ms": [],
+    "segments_ms": [
+      [
+        2284,
+        6284
+      ],
+      [
+        8599,
+        12599
+      ],
+      [
+        14332,
+        18332
+      ],
+      [
+        19613,
+        21845
+      ]
+    ]
+  },
+  {
+    "id": "realdesed-004427",
+    "split": "train",
+    "file": "realdesed-train/004427.wav",
+    "source": "https://zenodo.org/records/20056072",
+    "label": "control",
+    "subgroup": "phone_ringing",
+    "member": "audio/004427.wav",
+    "offset": 2627638047,
+    "compressed": 1849978,
+    "sha256": "c4155ac1c22662a4dfe192bc2a3c0b42f7148717c0798e1c060d237103e11647",
+    "author": "RealDESED (CC0)",
+    "license": "CC0-1.0",
+    "bell_ms": [],
+    "segments_ms": [
+      [
+        0,
+        3790
+      ],
+      [
+        4262,
+        8262
+      ],
+      [
+        9252,
+        13252
+      ],
+      [
+        14230,
+        18230
+      ],
+      [
+        19306,
+        23306
+      ]
+    ]
+  },
+  {
+    "id": "realdesed-005283",
+    "split": "train",
+    "file": "realdesed-train/005283.wav",
+    "source": "https://zenodo.org/records/20056072",
+    "label": "control",
+    "subgroup": "phone_ringing",
+    "member": "audio/005283.wav",
+    "offset": 5017555223,
+    "compressed": 1711834,
+    "sha256": "859ba97e29b97cc3a7cd24b49ab612dbb623c8fc1669cd093734bd917f9c4087",
+    "author": "RealDESED (CC0)",
+    "license": "CC0-1.0",
+    "bell_ms": [],
+    "segments_ms": [
+      [
+        11860,
+        15860
+      ],
+      [
+        15900,
+        17937
+      ],
+      [
+        17977,
+        20191
+      ],
+      [
+        20231,
+        22252
+      ],
+      [
+        22292,
+        26292
+      ]
+    ]
+  },
+  {
+    "id": "realdesed-000271",
+    "split": "train",
+    "file": "realdesed-train/000271.wav",
+    "source": "https://zenodo.org/records/20056072",
+    "label": "control",
+    "subgroup": "phone_ringing",
+    "member": "audio/000271.wav",
+    "offset": 4271647552,
+    "compressed": 1917587,
+    "sha256": "8bed74e694d06b848f2e5e1cc75fb9492eb05526838367b8d55ea1ff4ee4aae3",
+    "author": "RealDESED (CC0)",
+    "license": "CC0-1.0",
+    "bell_ms": [],
+    "segments_ms": [
+      [
+        2103,
+        6103
+      ],
+      [
+        10866,
+        14866
+      ],
+      [
+        22928,
+        26928
+      ],
+      [
+        27646,
+        31646
+      ]
+    ]
+  },
+  {
+    "id": "realdesed-000641",
+    "split": "train",
+    "file": "realdesed-train/000641.wav",
+    "source": "https://zenodo.org/records/20056072",
+    "label": "control",
+    "subgroup": "phone_ringing",
+    "member": "audio/000641.wav",
+    "offset": 5271510681,
+    "compressed": 2521512,
+    "sha256": "3debd77dfa68e0ad3c0640ef442b8987a0f317292e908434f00a00c17411c3a2",
+    "author": "RealDESED (CC0)",
+    "license": "CC0-1.0",
+    "bell_ms": [],
+    "segments_ms": [
+      [
+        12130,
+        16130
+      ],
+      [
+        16170,
+        19085
+      ],
+      [
+        19125,
+        22053
+      ],
+      [
+        22093,
+        25163
+      ],
+      [
+        25203,
+        29162
+      ]
+    ]
+  },
+  {
+    "id": "realdesed-000741",
+    "split": "train",
+    "file": "realdesed-train/000741.wav",
+    "source": "https://zenodo.org/records/20056072",
+    "label": "control",
+    "subgroup": "phone_ringing",
+    "member": "audio/000741.wav",
+    "offset": 328534338,
+    "compressed": 1314178,
+    "sha256": "fa19eb629f21516dc6ed4778ac56628e773578559ec94bb518e6efb53ec36428",
+    "author": "Ashutush Choudhury",
+    "license": "CC-BY-4.0",
+    "bell_ms": [],
+    "segments_ms": [
+      [
+        2942,
+        6942
+      ],
+      [
+        6982,
+        10585
+      ],
+      [
+        11019,
+        15019
+      ],
+      [
+        16506,
+        20506
+      ]
+    ]
+  },
+  {
+    "id": "realdesed-002374",
+    "split": "train",
+    "file": "realdesed-train/002374.wav",
+    "source": "https://zenodo.org/records/20056072",
+    "label": "control",
+    "subgroup": "phone_ringing",
+    "member": "audio/002374.wav",
+    "offset": 2361557847,
+    "compressed": 1308365,
+    "sha256": "6a1719cbdfc02483799fde9cd6c5508a31f1c86c15ac8be89d0b4b255dfde41a",
+    "author": "RealDESED (CC0)",
+    "license": "CC0-1.0",
+    "bell_ms": [],
+    "segments_ms": [
+      [
+        1915,
+        5915
+      ],
+      [
+        5955,
+        8987
+      ],
+      [
+        9027,
+        11804
+      ],
+      [
+        11844,
+        14752
+      ],
+      [
+        14792,
+        17612
+      ],
+      [
+        17652,
+        21012
+      ]
+    ]
+  },
+  {
+    "id": "realdesed-002926",
+    "split": "train",
+    "file": "realdesed-train/002926.wav",
+    "source": "https://zenodo.org/records/20056072",
+    "label": "control",
+    "subgroup": "phone_ringing",
+    "member": "audio/002926.wav",
+    "offset": 3158584978,
+    "compressed": 1859568,
+    "sha256": "3a39609019e806a00d76af92bb08adf875a81dc48f095f63fa861108bb1819e9",
+    "author": "Magomed Patakhov",
+    "license": "CC-BY-4.0",
+    "bell_ms": [],
+    "segments_ms": [
+      [
+        3590,
+        7590
+      ],
+      [
+        7800,
+        11800
+      ],
+      [
+        12354,
+        16354
+      ],
+      [
+        18569,
+        22569
+      ],
+      [
+        23450,
+        26900
+      ]
+    ]
+  },
+  {
+    "id": "realdesed-003030",
+    "split": "train",
+    "file": "realdesed-train/003030.wav",
+    "source": "https://zenodo.org/records/20056072",
+    "label": "control",
+    "subgroup": "phone_ringing",
+    "member": "audio/003030.wav",
+    "offset": 1872472383,
+    "compressed": 1276792,
+    "sha256": "41963493607aa7e80371d3226df48b8156031a860d65ecdeff3e83eaa1cb9330",
+    "author": "RealDESED (CC0)",
+    "license": "CC0-1.0",
+    "bell_ms": [],
+    "segments_ms": [
+      [
+        6184,
+        10184
+      ],
+      [
+        10224,
+        14224
+      ],
+      [
+        15239,
+        19239
+      ],
+      [
+        24334,
+        28334
+      ]
+    ]
+  },
+  {
+    "id": "realdesed-004700",
+    "split": "train",
+    "file": "realdesed-train/004700.wav",
+    "source": "https://zenodo.org/records/20056072",
+    "label": "control",
+    "subgroup": "phone_ringing",
+    "member": "audio/004700.wav",
+    "offset": 1611152827,
+    "compressed": 2035507,
+    "sha256": "410c19af9198d3ab52ebd308576ebc77c14595b2a8cd775c19131809a35ef916",
+    "author": "RealDESED (CC0)",
+    "license": "CC0-1.0",
+    "bell_ms": [],
+    "segments_ms": [
+      [
+        12592,
+        16592
+      ],
+      [
+        16632,
+        18901
+      ],
+      [
+        18941,
+        21184
+      ],
+      [
+        21224,
+        23444
+      ],
+      [
+        23484,
+        25764
+      ],
+      [
+        25804,
+        28000
+      ]
+    ]
+  },
+  {
+    "id": "realdesed-005080",
+    "split": "train",
+    "file": "realdesed-train/005080.wav",
+    "source": "https://zenodo.org/records/20056072",
+    "label": "control",
+    "subgroup": "phone_ringing",
+    "member": "audio/005080.wav",
+    "offset": 4107716025,
+    "compressed": 1150016,
+    "sha256": "2f4150bf3283e3daba7fb5034fd0176da72a5e2fea1cb1f3ed8f899014c1ab68",
+    "author": "Theodor Seitz",
+    "license": "CC-BY-4.0",
+    "bell_ms": [],
+    "segments_ms": [
+      [
+        2589,
+        6589
+      ],
+      [
+        6629,
+        9712
+      ],
+      [
+        9752,
+        12289
+      ],
+      [
+        12329,
+        15334
+      ],
+      [
+        15374,
+        19374
+      ]
+    ]
+  },
+  {
+    "id": "realdesed-005620",
+    "split": "train",
+    "file": "realdesed-train/005620.wav",
+    "source": "https://zenodo.org/records/20056072",
+    "label": "control",
+    "subgroup": "phone_ringing",
+    "member": "audio/005620.wav",
+    "offset": 1207911788,
+    "compressed": 1241922,
+    "sha256": "a68400538a339a3bf695df1ebf471711e65f06a79dc14930d2cd73db5e1ba49a",
+    "author": "Zoha Ebrahimi",
+    "license": "CC-BY-4.0",
+    "bell_ms": [],
+    "segments_ms": [
+      [
+        606,
+        4606
+      ],
+      [
+        4646,
+        8596
+      ],
+      [
+        9864,
+        13864
+      ],
+      [
+        14519,
+        17371
+      ]
+    ]
+  }
+]

@@ -1,0 +1,5954 @@
+{
+  "batches": [
+    "h29/repeat",
+    "h29/all",
+    "t30/train",
+    "t30/test",
+    "t30/extra"
+  ],
+  "by_condition": {
+    "cross/clean": {
+      "base_first_alarm": 0,
+      "base_first_bell": 1,
+      "base_silent": 1,
+      "extra_wrong_bell": 0,
+      "extra_wrong_bell_with_updates": 0,
+      "first_bell_earlier": 0,
+      "first_bell_gain": 0,
+      "first_bell_later": 0,
+      "first_bell_loss": 0,
+      "first_changed": 0,
+      "generic_first_alarm": 0,
+      "generic_first_bell": 1,
+      "generic_silent": 1,
+      "lost_correct_alarm": 0,
+      "matched": 0,
+      "melody_first_alarm": 0,
+      "melody_first_bell": 1,
+      "melody_silent": 1,
+      "more_requests": 0,
+      "new_control_alert": 0,
+      "trials": 2
+    },
+    "dev21/0dB": {
+      "base_first_alarm": 0,
+      "base_first_bell": 2,
+      "base_silent": 2,
+      "extra_wrong_bell": 0,
+      "extra_wrong_bell_with_updates": 0,
+      "first_bell_earlier": 0,
+      "first_bell_gain": 0,
+      "first_bell_later": 0,
+      "first_bell_loss": 0,
+      "first_changed": 0,
+      "generic_first_alarm": 0,
+      "generic_first_bell": 1,
+      "generic_silent": 3,
+      "lost_correct_alarm": 0,
+      "matched": 0,
+      "melody_first_alarm": 0,
+      "melody_first_bell": 2,
+      "melody_silent": 2,
+      "more_requests": 0,
+      "new_control_alert": 0,
+      "trials": 4
+    },
+    "dev21/10dB": {
+      "base_first_alarm": 0,
+      "base_first_bell": 3,
+      "base_silent": 1,
+      "extra_wrong_bell": 0,
+      "extra_wrong_bell_with_updates": 0,
+      "first_bell_earlier": 0,
+      "first_bell_gain": 0,
+      "first_bell_later": 0,
+      "first_bell_loss": 0,
+      "first_changed": 0,
+      "generic_first_alarm": 0,
+      "generic_first_bell": 2,
+      "generic_silent": 2,
+      "lost_correct_alarm": 0,
+      "matched": 0,
+      "melody_first_alarm": 0,
+      "melody_first_bell": 3,
+      "melody_silent": 1,
+      "more_requests": 0,
+      "new_control_alert": 0,
+      "trials": 4
+    },
+    "dev21/clean": {
+      "base_first_alarm": 0,
+      "base_first_bell": 3,
+      "base_silent": 0,
+      "extra_wrong_bell": 0,
+      "extra_wrong_bell_with_updates": 0,
+      "first_bell_earlier": 0,
+      "first_bell_gain": 0,
+      "first_bell_later": 0,
+      "first_bell_loss": 0,
+      "first_changed": 0,
+      "generic_first_alarm": 0,
+      "generic_first_bell": 1,
+      "generic_silent": 2,
+      "lost_correct_alarm": 0,
+      "matched": 0,
+      "melody_first_alarm": 0,
+      "melody_first_bell": 3,
+      "melody_silent": 0,
+      "more_requests": 0,
+      "new_control_alert": 0,
+      "trials": 4
+    },
+    "extra/clean": {
+      "base_first_alarm": 0,
+      "base_first_bell": 2,
+      "base_silent": 1,
+      "extra_wrong_bell": 0,
+      "extra_wrong_bell_with_updates": 0,
+      "first_bell_earlier": 0,
+      "first_bell_gain": 0,
+      "first_bell_later": 0,
+      "first_bell_loss": 0,
+      "first_changed": 0,
+      "generic_first_alarm": 0,
+      "generic_first_bell": 2,
+      "generic_silent": 1,
+      "lost_correct_alarm": 0,
+      "matched": 0,
+      "melody_first_alarm": 0,
+      "melody_first_bell": 2,
+      "melody_silent": 1,
+      "more_requests": 0,
+      "new_control_alert": 0,
+      "trials": 3
+    },
+    "rapid21/0dB": {
+      "base_first_alarm": 0,
+      "base_first_bell": 14,
+      "base_silent": 0,
+      "extra_wrong_bell": 0,
+      "extra_wrong_bell_with_updates": 0,
+      "first_bell_earlier": 1,
+      "first_bell_gain": 0,
+      "first_bell_later": 0,
+      "first_bell_loss": 0,
+      "first_changed": 0,
+      "generic_first_alarm": 0,
+      "generic_first_bell": 14,
+      "generic_silent": 0,
+      "lost_correct_alarm": 0,
+      "matched": 10,
+      "melody_first_alarm": 0,
+      "melody_first_bell": 14,
+      "melody_silent": 0,
+      "more_requests": 0,
+      "new_control_alert": 0,
+      "trials": 14
+    },
+    "rapid21/10dB": {
+      "base_first_alarm": 0,
+      "base_first_bell": 14,
+      "base_silent": 0,
+      "extra_wrong_bell": 0,
+      "extra_wrong_bell_with_updates": 0,
+      "first_bell_earlier": 0,
+      "first_bell_gain": 0,
+      "first_bell_later": 0,
+      "first_bell_loss": 0,
+      "first_changed": 0,
+      "generic_first_alarm": 0,
+      "generic_first_bell": 14,
+      "generic_silent": 0,
+      "lost_correct_alarm": 0,
+      "matched": 12,
+      "melody_first_alarm": 0,
+      "melody_first_bell": 14,
+      "melody_silent": 0,
+      "more_requests": 0,
+      "new_control_alert": 0,
+      "trials": 14
+    },
+    "rapid21/clean": {
+      "base_first_alarm": 0,
+      "base_first_bell": 14,
+      "base_silent": 0,
+      "extra_wrong_bell": 0,
+      "extra_wrong_bell_with_updates": 0,
+      "first_bell_earlier": 0,
+      "first_bell_gain": 0,
+      "first_bell_later": 0,
+      "first_bell_loss": 0,
+      "first_changed": 0,
+      "generic_first_alarm": 0,
+      "generic_first_bell": 14,
+      "generic_silent": 0,
+      "lost_correct_alarm": 0,
+      "matched": 12,
+      "melody_first_alarm": 0,
+      "melody_first_bell": 14,
+      "melody_silent": 0,
+      "more_requests": 0,
+      "new_control_alert": 0,
+      "trials": 14
+    },
+    "replay24/0dB": {
+      "base_first_alarm": 0,
+      "base_first_bell": 9,
+      "base_silent": 1,
+      "extra_wrong_bell": 0,
+      "extra_wrong_bell_with_updates": 0,
+      "first_bell_earlier": 0,
+      "first_bell_gain": 0,
+      "first_bell_later": 0,
+      "first_bell_loss": 0,
+      "first_changed": 0,
+      "generic_first_alarm": 0,
+      "generic_first_bell": 9,
+      "generic_silent": 1,
+      "lost_correct_alarm": 0,
+      "matched": 0,
+      "melody_first_alarm": 0,
+      "melody_first_bell": 9,
+      "melody_silent": 1,
+      "more_requests": 0,
+      "new_control_alert": 0,
+      "trials": 10
+    },
+    "replay24/10dB": {
+      "base_first_alarm": 0,
+      "base_first_bell": 9,
+      "base_silent": 1,
+      "extra_wrong_bell": 0,
+      "extra_wrong_bell_with_updates": 0,
+      "first_bell_earlier": 0,
+      "first_bell_gain": 0,
+      "first_bell_later": 0,
+      "first_bell_loss": 0,
+      "first_changed": 0,
+      "generic_first_alarm": 0,
+      "generic_first_bell": 9,
+      "generic_silent": 1,
+      "lost_correct_alarm": 0,
+      "matched": 0,
+      "melody_first_alarm": 0,
+      "melody_first_bell": 9,
+      "melody_silent": 1,
+      "more_requests": 0,
+      "new_control_alert": 0,
+      "trials": 10
+    },
+    "replay24/clean": {
+      "base_first_alarm": 0,
+      "base_first_bell": 10,
+      "base_silent": 0,
+      "extra_wrong_bell": 0,
+      "extra_wrong_bell_with_updates": 0,
+      "first_bell_earlier": 0,
+      "first_bell_gain": 0,
+      "first_bell_later": 0,
+      "first_bell_loss": 0,
+      "first_changed": 0,
+      "generic_first_alarm": 0,
+      "generic_first_bell": 9,
+      "generic_silent": 1,
+      "lost_correct_alarm": 0,
+      "matched": 0,
+      "melody_first_alarm": 0,
+      "melody_first_bell": 10,
+      "melody_silent": 0,
+      "more_requests": 0,
+      "new_control_alert": 0,
+      "trials": 10
+    },
+    "residential/clean": {
+      "base_first_alarm": 0,
+      "base_first_bell": 0,
+      "base_silent": 2,
+      "extra_wrong_bell": 0,
+      "extra_wrong_bell_with_updates": 0,
+      "first_bell_earlier": 0,
+      "first_bell_gain": 2,
+      "first_bell_later": 0,
+      "first_bell_loss": 0,
+      "first_changed": 2,
+      "generic_first_alarm": 0,
+      "generic_first_bell": 0,
+      "generic_silent": 2,
+      "lost_correct_alarm": 0,
+      "matched": 2,
+      "melody_first_alarm": 0,
+      "melody_first_bell": 2,
+      "melody_silent": 0,
+      "more_requests": 2,
+      "new_control_alert": 0,
+      "trials": 2
+    },
+    "test/clean": {
+      "base_first_alarm": 0,
+      "base_first_bell": 1,
+      "base_silent": 1,
+      "extra_wrong_bell": 0,
+      "extra_wrong_bell_with_updates": 0,
+      "first_bell_earlier": 1,
+      "first_bell_gain": 1,
+      "first_bell_later": 0,
+      "first_bell_loss": 0,
+      "first_changed": 1,
+      "generic_first_alarm": 0,
+      "generic_first_bell": 1,
+      "generic_silent": 1,
+      "lost_correct_alarm": 0,
+      "matched": 2,
+      "melody_first_alarm": 0,
+      "melody_first_bell": 2,
+      "melody_silent": 0,
+      "more_requests": 1,
+      "new_control_alert": 0,
+      "trials": 2
+    },
+    "total": {
+      "base_first_alarm": 0,
+      "base_first_bell": 85,
+      "base_silent": 20,
+      "extra_wrong_bell": 0,
+      "extra_wrong_bell_with_updates": 0,
+      "first_bell_earlier": 2,
+      "first_bell_gain": 8,
+      "first_bell_later": 0,
+      "first_bell_loss": 0,
+      "first_changed": 8,
+      "generic_first_alarm": 0,
+      "generic_first_bell": 80,
+      "generic_silent": 25,
+      "lost_correct_alarm": 0,
+      "matched": 45,
+      "melody_first_alarm": 0,
+      "melody_first_bell": 93,
+      "melody_silent": 12,
+      "more_requests": 8,
+      "new_control_alert": 0,
+      "trials": 106
+    },
+    "train/clean": {
+      "base_first_alarm": 0,
+      "base_first_bell": 3,
+      "base_silent": 10,
+      "extra_wrong_bell": 0,
+      "extra_wrong_bell_with_updates": 0,
+      "first_bell_earlier": 0,
+      "first_bell_gain": 5,
+      "first_bell_later": 0,
+      "first_bell_loss": 0,
+      "first_changed": 5,
+      "generic_first_alarm": 0,
+      "generic_first_bell": 3,
+      "generic_silent": 10,
+      "lost_correct_alarm": 0,
+      "matched": 7,
+      "melody_first_alarm": 0,
+      "melody_first_bell": 8,
+      "melody_silent": 5,
+      "more_requests": 5,
+      "new_control_alert": 0,
+      "trials": 13
+    }
+  },
+  "enrollment": {
+    "cross": {
+      "attempts": 2,
+      "base_saved": 0,
+      "melody_saved": 0
+    },
+    "dev21": {
+      "attempts": 2,
+      "base_saved": 2,
+      "melody_saved": 0
+    },
+    "extra": {
+      "attempts": 3,
+      "base_saved": 1,
+      "melody_saved": 0
+    },
+    "rapid21": {
+      "attempts": 1,
+      "base_saved": 1,
+      "melody_saved": 1
+    },
+    "replay24": {
+      "attempts": 2,
+      "base_saved": 2,
+      "melody_saved": 0
+    },
+    "residential": {
+      "attempts": 2,
+      "base_saved": 1,
+      "melody_saved": 2
+    },
+    "test": {
+      "attempts": 2,
+      "base_saved": 1,
+      "melody_saved": 2
+    },
+    "total": {
+      "attempts": 24,
+      "base_saved": 11,
+      "melody_saved": 13
+    },
+    "train": {
+      "attempts": 10,
+      "base_saved": 3,
+      "melody_saved": 8
+    }
+  },
+  "licenses": {
+    "annotations": "RealDESED, CC BY 4.0, https://doi.org/10.5281/zenodo.20056072",
+    "manifests": {
+      "holdout21.json": 31,
+      "holdout22.json": 11,
+      "holdout24.json": 9,
+      "holdout25.json": 11,
+      "holdout26.json": 16,
+      "holdout27.json": 12,
+      "holdout28.json": 11,
+      "home29-kr.json": 46,
+      "home29-realdesed.json": 91,
+      "time30-test.json": 37,
+      "time30-train.json": 31,
+      "time31-sources.json": 9
+    },
+    "noise": "DEMAND, Thiemann, Ito and Vincent, CC BY-SA 3.0, https://zenodo.org/records/1227121",
+    "recordings": {
+      "CC-BY-3.0": 4,
+      "CC-BY-4.0": 114,
+      "CC-BY-SA-3.0": 4,
+      "CC-BY-SA-4.0": 7,
+      "CC0-1.0": 186
+    }
+  },
+  "negative": {
+    "fresh25/alarm": {
+      "base_first_alarm": 130,
+      "base_first_bell": 0,
+      "base_silent": 65,
+      "extra_wrong_bell": 0,
+      "extra_wrong_bell_with_updates": 0,
+      "first_bell_earlier": 0,
+      "first_bell_gain": 0,
+      "first_bell_later": 0,
+      "first_bell_loss": 0,
+      "first_changed": 0,
+      "generic_first_alarm": 130,
+      "generic_first_bell": 0,
+      "generic_silent": 65,
+      "lost_correct_alarm": 0,
+      "matched": 0,
+      "melody_first_alarm": 130,
+      "melody_first_bell": 0,
+      "melody_silent": 65,
+      "more_requests": 0,
+      "new_control_alert": 0,
+      "tracks": 15,
+      "trials": 195
+    },
+    "fresh25/control": {
+      "base_first_alarm": 52,
+      "base_first_bell": 39,
+      "base_silent": 117,
+      "extra_wrong_bell": 0,
+      "extra_wrong_bell_with_updates": 0,
+      "first_bell_earlier": 0,
+      "first_bell_gain": 0,
+      "first_bell_later": 0,
+      "first_bell_loss": 0,
+      "first_changed": 0,
+      "generic_first_alarm": 52,
+      "generic_first_bell": 39,
+      "generic_silent": 117,
+      "lost_correct_alarm": 0,
+      "matched": 0,
+      "melody_first_alarm": 52,
+      "melody_first_bell": 39,
+      "melody_silent": 117,
+      "more_requests": 0,
+      "new_control_alert": 0,
+      "tracks": 18,
+      "trials": 234
+    },
+    "fresh26/alarm": {
+      "base_first_alarm": 195,
+      "base_first_bell": 0,
+      "base_silent": 26,
+      "extra_wrong_bell": 0,
+      "extra_wrong_bell_with_updates": 0,
+      "first_bell_earlier": 0,
+      "first_bell_gain": 0,
+      "first_bell_later": 0,
+      "first_bell_loss": 0,
+      "first_changed": 0,
+      "generic_first_alarm": 195,
+      "generic_first_bell": 0,
+      "generic_silent": 26,
+      "lost_correct_alarm": 0,
+      "matched": 0,
+      "melody_first_alarm": 195,
+      "melody_first_bell": 0,
+      "melody_silent": 26,
+      "more_requests": 0,
+      "new_control_alert": 0,
+      "tracks": 18,
+      "trials": 234
+    },
+    "fresh26/control": {
+      "base_first_alarm": 26,
+      "base_first_bell": 39,
+      "base_silent": 286,
+      "extra_wrong_bell": 0,
+      "extra_wrong_bell_with_updates": 0,
+      "first_bell_earlier": 0,
+      "first_bell_gain": 0,
+      "first_bell_later": 0,
+      "first_bell_loss": 0,
+      "first_changed": 0,
+      "generic_first_alarm": 26,
+      "generic_first_bell": 39,
+      "generic_silent": 286,
+      "lost_correct_alarm": 0,
+      "matched": 0,
+      "melody_first_alarm": 26,
+      "melody_first_bell": 39,
+      "melody_silent": 286,
+      "more_requests": 0,
+      "new_control_alert": 0,
+      "tracks": 30,
+      "trials": 390
+    },
+    "fresh27/alarm": {
+      "base_first_alarm": 117,
+      "base_first_bell": 0,
+      "base_silent": 0,
+      "extra_wrong_bell": 0,
+      "extra_wrong_bell_with_updates": 0,
+      "first_bell_earlier": 0,
+      "first_bell_gain": 0,
+      "first_bell_later": 0,
+      "first_bell_loss": 0,
+      "first_changed": 0,
+      "generic_first_alarm": 117,
+      "generic_first_bell": 0,
+      "generic_silent": 0,
+      "lost_correct_alarm": 0,
+      "matched": 0,
+      "melody_first_alarm": 117,
+      "melody_first_bell": 0,
+      "melody_silent": 0,
+      "more_requests": 0,
+      "new_control_alert": 0,
+      "tracks": 12,
+      "trials": 156
+    },
+    "fresh27/control": {
+      "base_first_alarm": 0,
+      "base_first_bell": 26,
+      "base_silent": 286,
+      "extra_wrong_bell": 0,
+      "extra_wrong_bell_with_updates": 0,
+      "first_bell_earlier": 0,
+      "first_bell_gain": 0,
+      "first_bell_later": 0,
+      "first_bell_loss": 0,
+      "first_changed": 0,
+      "generic_first_alarm": 0,
+      "generic_first_bell": 26,
+      "generic_silent": 286,
+      "lost_correct_alarm": 0,
+      "matched": 0,
+      "melody_first_alarm": 0,
+      "melody_first_bell": 26,
+      "melody_silent": 286,
+      "more_requests": 0,
+      "new_control_alert": 0,
+      "tracks": 24,
+      "trials": 312
+    },
+    "fresh28/alarm": {
+      "base_first_alarm": 65,
+      "base_first_bell": 0,
+      "base_silent": 52,
+      "extra_wrong_bell": 0,
+      "extra_wrong_bell_with_updates": 0,
+      "first_bell_earlier": 0,
+      "first_bell_gain": 0,
+      "first_bell_later": 0,
+      "first_bell_loss": 0,
+      "first_changed": 0,
+      "generic_first_alarm": 65,
+      "generic_first_bell": 0,
+      "generic_silent": 52,
+      "lost_correct_alarm": 0,
+      "matched": 0,
+      "melody_first_alarm": 65,
+      "melody_first_bell": 0,
+      "melody_silent": 52,
+      "more_requests": 0,
+      "new_control_alert": 0,
+      "tracks": 9,
+      "trials": 117
+    },
+    "fresh28/control": {
+      "base_first_alarm": 65,
+      "base_first_bell": 5,
+      "base_silent": 229,
+      "extra_wrong_bell": 0,
+      "extra_wrong_bell_with_updates": 0,
+      "first_bell_earlier": 0,
+      "first_bell_gain": 0,
+      "first_bell_later": 0,
+      "first_bell_loss": 0,
+      "first_changed": 0,
+      "generic_first_alarm": 65,
+      "generic_first_bell": 0,
+      "generic_silent": 234,
+      "lost_correct_alarm": 0,
+      "matched": 0,
+      "melody_first_alarm": 65,
+      "melody_first_bell": 5,
+      "melody_silent": 229,
+      "more_requests": 0,
+      "new_control_alert": 0,
+      "tracks": 24,
+      "trials": 312
+    },
+    "kr/alarm": {
+      "base_first_alarm": 0,
+      "base_first_bell": 0,
+      "base_silent": 26,
+      "extra_wrong_bell": 0,
+      "extra_wrong_bell_with_updates": 0,
+      "first_bell_earlier": 0,
+      "first_bell_gain": 0,
+      "first_bell_later": 0,
+      "first_bell_loss": 0,
+      "first_changed": 0,
+      "generic_first_alarm": 0,
+      "generic_first_bell": 0,
+      "generic_silent": 26,
+      "lost_correct_alarm": 0,
+      "matched": 0,
+      "melody_first_alarm": 0,
+      "melody_first_bell": 0,
+      "melody_silent": 26,
+      "more_requests": 0,
+      "new_control_alert": 0,
+      "tracks": 2,
+      "trials": 26
+    },
+    "kr/control": {
+      "base_first_alarm": 13,
+      "base_first_bell": 1,
+      "base_silent": 155,
+      "extra_wrong_bell": 0,
+      "extra_wrong_bell_with_updates": 0,
+      "first_bell_earlier": 0,
+      "first_bell_gain": 0,
+      "first_bell_later": 0,
+      "first_bell_loss": 0,
+      "first_changed": 0,
+      "generic_first_alarm": 13,
+      "generic_first_bell": 0,
+      "generic_silent": 156,
+      "lost_correct_alarm": 0,
+      "matched": 0,
+      "melody_first_alarm": 13,
+      "melody_first_bell": 1,
+      "melody_silent": 155,
+      "more_requests": 0,
+      "new_control_alert": 0,
+      "tracks": 19,
+      "trials": 247
+    },
+    "kr/knock": {
+      "base_first_alarm": 0,
+      "base_first_bell": 0,
+      "base_silent": 13,
+      "extra_wrong_bell": 0,
+      "extra_wrong_bell_with_updates": 0,
+      "first_bell_earlier": 0,
+      "first_bell_gain": 0,
+      "first_bell_later": 0,
+      "first_bell_loss": 0,
+      "first_changed": 0,
+      "generic_first_alarm": 0,
+      "generic_first_bell": 0,
+      "generic_silent": 13,
+      "lost_correct_alarm": 0,
+      "matched": 0,
+      "melody_first_alarm": 0,
+      "melody_first_bell": 0,
+      "melody_silent": 13,
+      "more_requests": 0,
+      "new_control_alert": 0,
+      "tracks": 7,
+      "trials": 91
+    },
+    "negative21/alarm": {
+      "base_first_alarm": 390,
+      "base_first_bell": 40,
+      "base_silent": 116,
+      "extra_wrong_bell": 0,
+      "extra_wrong_bell_with_updates": 0,
+      "first_bell_earlier": 0,
+      "first_bell_gain": 0,
+      "first_bell_later": 0,
+      "first_bell_loss": 0,
+      "first_changed": 0,
+      "generic_first_alarm": 390,
+      "generic_first_bell": 39,
+      "generic_silent": 117,
+      "lost_correct_alarm": 0,
+      "matched": 0,
+      "melody_first_alarm": 390,
+      "melody_first_bell": 40,
+      "melody_silent": 116,
+      "more_requests": 0,
+      "new_control_alert": 0,
+      "tracks": 42,
+      "trials": 546
+    },
+    "negative21/control": {
+      "base_first_alarm": 130,
+      "base_first_bell": 26,
+      "base_silent": 377,
+      "extra_wrong_bell": 0,
+      "extra_wrong_bell_with_updates": 0,
+      "first_bell_earlier": 0,
+      "first_bell_gain": 0,
+      "first_bell_later": 0,
+      "first_bell_loss": 0,
+      "first_changed": 0,
+      "generic_first_alarm": 130,
+      "generic_first_bell": 26,
+      "generic_silent": 377,
+      "lost_correct_alarm": 0,
+      "matched": 0,
+      "melody_first_alarm": 130,
+      "melody_first_bell": 26,
+      "melody_silent": 377,
+      "more_requests": 0,
+      "new_control_alert": 0,
+      "tracks": 42,
+      "trials": 546
+    },
+    "negative22/alarm": {
+      "base_first_alarm": 221,
+      "base_first_bell": 13,
+      "base_silent": 195,
+      "extra_wrong_bell": 0,
+      "extra_wrong_bell_with_updates": 0,
+      "first_bell_earlier": 0,
+      "first_bell_gain": 0,
+      "first_bell_later": 0,
+      "first_bell_loss": 0,
+      "first_changed": 0,
+      "generic_first_alarm": 221,
+      "generic_first_bell": 13,
+      "generic_silent": 195,
+      "lost_correct_alarm": 0,
+      "matched": 0,
+      "melody_first_alarm": 221,
+      "melody_first_bell": 13,
+      "melody_silent": 195,
+      "more_requests": 0,
+      "new_control_alert": 0,
+      "tracks": 33,
+      "trials": 429
+    },
+    "negative24/alarm": {
+      "base_first_alarm": 91,
+      "base_first_bell": 0,
+      "base_silent": 182,
+      "extra_wrong_bell": 0,
+      "extra_wrong_bell_with_updates": 0,
+      "first_bell_earlier": 0,
+      "first_bell_gain": 0,
+      "first_bell_later": 0,
+      "first_bell_loss": 0,
+      "first_changed": 0,
+      "generic_first_alarm": 91,
+      "generic_first_bell": 0,
+      "generic_silent": 182,
+      "lost_correct_alarm": 0,
+      "matched": 0,
+      "melody_first_alarm": 91,
+      "melody_first_bell": 0,
+      "melody_silent": 182,
+      "more_requests": 0,
+      "new_control_alert": 0,
+      "tracks": 21,
+      "trials": 273
+    },
+    "realdesed/control": {
+      "base_first_alarm": 26,
+      "base_first_bell": 13,
+      "base_silent": 351,
+      "extra_wrong_bell": 0,
+      "extra_wrong_bell_with_updates": 0,
+      "first_bell_earlier": 0,
+      "first_bell_gain": 0,
+      "first_bell_later": 0,
+      "first_bell_loss": 0,
+      "first_changed": 0,
+      "generic_first_alarm": 26,
+      "generic_first_bell": 13,
+      "generic_silent": 351,
+      "lost_correct_alarm": 0,
+      "matched": 0,
+      "melody_first_alarm": 26,
+      "melody_first_bell": 13,
+      "melody_silent": 351,
+      "more_requests": 0,
+      "new_control_alert": 0,
+      "tracks": 43,
+      "trials": 559
+    },
+    "test/control": {
+      "base_first_alarm": 13,
+      "base_first_bell": 39,
+      "base_silent": 234,
+      "extra_wrong_bell": 0,
+      "extra_wrong_bell_with_updates": 0,
+      "first_bell_earlier": 0,
+      "first_bell_gain": 0,
+      "first_bell_later": 0,
+      "first_bell_loss": 0,
+      "first_changed": 0,
+      "generic_first_alarm": 13,
+      "generic_first_bell": 39,
+      "generic_silent": 234,
+      "lost_correct_alarm": 0,
+      "matched": 0,
+      "melody_first_alarm": 13,
+      "melody_first_bell": 39,
+      "melody_silent": 234,
+      "more_requests": 0,
+      "new_control_alert": 0,
+      "tracks": 28,
+      "trials": 364
+    },
+    "total": {
+      "base_first_alarm": 1547,
+      "base_first_bell": 242,
+      "base_silent": 2930,
+      "extra_wrong_bell": 0,
+      "extra_wrong_bell_with_updates": 0,
+      "first_bell_earlier": 0,
+      "first_bell_gain": 0,
+      "first_bell_later": 0,
+      "first_bell_loss": 0,
+      "first_changed": 0,
+      "generic_first_alarm": 1547,
+      "generic_first_bell": 234,
+      "generic_silent": 2938,
+      "lost_correct_alarm": 0,
+      "matched": 0,
+      "melody_first_alarm": 1547,
+      "melody_first_bell": 242,
+      "melody_silent": 2930,
+      "more_requests": 0,
+      "new_control_alert": 0,
+      "tracks": 408,
+      "trials": 5304
+    },
+    "train/control": {
+      "base_first_alarm": 13,
+      "base_first_bell": 1,
+      "base_silent": 220,
+      "extra_wrong_bell": 0,
+      "extra_wrong_bell_with_updates": 0,
+      "first_bell_earlier": 0,
+      "first_bell_gain": 0,
+      "first_bell_later": 0,
+      "first_bell_loss": 0,
+      "first_changed": 0,
+      "generic_first_alarm": 13,
+      "generic_first_bell": 0,
+      "generic_silent": 221,
+      "lost_correct_alarm": 0,
+      "matched": 0,
+      "melody_first_alarm": 13,
+      "melody_first_bell": 1,
+      "melody_silent": 220,
+      "more_requests": 0,
+      "new_control_alert": 0,
+      "tracks": 21,
+      "trials": 273
+    }
+  },
+  "negative_changes": [],
+  "positive": {
+    "cross": {
+      "base_first_alarm": 0,
+      "base_first_bell": 1,
+      "base_silent": 1,
+      "extra_wrong_bell": 0,
+      "extra_wrong_bell_with_updates": 0,
+      "first_bell_earlier": 0,
+      "first_bell_gain": 0,
+      "first_bell_later": 0,
+      "first_bell_loss": 0,
+      "first_changed": 0,
+      "generic_first_alarm": 0,
+      "generic_first_bell": 1,
+      "generic_silent": 1,
+      "lost_correct_alarm": 0,
+      "matched": 0,
+      "melody_first_alarm": 0,
+      "melody_first_bell": 1,
+      "melody_silent": 1,
+      "more_requests": 0,
+      "new_control_alert": 0,
+      "trials": 2
+    },
+    "dev21": {
+      "base_first_alarm": 0,
+      "base_first_bell": 8,
+      "base_silent": 3,
+      "extra_wrong_bell": 0,
+      "extra_wrong_bell_with_updates": 0,
+      "first_bell_earlier": 0,
+      "first_bell_gain": 0,
+      "first_bell_later": 0,
+      "first_bell_loss": 0,
+      "first_changed": 0,
+      "generic_first_alarm": 0,
+      "generic_first_bell": 4,
+      "generic_silent": 7,
+      "lost_correct_alarm": 0,
+      "matched": 0,
+      "melody_first_alarm": 0,
+      "melody_first_bell": 8,
+      "melody_silent": 3,
+      "more_requests": 0,
+      "new_control_alert": 0,
+      "trials": 12
+    },
+    "extra": {
+      "base_first_alarm": 0,
+      "base_first_bell": 2,
+      "base_silent": 1,
+      "extra_wrong_bell": 0,
+      "extra_wrong_bell_with_updates": 0,
+      "first_bell_earlier": 0,
+      "first_bell_gain": 0,
+      "first_bell_later": 0,
+      "first_bell_loss": 0,
+      "first_changed": 0,
+      "generic_first_alarm": 0,
+      "generic_first_bell": 2,
+      "generic_silent": 1,
+      "lost_correct_alarm": 0,
+      "matched": 0,
+      "melody_first_alarm": 0,
+      "melody_first_bell": 2,
+      "melody_silent": 1,
+      "more_requests": 0,
+      "new_control_alert": 0,
+      "trials": 3
+    },
+    "rapid21": {
+      "base_first_alarm": 0,
+      "base_first_bell": 42,
+      "base_silent": 0,
+      "extra_wrong_bell": 0,
+      "extra_wrong_bell_with_updates": 0,
+      "first_bell_earlier": 1,
+      "first_bell_gain": 0,
+      "first_bell_later": 0,
+      "first_bell_loss": 0,
+      "first_changed": 0,
+      "generic_first_alarm": 0,
+      "generic_first_bell": 42,
+      "generic_silent": 0,
+      "lost_correct_alarm": 0,
+      "matched": 34,
+      "melody_first_alarm": 0,
+      "melody_first_bell": 42,
+      "melody_silent": 0,
+      "more_requests": 0,
+      "new_control_alert": 0,
+      "trials": 42
+    },
+    "replay24": {
+      "base_first_alarm": 0,
+      "base_first_bell": 28,
+      "base_silent": 2,
+      "extra_wrong_bell": 0,
+      "extra_wrong_bell_with_updates": 0,
+      "first_bell_earlier": 0,
+      "first_bell_gain": 0,
+      "first_bell_later": 0,
+      "first_bell_loss": 0,
+      "first_changed": 0,
+      "generic_first_alarm": 0,
+      "generic_first_bell": 27,
+      "generic_silent": 3,
+      "lost_correct_alarm": 0,
+      "matched": 0,
+      "melody_first_alarm": 0,
+      "melody_first_bell": 28,
+      "melody_silent": 2,
+      "more_requests": 0,
+      "new_control_alert": 0,
+      "trials": 30
+    },
+    "residential": {
+      "base_first_alarm": 0,
+      "base_first_bell": 0,
+      "base_silent": 2,
+      "extra_wrong_bell": 0,
+      "extra_wrong_bell_with_updates": 0,
+      "first_bell_earlier": 0,
+      "first_bell_gain": 2,
+      "first_bell_later": 0,
+      "first_bell_loss": 0,
+      "first_changed": 2,
+      "generic_first_alarm": 0,
+      "generic_first_bell": 0,
+      "generic_silent": 2,
+      "lost_correct_alarm": 0,
+      "matched": 2,
+      "melody_first_alarm": 0,
+      "melody_first_bell": 2,
+      "melody_silent": 0,
+      "more_requests": 2,
+      "new_control_alert": 0,
+      "trials": 2
+    },
+    "test": {
+      "base_first_alarm": 0,
+      "base_first_bell": 1,
+      "base_silent": 1,
+      "extra_wrong_bell": 0,
+      "extra_wrong_bell_with_updates": 0,
+      "first_bell_earlier": 1,
+      "first_bell_gain": 1,
+      "first_bell_later": 0,
+      "first_bell_loss": 0,
+      "first_changed": 1,
+      "generic_first_alarm": 0,
+      "generic_first_bell": 1,
+      "generic_silent": 1,
+      "lost_correct_alarm": 0,
+      "matched": 2,
+      "melody_first_alarm": 0,
+      "melody_first_bell": 2,
+      "melody_silent": 0,
+      "more_requests": 1,
+      "new_control_alert": 0,
+      "trials": 2
+    },
+    "total": {
+      "base_first_alarm": 0,
+      "base_first_bell": 85,
+      "base_silent": 20,
+      "extra_wrong_bell": 0,
+      "extra_wrong_bell_with_updates": 0,
+      "first_bell_earlier": 2,
+      "first_bell_gain": 8,
+      "first_bell_later": 0,
+      "first_bell_loss": 0,
+      "first_changed": 8,
+      "generic_first_alarm": 0,
+      "generic_first_bell": 80,
+      "generic_silent": 25,
+      "lost_correct_alarm": 0,
+      "matched": 45,
+      "melody_first_alarm": 0,
+      "melody_first_bell": 93,
+      "melody_silent": 12,
+      "more_requests": 8,
+      "new_control_alert": 0,
+      "trials": 106
+    },
+    "train": {
+      "base_first_alarm": 0,
+      "base_first_bell": 3,
+      "base_silent": 10,
+      "extra_wrong_bell": 0,
+      "extra_wrong_bell_with_updates": 0,
+      "first_bell_earlier": 0,
+      "first_bell_gain": 5,
+      "first_bell_later": 0,
+      "first_bell_loss": 0,
+      "first_changed": 5,
+      "generic_first_alarm": 0,
+      "generic_first_bell": 3,
+      "generic_silent": 10,
+      "lost_correct_alarm": 0,
+      "matched": 7,
+      "melody_first_alarm": 0,
+      "melody_first_bell": 8,
+      "melody_silent": 5,
+      "more_requests": 5,
+      "new_control_alert": 0,
+      "trials": 13
+    }
+  },
+  "profiles": {
+    "cross-000534": {
+      "captures_ms": [
+        [
+          "realdesed-000528",
+          18750,
+          22750
+        ],
+        [
+          "realdesed-000528",
+          23300,
+          27300
+        ],
+        [
+          "realdesed-000533",
+          8040,
+          12040
+        ]
+      ],
+      "enrollment": {
+        "base": {
+          "beta7": false,
+          "floor": 840,
+          "matched_examples": 0,
+          "saved": false
+        },
+        "melody": null
+      },
+      "events": [
+        {
+          "base": [
+            [
+              "doorbell",
+              false,
+              3750
+            ]
+          ],
+          "condition": "clean",
+          "generic": [
+            [
+              "doorbell",
+              false,
+              3750
+            ]
+          ],
+          "hit_ms": null,
+          "melody": [
+            [
+              "doorbell",
+              false,
+              3750
+            ]
+          ],
+          "range_ms": [
+            7910,
+            11910
+          ],
+          "source": "realdesed-000534"
+        }
+      ],
+      "group": "extra",
+      "totals": {
+        "base_first_alarm": 0,
+        "base_first_bell": 1,
+        "base_silent": 0,
+        "extra_wrong_bell": 0,
+        "extra_wrong_bell_with_updates": 0,
+        "first_bell_earlier": 0,
+        "first_bell_gain": 0,
+        "first_bell_later": 0,
+        "first_bell_loss": 0,
+        "first_changed": 0,
+        "generic_first_alarm": 0,
+        "generic_first_bell": 1,
+        "generic_silent": 0,
+        "lost_correct_alarm": 0,
+        "matched": 0,
+        "melody_first_alarm": 0,
+        "melody_first_bell": 1,
+        "melody_silent": 0,
+        "more_requests": 0,
+        "new_control_alert": 0,
+        "trials": 1
+      }
+    },
+    "cross-002854": {
+      "captures_ms": [
+        [
+          "realdesed-002857",
+          17540,
+          21540
+        ],
+        [
+          "realdesed-002860",
+          11260,
+          15260
+        ],
+        [
+          "realdesed-002860",
+          15400,
+          19400
+        ]
+      ],
+      "enrollment": {
+        "base": {
+          "beta7": false,
+          "floor": 840,
+          "matched_examples": 0,
+          "saved": false
+        },
+        "melody": null
+      },
+      "events": [
+        {
+          "base": [
+            [
+              "doorbell",
+              false,
+              1250
+            ]
+          ],
+          "condition": "clean",
+          "generic": [
+            [
+              "doorbell",
+              false,
+              1250
+            ]
+          ],
+          "hit_ms": null,
+          "melody": [
+            [
+              "doorbell",
+              false,
+              1250
+            ]
+          ],
+          "range_ms": [
+            7860,
+            11860
+          ],
+          "source": "realdesed-002854"
+        }
+      ],
+      "group": "cross",
+      "totals": {
+        "base_first_alarm": 0,
+        "base_first_bell": 1,
+        "base_silent": 0,
+        "extra_wrong_bell": 0,
+        "extra_wrong_bell_with_updates": 0,
+        "first_bell_earlier": 0,
+        "first_bell_gain": 0,
+        "first_bell_later": 0,
+        "first_bell_loss": 0,
+        "first_changed": 0,
+        "generic_first_alarm": 0,
+        "generic_first_bell": 1,
+        "generic_silent": 0,
+        "lost_correct_alarm": 0,
+        "matched": 0,
+        "melody_first_alarm": 0,
+        "melody_first_bell": 1,
+        "melody_silent": 0,
+        "more_requests": 0,
+        "new_control_alert": 0,
+        "trials": 1
+      }
+    },
+    "cross-003627": {
+      "captures_ms": [
+        [
+          "realdesed-003620",
+          10280,
+          14280
+        ],
+        [
+          "realdesed-003622",
+          12700,
+          16700
+        ],
+        [
+          "realdesed-003626",
+          8840,
+          12840
+        ]
+      ],
+      "enrollment": {
+        "base": {
+          "beta7": false,
+          "floor": 840,
+          "matched_examples": 0,
+          "saved": false
+        },
+        "melody": null
+      },
+      "events": [
+        {
+          "base": [],
+          "condition": "clean",
+          "generic": [],
+          "hit_ms": null,
+          "melody": [],
+          "range_ms": [
+            16500,
+            20500
+          ],
+          "source": "realdesed-003627"
+        }
+      ],
+      "group": "extra",
+      "totals": {
+        "base_first_alarm": 0,
+        "base_first_bell": 0,
+        "base_silent": 1,
+        "extra_wrong_bell": 0,
+        "extra_wrong_bell_with_updates": 0,
+        "first_bell_earlier": 0,
+        "first_bell_gain": 0,
+        "first_bell_later": 0,
+        "first_bell_loss": 0,
+        "first_changed": 0,
+        "generic_first_alarm": 0,
+        "generic_first_bell": 0,
+        "generic_silent": 1,
+        "lost_correct_alarm": 0,
+        "matched": 0,
+        "melody_first_alarm": 0,
+        "melody_first_bell": 0,
+        "melody_silent": 1,
+        "more_requests": 0,
+        "new_control_alert": 0,
+        "trials": 1
+      }
+    },
+    "cross-004178": {
+      "captures_ms": [
+        [
+          "realdesed-004173",
+          25100,
+          29100
+        ],
+        [
+          "realdesed-004174",
+          640,
+          4640
+        ],
+        [
+          "realdesed-004176",
+          10650,
+          14650
+        ]
+      ],
+      "enrollment": {
+        "base": {
+          "beta7": false,
+          "floor": 840,
+          "matched_examples": 0,
+          "saved": false
+        },
+        "melody": null
+      },
+      "events": [
+        {
+          "base": [],
+          "condition": "clean",
+          "generic": [],
+          "hit_ms": null,
+          "melody": [],
+          "range_ms": [
+            16300,
+            20300
+          ],
+          "source": "realdesed-004178"
+        }
+      ],
+      "group": "cross",
+      "totals": {
+        "base_first_alarm": 0,
+        "base_first_bell": 0,
+        "base_silent": 1,
+        "extra_wrong_bell": 0,
+        "extra_wrong_bell_with_updates": 0,
+        "first_bell_earlier": 0,
+        "first_bell_gain": 0,
+        "first_bell_later": 0,
+        "first_bell_loss": 0,
+        "first_changed": 0,
+        "generic_first_alarm": 0,
+        "generic_first_bell": 0,
+        "generic_silent": 1,
+        "lost_correct_alarm": 0,
+        "matched": 0,
+        "melody_first_alarm": 0,
+        "melody_first_bell": 0,
+        "melody_silent": 1,
+        "more_requests": 0,
+        "new_control_alert": 0,
+        "trials": 1
+      }
+    },
+    "cross-005495": {
+      "captures_ms": [
+        [
+          "realdesed-005496",
+          11780,
+          15780
+        ],
+        [
+          "realdesed-005496",
+          15950,
+          19950
+        ],
+        [
+          "realdesed-005496",
+          21000,
+          25000
+        ]
+      ],
+      "enrollment": {
+        "base": {
+          "beta7": true,
+          "floor": 870,
+          "matched_examples": 2,
+          "saved": true
+        },
+        "melody": null
+      },
+      "events": [
+        {
+          "base": [
+            [
+              "doorbell",
+              false,
+              2250
+            ]
+          ],
+          "condition": "clean",
+          "generic": [
+            [
+              "doorbell",
+              false,
+              2250
+            ]
+          ],
+          "hit_ms": null,
+          "melody": [
+            [
+              "doorbell",
+              false,
+              2250
+            ]
+          ],
+          "range_ms": [
+            1500,
+            5500
+          ],
+          "source": "realdesed-005495"
+        }
+      ],
+      "group": "extra",
+      "totals": {
+        "base_first_alarm": 0,
+        "base_first_bell": 1,
+        "base_silent": 0,
+        "extra_wrong_bell": 0,
+        "extra_wrong_bell_with_updates": 0,
+        "first_bell_earlier": 0,
+        "first_bell_gain": 0,
+        "first_bell_later": 0,
+        "first_bell_loss": 0,
+        "first_changed": 0,
+        "generic_first_alarm": 0,
+        "generic_first_bell": 1,
+        "generic_silent": 0,
+        "lost_correct_alarm": 0,
+        "matched": 0,
+        "melody_first_alarm": 0,
+        "melody_first_bell": 1,
+        "melody_silent": 0,
+        "more_requests": 0,
+        "new_control_alert": 0,
+        "trials": 1
+      }
+    },
+    "fs-376945": {
+      "captures_ms": [
+        [
+          "fs-376945",
+          0,
+          4000
+        ],
+        [
+          "fs-376945",
+          8000,
+          12000
+        ],
+        [
+          "fs-376945",
+          17500,
+          21500
+        ]
+      ],
+      "enrollment": {
+        "base": {
+          "beta7": true,
+          "floor": 890,
+          "matched_examples": 3,
+          "saved": true
+        },
+        "melody": null
+      },
+      "events": [
+        {
+          "base": [
+            [
+              "doorbell",
+              false,
+              1750
+            ]
+          ],
+          "condition": "clean",
+          "generic": [],
+          "hit_ms": null,
+          "melody": [
+            [
+              "doorbell",
+              false,
+              1750
+            ]
+          ],
+          "range_ms": [
+            27000,
+            31000
+          ],
+          "source": "fs-376945"
+        },
+        {
+          "base": [],
+          "condition": "10dB",
+          "generic": [],
+          "hit_ms": null,
+          "melody": [],
+          "range_ms": [
+            27000,
+            31000
+          ],
+          "source": "fs-376945"
+        },
+        {
+          "base": [],
+          "condition": "0dB",
+          "generic": [],
+          "hit_ms": null,
+          "melody": [],
+          "range_ms": [
+            27000,
+            31000
+          ],
+          "source": "fs-376945"
+        },
+        {
+          "base": [
+            [
+              "doorbell",
+              false,
+              2000
+            ]
+          ],
+          "condition": "clean",
+          "generic": [
+            [
+              "doorbell",
+              false,
+              3750
+            ]
+          ],
+          "hit_ms": null,
+          "melody": [
+            [
+              "doorbell",
+              false,
+              2000
+            ]
+          ],
+          "range_ms": [
+            35800,
+            39800
+          ],
+          "source": "fs-376945"
+        },
+        {
+          "base": [
+            [
+              "doorbell",
+              false,
+              2250
+            ]
+          ],
+          "condition": "10dB",
+          "generic": [
+            [
+              "doorbell",
+              false,
+              2250
+            ]
+          ],
+          "hit_ms": null,
+          "melody": [
+            [
+              "doorbell",
+              false,
+              2250
+            ]
+          ],
+          "range_ms": [
+            35800,
+            39800
+          ],
+          "source": "fs-376945"
+        },
+        {
+          "base": [],
+          "condition": "0dB",
+          "generic": [],
+          "hit_ms": null,
+          "melody": [],
+          "range_ms": [
+            35800,
+            39800
+          ],
+          "source": "fs-376945"
+        }
+      ],
+      "group": "dev21",
+      "totals": {
+        "base_first_alarm": 0,
+        "base_first_bell": 3,
+        "base_silent": 3,
+        "extra_wrong_bell": 0,
+        "extra_wrong_bell_with_updates": 0,
+        "first_bell_earlier": 0,
+        "first_bell_gain": 0,
+        "first_bell_later": 0,
+        "first_bell_loss": 0,
+        "first_changed": 0,
+        "generic_first_alarm": 0,
+        "generic_first_bell": 2,
+        "generic_silent": 4,
+        "lost_correct_alarm": 0,
+        "matched": 0,
+        "melody_first_alarm": 0,
+        "melody_first_bell": 3,
+        "melody_silent": 3,
+        "more_requests": 0,
+        "new_control_alert": 0,
+        "trials": 6
+      }
+    },
+    "fs-491404": {
+      "captures_ms": [
+        [
+          "fs-491404",
+          0,
+          4000
+        ],
+        [
+          "fs-491404",
+          6800,
+          10800
+        ],
+        [
+          "fs-491404",
+          14000,
+          18000
+        ]
+      ],
+      "enrollment": {
+        "base": {
+          "beta7": false,
+          "floor": 870,
+          "matched_examples": 3,
+          "saved": true
+        },
+        "melody": null
+      },
+      "events": [
+        {
+          "base": [
+            [
+              "doorbell",
+              false,
+              3500
+            ]
+          ],
+          "condition": "clean",
+          "generic": [],
+          "hit_ms": null,
+          "melody": [
+            [
+              "doorbell",
+              false,
+              3500
+            ]
+          ],
+          "range_ms": [
+            23900,
+            27900
+          ],
+          "source": "fs-491404"
+        },
+        {
+          "base": [],
+          "condition": "10dB",
+          "generic": [],
+          "hit_ms": null,
+          "melody": [],
+          "range_ms": [
+            23900,
+            27900
+          ],
+          "source": "fs-491404"
+        },
+        {
+          "base": [],
+          "condition": "0dB",
+          "generic": [],
+          "hit_ms": null,
+          "melody": [],
+          "range_ms": [
+            23900,
+            27900
+          ],
+          "source": "fs-491404"
+        }
+      ],
+      "group": "replay24",
+      "totals": {
+        "base_first_alarm": 0,
+        "base_first_bell": 1,
+        "base_silent": 2,
+        "extra_wrong_bell": 0,
+        "extra_wrong_bell_with_updates": 0,
+        "first_bell_earlier": 0,
+        "first_bell_gain": 0,
+        "first_bell_later": 0,
+        "first_bell_loss": 0,
+        "first_changed": 0,
+        "generic_first_alarm": 0,
+        "generic_first_bell": 0,
+        "generic_silent": 3,
+        "lost_correct_alarm": 0,
+        "matched": 0,
+        "melody_first_alarm": 0,
+        "melody_first_bell": 1,
+        "melody_silent": 2,
+        "more_requests": 0,
+        "new_control_alert": 0,
+        "trials": 3
+      }
+    },
+    "fs-577280": {
+      "captures_ms": [
+        [
+          "fs-577280",
+          0,
+          4000
+        ],
+        [
+          "fs-577280",
+          9600,
+          13600
+        ],
+        [
+          "fs-577280",
+          18200,
+          22200
+        ]
+      ],
+      "enrollment": {
+        "base": {
+          "beta7": true,
+          "floor": 886,
+          "matched_examples": 3,
+          "saved": true
+        },
+        "melody": null
+      },
+      "events": [
+        {
+          "base": [
+            [
+              "doorbell",
+              false,
+              2250
+            ]
+          ],
+          "condition": "clean",
+          "generic": [],
+          "hit_ms": null,
+          "melody": [
+            [
+              "doorbell",
+              false,
+              2250
+            ]
+          ],
+          "range_ms": [
+            27800,
+            31800
+          ],
+          "source": "fs-577280"
+        },
+        {
+          "base": [
+            [
+              "doorbell",
+              false,
+              2250
+            ]
+          ],
+          "condition": "10dB",
+          "generic": [
+            [
+              "doorbell",
+              false,
+              2250
+            ]
+          ],
+          "hit_ms": null,
+          "melody": [
+            [
+              "doorbell",
+              false,
+              2250
+            ]
+          ],
+          "range_ms": [
+            27800,
+            31800
+          ],
+          "source": "fs-577280"
+        },
+        {
+          "base": [
+            [
+              "doorbell",
+              false,
+              2500
+            ]
+          ],
+          "condition": "0dB",
+          "generic": [
+            [
+              "doorbell",
+              false,
+              2500
+            ]
+          ],
+          "hit_ms": null,
+          "melody": [
+            [
+              "doorbell",
+              false,
+              2500
+            ]
+          ],
+          "range_ms": [
+            27800,
+            31800
+          ],
+          "source": "fs-577280"
+        },
+        {
+          "base": [
+            [
+              "uncertain_ring",
+              false,
+              2250
+            ],
+            [
+              "doorbell",
+              true,
+              3000
+            ]
+          ],
+          "condition": "clean",
+          "generic": [
+            [
+              "uncertain_ring",
+              false,
+              2250
+            ]
+          ],
+          "hit_ms": null,
+          "melody": [
+            [
+              "uncertain_ring",
+              false,
+              2250
+            ],
+            [
+              "doorbell",
+              true,
+              3000
+            ]
+          ],
+          "range_ms": [
+            33600,
+            37600
+          ],
+          "source": "fs-577280"
+        },
+        {
+          "base": [
+            [
+              "doorbell",
+              false,
+              3000
+            ]
+          ],
+          "condition": "10dB",
+          "generic": [],
+          "hit_ms": null,
+          "melody": [
+            [
+              "doorbell",
+              false,
+              3000
+            ]
+          ],
+          "range_ms": [
+            33600,
+            37600
+          ],
+          "source": "fs-577280"
+        },
+        {
+          "base": [
+            [
+              "doorbell",
+              false,
+              3000
+            ]
+          ],
+          "condition": "0dB",
+          "generic": [],
+          "hit_ms": null,
+          "melody": [
+            [
+              "doorbell",
+              false,
+              3000
+            ]
+          ],
+          "range_ms": [
+            33600,
+            37600
+          ],
+          "source": "fs-577280"
+        }
+      ],
+      "group": "dev21",
+      "totals": {
+        "base_first_alarm": 0,
+        "base_first_bell": 5,
+        "base_silent": 0,
+        "extra_wrong_bell": 0,
+        "extra_wrong_bell_with_updates": 0,
+        "first_bell_earlier": 0,
+        "first_bell_gain": 0,
+        "first_bell_later": 0,
+        "first_bell_loss": 0,
+        "first_changed": 0,
+        "generic_first_alarm": 0,
+        "generic_first_bell": 2,
+        "generic_silent": 3,
+        "lost_correct_alarm": 0,
+        "matched": 0,
+        "melody_first_alarm": 0,
+        "melody_first_bell": 5,
+        "melody_silent": 0,
+        "more_requests": 0,
+        "new_control_alert": 0,
+        "trials": 6
+      }
+    },
+    "fs-586409": {
+      "captures_ms": [
+        [
+          "fs-586409",
+          4300,
+          6300
+        ],
+        [
+          "fs-586409",
+          7000,
+          9000
+        ],
+        [
+          "fs-586409",
+          9550,
+          11550
+        ]
+      ],
+      "enrollment": {
+        "base": {
+          "beta7": true,
+          "floor": 890,
+          "matched_examples": 3,
+          "saved": true
+        },
+        "melody": "v1,50,0,0,0,40,15,29,8,50,4,8,0"
+      },
+      "events": [
+        {
+          "base": [
+            [
+              "doorbell",
+              false,
+              1500
+            ]
+          ],
+          "condition": "clean",
+          "generic": [
+            [
+              "doorbell",
+              false,
+              1500
+            ]
+          ],
+          "hit_ms": 2750,
+          "melody": [
+            [
+              "doorbell",
+              false,
+              1500
+            ]
+          ],
+          "range_ms": [
+            11850,
+            13850
+          ],
+          "source": "fs-586409"
+        },
+        {
+          "base": [
+            [
+              "doorbell",
+              false,
+              1500
+            ]
+          ],
+          "condition": "10dB",
+          "generic": [
+            [
+              "doorbell",
+              false,
+              1500
+            ]
+          ],
+          "hit_ms": 2750,
+          "melody": [
+            [
+              "doorbell",
+              false,
+              1500
+            ]
+          ],
+          "range_ms": [
+            11850,
+            13850
+          ],
+          "source": "fs-586409"
+        },
+        {
+          "base": [
+            [
+              "doorbell",
+              false,
+              1500
+            ]
+          ],
+          "condition": "0dB",
+          "generic": [
+            [
+              "doorbell",
+              false,
+              1750
+            ]
+          ],
+          "hit_ms": 2750,
+          "melody": [
+            [
+              "doorbell",
+              false,
+              1500
+            ]
+          ],
+          "range_ms": [
+            11850,
+            13850
+          ],
+          "source": "fs-586409"
+        },
+        {
+          "base": [
+            [
+              "doorbell",
+              false,
+              1500
+            ]
+          ],
+          "condition": "clean",
+          "generic": [
+            [
+              "doorbell",
+              false,
+              1500
+            ]
+          ],
+          "hit_ms": 2750,
+          "melody": [
+            [
+              "doorbell",
+              false,
+              1500
+            ]
+          ],
+          "range_ms": [
+            14100,
+            16100
+          ],
+          "source": "fs-586409"
+        },
+        {
+          "base": [
+            [
+              "doorbell",
+              false,
+              1500
+            ]
+          ],
+          "condition": "10dB",
+          "generic": [
+            [
+              "doorbell",
+              false,
+              1500
+            ]
+          ],
+          "hit_ms": 2750,
+          "melody": [
+            [
+              "doorbell",
+              false,
+              1500
+            ]
+          ],
+          "range_ms": [
+            14100,
+            16100
+          ],
+          "source": "fs-586409"
+        },
+        {
+          "base": [
+            [
+              "doorbell",
+              false,
+              1500
+            ]
+          ],
+          "condition": "0dB",
+          "generic": [
+            [
+              "doorbell",
+              false,
+              2250
+            ]
+          ],
+          "hit_ms": 2750,
+          "melody": [
+            [
+              "doorbell",
+              false,
+              1500
+            ]
+          ],
+          "range_ms": [
+            14100,
+            16100
+          ],
+          "source": "fs-586409"
+        },
+        {
+          "base": [
+            [
+              "doorbell",
+              false,
+              1500
+            ]
+          ],
+          "condition": "clean",
+          "generic": [
+            [
+              "doorbell",
+              false,
+              1500
+            ]
+          ],
+          "hit_ms": 2750,
+          "melody": [
+            [
+              "doorbell",
+              false,
+              1500
+            ]
+          ],
+          "range_ms": [
+            16300,
+            18300
+          ],
+          "source": "fs-586409"
+        },
+        {
+          "base": [
+            [
+              "doorbell",
+              false,
+              1500
+            ]
+          ],
+          "condition": "10dB",
+          "generic": [
+            [
+              "doorbell",
+              false,
+              1500
+            ]
+          ],
+          "hit_ms": 2750,
+          "melody": [
+            [
+              "doorbell",
+              false,
+              1500
+            ]
+          ],
+          "range_ms": [
+            16300,
+            18300
+          ],
+          "source": "fs-586409"
+        },
+        {
+          "base": [
+            [
+              "doorbell",
+              false,
+              3250
+            ]
+          ],
+          "condition": "0dB",
+          "generic": [
+            [
+              "doorbell",
+              false,
+              3250
+            ]
+          ],
+          "hit_ms": 2750,
+          "melody": [
+            [
+              "doorbell",
+              false,
+              2750
+            ]
+          ],
+          "range_ms": [
+            16300,
+            18300
+          ],
+          "source": "fs-586409"
+        },
+        {
+          "base": [
+            [
+              "doorbell",
+              false,
+              1500
+            ]
+          ],
+          "condition": "clean",
+          "generic": [
+            [
+              "doorbell",
+              false,
+              1500
+            ]
+          ],
+          "hit_ms": 2750,
+          "melody": [
+            [
+              "doorbell",
+              false,
+              1500
+            ]
+          ],
+          "range_ms": [
+            18450,
+            20450
+          ],
+          "source": "fs-586409"
+        },
+        {
+          "base": [
+            [
+              "doorbell",
+              false,
+              1500
+            ]
+          ],
+          "condition": "10dB",
+          "generic": [
+            [
+              "doorbell",
+              false,
+              1500
+            ]
+          ],
+          "hit_ms": 2750,
+          "melody": [
+            [
+              "doorbell",
+              false,
+              1500
+            ]
+          ],
+          "range_ms": [
+            18450,
+            20450
+          ],
+          "source": "fs-586409"
+        },
+        {
+          "base": [
+            [
+              "doorbell",
+              false,
+              1500
+            ]
+          ],
+          "condition": "0dB",
+          "generic": [
+            [
+              "doorbell",
+              false,
+              1750
+            ]
+          ],
+          "hit_ms": 2750,
+          "melody": [
+            [
+              "doorbell",
+              false,
+              1500
+            ]
+          ],
+          "range_ms": [
+            18450,
+            20450
+          ],
+          "source": "fs-586409"
+        },
+        {
+          "base": [
+            [
+              "doorbell",
+              false,
+              1500
+            ]
+          ],
+          "condition": "clean",
+          "generic": [
+            [
+              "doorbell",
+              false,
+              1500
+            ]
+          ],
+          "hit_ms": 3000,
+          "melody": [
+            [
+              "doorbell",
+              false,
+              1500
+            ]
+          ],
+          "range_ms": [
+            20650,
+            22650
+          ],
+          "source": "fs-586409"
+        },
+        {
+          "base": [
+            [
+              "doorbell",
+              false,
+              1500
+            ]
+          ],
+          "condition": "10dB",
+          "generic": [
+            [
+              "doorbell",
+              false,
+              1500
+            ]
+          ],
+          "hit_ms": 3000,
+          "melody": [
+            [
+              "doorbell",
+              false,
+              1500
+            ]
+          ],
+          "range_ms": [
+            20650,
+            22650
+          ],
+          "source": "fs-586409"
+        },
+        {
+          "base": [
+            [
+              "doorbell",
+              false,
+              1500
+            ]
+          ],
+          "condition": "0dB",
+          "generic": [
+            [
+              "doorbell",
+              false,
+              1500
+            ]
+          ],
+          "hit_ms": null,
+          "melody": [
+            [
+              "doorbell",
+              false,
+              1500
+            ]
+          ],
+          "range_ms": [
+            20650,
+            22650
+          ],
+          "source": "fs-586409"
+        },
+        {
+          "base": [
+            [
+              "doorbell",
+              false,
+              1500
+            ]
+          ],
+          "condition": "clean",
+          "generic": [
+            [
+              "doorbell",
+              false,
+              1500
+            ]
+          ],
+          "hit_ms": 2750,
+          "melody": [
+            [
+              "doorbell",
+              false,
+              1500
+            ]
+          ],
+          "range_ms": [
+            23000,
+            25000
+          ],
+          "source": "fs-586409"
+        },
+        {
+          "base": [
+            [
+              "doorbell",
+              false,
+              1500
+            ]
+          ],
+          "condition": "10dB",
+          "generic": [
+            [
+              "doorbell",
+              false,
+              1500
+            ]
+          ],
+          "hit_ms": 2750,
+          "melody": [
+            [
+              "doorbell",
+              false,
+              1500
+            ]
+          ],
+          "range_ms": [
+            23000,
+            25000
+          ],
+          "source": "fs-586409"
+        },
+        {
+          "base": [
+            [
+              "doorbell",
+              false,
+              1500
+            ]
+          ],
+          "condition": "0dB",
+          "generic": [
+            [
+              "doorbell",
+              false,
+              2000
+            ]
+          ],
+          "hit_ms": 2750,
+          "melody": [
+            [
+              "doorbell",
+              false,
+              1500
+            ]
+          ],
+          "range_ms": [
+            23000,
+            25000
+          ],
+          "source": "fs-586409"
+        },
+        {
+          "base": [
+            [
+              "doorbell",
+              false,
+              1500
+            ]
+          ],
+          "condition": "clean",
+          "generic": [
+            [
+              "doorbell",
+              false,
+              1500
+            ]
+          ],
+          "hit_ms": 2750,
+          "melody": [
+            [
+              "doorbell",
+              false,
+              1500
+            ]
+          ],
+          "range_ms": [
+            25350,
+            27350
+          ],
+          "source": "fs-586409"
+        },
+        {
+          "base": [
+            [
+              "doorbell",
+              false,
+              1500
+            ]
+          ],
+          "condition": "10dB",
+          "generic": [
+            [
+              "doorbell",
+              false,
+              1500
+            ]
+          ],
+          "hit_ms": 2750,
+          "melody": [
+            [
+              "doorbell",
+              false,
+              1500
+            ]
+          ],
+          "range_ms": [
+            25350,
+            27350
+          ],
+          "source": "fs-586409"
+        },
+        {
+          "base": [
+            [
+              "doorbell",
+              false,
+              1750
+            ]
+          ],
+          "condition": "0dB",
+          "generic": [
+            [
+              "doorbell",
+              false,
+              1750
+            ]
+          ],
+          "hit_ms": 3000,
+          "melody": [
+            [
+              "doorbell",
+              false,
+              1750
+            ]
+          ],
+          "range_ms": [
+            25350,
+            27350
+          ],
+          "source": "fs-586409"
+        },
+        {
+          "base": [
+            [
+              "doorbell",
+              false,
+              1500
+            ]
+          ],
+          "condition": "clean",
+          "generic": [
+            [
+              "doorbell",
+              false,
+              1750
+            ]
+          ],
+          "hit_ms": 2750,
+          "melody": [
+            [
+              "doorbell",
+              false,
+              1500
+            ]
+          ],
+          "range_ms": [
+            27650,
+            29650
+          ],
+          "source": "fs-586409"
+        },
+        {
+          "base": [
+            [
+              "doorbell",
+              false,
+              1500
+            ]
+          ],
+          "condition": "10dB",
+          "generic": [
+            [
+              "doorbell",
+              false,
+              1750
+            ]
+          ],
+          "hit_ms": 2750,
+          "melody": [
+            [
+              "doorbell",
+              false,
+              1500
+            ]
+          ],
+          "range_ms": [
+            27650,
+            29650
+          ],
+          "source": "fs-586409"
+        },
+        {
+          "base": [
+            [
+              "doorbell",
+              false,
+              1500
+            ]
+          ],
+          "condition": "0dB",
+          "generic": [
+            [
+              "doorbell",
+              false,
+              2750
+            ]
+          ],
+          "hit_ms": 2750,
+          "melody": [
+            [
+              "doorbell",
+              false,
+              1500
+            ]
+          ],
+          "range_ms": [
+            27650,
+            29650
+          ],
+          "source": "fs-586409"
+        },
+        {
+          "base": [
+            [
+              "doorbell",
+              false,
+              1500
+            ]
+          ],
+          "condition": "clean",
+          "generic": [
+            [
+              "doorbell",
+              false,
+              1500
+            ]
+          ],
+          "hit_ms": null,
+          "melody": [
+            [
+              "doorbell",
+              false,
+              1500
+            ]
+          ],
+          "range_ms": [
+            29800,
+            31800
+          ],
+          "source": "fs-586409"
+        },
+        {
+          "base": [
+            [
+              "doorbell",
+              false,
+              1500
+            ]
+          ],
+          "condition": "10dB",
+          "generic": [
+            [
+              "doorbell",
+              false,
+              1500
+            ]
+          ],
+          "hit_ms": null,
+          "melody": [
+            [
+              "doorbell",
+              false,
+              1500
+            ]
+          ],
+          "range_ms": [
+            29800,
+            31800
+          ],
+          "source": "fs-586409"
+        },
+        {
+          "base": [
+            [
+              "doorbell",
+              false,
+              1500
+            ]
+          ],
+          "condition": "0dB",
+          "generic": [
+            [
+              "doorbell",
+              false,
+              1750
+            ]
+          ],
+          "hit_ms": null,
+          "melody": [
+            [
+              "doorbell",
+              false,
+              1500
+            ]
+          ],
+          "range_ms": [
+            29800,
+            31800
+          ],
+          "source": "fs-586409"
+        },
+        {
+          "base": [
+            [
+              "doorbell",
+              false,
+              1500
+            ]
+          ],
+          "condition": "clean",
+          "generic": [
+            [
+              "doorbell",
+              false,
+              1750
+            ]
+          ],
+          "hit_ms": null,
+          "melody": [
+            [
+              "doorbell",
+              false,
+              1500
+            ]
+          ],
+          "range_ms": [
+            32250,
+            34250
+          ],
+          "source": "fs-586409"
+        },
+        {
+          "base": [
+            [
+              "doorbell",
+              false,
+              1500
+            ]
+          ],
+          "condition": "10dB",
+          "generic": [
+            [
+              "doorbell",
+              false,
+              1500
+            ]
+          ],
+          "hit_ms": null,
+          "melody": [
+            [
+              "doorbell",
+              false,
+              1500
+            ]
+          ],
+          "range_ms": [
+            32250,
+            34250
+          ],
+          "source": "fs-586409"
+        },
+        {
+          "base": [
+            [
+              "doorbell",
+              false,
+              1500
+            ]
+          ],
+          "condition": "0dB",
+          "generic": [
+            [
+              "doorbell",
+              false,
+              1750
+            ]
+          ],
+          "hit_ms": null,
+          "melody": [
+            [
+              "doorbell",
+              false,
+              1500
+            ]
+          ],
+          "range_ms": [
+            32250,
+            34250
+          ],
+          "source": "fs-586409"
+        },
+        {
+          "base": [
+            [
+              "doorbell",
+              false,
+              1500
+            ]
+          ],
+          "condition": "clean",
+          "generic": [
+            [
+              "doorbell",
+              false,
+              1500
+            ]
+          ],
+          "hit_ms": 3000,
+          "melody": [
+            [
+              "doorbell",
+              false,
+              1500
+            ]
+          ],
+          "range_ms": [
+            34600,
+            36600
+          ],
+          "source": "fs-586409"
+        },
+        {
+          "base": [
+            [
+              "doorbell",
+              false,
+              1500
+            ]
+          ],
+          "condition": "10dB",
+          "generic": [
+            [
+              "doorbell",
+              false,
+              2000
+            ]
+          ],
+          "hit_ms": 3000,
+          "melody": [
+            [
+              "doorbell",
+              false,
+              1500
+            ]
+          ],
+          "range_ms": [
+            34600,
+            36600
+          ],
+          "source": "fs-586409"
+        },
+        {
+          "base": [
+            [
+              "doorbell",
+              false,
+              1500
+            ]
+          ],
+          "condition": "0dB",
+          "generic": [
+            [
+              "doorbell",
+              false,
+              2250
+            ]
+          ],
+          "hit_ms": 3000,
+          "melody": [
+            [
+              "doorbell",
+              false,
+              1500
+            ]
+          ],
+          "range_ms": [
+            34600,
+            36600
+          ],
+          "source": "fs-586409"
+        },
+        {
+          "base": [
+            [
+              "doorbell",
+              false,
+              1500
+            ]
+          ],
+          "condition": "clean",
+          "generic": [
+            [
+              "doorbell",
+              false,
+              1500
+            ]
+          ],
+          "hit_ms": 2750,
+          "melody": [
+            [
+              "doorbell",
+              false,
+              1500
+            ]
+          ],
+          "range_ms": [
+            36950,
+            38950
+          ],
+          "source": "fs-586409"
+        },
+        {
+          "base": [
+            [
+              "doorbell",
+              false,
+              1500
+            ]
+          ],
+          "condition": "10dB",
+          "generic": [
+            [
+              "doorbell",
+              false,
+              1500
+            ]
+          ],
+          "hit_ms": 2750,
+          "melody": [
+            [
+              "doorbell",
+              false,
+              1500
+            ]
+          ],
+          "range_ms": [
+            36950,
+            38950
+          ],
+          "source": "fs-586409"
+        },
+        {
+          "base": [
+            [
+              "doorbell",
+              false,
+              2750
+            ]
+          ],
+          "condition": "0dB",
+          "generic": [
+            [
+              "doorbell",
+              false,
+              2750
+            ]
+          ],
+          "hit_ms": 2750,
+          "melody": [
+            [
+              "doorbell",
+              false,
+              2750
+            ]
+          ],
+          "range_ms": [
+            36950,
+            38950
+          ],
+          "source": "fs-586409"
+        },
+        {
+          "base": [
+            [
+              "doorbell",
+              false,
+              1500
+            ]
+          ],
+          "condition": "clean",
+          "generic": [
+            [
+              "doorbell",
+              false,
+              1500
+            ]
+          ],
+          "hit_ms": 3000,
+          "melody": [
+            [
+              "doorbell",
+              false,
+              1500
+            ]
+          ],
+          "range_ms": [
+            39050,
+            41050
+          ],
+          "source": "fs-586409"
+        },
+        {
+          "base": [
+            [
+              "doorbell",
+              false,
+              1500
+            ]
+          ],
+          "condition": "10dB",
+          "generic": [
+            [
+              "doorbell",
+              false,
+              1500
+            ]
+          ],
+          "hit_ms": 3000,
+          "melody": [
+            [
+              "doorbell",
+              false,
+              1500
+            ]
+          ],
+          "range_ms": [
+            39050,
+            41050
+          ],
+          "source": "fs-586409"
+        },
+        {
+          "base": [
+            [
+              "doorbell",
+              false,
+              1500
+            ]
+          ],
+          "condition": "0dB",
+          "generic": [
+            [
+              "doorbell",
+              false,
+              2500
+            ]
+          ],
+          "hit_ms": null,
+          "melody": [
+            [
+              "doorbell",
+              false,
+              1500
+            ]
+          ],
+          "range_ms": [
+            39050,
+            41050
+          ],
+          "source": "fs-586409"
+        },
+        {
+          "base": [
+            [
+              "doorbell",
+              false,
+              1500
+            ]
+          ],
+          "condition": "clean",
+          "generic": [
+            [
+              "doorbell",
+              false,
+              1750
+            ]
+          ],
+          "hit_ms": 3000,
+          "melody": [
+            [
+              "doorbell",
+              false,
+              1500
+            ]
+          ],
+          "range_ms": [
+            41300,
+            43300
+          ],
+          "source": "fs-586409"
+        },
+        {
+          "base": [
+            [
+              "doorbell",
+              false,
+              1500
+            ]
+          ],
+          "condition": "10dB",
+          "generic": [
+            [
+              "doorbell",
+              false,
+              1500
+            ]
+          ],
+          "hit_ms": 3000,
+          "melody": [
+            [
+              "doorbell",
+              false,
+              1500
+            ]
+          ],
+          "range_ms": [
+            41300,
+            43300
+          ],
+          "source": "fs-586409"
+        },
+        {
+          "base": [
+            [
+              "doorbell",
+              false,
+              1500
+            ]
+          ],
+          "condition": "0dB",
+          "generic": [
+            [
+              "doorbell",
+              false,
+              1500
+            ]
+          ],
+          "hit_ms": 3000,
+          "melody": [
+            [
+              "doorbell",
+              false,
+              1500
+            ]
+          ],
+          "range_ms": [
+            41300,
+            43300
+          ],
+          "source": "fs-586409"
+        }
+      ],
+      "group": "rapid21",
+      "totals": {
+        "base_first_alarm": 0,
+        "base_first_bell": 42,
+        "base_silent": 0,
+        "extra_wrong_bell": 0,
+        "extra_wrong_bell_with_updates": 0,
+        "first_bell_earlier": 1,
+        "first_bell_gain": 0,
+        "first_bell_later": 0,
+        "first_bell_loss": 0,
+        "first_changed": 0,
+        "generic_first_alarm": 0,
+        "generic_first_bell": 42,
+        "generic_silent": 0,
+        "lost_correct_alarm": 0,
+        "matched": 34,
+        "melody_first_alarm": 0,
+        "melody_first_bell": 42,
+        "melody_silent": 0,
+        "more_requests": 0,
+        "new_control_alert": 0,
+        "trials": 42
+      }
+    },
+    "fs-733560": {
+      "captures_ms": [
+        [
+          "fs-733560",
+          1900,
+          5900
+        ],
+        [
+          "fs-733560",
+          11800,
+          15800
+        ],
+        [
+          "fs-733560",
+          18200,
+          22200
+        ]
+      ],
+      "enrollment": {
+        "base": {
+          "beta7": true,
+          "floor": 890,
+          "matched_examples": 3,
+          "saved": true
+        },
+        "melody": null
+      },
+      "events": [
+        {
+          "base": [
+            [
+              "doorbell",
+              false,
+              2000
+            ]
+          ],
+          "condition": "clean",
+          "generic": [
+            [
+              "doorbell",
+              false,
+              2000
+            ]
+          ],
+          "hit_ms": null,
+          "melody": [
+            [
+              "doorbell",
+              false,
+              2000
+            ]
+          ],
+          "range_ms": [
+            27000,
+            31000
+          ],
+          "source": "fs-733560"
+        },
+        {
+          "base": [
+            [
+              "doorbell",
+              false,
+              2000
+            ]
+          ],
+          "condition": "10dB",
+          "generic": [
+            [
+              "doorbell",
+              false,
+              2000
+            ]
+          ],
+          "hit_ms": null,
+          "melody": [
+            [
+              "doorbell",
+              false,
+              2000
+            ]
+          ],
+          "range_ms": [
+            27000,
+            31000
+          ],
+          "source": "fs-733560"
+        },
+        {
+          "base": [
+            [
+              "doorbell",
+              false,
+              2250
+            ]
+          ],
+          "condition": "0dB",
+          "generic": [
+            [
+              "doorbell",
+              false,
+              2250
+            ]
+          ],
+          "hit_ms": null,
+          "melody": [
+            [
+              "doorbell",
+              false,
+              2250
+            ]
+          ],
+          "range_ms": [
+            27000,
+            31000
+          ],
+          "source": "fs-733560"
+        },
+        {
+          "base": [
+            [
+              "doorbell",
+              false,
+              1750
+            ]
+          ],
+          "condition": "clean",
+          "generic": [
+            [
+              "doorbell",
+              false,
+              1750
+            ]
+          ],
+          "hit_ms": null,
+          "melody": [
+            [
+              "doorbell",
+              false,
+              1750
+            ]
+          ],
+          "range_ms": [
+            37500,
+            41500
+          ],
+          "source": "fs-733560"
+        },
+        {
+          "base": [
+            [
+              "doorbell",
+              false,
+              1750
+            ]
+          ],
+          "condition": "10dB",
+          "generic": [
+            [
+              "doorbell",
+              false,
+              1750
+            ]
+          ],
+          "hit_ms": null,
+          "melody": [
+            [
+              "doorbell",
+              false,
+              1750
+            ]
+          ],
+          "range_ms": [
+            37500,
+            41500
+          ],
+          "source": "fs-733560"
+        },
+        {
+          "base": [
+            [
+              "doorbell",
+              false,
+              3500
+            ]
+          ],
+          "condition": "0dB",
+          "generic": [
+            [
+              "doorbell",
+              false,
+              3500
+            ]
+          ],
+          "hit_ms": null,
+          "melody": [
+            [
+              "doorbell",
+              false,
+              3500
+            ]
+          ],
+          "range_ms": [
+            37500,
+            41500
+          ],
+          "source": "fs-733560"
+        },
+        {
+          "base": [
+            [
+              "doorbell",
+              false,
+              2000
+            ]
+          ],
+          "condition": "clean",
+          "generic": [
+            [
+              "doorbell",
+              false,
+              2000
+            ]
+          ],
+          "hit_ms": null,
+          "melody": [
+            [
+              "doorbell",
+              false,
+              2000
+            ]
+          ],
+          "range_ms": [
+            44700,
+            48700
+          ],
+          "source": "fs-733560"
+        },
+        {
+          "base": [
+            [
+              "doorbell",
+              false,
+              1750
+            ]
+          ],
+          "condition": "10dB",
+          "generic": [
+            [
+              "doorbell",
+              false,
+              1750
+            ]
+          ],
+          "hit_ms": null,
+          "melody": [
+            [
+              "doorbell",
+              false,
+              1750
+            ]
+          ],
+          "range_ms": [
+            44700,
+            48700
+          ],
+          "source": "fs-733560"
+        },
+        {
+          "base": [
+            [
+              "doorbell",
+              false,
+              2250
+            ]
+          ],
+          "condition": "0dB",
+          "generic": [
+            [
+              "doorbell",
+              false,
+              2250
+            ]
+          ],
+          "hit_ms": null,
+          "melody": [
+            [
+              "doorbell",
+              false,
+              2250
+            ]
+          ],
+          "range_ms": [
+            44700,
+            48700
+          ],
+          "source": "fs-733560"
+        },
+        {
+          "base": [
+            [
+              "doorbell",
+              false,
+              2000
+            ]
+          ],
+          "condition": "clean",
+          "generic": [
+            [
+              "doorbell",
+              false,
+              2000
+            ]
+          ],
+          "hit_ms": null,
+          "melody": [
+            [
+              "doorbell",
+              false,
+              2000
+            ]
+          ],
+          "range_ms": [
+            50000,
+            54000
+          ],
+          "source": "fs-733560"
+        },
+        {
+          "base": [
+            [
+              "doorbell",
+              false,
+              2000
+            ]
+          ],
+          "condition": "10dB",
+          "generic": [
+            [
+              "doorbell",
+              false,
+              2000
+            ]
+          ],
+          "hit_ms": null,
+          "melody": [
+            [
+              "doorbell",
+              false,
+              2000
+            ]
+          ],
+          "range_ms": [
+            50000,
+            54000
+          ],
+          "source": "fs-733560"
+        },
+        {
+          "base": [
+            [
+              "doorbell",
+              false,
+              2250
+            ]
+          ],
+          "condition": "0dB",
+          "generic": [
+            [
+              "doorbell",
+              false,
+              2250
+            ]
+          ],
+          "hit_ms": null,
+          "melody": [
+            [
+              "doorbell",
+              false,
+              2250
+            ]
+          ],
+          "range_ms": [
+            50000,
+            54000
+          ],
+          "source": "fs-733560"
+        },
+        {
+          "base": [
+            [
+              "doorbell",
+              false,
+              2500
+            ]
+          ],
+          "condition": "clean",
+          "generic": [
+            [
+              "doorbell",
+              false,
+              2500
+            ]
+          ],
+          "hit_ms": null,
+          "melody": [
+            [
+              "doorbell",
+              false,
+              2500
+            ]
+          ],
+          "range_ms": [
+            56300,
+            60300
+          ],
+          "source": "fs-733560"
+        },
+        {
+          "base": [
+            [
+              "doorbell",
+              false,
+              2250
+            ]
+          ],
+          "condition": "10dB",
+          "generic": [
+            [
+              "doorbell",
+              false,
+              2250
+            ]
+          ],
+          "hit_ms": null,
+          "melody": [
+            [
+              "doorbell",
+              false,
+              2250
+            ]
+          ],
+          "range_ms": [
+            56300,
+            60300
+          ],
+          "source": "fs-733560"
+        },
+        {
+          "base": [
+            [
+              "doorbell",
+              false,
+              2250
+            ]
+          ],
+          "condition": "0dB",
+          "generic": [
+            [
+              "doorbell",
+              false,
+              2250
+            ]
+          ],
+          "hit_ms": null,
+          "melody": [
+            [
+              "doorbell",
+              false,
+              2250
+            ]
+          ],
+          "range_ms": [
+            56300,
+            60300
+          ],
+          "source": "fs-733560"
+        },
+        {
+          "base": [
+            [
+              "doorbell",
+              false,
+              2250
+            ]
+          ],
+          "condition": "clean",
+          "generic": [
+            [
+              "doorbell",
+              false,
+              2250
+            ]
+          ],
+          "hit_ms": null,
+          "melody": [
+            [
+              "doorbell",
+              false,
+              2250
+            ]
+          ],
+          "range_ms": [
+            63400,
+            67400
+          ],
+          "source": "fs-733560"
+        },
+        {
+          "base": [
+            [
+              "doorbell",
+              false,
+              1750
+            ]
+          ],
+          "condition": "10dB",
+          "generic": [
+            [
+              "doorbell",
+              false,
+              1750
+            ]
+          ],
+          "hit_ms": null,
+          "melody": [
+            [
+              "doorbell",
+              false,
+              1750
+            ]
+          ],
+          "range_ms": [
+            63400,
+            67400
+          ],
+          "source": "fs-733560"
+        },
+        {
+          "base": [
+            [
+              "doorbell",
+              false,
+              2250
+            ]
+          ],
+          "condition": "0dB",
+          "generic": [
+            [
+              "doorbell",
+              false,
+              2250
+            ]
+          ],
+          "hit_ms": null,
+          "melody": [
+            [
+              "doorbell",
+              false,
+              2250
+            ]
+          ],
+          "range_ms": [
+            63400,
+            67400
+          ],
+          "source": "fs-733560"
+        },
+        {
+          "base": [
+            [
+              "doorbell",
+              false,
+              1750
+            ]
+          ],
+          "condition": "clean",
+          "generic": [
+            [
+              "doorbell",
+              false,
+              1750
+            ]
+          ],
+          "hit_ms": null,
+          "melody": [
+            [
+              "doorbell",
+              false,
+              1750
+            ]
+          ],
+          "range_ms": [
+            82300,
+            86300
+          ],
+          "source": "fs-733560"
+        },
+        {
+          "base": [
+            [
+              "doorbell",
+              false,
+              2250
+            ]
+          ],
+          "condition": "10dB",
+          "generic": [
+            [
+              "doorbell",
+              false,
+              2250
+            ]
+          ],
+          "hit_ms": null,
+          "melody": [
+            [
+              "doorbell",
+              false,
+              2250
+            ]
+          ],
+          "range_ms": [
+            82300,
+            86300
+          ],
+          "source": "fs-733560"
+        },
+        {
+          "base": [
+            [
+              "doorbell",
+              false,
+              2250
+            ]
+          ],
+          "condition": "0dB",
+          "generic": [
+            [
+              "doorbell",
+              false,
+              2250
+            ]
+          ],
+          "hit_ms": null,
+          "melody": [
+            [
+              "doorbell",
+              false,
+              2250
+            ]
+          ],
+          "range_ms": [
+            82300,
+            86300
+          ],
+          "source": "fs-733560"
+        },
+        {
+          "base": [
+            [
+              "doorbell",
+              false,
+              1750
+            ]
+          ],
+          "condition": "clean",
+          "generic": [
+            [
+              "doorbell",
+              false,
+              1750
+            ]
+          ],
+          "hit_ms": null,
+          "melody": [
+            [
+              "doorbell",
+              false,
+              1750
+            ]
+          ],
+          "range_ms": [
+            112100,
+            116100
+          ],
+          "source": "fs-733560"
+        },
+        {
+          "base": [
+            [
+              "doorbell",
+              false,
+              1750
+            ]
+          ],
+          "condition": "10dB",
+          "generic": [
+            [
+              "doorbell",
+              false,
+              1750
+            ]
+          ],
+          "hit_ms": null,
+          "melody": [
+            [
+              "doorbell",
+              false,
+              1750
+            ]
+          ],
+          "range_ms": [
+            112100,
+            116100
+          ],
+          "source": "fs-733560"
+        },
+        {
+          "base": [
+            [
+              "doorbell",
+              false,
+              1750
+            ]
+          ],
+          "condition": "0dB",
+          "generic": [
+            [
+              "doorbell",
+              false,
+              1750
+            ]
+          ],
+          "hit_ms": null,
+          "melody": [
+            [
+              "doorbell",
+              false,
+              1750
+            ]
+          ],
+          "range_ms": [
+            112100,
+            116100
+          ],
+          "source": "fs-733560"
+        },
+        {
+          "base": [
+            [
+              "doorbell",
+              false,
+              2000
+            ]
+          ],
+          "condition": "clean",
+          "generic": [
+            [
+              "doorbell",
+              false,
+              2000
+            ]
+          ],
+          "hit_ms": null,
+          "melody": [
+            [
+              "doorbell",
+              false,
+              2000
+            ]
+          ],
+          "range_ms": [
+            118400,
+            122400
+          ],
+          "source": "fs-733560"
+        },
+        {
+          "base": [
+            [
+              "doorbell",
+              false,
+              1750
+            ]
+          ],
+          "condition": "10dB",
+          "generic": [
+            [
+              "doorbell",
+              false,
+              1750
+            ]
+          ],
+          "hit_ms": null,
+          "melody": [
+            [
+              "doorbell",
+              false,
+              1750
+            ]
+          ],
+          "range_ms": [
+            118400,
+            122400
+          ],
+          "source": "fs-733560"
+        },
+        {
+          "base": [
+            [
+              "doorbell",
+              false,
+              2000
+            ]
+          ],
+          "condition": "0dB",
+          "generic": [
+            [
+              "doorbell",
+              false,
+              2000
+            ]
+          ],
+          "hit_ms": null,
+          "melody": [
+            [
+              "doorbell",
+              false,
+              2000
+            ]
+          ],
+          "range_ms": [
+            118400,
+            122400
+          ],
+          "source": "fs-733560"
+        }
+      ],
+      "group": "replay24",
+      "totals": {
+        "base_first_alarm": 0,
+        "base_first_bell": 27,
+        "base_silent": 0,
+        "extra_wrong_bell": 0,
+        "extra_wrong_bell_with_updates": 0,
+        "first_bell_earlier": 0,
+        "first_bell_gain": 0,
+        "first_bell_later": 0,
+        "first_bell_loss": 0,
+        "first_changed": 0,
+        "generic_first_alarm": 0,
+        "generic_first_bell": 27,
+        "generic_silent": 0,
+        "lost_correct_alarm": 0,
+        "matched": 0,
+        "melody_first_alarm": 0,
+        "melody_first_bell": 27,
+        "melody_silent": 0,
+        "more_requests": 0,
+        "new_control_alert": 0,
+        "trials": 27
+      }
+    },
+    "realdesed-000521": {
+      "captures_ms": [
+        [
+          "realdesed-000521",
+          0,
+          3390
+        ],
+        [
+          "realdesed-000521",
+          7350,
+          11330
+        ],
+        [
+          "realdesed-000521",
+          11810,
+          14350
+        ]
+      ],
+      "enrollment": {
+        "base": {
+          "beta7": false,
+          "floor": 840,
+          "matched_examples": 0,
+          "saved": false
+        },
+        "melody": "pulse1,79,65"
+      },
+      "events": [
+        {
+          "base": [],
+          "condition": "clean",
+          "generic": [],
+          "hit_ms": null,
+          "melody": [],
+          "range_ms": [
+            14610,
+            16550
+          ],
+          "source": "realdesed-000521"
+        }
+      ],
+      "group": "train",
+      "totals": {
+        "base_first_alarm": 0,
+        "base_first_bell": 0,
+        "base_silent": 1,
+        "extra_wrong_bell": 0,
+        "extra_wrong_bell_with_updates": 0,
+        "first_bell_earlier": 0,
+        "first_bell_gain": 0,
+        "first_bell_later": 0,
+        "first_bell_loss": 0,
+        "first_changed": 0,
+        "generic_first_alarm": 0,
+        "generic_first_bell": 0,
+        "generic_silent": 1,
+        "lost_correct_alarm": 0,
+        "matched": 0,
+        "melody_first_alarm": 0,
+        "melody_first_bell": 0,
+        "melody_silent": 1,
+        "more_requests": 0,
+        "new_control_alert": 0,
+        "trials": 1
+      }
+    },
+    "realdesed-001308": {
+      "captures_ms": [
+        [
+          "realdesed-001308",
+          9300,
+          13300
+        ],
+        [
+          "realdesed-001308",
+          14600,
+          18600
+        ],
+        [
+          "realdesed-001308",
+          19000,
+          23000
+        ]
+      ],
+      "enrollment": {
+        "base": {
+          "beta7": false,
+          "floor": 840,
+          "matched_examples": 0,
+          "saved": false
+        },
+        "melody": "short1,102,0,0,119,1,2,40,1,4,34,1,5"
+      },
+      "events": [
+        {
+          "base": [],
+          "condition": "clean",
+          "generic": [],
+          "hit_ms": null,
+          "melody": [],
+          "range_ms": [
+            23350,
+            27350
+          ],
+          "source": "realdesed-001308"
+        }
+      ],
+      "group": "train",
+      "totals": {
+        "base_first_alarm": 0,
+        "base_first_bell": 0,
+        "base_silent": 1,
+        "extra_wrong_bell": 0,
+        "extra_wrong_bell_with_updates": 0,
+        "first_bell_earlier": 0,
+        "first_bell_gain": 0,
+        "first_bell_later": 0,
+        "first_bell_loss": 0,
+        "first_changed": 0,
+        "generic_first_alarm": 0,
+        "generic_first_bell": 0,
+        "generic_silent": 1,
+        "lost_correct_alarm": 0,
+        "matched": 0,
+        "melody_first_alarm": 0,
+        "melody_first_bell": 0,
+        "melody_silent": 1,
+        "more_requests": 0,
+        "new_control_alert": 0,
+        "trials": 1
+      }
+    },
+    "realdesed-001902": {
+      "captures_ms": [
+        [
+          "realdesed-001902",
+          0,
+          4000
+        ],
+        [
+          "realdesed-001902",
+          4400,
+          8400
+        ],
+        [
+          "realdesed-001902",
+          9800,
+          13800
+        ]
+      ],
+      "enrollment": {
+        "base": {
+          "beta7": false,
+          "floor": 840,
+          "matched_examples": 0,
+          "saved": false
+        },
+        "melody": null
+      },
+      "events": [
+        {
+          "base": [],
+          "condition": "clean",
+          "generic": [],
+          "hit_ms": null,
+          "melody": [],
+          "range_ms": [
+            14100,
+            18100
+          ],
+          "source": "realdesed-001902"
+        }
+      ],
+      "group": "train",
+      "totals": {
+        "base_first_alarm": 0,
+        "base_first_bell": 0,
+        "base_silent": 1,
+        "extra_wrong_bell": 0,
+        "extra_wrong_bell_with_updates": 0,
+        "first_bell_earlier": 0,
+        "first_bell_gain": 0,
+        "first_bell_later": 0,
+        "first_bell_loss": 0,
+        "first_changed": 0,
+        "generic_first_alarm": 0,
+        "generic_first_bell": 0,
+        "generic_silent": 1,
+        "lost_correct_alarm": 0,
+        "matched": 0,
+        "melody_first_alarm": 0,
+        "melody_first_bell": 0,
+        "melody_silent": 1,
+        "more_requests": 0,
+        "new_control_alert": 0,
+        "trials": 1
+      }
+    },
+    "realdesed-002234": {
+      "captures_ms": [
+        [
+          "realdesed-002234",
+          250,
+          4250
+        ],
+        [
+          "realdesed-002234",
+          5350,
+          9350
+        ],
+        [
+          "realdesed-002234",
+          10450,
+          14450
+        ]
+      ],
+      "enrollment": {
+        "base": {
+          "beta7": true,
+          "floor": 890,
+          "matched_examples": 3,
+          "saved": true
+        },
+        "melody": "join1,40,31"
+      },
+      "events": [
+        {
+          "base": [
+            [
+              "doorbell",
+              false,
+              2750
+            ]
+          ],
+          "condition": "clean",
+          "generic": [
+            [
+              "doorbell",
+              false,
+              2750
+            ]
+          ],
+          "hit_ms": 3500,
+          "melody": [
+            [
+              "doorbell",
+              false,
+              2750
+            ]
+          ],
+          "range_ms": [
+            14900,
+            18500
+          ],
+          "source": "realdesed-002234"
+        }
+      ],
+      "group": "train",
+      "totals": {
+        "base_first_alarm": 0,
+        "base_first_bell": 1,
+        "base_silent": 0,
+        "extra_wrong_bell": 0,
+        "extra_wrong_bell_with_updates": 0,
+        "first_bell_earlier": 0,
+        "first_bell_gain": 0,
+        "first_bell_later": 0,
+        "first_bell_loss": 0,
+        "first_changed": 0,
+        "generic_first_alarm": 0,
+        "generic_first_bell": 1,
+        "generic_silent": 0,
+        "lost_correct_alarm": 0,
+        "matched": 1,
+        "melody_first_alarm": 0,
+        "melody_first_bell": 1,
+        "melody_silent": 0,
+        "more_requests": 0,
+        "new_control_alert": 0,
+        "trials": 1
+      }
+    },
+    "realdesed-002309": {
+      "captures_ms": [
+        [
+          "realdesed-002309",
+          0,
+          4000
+        ],
+        [
+          "realdesed-002309",
+          4937,
+          8937
+        ],
+        [
+          "realdesed-002309",
+          10164,
+          14164
+        ]
+      ],
+      "enrollment": {
+        "base": {
+          "beta7": true,
+          "floor": 870,
+          "matched_examples": 2,
+          "saved": true
+        },
+        "melody": "v1,31,0,0,0,40,7,33,6"
+      },
+      "events": [
+        {
+          "base": [],
+          "condition": "clean",
+          "generic": [],
+          "hit_ms": 4250,
+          "melody": [
+            [
+              "doorbell",
+              false,
+              4250
+            ]
+          ],
+          "range_ms": [
+            14688,
+            18688
+          ],
+          "source": "realdesed-002309"
+        }
+      ],
+      "group": "residential",
+      "totals": {
+        "base_first_alarm": 0,
+        "base_first_bell": 0,
+        "base_silent": 1,
+        "extra_wrong_bell": 0,
+        "extra_wrong_bell_with_updates": 0,
+        "first_bell_earlier": 0,
+        "first_bell_gain": 1,
+        "first_bell_later": 0,
+        "first_bell_loss": 0,
+        "first_changed": 1,
+        "generic_first_alarm": 0,
+        "generic_first_bell": 0,
+        "generic_silent": 1,
+        "lost_correct_alarm": 0,
+        "matched": 1,
+        "melody_first_alarm": 0,
+        "melody_first_bell": 1,
+        "melody_silent": 0,
+        "more_requests": 1,
+        "new_control_alert": 0,
+        "trials": 1
+      }
+    },
+    "realdesed-002600": {
+      "captures_ms": [
+        [
+          "realdesed-002600",
+          70,
+          1650
+        ],
+        [
+          "realdesed-002600",
+          2150,
+          3860
+        ],
+        [
+          "realdesed-002600",
+          4010,
+          6050
+        ]
+      ],
+      "enrollment": {
+        "base": {
+          "beta7": false,
+          "floor": 840,
+          "matched_examples": 0,
+          "saved": false
+        },
+        "melody": "short1,67,0,0,50,1,2,127,1,2,40,1,2,62,1,3"
+      },
+      "events": [
+        {
+          "base": [],
+          "condition": "clean",
+          "generic": [],
+          "hit_ms": 3250,
+          "melody": [
+            [
+              "doorbell",
+              false,
+              3250
+            ]
+          ],
+          "range_ms": [
+            6460,
+            7830
+          ],
+          "source": "realdesed-002600"
+        }
+      ],
+      "group": "test",
+      "totals": {
+        "base_first_alarm": 0,
+        "base_first_bell": 0,
+        "base_silent": 1,
+        "extra_wrong_bell": 0,
+        "extra_wrong_bell_with_updates": 0,
+        "first_bell_earlier": 0,
+        "first_bell_gain": 1,
+        "first_bell_later": 0,
+        "first_bell_loss": 0,
+        "first_changed": 1,
+        "generic_first_alarm": 0,
+        "generic_first_bell": 0,
+        "generic_silent": 1,
+        "lost_correct_alarm": 0,
+        "matched": 1,
+        "melody_first_alarm": 0,
+        "melody_first_bell": 1,
+        "melody_silent": 0,
+        "more_requests": 1,
+        "new_control_alert": 0,
+        "trials": 1
+      }
+    },
+    "realdesed-002818": {
+      "captures_ms": [
+        [
+          "realdesed-002818",
+          490,
+          2430
+        ],
+        [
+          "realdesed-002818",
+          2860,
+          6310
+        ],
+        [
+          "realdesed-002818",
+          7300,
+          9360
+        ]
+      ],
+      "enrollment": {
+        "base": {
+          "beta7": true,
+          "floor": 890,
+          "matched_examples": 3,
+          "saved": true
+        },
+        "melody": "short1,259,0,0,49,1,2,204,2,12,38,1,2"
+      },
+      "events": [
+        {
+          "base": [
+            [
+              "doorbell",
+              false,
+              3000
+            ]
+          ],
+          "condition": "clean",
+          "generic": [
+            [
+              "doorbell",
+              false,
+              3000
+            ]
+          ],
+          "hit_ms": 2750,
+          "melody": [
+            [
+              "doorbell",
+              false,
+              2750
+            ]
+          ],
+          "range_ms": [
+            10580,
+            12420
+          ],
+          "source": "realdesed-002818"
+        }
+      ],
+      "group": "test",
+      "totals": {
+        "base_first_alarm": 0,
+        "base_first_bell": 1,
+        "base_silent": 0,
+        "extra_wrong_bell": 0,
+        "extra_wrong_bell_with_updates": 0,
+        "first_bell_earlier": 1,
+        "first_bell_gain": 0,
+        "first_bell_later": 0,
+        "first_bell_loss": 0,
+        "first_changed": 0,
+        "generic_first_alarm": 0,
+        "generic_first_bell": 1,
+        "generic_silent": 0,
+        "lost_correct_alarm": 0,
+        "matched": 1,
+        "melody_first_alarm": 0,
+        "melody_first_bell": 1,
+        "melody_silent": 0,
+        "more_requests": 0,
+        "new_control_alert": 0,
+        "trials": 1
+      }
+    },
+    "realdesed-003233": {
+      "captures_ms": [
+        [
+          "realdesed-003233",
+          500,
+          4500
+        ],
+        [
+          "realdesed-003233",
+          5850,
+          9850
+        ],
+        [
+          "realdesed-003233",
+          11100,
+          15100
+        ]
+      ],
+      "enrollment": {
+        "base": {
+          "beta7": false,
+          "floor": 840,
+          "matched_examples": 0,
+          "saved": false
+        },
+        "melody": "pulse1,237,159"
+      },
+      "events": [
+        {
+          "base": [],
+          "condition": "clean",
+          "generic": [],
+          "hit_ms": 2750,
+          "melody": [
+            [
+              "doorbell",
+              false,
+              2750
+            ]
+          ],
+          "range_ms": [
+            16300,
+            20300
+          ],
+          "source": "realdesed-003233"
+        }
+      ],
+      "group": "train",
+      "totals": {
+        "base_first_alarm": 0,
+        "base_first_bell": 0,
+        "base_silent": 1,
+        "extra_wrong_bell": 0,
+        "extra_wrong_bell_with_updates": 0,
+        "first_bell_earlier": 0,
+        "first_bell_gain": 1,
+        "first_bell_later": 0,
+        "first_bell_loss": 0,
+        "first_changed": 1,
+        "generic_first_alarm": 0,
+        "generic_first_bell": 0,
+        "generic_silent": 1,
+        "lost_correct_alarm": 0,
+        "matched": 1,
+        "melody_first_alarm": 0,
+        "melody_first_bell": 1,
+        "melody_silent": 0,
+        "more_requests": 1,
+        "new_control_alert": 0,
+        "trials": 1
+      }
+    },
+    "realdesed-003569": {
+      "captures_ms": [
+        [
+          "realdesed-003569",
+          3950,
+          6730
+        ],
+        [
+          "realdesed-003569",
+          6970,
+          9700
+        ],
+        [
+          "realdesed-003569",
+          9970,
+          12680
+        ]
+      ],
+      "enrollment": {
+        "base": {
+          "beta7": false,
+          "floor": 840,
+          "matched_examples": 0,
+          "saved": false
+        },
+        "melody": "v1,47,0,0,0,36,4,10,2"
+      },
+      "events": [
+        {
+          "base": [],
+          "condition": "clean",
+          "generic": [],
+          "hit_ms": 3250,
+          "melody": [
+            [
+              "doorbell",
+              false,
+              3250
+            ]
+          ],
+          "range_ms": [
+            12950,
+            15850
+          ],
+          "source": "realdesed-003569"
+        }
+      ],
+      "group": "train",
+      "totals": {
+        "base_first_alarm": 0,
+        "base_first_bell": 0,
+        "base_silent": 1,
+        "extra_wrong_bell": 0,
+        "extra_wrong_bell_with_updates": 0,
+        "first_bell_earlier": 0,
+        "first_bell_gain": 1,
+        "first_bell_later": 0,
+        "first_bell_loss": 0,
+        "first_changed": 1,
+        "generic_first_alarm": 0,
+        "generic_first_bell": 0,
+        "generic_silent": 1,
+        "lost_correct_alarm": 0,
+        "matched": 1,
+        "melody_first_alarm": 0,
+        "melody_first_bell": 1,
+        "melody_silent": 0,
+        "more_requests": 1,
+        "new_control_alert": 0,
+        "trials": 1
+      }
+    },
+    "realdesed-003574": {
+      "captures_ms": [
+        [
+          "realdesed-003574",
+          7300,
+          10300
+        ],
+        [
+          "realdesed-003574",
+          11700,
+          14700
+        ],
+        [
+          "realdesed-003574",
+          15600,
+          18500
+        ]
+      ],
+      "enrollment": {
+        "base": {
+          "beta7": false,
+          "floor": 840,
+          "matched_examples": 0,
+          "saved": false
+        },
+        "melody": null
+      },
+      "events": [
+        {
+          "base": [],
+          "condition": "clean",
+          "generic": [],
+          "hit_ms": null,
+          "melody": [],
+          "range_ms": [
+            18600,
+            21100
+          ],
+          "source": "realdesed-003574"
+        },
+        {
+          "base": [],
+          "condition": "clean",
+          "generic": [],
+          "hit_ms": null,
+          "melody": [],
+          "range_ms": [
+            21200,
+            23100
+          ],
+          "source": "realdesed-003574"
+        }
+      ],
+      "group": "train",
+      "totals": {
+        "base_first_alarm": 0,
+        "base_first_bell": 0,
+        "base_silent": 2,
+        "extra_wrong_bell": 0,
+        "extra_wrong_bell_with_updates": 0,
+        "first_bell_earlier": 0,
+        "first_bell_gain": 0,
+        "first_bell_later": 0,
+        "first_bell_loss": 0,
+        "first_changed": 0,
+        "generic_first_alarm": 0,
+        "generic_first_bell": 0,
+        "generic_silent": 2,
+        "lost_correct_alarm": 0,
+        "matched": 0,
+        "melody_first_alarm": 0,
+        "melody_first_bell": 0,
+        "melody_silent": 2,
+        "more_requests": 0,
+        "new_control_alert": 0,
+        "trials": 2
+      }
+    },
+    "realdesed-004124": {
+      "captures_ms": [
+        [
+          "realdesed-004124",
+          5520,
+          7310
+        ],
+        [
+          "realdesed-004124",
+          7390,
+          9170
+        ],
+        [
+          "realdesed-004124",
+          9230,
+          11100
+        ]
+      ],
+      "enrollment": {
+        "base": {
+          "beta7": true,
+          "floor": 890,
+          "matched_examples": 3,
+          "saved": true
+        },
+        "melody": "short1,178,0,0,111,1,2,100,1,2,125,1,2,222,1,2,133,1,2"
+      },
+      "events": [
+        {
+          "base": [],
+          "condition": "clean",
+          "generic": [],
+          "hit_ms": 3500,
+          "melody": [
+            [
+              "doorbell",
+              false,
+              3500
+            ]
+          ],
+          "range_ms": [
+            11720,
+            13600
+          ],
+          "source": "realdesed-004124"
+        }
+      ],
+      "group": "train",
+      "totals": {
+        "base_first_alarm": 0,
+        "base_first_bell": 0,
+        "base_silent": 1,
+        "extra_wrong_bell": 0,
+        "extra_wrong_bell_with_updates": 0,
+        "first_bell_earlier": 0,
+        "first_bell_gain": 1,
+        "first_bell_later": 0,
+        "first_bell_loss": 0,
+        "first_changed": 1,
+        "generic_first_alarm": 0,
+        "generic_first_bell": 0,
+        "generic_silent": 1,
+        "lost_correct_alarm": 0,
+        "matched": 1,
+        "melody_first_alarm": 0,
+        "melody_first_bell": 1,
+        "melody_silent": 0,
+        "more_requests": 1,
+        "new_control_alert": 0,
+        "trials": 1
+      }
+    },
+    "realdesed-004826": {
+      "captures_ms": [
+        [
+          "realdesed-004826",
+          0,
+          1580
+        ],
+        [
+          "realdesed-004826",
+          1610,
+          3450
+        ],
+        [
+          "realdesed-004826",
+          3500,
+          5390
+        ]
+      ],
+      "enrollment": {
+        "base": {
+          "beta7": true,
+          "floor": 890,
+          "matched_examples": 3,
+          "saved": true
+        },
+        "melody": "join1,49,39"
+      },
+      "events": [
+        {
+          "base": [
+            [
+              "doorbell",
+              false,
+              2500
+            ]
+          ],
+          "condition": "clean",
+          "generic": [
+            [
+              "doorbell",
+              false,
+              2500
+            ]
+          ],
+          "hit_ms": null,
+          "melody": [
+            [
+              "doorbell",
+              false,
+              2500
+            ]
+          ],
+          "range_ms": [
+            5410,
+            7450
+          ],
+          "source": "realdesed-004826"
+        },
+        {
+          "base": [
+            [
+              "doorbell",
+              false,
+              3250
+            ]
+          ],
+          "condition": "clean",
+          "generic": [
+            [
+              "doorbell",
+              false,
+              3250
+            ]
+          ],
+          "hit_ms": 3500,
+          "melody": [
+            [
+              "doorbell",
+              false,
+              3250
+            ]
+          ],
+          "range_ms": [
+            7550,
+            9430
+          ],
+          "source": "realdesed-004826"
+        },
+        {
+          "base": [],
+          "condition": "clean",
+          "generic": [],
+          "hit_ms": 3250,
+          "melody": [
+            [
+              "doorbell",
+              false,
+              3250
+            ]
+          ],
+          "range_ms": [
+            9520,
+            11600
+          ],
+          "source": "realdesed-004826"
+        }
+      ],
+      "group": "train",
+      "totals": {
+        "base_first_alarm": 0,
+        "base_first_bell": 2,
+        "base_silent": 1,
+        "extra_wrong_bell": 0,
+        "extra_wrong_bell_with_updates": 0,
+        "first_bell_earlier": 0,
+        "first_bell_gain": 1,
+        "first_bell_later": 0,
+        "first_bell_loss": 0,
+        "first_changed": 1,
+        "generic_first_alarm": 0,
+        "generic_first_bell": 2,
+        "generic_silent": 1,
+        "lost_correct_alarm": 0,
+        "matched": 2,
+        "melody_first_alarm": 0,
+        "melody_first_bell": 3,
+        "melody_silent": 0,
+        "more_requests": 1,
+        "new_control_alert": 0,
+        "trials": 3
+      }
+    },
+    "realdesed-005384": {
+      "captures_ms": [
+        [
+          "realdesed-005384",
+          441,
+          4441
+        ],
+        [
+          "realdesed-005384",
+          5254,
+          9254
+        ],
+        [
+          "realdesed-005384",
+          9544,
+          13544
+        ]
+      ],
+      "enrollment": {
+        "base": {
+          "beta7": false,
+          "floor": 840,
+          "matched_examples": 0,
+          "saved": false
+        },
+        "melody": "v1,40,0,0,0,63,23,42,4"
+      },
+      "events": [
+        {
+          "base": [],
+          "condition": "clean",
+          "generic": [],
+          "hit_ms": 4500,
+          "melody": [
+            [
+              "doorbell",
+              false,
+              4500
+            ]
+          ],
+          "range_ms": [
+            15491,
+            19491
+          ],
+          "source": "realdesed-005384"
+        }
+      ],
+      "group": "residential",
+      "totals": {
+        "base_first_alarm": 0,
+        "base_first_bell": 0,
+        "base_silent": 1,
+        "extra_wrong_bell": 0,
+        "extra_wrong_bell_with_updates": 0,
+        "first_bell_earlier": 0,
+        "first_bell_gain": 1,
+        "first_bell_later": 0,
+        "first_bell_loss": 0,
+        "first_changed": 1,
+        "generic_first_alarm": 0,
+        "generic_first_bell": 0,
+        "generic_silent": 1,
+        "lost_correct_alarm": 0,
+        "matched": 1,
+        "melody_first_alarm": 0,
+        "melody_first_bell": 1,
+        "melody_silent": 0,
+        "more_requests": 1,
+        "new_control_alert": 0,
+        "trials": 1
+      }
+    },
+    "realdesed-005641": {
+      "captures_ms": [
+        [
+          "realdesed-005641",
+          0,
+          2410
+        ],
+        [
+          "realdesed-005641",
+          2600,
+          5550
+        ],
+        [
+          "realdesed-005641",
+          6000,
+          8920
+        ]
+      ],
+      "enrollment": {
+        "base": {
+          "beta7": false,
+          "floor": 840,
+          "matched_examples": 0,
+          "saved": false
+        },
+        "melody": "pulse1,80,66"
+      },
+      "events": [
+        {
+          "base": [],
+          "condition": "clean",
+          "generic": [],
+          "hit_ms": 3250,
+          "melody": [
+            [
+              "doorbell",
+              false,
+              3250
+            ]
+          ],
+          "range_ms": [
+            14900,
+            16800
+          ],
+          "source": "realdesed-005641"
+        }
+      ],
+      "group": "train",
+      "totals": {
+        "base_first_alarm": 0,
+        "base_first_bell": 0,
+        "base_silent": 1,
+        "extra_wrong_bell": 0,
+        "extra_wrong_bell_with_updates": 0,
+        "first_bell_earlier": 0,
+        "first_bell_gain": 1,
+        "first_bell_later": 0,
+        "first_bell_loss": 0,
+        "first_changed": 1,
+        "generic_first_alarm": 0,
+        "generic_first_bell": 0,
+        "generic_silent": 1,
+        "lost_correct_alarm": 0,
+        "matched": 1,
+        "melody_first_alarm": 0,
+        "melody_first_bell": 1,
+        "melody_silent": 0,
+        "more_requests": 1,
+        "new_control_alert": 0,
+        "trials": 1
+      }
+    }
+  },
+  "replay_sha256": "002accafb7f07a7183eace4ca230e14d6999eea738c127bb03514d5acedf3c3c",
+  "unfamiliar": {
+    "cross/doorbell": {
+      "base_first_alarm": 0,
+      "base_first_bell": 13,
+      "base_silent": 13,
+      "extra_wrong_bell": 0,
+      "extra_wrong_bell_with_updates": 0,
+      "first_bell_earlier": 0,
+      "first_bell_gain": 0,
+      "first_bell_later": 0,
+      "first_bell_loss": 0,
+      "first_changed": 0,
+      "generic_first_alarm": 0,
+      "generic_first_bell": 13,
+      "generic_silent": 13,
+      "lost_correct_alarm": 0,
+      "matched": 0,
+      "melody_first_alarm": 0,
+      "melody_first_bell": 13,
+      "melody_silent": 13,
+      "more_requests": 0,
+      "new_control_alert": 0,
+      "tracks": 2,
+      "trials": 26
+    },
+    "dev21/doorbell": {
+      "base_first_alarm": 0,
+      "base_first_bell": 52,
+      "base_silent": 91,
+      "extra_wrong_bell": 0,
+      "extra_wrong_bell_with_updates": 0,
+      "first_bell_earlier": 0,
+      "first_bell_gain": 0,
+      "first_bell_later": 0,
+      "first_bell_loss": 0,
+      "first_changed": 0,
+      "generic_first_alarm": 0,
+      "generic_first_bell": 52,
+      "generic_silent": 91,
+      "lost_correct_alarm": 0,
+      "matched": 0,
+      "melody_first_alarm": 0,
+      "melody_first_bell": 52,
+      "melody_silent": 91,
+      "more_requests": 0,
+      "new_control_alert": 0,
+      "tracks": 12,
+      "trials": 156
+    },
+    "extra/doorbell": {
+      "base_first_alarm": 0,
+      "base_first_bell": 26,
+      "base_silent": 13,
+      "extra_wrong_bell": 0,
+      "extra_wrong_bell_with_updates": 0,
+      "first_bell_earlier": 0,
+      "first_bell_gain": 0,
+      "first_bell_later": 0,
+      "first_bell_loss": 0,
+      "first_changed": 0,
+      "generic_first_alarm": 0,
+      "generic_first_bell": 26,
+      "generic_silent": 13,
+      "lost_correct_alarm": 0,
+      "matched": 1,
+      "melody_first_alarm": 0,
+      "melody_first_bell": 26,
+      "melody_silent": 13,
+      "more_requests": 0,
+      "new_control_alert": 0,
+      "tracks": 3,
+      "trials": 39
+    },
+    "kr/doorbell": {
+      "base_first_alarm": 0,
+      "base_first_bell": 117,
+      "base_silent": 117,
+      "extra_wrong_bell": 0,
+      "extra_wrong_bell_with_updates": 0,
+      "first_bell_earlier": 0,
+      "first_bell_gain": 0,
+      "first_bell_later": 0,
+      "first_bell_loss": 0,
+      "first_changed": 0,
+      "generic_first_alarm": 0,
+      "generic_first_bell": 117,
+      "generic_silent": 117,
+      "lost_correct_alarm": 0,
+      "matched": 0,
+      "melody_first_alarm": 0,
+      "melody_first_bell": 117,
+      "melody_silent": 117,
+      "more_requests": 0,
+      "new_control_alert": 0,
+      "tracks": 18,
+      "trials": 234
+    },
+    "rapid21/doorbell": {
+      "base_first_alarm": 0,
+      "base_first_bell": 504,
+      "base_silent": 0,
+      "extra_wrong_bell": 0,
+      "extra_wrong_bell_with_updates": 0,
+      "first_bell_earlier": 0,
+      "first_bell_gain": 0,
+      "first_bell_later": 0,
+      "first_bell_loss": 0,
+      "first_changed": 0,
+      "generic_first_alarm": 0,
+      "generic_first_bell": 504,
+      "generic_silent": 0,
+      "lost_correct_alarm": 0,
+      "matched": 0,
+      "melody_first_alarm": 0,
+      "melody_first_bell": 504,
+      "melody_silent": 0,
+      "more_requests": 0,
+      "new_control_alert": 0,
+      "tracks": 42,
+      "trials": 504
+    },
+    "realdesed/doorbell": {
+      "base_first_alarm": 39,
+      "base_first_bell": 249,
+      "base_silent": 256,
+      "extra_wrong_bell": 0,
+      "extra_wrong_bell_with_updates": 0,
+      "first_bell_earlier": 0,
+      "first_bell_gain": 1,
+      "first_bell_later": 0,
+      "first_bell_loss": 0,
+      "first_changed": 1,
+      "generic_first_alarm": 39,
+      "generic_first_bell": 246,
+      "generic_silent": 259,
+      "lost_correct_alarm": 0,
+      "matched": 4,
+      "melody_first_alarm": 39,
+      "melody_first_bell": 250,
+      "melody_silent": 255,
+      "more_requests": 1,
+      "new_control_alert": 0,
+      "tracks": 48,
+      "trials": 622
+    },
+    "replay24/doorbell": {
+      "base_first_alarm": 0,
+      "base_first_bell": 351,
+      "base_silent": 39,
+      "extra_wrong_bell": 0,
+      "extra_wrong_bell_with_updates": 0,
+      "first_bell_earlier": 0,
+      "first_bell_gain": 0,
+      "first_bell_later": 0,
+      "first_bell_loss": 0,
+      "first_changed": 0,
+      "generic_first_alarm": 0,
+      "generic_first_bell": 351,
+      "generic_silent": 39,
+      "lost_correct_alarm": 0,
+      "matched": 7,
+      "melody_first_alarm": 0,
+      "melody_first_bell": 351,
+      "melody_silent": 39,
+      "more_requests": 0,
+      "new_control_alert": 0,
+      "tracks": 30,
+      "trials": 390
+    },
+    "residential/doorbell": {
+      "base_first_alarm": 0,
+      "base_first_bell": 0,
+      "base_silent": 24,
+      "extra_wrong_bell": 0,
+      "extra_wrong_bell_with_updates": 0,
+      "first_bell_earlier": 0,
+      "first_bell_gain": 1,
+      "first_bell_later": 0,
+      "first_bell_loss": 0,
+      "first_changed": 1,
+      "generic_first_alarm": 0,
+      "generic_first_bell": 0,
+      "generic_silent": 24,
+      "lost_correct_alarm": 0,
+      "matched": 1,
+      "melody_first_alarm": 0,
+      "melody_first_bell": 1,
+      "melody_silent": 23,
+      "more_requests": 1,
+      "new_control_alert": 0,
+      "tracks": 2,
+      "trials": 24
+    },
+    "test/doorbell": {
+      "base_first_alarm": 0,
+      "base_first_bell": 12,
+      "base_silent": 12,
+      "extra_wrong_bell": 0,
+      "extra_wrong_bell_with_updates": 0,
+      "first_bell_earlier": 0,
+      "first_bell_gain": 0,
+      "first_bell_later": 0,
+      "first_bell_loss": 0,
+      "first_changed": 0,
+      "generic_first_alarm": 0,
+      "generic_first_bell": 12,
+      "generic_silent": 12,
+      "lost_correct_alarm": 0,
+      "matched": 0,
+      "melody_first_alarm": 0,
+      "melody_first_bell": 12,
+      "melody_silent": 12,
+      "more_requests": 0,
+      "new_control_alert": 0,
+      "tracks": 2,
+      "trials": 24
+    },
+    "total": {
+      "base_first_alarm": 39,
+      "base_first_bell": 1360,
+      "base_silent": 688,
+      "extra_wrong_bell": 0,
+      "extra_wrong_bell_with_updates": 0,
+      "first_bell_earlier": 0,
+      "first_bell_gain": 4,
+      "first_bell_later": 0,
+      "first_bell_loss": 0,
+      "first_changed": 4,
+      "generic_first_alarm": 39,
+      "generic_first_bell": 1357,
+      "generic_silent": 691,
+      "lost_correct_alarm": 0,
+      "matched": 15,
+      "melody_first_alarm": 39,
+      "melody_first_bell": 1364,
+      "melody_silent": 684,
+      "more_requests": 4,
+      "new_control_alert": 0,
+      "tracks": 172,
+      "trials": 2178
+    },
+    "train/doorbell": {
+      "base_first_alarm": 0,
+      "base_first_bell": 36,
+      "base_silent": 123,
+      "extra_wrong_bell": 0,
+      "extra_wrong_bell_with_updates": 0,
+      "first_bell_earlier": 0,
+      "first_bell_gain": 2,
+      "first_bell_later": 0,
+      "first_bell_loss": 0,
+      "first_changed": 2,
+      "generic_first_alarm": 0,
+      "generic_first_bell": 36,
+      "generic_silent": 123,
+      "lost_correct_alarm": 0,
+      "matched": 2,
+      "melody_first_alarm": 0,
+      "melody_first_bell": 38,
+      "melody_silent": 121,
+      "more_requests": 2,
+      "new_control_alert": 0,
+      "tracks": 13,
+      "trials": 159
+    }
+  },
+  "unfamiliar_changes": [
+    {
+      "base": [],
+      "batch": "residential",
+      "condition": "clean",
+      "generic": [],
+      "hit_ms": 3000,
+      "label": "doorbell",
+      "melody": [
+        [
+          "doorbell",
+          false,
+          3000
+        ]
+      ],
+      "profile": "realdesed-002309",
+      "range_ms": [
+        15491,
+        19491
+      ],
+      "source": "realdesed-005384"
+    },
+    {
+      "base": [
+        [
+          "doorbell",
+          false,
+          2000
+        ]
+      ],
+      "batch": "replay24",
+      "condition": "clean",
+      "generic": [
+        [
+          "doorbell",
+          false,
+          2000
+        ]
+      ],
+      "hit_ms": 2250,
+      "label": "doorbell",
+      "melody": [
+        [
+          "doorbell",
+          false,
+          2000
+        ]
+      ],
+      "profile": "realdesed-003569",
+      "range_ms": [
+        27000,
+        31000
+      ],
+      "source": "fs-733560"
+    },
+    {
+      "base": [
+        [
+          "doorbell",
+          false,
+          2000
+        ]
+      ],
+      "batch": "replay24",
+      "condition": "10dB",
+      "generic": [
+        [
+          "doorbell",
+          false,
+          2000
+        ]
+      ],
+      "hit_ms": 2250,
+      "label": "doorbell",
+      "melody": [
+        [
+          "doorbell",
+          false,
+          2000
+        ]
+      ],
+      "profile": "realdesed-003569",
+      "range_ms": [
+        27000,
+        31000
+      ],
+      "source": "fs-733560"
+    },
+    {
+      "base": [
+        [
+          "doorbell",
+          false,
+          2250
+        ]
+      ],
+      "batch": "replay24",
+      "condition": "0dB",
+      "generic": [
+        [
+          "doorbell",
+          false,
+          2250
+        ]
+      ],
+      "hit_ms": 2250,
+      "label": "doorbell",
+      "melody": [
+        [
+          "doorbell",
+          false,
+          2250
+        ]
+      ],
+      "profile": "realdesed-003569",
+      "range_ms": [
+        27000,
+        31000
+      ],
+      "source": "fs-733560"
+    },
+    {
+      "base": [
+        [
+          "doorbell",
+          false,
+          2250
+        ]
+      ],
+      "batch": "replay24",
+      "condition": "0dB",
+      "generic": [
+        [
+          "doorbell",
+          false,
+          2250
+        ]
+      ],
+      "hit_ms": 2250,
+      "label": "doorbell",
+      "melody": [
+        [
+          "doorbell",
+          false,
+          2250
+        ]
+      ],
+      "profile": "realdesed-003569",
+      "range_ms": [
+        44700,
+        48700
+      ],
+      "source": "fs-733560"
+    },
+    {
+      "base": [
+        [
+          "doorbell",
+          false,
+          1750
+        ]
+      ],
+      "batch": "replay24",
+      "condition": "clean",
+      "generic": [
+        [
+          "doorbell",
+          false,
+          1750
+        ]
+      ],
+      "hit_ms": 2250,
+      "label": "doorbell",
+      "melody": [
+        [
+          "doorbell",
+          false,
+          1750
+        ]
+      ],
+      "profile": "realdesed-003569",
+      "range_ms": [
+        112100,
+        116100
+      ],
+      "source": "fs-733560"
+    },
+    {
+      "base": [
+        [
+          "doorbell",
+          false,
+          1750
+        ]
+      ],
+      "batch": "replay24",
+      "condition": "10dB",
+      "generic": [
+        [
+          "doorbell",
+          false,
+          1750
+        ]
+      ],
+      "hit_ms": 2250,
+      "label": "doorbell",
+      "melody": [
+        [
+          "doorbell",
+          false,
+          1750
+        ]
+      ],
+      "profile": "realdesed-003569",
+      "range_ms": [
+        112100,
+        116100
+      ],
+      "source": "fs-733560"
+    },
+    {
+      "base": [
+        [
+          "doorbell",
+          false,
+          1750
+        ]
+      ],
+      "batch": "replay24",
+      "condition": "0dB",
+      "generic": [
+        [
+          "doorbell",
+          false,
+          1750
+        ]
+      ],
+      "hit_ms": 2250,
+      "label": "doorbell",
+      "melody": [
+        [
+          "doorbell",
+          false,
+          1750
+        ]
+      ],
+      "profile": "realdesed-003569",
+      "range_ms": [
+        112100,
+        116100
+      ],
+      "source": "fs-733560"
+    },
+    {
+      "base": [
+        [
+          "doorbell",
+          false,
+          13750
+        ]
+      ],
+      "batch": "realdesed",
+      "condition": "bell_ringing",
+      "generic": [
+        [
+          "doorbell",
+          false,
+          13750
+        ]
+      ],
+      "hit_ms": 14000,
+      "label": "doorbell",
+      "melody": [
+        [
+          "doorbell",
+          false,
+          13750
+        ]
+      ],
+      "profile": "realdesed-003569",
+      "source": "realdesed-001420"
+    },
+    {
+      "base": [
+        [
+          "doorbell",
+          false,
+          21000
+        ]
+      ],
+      "batch": "realdesed",
+      "condition": "bell_ringing",
+      "generic": [
+        [
+          "doorbell",
+          false,
+          21000
+        ]
+      ],
+      "hit_ms": 21000,
+      "label": "doorbell",
+      "melody": [
+        [
+          "doorbell",
+          false,
+          21000
+        ]
+      ],
+      "profile": "realdesed-003569",
+      "source": "realdesed-001426"
+    },
+    {
+      "base": [
+        [
+          "doorbell",
+          false,
+          1500
+        ]
+      ],
+      "batch": "realdesed",
+      "condition": "bell_ringing",
+      "generic": [
+        [
+          "doorbell",
+          false,
+          1500
+        ]
+      ],
+      "hit_ms": 7000,
+      "label": "doorbell",
+      "melody": [
+        [
+          "doorbell",
+          false,
+          1500
+        ]
+      ],
+      "profile": "realdesed-002234",
+      "source": "realdesed-002309"
+    },
+    {
+      "base": [],
+      "batch": "realdesed",
+      "condition": "bell_ringing",
+      "generic": [],
+      "hit_ms": 12500,
+      "label": "doorbell",
+      "melody": [
+        [
+          "doorbell",
+          false,
+          12500
+        ]
+      ],
+      "profile": "realdesed-002309",
+      "source": "realdesed-005384"
+    },
+    {
+      "base": [],
+      "batch": "train",
+      "condition": "clean",
+      "generic": [],
+      "hit_ms": 3500,
+      "label": "doorbell",
+      "melody": [
+        [
+          "doorbell",
+          false,
+          3500
+        ]
+      ],
+      "profile": "realdesed-005641",
+      "range_ms": [
+        14610,
+        16550
+      ],
+      "source": "realdesed-000521"
+    },
+    {
+      "base": [],
+      "batch": "train",
+      "condition": "clean",
+      "generic": [],
+      "hit_ms": 3750,
+      "label": "doorbell",
+      "melody": [
+        [
+          "doorbell",
+          false,
+          3750
+        ]
+      ],
+      "profile": "realdesed-000521",
+      "range_ms": [
+        14900,
+        16800
+      ],
+      "source": "realdesed-005641"
+    },
+    {
+      "base": [
+        [
+          "doorbell",
+          false,
+          2250
+        ]
+      ],
+      "batch": "extra",
+      "condition": "clean",
+      "generic": [
+        [
+          "doorbell",
+          false,
+          2250
+        ]
+      ],
+      "hit_ms": 2500,
+      "label": "doorbell",
+      "melody": [
+        [
+          "doorbell",
+          false,
+          2250
+        ]
+      ],
+      "profile": "realdesed-002234",
+      "range_ms": [
+        1500,
+        5500
+      ],
+      "source": "realdesed-005495"
+    }
+  ],
+  "units": {
+    "actions": [
+      "kind",
+      "is_update",
+      "at_ms"
+    ],
+    "comparison": "base plus melody vs base, for the same profile",
+    "hit": "First eligible match, null if absent",
+    "negatives": "One track paired with each successful melody, count affected trials",
+    "time": "ms from start of padded replay, including one second of leading silence",
+    "unfamiliar": "Other source recordings only, not a negative sound class"
+  }
+}

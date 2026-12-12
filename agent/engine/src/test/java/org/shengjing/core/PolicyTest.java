@@ -162,6 +162,7 @@ public final class PolicyTest {
         EventEngineTest.main(args);
         AcousticModelTest.main(args);
         ChimeContourTest.main(args);
+        BellMelodyTest.main(args);
         RingAdvisorTest.main(args);
     }
 }

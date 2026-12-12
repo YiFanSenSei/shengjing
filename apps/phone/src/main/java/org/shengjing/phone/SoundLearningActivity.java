@@ -16,6 +16,7 @@ public final class SoundLearningActivity extends PhoneScreen {
     private final Button[] check = new Button[Kind.values().length];
     private TextView progress, intro, checkNote, heading;
     private boolean wasBusy, wasCapturing;
+    private Button melody;
     private Button listen, cancel, save, alarmCheck, pauseBell, finishAlarm;
     private TextView alarmNote, ignoreNote, guidance, verdict;
     private Button trySound, tryAlarm, strictKnock;
@@ -75,6 +76,7 @@ public final class SoundLearningActivity extends PhoneScreen {
         cancel = button(task, "放弃本次学习", () -> { app.sounds.cancel(); refresh(); });
         listen = button(task, "开始监听", this::toggleListening);
         checkNote = text(task, "核对只比较这一次与已存声音的相似性，不会改动示例。日常提醒仍按设置发送，手表是否收到请在腕上确认。", 16);
+        melody = button(task,"学习门铃旋律",() -> go(MelodyLearningActivity.class));
         for (Kind kind : Kind.values()) {
             LinearLayout group = card();
             int index = kind.ordinal();
@@ -103,6 +105,7 @@ public final class SoundLearningActivity extends PhoneScreen {
                 });
                 pauseBell = button(group, "暂停个人门铃", () -> {
                     app.sounds.setBellPaused(!app.sounds.bellPaused());
+                    app.sounds.melody.restart(SystemClock.elapsedRealtime());
                     app.fieldRound.markChanged();
                     refresh();
                 });
@@ -117,7 +120,9 @@ public final class SoundLearningActivity extends PhoneScreen {
             learn[index].setCompoundDrawablePadding(dp(8));
             forget[index] = button(group, "删除已保存的" + kind.title, () ->
                     new AlertDialog.Builder(this).setTitle("删除" + kind.title + "特征？")
-                        .setMessage(kind == Kind.DOORBELL && app.sounds.hasIgnoredBell()
+                        .setMessage(kind == Kind.DOORBELL && app.sounds.melody.has()
+                                ? "会同时删除门铃旋律和已学的门铃干扰声。通用识别不变。"
+                                : kind == Kind.DOORBELL && app.sounds.hasIgnoredBell()
                                 ? "会同时删除已学的干扰声，仍可使用通用识别。" : "删除后仍可使用通用识别。")
                         .setNegativeButton("取消", null)
                         .setPositiveButton("删除", (dialog, which) -> {
@@ -223,8 +228,10 @@ public final class SoundLearningActivity extends PhoneScreen {
         show(knockNote,sound.strictKnock()
                 ? "严格核对中。隔门或轻敲可能更难匹配。只影响个人敲门，通用提醒不变。"
                 : "若关门声等经常匹配个人敲门，可试用严格核对。也可能漏掉较远的轻敲。");
-        int tools = !busy && sound.has(Kind.DOORBELL) ? View.VISIBLE : View.GONE;
-        showIgnore(sound, now, tools);
+        melody.setVisibility(busy ? View.GONE : View.VISIBLE);
+        show(melody,sound.melody.has() ? "我家的门铃旋律 · 已保存" : "学习门铃旋律 · 试验");
+        int tools = !busy && sound.hasBell() ? View.VISIBLE : View.GONE;
+        showIgnore(sound, now, sound.has(Kind.DOORBELL) ? tools : View.GONE);
         alarmNote.setVisibility(tools);
         alarmCheck.setVisibility(tools);
         alarmCheck.setEnabled(app.listening && app.featuresAvailable && !busy);
