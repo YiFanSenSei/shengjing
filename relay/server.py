@@ -111,7 +111,9 @@ class Planner:
         self.key, self.budget = key, budget
         self.slots = BoundedSemaphore(2)
 
-    def handle(self, raw, session=None):
+    def handle(self, raw, session=None, expired=None):
+        if expired is not None and expired():
+            return 403, {"error": "expired"}
         try:
             req = protocol.parse_request(raw)
         except (ValueError, RecursionError):
@@ -128,7 +130,7 @@ class Planner:
             if not self.budget.reserve(day):
                 self.slots.release()
                 return 429, {"error": "limit"}
-            Thread(target=self._call, args=(req, day, queue), daemon=True).start()
+            Thread(target=self._call, args=(req, day, queue, expired), daemon=True).start()
         except (sqlite3.Error, RuntimeError):
             self.slots.release()
             return 503, {"error": "unavailable"}
@@ -139,10 +141,15 @@ class Planner:
             # Hold the slot until the real worker exits, even after a timeout.
             return 504, {"error": "timeout"}
 
-    def _call(self, req, day, queue):
+    def _call(self, req, day, queue, expired):
         status, body = 502, {"error": "unavailable"}
         usage = {}
         try:
+            # Storage contention can consume the last second of a session.
+            # Keep the reservation but do not submit a stale provider call.
+            if expired is not None and expired():
+                status, body = 403, {"error": "expired"}
+                return
             result = deepseek(req, self.key)
             if isinstance(result.get("usage"), dict):
                 usage = result["usage"]
@@ -205,7 +212,7 @@ class Handler(BaseHTTPRequestHandler):
         raw = self.rfile.read(size)
         if len(raw) != size:
             return self.respond(400, {"error": "size"})
-        self.respond(*self.server.planner.handle(raw, self.server.session))
+        self.respond(*self.server.planner.handle(raw, self.server.session, self.server.expired))
 
 
 class Relay(ThreadingHTTPServer):
@@ -217,7 +224,13 @@ class Relay(ThreadingHTTPServer):
         self.session = token
         self.planner = planner
         self.clients = BoundedSemaphore(8)
-        super().__init__((HOST, port), Handler)
+        super().__init__(self._address(port), Handler)
+
+    def _address(self, port):
+        return HOST, port
+
+    def expired(self):
+        return False
 
     def process_request(self, request, client_address):
         if not self.clients.acquire(blocking=False):

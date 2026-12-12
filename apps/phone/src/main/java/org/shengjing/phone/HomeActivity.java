@@ -40,6 +40,7 @@ public final class HomeActivity extends PhoneScreen {
     java.util.function.Supplier<PlanWire> wireFactory=PlanWire::new;
     java.util.concurrent.Executor plannerExecutor=job->new Thread(job,"household-plan").start();
     private PlanPanel panel;
+    private LinearLayout pairTools;
     private PlanReview assistedDraft;
     private boolean exampleDraft;
     private HomeAgent agent;
@@ -104,6 +105,7 @@ public final class HomeActivity extends PhoneScreen {
         if (panel!=owner) return;
         discardPanel();
         if (input!=null) input.setEnabled(true);
+        updatePairTools();
         android.widget.Toast.makeText(this,why,android.widget.Toast.LENGTH_SHORT).show();
         scroller.scrollTo(0,0);
     }
@@ -156,7 +158,7 @@ public final class HomeActivity extends PhoneScreen {
         long at=now();
         if (demo==null) app.tickAgents(at);
         else agent.tick(at);
-        if (panel!=null && !panel.valid()) leavePanel(panel,"任务或线索已变化，请重新核对。");
+        if (panel!=null && !panel.valid()) leavePanel(panel,"任务、配对或线索已变化，请重新核对。");
         SceneAdvisor.Tip t=tip(at);
         if (draft!=null && (!agent.valid(draft) || (assistedDraft!=null && !currentReview(assistedDraft)) ||
                 (source>0 && (t==null || t.id!=source)))) {
@@ -176,6 +178,7 @@ public final class HomeActivity extends PhoneScreen {
         if (!key.equals(shown) && (input==null || shown.isEmpty() || stale)) {
             shown=key;
             discardPanel();
+            pairTools=null;
             content.removeAllViews();
             issue=null; start=fix=null; input=null;
             times.clear(); clocks.clear();
@@ -191,7 +194,7 @@ public final class HomeActivity extends PhoneScreen {
                 if (agent.tasks().isEmpty()) compose(false);
                 else {
                     board();
-                    if (demo==null) practiceButton(content);
+                    if (demo==null) { if (assisted) pairControls(content); practiceButton(content); }
                 }
                 memory();
             }
@@ -280,6 +283,7 @@ public final class HomeActivity extends PhoneScreen {
             prepare.performClick();return true;
         });
         if (assisted && demo==null) {
+            pairControls(box);
             text(box,"默认在本机处理。长句有困难时，可先核对内容，再选择是否发送。",16);
             button(box,"试试云端规划",()->{
                 if (panel!=null || input==null || demo!=null || draft!=null) return;
@@ -290,13 +294,7 @@ public final class HomeActivity extends PhoneScreen {
                     error.setVisibility(View.VISIBLE);
                     return;
                 }
-                long at=now();
-                app.tickAgents(at);
-                if (agent.count()>=HomeAgent.LIMIT) { dashboard();return; }
-                getSystemService(InputMethodManager.class).hideSoftInputFromWindow(input.getWindowToken(),0);
-                input.setEnabled(false);
-                panel=new PlanPanel(this,box,text,new PlanReview(agent,tip(at),text,at));
-                refresh();
+                showReview(box,text,PhonePair.read(this));
             });
         } else text(box,"仅在本机理解文字。请用称呼，不用写姓名地址。",16);
         if (extra) button(box,"返回任务",this::dashboard);
@@ -310,6 +308,57 @@ public final class HomeActivity extends PhoneScreen {
             if (agent.draft(one)!=null) button(box,HomeAgent.title(g),()->prepare(one,error));
         }
         text(box,"门口声音不能辨认来人。闹钟任务只留意已有设备的响声，不能设闹钟或控制设备。",16);
+    }
+
+    private void showReview(LinearLayout box,String text,PhonePair pair) {
+        if (panel!=null || demo!=null || draft!=null || input==null || !assisted) return;
+        long at=now();
+        app.tickAgents(at);
+        if (agent.count()>=HomeAgent.LIMIT) { dashboard();return; }
+        getSystemService(InputMethodManager.class).hideSoftInputFromWindow(input.getWindowToken(),0);
+        input.setEnabled(false);
+        panel=new PlanPanel(this,box,text,new PlanReview(agent,tip(at),text,at),pair);
+        refresh();
+    }
+
+    private void pairControls(LinearLayout parent) {
+        pairTools=new LinearLayout(this);
+        pairTools.setOrientation(LinearLayout.VERTICAL);
+        parent.addView(pairTools);
+        updatePairTools();
+    }
+
+    private void updatePairTools() {
+        if (pairTools==null || panel!=null || demo!=null || !assisted) return;
+        pairTools.removeAllViews();
+        LinearLayout p=pairTools;
+        PhonePair pair=PhonePair.read(this);
+        if (pair!=null) {
+            boolean mock="mock".equals(pair.mode);
+            String link=pair.origin.startsWith("https://127.0.0.1:") ? "USB" : "家庭网络";
+            heading(p,link+(mock ? " · 电脑演练" : " · 电脑连接 DeepSeek"),19);
+            String until=android.text.format.DateFormat.getTimeFormat(this).format(new java.util.Date(pair.expires*1000L));
+            text(p,"已保存临时配对，有效至 "+until+"。请保持电脑服务运行。"+(mock ?
+                    "只支持固定示例，不调用模型。" : "确认发送后按模型用量计费。"),16);
+            if (mock && input!=null) button(p,"用示例试连电脑",()->{
+                if (!pair.current(this)) { updatePairTools();return; }
+                showReview((LinearLayout)p.getParent(),PlanReview.EXAMPLE,pair);
+            });
+        } else if (new java.io.File(getFilesDir(),"phone-session.json").exists()) {
+            text(p,"电脑配对已过期或无法读取。请忘记后重新配对。",16).setTextColor(WARNING);
+        } else {
+            button(p,"检查电脑配对",()->{
+                updatePairTools();
+                if (PhonePair.read(this)==null)
+                    android.widget.Toast.makeText(this,"请先用数据线连接电脑，运行手机服务。",android.widget.Toast.LENGTH_LONG).show();
+            });
+            return;
+        }
+        button(p,"忘记电脑配对",()->{
+            if (panel!=null) return;
+            PhonePair.forget(this);
+            updatePairTools();
+        });
     }
 
     private void prepare(List<Item> items,TextView error) {
@@ -552,6 +601,7 @@ public final class HomeActivity extends PhoneScreen {
     @Override protected void onResume() {
         if (draft!=null || input==null) shown=tipKey="";
         super.onResume();
+        updatePairTools();
     }
     @Override protected void onPause() {
         if (panel!=null) {

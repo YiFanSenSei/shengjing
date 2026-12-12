@@ -20,13 +20,15 @@ final class PlanPanel {
     private final TextView status;
     private final Button send;
     private final PlanReview review;
+    private final PhonePair pair;
     private String sentence;
     private PlanWire pending;
     private final Runnable timeout=()->failed("等候超时。可以继续使用本机计划。");
     private boolean closed;
     private boolean attempted;
 
-    PlanPanel(HomeActivity page, LinearLayout form, String sentence, PlanReview review) {
+    PlanPanel(HomeActivity page, LinearLayout form, String sentence, PlanReview review, PhonePair pair) {
+        this.pair=pair;
         this.page=page;
         this.form=form;
         this.review=review;
@@ -37,12 +39,23 @@ final class PlanPanel {
         page.heading(panel,"这次会发出什么？",22);
         page.text(panel,sentence,19);
         page.text(panel,review.describe(),17);
-        page.text(panel,"仅本次发送上面的原句、任务类别和声音线索。团队服务会把这些内容交给 DeepSeek 生成草稿。请先删去姓名、地址等隐私。",16);
-        page.text(panel,"不会上传录音、提醒记录或习惯。结果要由你核对。可以随时返回本机，已经发出的内容无法撤回。",16);
-        page.heading(panel,"连接你的团队服务",19);
-        page.text(panel,"只填写可信团队提供的地址与配对码。请勿填写模型密钥。离开页面会清空。",16);
-        server=editor("服务地址",InputType.TYPE_TEXT_VARIATION_URI);
-        code=editor("配对码",InputType.TYPE_TEXT_VARIATION_PASSWORD);
+        if (pair!=null) {
+            server=null;
+            code=null;
+            boolean mock="mock".equals(pair.mode);
+            page.heading(panel,mock ? "电脑演练 · 不调用模型" : "电脑转交 DeepSeek · 按量计费",20);
+            page.text(panel,pair.origin.startsWith("https://127.0.0.1:") ?
+                    "连接方式为 USB，请保持数据线连接。" : "请与配对电脑保持在同一个可信网络。",16);
+            page.text(panel,mock ? "仅发给配对电脑。电脑使用固定示例回答，不能启动真实任务。" :
+                    "只将上面的内容经配对电脑交给 DeepSeek。它会生成草稿，执行前还要由你确认。",17);
+        } else {
+            page.text(panel,"仅本次发送上面的原句、任务类别和声音线索。团队服务会把这些内容交给 DeepSeek 生成草稿。",16);
+            page.heading(panel,"连接你的团队服务",19);
+            page.text(panel,"只填写可信团队提供的地址与配对码。请勿填写模型密钥。离开页面会清空。",16);
+            server=editor("服务地址",InputType.TYPE_TEXT_VARIATION_URI);
+            code=editor("配对码",InputType.TYPE_TEXT_VARIATION_PASSWORD);
+        }
+        page.text(panel,"请先删去姓名、地址等隐私。不会上传录音、提醒记录或习惯。已经发出的内容无法撤回。",16);
         status=page.text(panel,"",17);
         status.setVisibility(View.GONE);
         status.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
@@ -74,13 +87,13 @@ final class PlanPanel {
         status.setVisibility(View.VISIBLE);
     }
 
-    boolean valid() { return !closed && page.currentReview(review); }
+    boolean valid() { return !closed && page.currentReview(review) && (pair==null || pair.current(page)); }
 
     private void start() {
         if (closed || attempted) return;
         if (!valid()) { page.leavePanel(this,"情况已变化，请重新核对。"); return; }
-        String endpoint=server.getText().toString().trim();
-        String pairing=code.getText().toString().trim();
+        String endpoint=pair!=null ? pair.origin : server.getText().toString().trim();
+        String pairing=pair!=null ? pair.token : code.getText().toString().trim();
         if (!PlanWire.validEndpoint(endpoint) || !PlanWire.validToken(pairing)) {
             report("检查 HTTPS 地址和 16 到 64 位团队配对码。地址不要附加路径。");
             return;
@@ -88,12 +101,14 @@ final class PlanPanel {
         attempted=true;
         send.setEnabled(false);
         send.setAlpha(.5f);
-        page.getSystemService(InputMethodManager.class).hideSoftInputFromWindow(code.getWindowToken(),0);
-        server.setEnabled(false);
-        code.setText("");
-        code.setVisibility(View.GONE);
+        page.getSystemService(InputMethodManager.class).hideSoftInputFromWindow(panel.getWindowToken(),0);
+        if (pair==null) {
+            server.setEnabled(false);
+            code.setText("");
+            code.setVisibility(View.GONE);
+        }
         report("正在整理这次计划。本机提醒照常工作。");
-        PlanWire call=page.wireFactory.get();
+        PlanWire call=pair==null ? page.wireFactory.get() : new PlanWire(pair);
         pending=call;
         page.handler.postDelayed(timeout,14000);
         // Capture only immutable request values for the worker. The microphone and event
@@ -101,7 +116,10 @@ final class PlanPanel {
         String request=sentence;
         page.plannerExecutor.execute(()->{
             PlanWire.Reply output=null;
-            try { output=call.request(endpoint,pairing,request,review.active,review.scene); }
+            try {
+                if (pair==null || pair.current(page))
+                    output=call.request(endpoint,pairing,request,review.active,review.scene);
+            }
             catch (IOException | RuntimeException ignored) { /* no secret-bearing messages */ }
             PlanWire.Reply result=output;
             page.handler.post(()->complete(call,result));
@@ -121,7 +139,12 @@ final class PlanPanel {
         page.handler.removeCallbacks(timeout);
         if (!valid()) { page.leavePanel(this,"任务或线索已变，未采用旧建议。"); return; }
         if (result==null) {
-            report("未取得可用的计划。请检查配对、网络或今日额度。可以返回本机继续。");
+            report(pair==null ? "未取得可用的计划。请检查配对、网络或今日额度。可以返回本机继续。" :
+                    "未取得结果。请检查电脑服务窗口和连接，必要时重新配对。本机提醒仍可使用。");
+            return;
+        }
+        if ("mock".equals(result.source) && !"PLAN".equals(result.status)) {
+            report("已连到电脑演练服务。这句话没有对应计划，请用固定示例试连。");
             return;
         }
         if (!"PLAN".equals(result.status)) {
@@ -135,7 +158,7 @@ final class PlanPanel {
             return;
         }
         if (!"deepseek".equals(result.source)) {
-            StringBuilder preview=new StringBuilder("模拟服务返回了示例，不能启动真实任务。");
+            StringBuilder preview=new StringBuilder("已连接。模拟服务返回了示例，不能启动真实任务。");
             for (HomeAgent.Choice c:plan.add)
                 preview.append("\n").append(HomeAgent.title(c.goal)).append(" · ").append(c.minutes).append(" 分钟");
             report(preview.toString());
@@ -150,8 +173,8 @@ final class PlanPanel {
         page.handler.removeCallbacks(timeout);
         if (pending!=null) pending.cancel();
         pending=null;
-        code.setText("");
-        server.setText("");
+        if (code!=null) code.setText("");
+        if (server!=null) server.setText("");
         panel.removeAllViews();
         if (panel.getParent() instanceof LinearLayout parent) parent.removeView(panel);
         form.setVisibility(View.VISIBLE);

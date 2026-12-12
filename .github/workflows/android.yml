@@ -26,7 +26,8 @@ jobs:
           SHENGJING_UI_DIR: ${{ runner.temp }}/shengjing-ui
         run: |
           export JAVA_HOME="$JAVA_HOME_17_X64"
-          tmp/tools/gradle-8.11.1/bin/gradle --no-daemon :phone:testAssistedUnitTest --tests '*PlanPanelTest' --tests '*PlanWireTest' --tests '*ActivityRenderTest.assistedConsent*'
+          export PATH="$JAVA_HOME/bin:$PATH"
+          python3 -m evaluation.phone_link
           python3 -m evaluation.planner_bench "$RUNNER_TEMP/planner-bench.html"
       - name: Upload simulated interface previews
         if: always()

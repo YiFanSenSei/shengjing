@@ -22,4 +22,6 @@ jobs:
       - name: Test the guard
         run: python3 -m unittest discover -s tests
       - name: Exercise the planning protocol and loopback relay without provider credentials
-        run: python3 -m unittest discover -s relay -t .
+        run: |
+          export PATH="$JAVA_HOME_17_X64/bin:$PATH"
+          python3 -m unittest discover -s relay -t .
