@@ -49,7 +49,7 @@ public final class PhonePairTest {
         builder.environment().keySet().removeIf(k ->
                 !k.toUpperCase(java.util.Locale.ROOT).matches("SYSTEMROOT|WINDIR|TEMP|TMP|TMPDIR|LANG|LC_ALL"));
         builder.environment().put("TEST_STORE_PASS",pass);
-        builder.redirectOutput(ProcessBuilder.Redirect.DISCARD).redirectError(ProcessBuilder.Redirect.DISCARD);
+        builder.redirectErrorStream(true).redirectOutput(directory.resolve("output.txt").toFile());
         Process task=builder.start();
         if (!task.waitFor(30,TimeUnit.SECONDS)) {
             task.destroyForcibly();
@@ -70,6 +70,7 @@ public final class PhonePairTest {
             cert=Base64.getEncoder().encodeToString(Files.readAllBytes(folder.resolve("leaf.der")));
             now=System.currentTimeMillis()/1000L;
         } finally {
+            Files.deleteIfExists(folder.resolve("output.txt"));
             Files.deleteIfExists(folder.resolve("fixture.p12"));
             Files.deleteIfExists(folder.resolve("leaf.der"));
             Files.deleteIfExists(folder);
