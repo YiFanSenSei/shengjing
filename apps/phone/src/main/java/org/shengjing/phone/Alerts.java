@@ -52,14 +52,18 @@ final class Alerts {
             .setData(android.net.Uri.parse("shengjing://listening/"+app.audioSession))
             .putExtra("session",app.audioSession);
     }
-    static Notification listening(Context c) {
+    static Notification listening(Context c) { return listening(c,false); }
+    static Notification listening(Context c,boolean suggest) {
         Intent stop=listeningAction(c,"STOP");
         App app=(App)c.getApplicationContext();
         boolean quiet=app.policy.isQuiet();
         Intent change=listeningAction(c,quiet?"RESUME_ALERTS":"PAUSE_ALERTS");
+        PendingIntent target=suggest ? PendingIntent.getActivity(c,0,new Intent(c,HomeActivity.class),
+                PendingIntent.FLAG_IMMUTABLE) : open(c);
         return new Notification.Builder(c,"listening").setSmallIcon(android.R.drawable.ic_btn_speak_now)
-            .setContentTitle(quiet?"声境正在监听 · 提醒已暂停":"声境正在本机监听").setContentText("停止监听可释放麦克风")
-            .setContentIntent(open(c)).setOngoing(true).setLocalOnly(true)
+            .setContentTitle(quiet?"声境正在监听 · 提醒已暂停":"声境正在本机监听").setContentText(suggest ? "有一条家庭场景建议，点此查看" : "停止监听可释放麦克风")
+            .setVisibility(Notification.VISIBILITY_PRIVATE)
+            .setContentIntent(target).setOngoing(true).setLocalOnly(true)
             .setOnlyAlertOnce(true)
             .addAction(new Notification.Action.Builder(null,quiet?"恢复提醒":"暂停提醒",PendingIntent.getService(c,0,change,
                 PendingIntent.FLAG_IMMUTABLE|PendingIntent.FLAG_UPDATE_CURRENT)).build())
@@ -76,7 +80,11 @@ final class Alerts {
     }
     private static void outcome(App app, EventEngine.Action action, EventHistory.Entry entry,
                                 long at, EventEngine.Type type) {
-        if (action != null) app.assistant.recorded(action,entry,at);
+        if (action != null) {
+            app.assistant.recorded(action,entry,at);
+            app.home.recorded(action,entry,at);
+            if (app.listening && !app.policy.isQuiet()) app.scenes.recorded(action,entry,at);
+        }
         app.fieldRound.record(entry,at,type);
     }
     private static void show(Context c, Policy.Alert alert, EventEngine.Action action, EventHistory.Basis basis) {
@@ -138,7 +146,15 @@ final class Alerts {
             b.addAction(new Notification.Action.Builder(null,feedbackAction.equals("ACK")?"已看到":"声音认错了",
                 PendingIntent.getBroadcast(c,0,intent,PendingIntent.FLAG_IMMUTABLE|PendingIntent.FLAG_UPDATE_CURRENT)).build());
         }
-        if (action != null && app.assistant.active() && app.assistant.token() == action.waitId()
+        app.tickAgents(at);
+        if (app.home.matches(action)) {
+            b.setContentText(entry.kind==Policy.Kind.ALARM ? "请核对这次铃声，其他任务继续。" :
+                    "门口有动静，请核对本次来访。");
+            Intent tasks=new Intent(c,HomeActivity.class).putExtra("homeEvent",entry.id)
+                    .setData(android.net.Uri.parse("shengjing://household/"+entry.id));
+            b.addAction(new Notification.Action.Builder(null,"核对任务",PendingIntent.getActivity(c,0,tasks,
+                    PendingIntent.FLAG_IMMUTABLE|PendingIntent.FLAG_UPDATE_CURRENT)).build());
+        } else if (action != null && app.assistant.active() && app.assistant.token() == action.waitId()
                 && !entry.uncertainRing && entry.kind != Policy.Kind.ALARM) {
             b.setContentText(type == EventEngine.Type.REPEAT
                     ? "又听到了来访声。还在等吗？"

@@ -24,7 +24,7 @@ import org.shengjing.phone.ListeningSession.State;
 
 public final class ListeningService extends Service {
     private volatile boolean running;
-    private boolean stopRequested;
+    private boolean stopRequested, shownSuggestion;
     private Thread worker;
     private long session;
     private App app;
@@ -50,7 +50,7 @@ public final class ListeningService extends Service {
         try {
             if(Build.VERSION.SDK_INT>=30) startForeground(Alerts.SERVICE_ID,Alerts.listening(this),ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE);
             else startForeground(Alerts.SERVICE_ID,Alerts.listening(this));
-            running=true;app.listening=true;app.events.reset();app.status="正在加载离线模型…";
+            running=true;app.listening=true;app.events.reset();app.scenes.reset();shownSuggestion=false;app.status="正在加载离线模型…";
             app.diagnostics="正在准备模型和音频输入…";app.diagnosticsUpdatedAt=SystemClock.elapsedRealtime();
             long token=session;
             worker=new Thread(()->listen(token),"shengjing-audio");worker.start();
@@ -185,7 +185,7 @@ public final class ListeningService extends Service {
             return;
         }
         app.sessionReport.completedWindow(at);
-        app.assistant.tick(SystemClock.elapsedRealtime());
+        app.tickAgents(SystemClock.elapsedRealtime());
         if(app.levelListener!=null)app.levelListener.accept(dbfs);
         app.featuresAvailable = frame.embedding != null;
         float[] scores = Arrays.copyOf(frame.raw, 3);
@@ -243,6 +243,19 @@ public final class ListeningService extends Service {
         boolean conflict = ringMode && frame.ring == RingAdvisor.Advice.CONFLICT && personal != Policy.Kind.ALARM;
         EventEngine.Frame result = app.events.observe(at, scores, frame.pair,
                 Math.max(scores[1], frame.raw[5]), conflict, personal);
+        if (!app.policy.isQuiet()) {
+            for (Policy.Kind kind : Policy.Kind.values()) {
+                int index=kind.ordinal();
+                if (scores[index]<.75f) continue;
+                String reason=result.reasons[index];
+                if (!app.policy.isEnabled(kind) || "invalid_event".equals(reason) ||
+                        "disabled".equals(reason) || "quiet_mode".equals(reason) ||
+                        (personal==Policy.Kind.ALARM && kind==Policy.Kind.DOORBELL) ||
+                        (conflict && kind==Policy.Kind.ALARM)) continue;
+                if (Alerts.available(this,Alerts.channel(kind,app.policy.getScene())))
+                    app.scenes.evidence(at,kind,scores[index]);
+            }
+        }
         for (EventEngine.Action action : result.actions) {
             int index = action.alert.kind.ordinal();
             Basis explanation = switch (result.reasons[index]) {
@@ -251,6 +264,18 @@ public final class ListeningService extends Service {
                 default -> basis[index];
             };
             Alerts.show(this, action, explanation);
+        }
+        if (running && session==app.audioSession) {
+            boolean suggestion=app.tip(SystemClock.elapsedRealtime())!=null;
+            if (shownSuggestion!=suggestion) {
+                shownSuggestion=suggestion;
+                try {
+                    getSystemService(android.app.NotificationManager.class).notify(Alerts.SERVICE_ID,
+                            Alerts.listening(this,suggestion));
+                } catch (RuntimeException unavailable) {
+                    // Advisory text only. Never interrupt detection or start a second notification.
+                }
+            }
         }
         app.fieldRound.recordWindow(at, scores, result.reasons, frame.probe);
         app.diagnostics = diagnostics.updateLevel(dbfs, scores, result.reasons, frame.topLabel, frame.topScore,
@@ -268,6 +293,8 @@ public final class ListeningService extends Service {
             app.fieldRound.finish(app.history,"监听已结束");
             app.sessionReport.finish(stopRequested?State.STOPPED:State.INTERRUPTED,SystemClock.elapsedRealtime());
             app.endWait();
+            app.home.stopGroup(true,SystemClock.elapsedRealtime());
+            app.scenes.reset();
             app.sounds.cancel();
             app.companion.stop();
             app.featuresAvailable = false;

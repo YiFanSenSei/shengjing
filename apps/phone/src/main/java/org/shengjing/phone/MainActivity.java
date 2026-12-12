@@ -20,7 +20,8 @@ import org.shengjing.core.EventHistory;
 import org.shengjing.core.Policy;
 
 public final class MainActivity extends PhoneScreen {
-    private Button assistant;
+    private Button assistant,houseButton;
+    private TextView homeStatus;
     private TextView status, mode, latest, watch, waitTitle, waitHint;
     private Button listen, history, setup, recovery, quiet, detail, acknowledge, waitAction, notificationsHelp;
     private final EnumMap<Policy.Kind,Button> channelHelp=new EnumMap<>(Policy.Kind.class);
@@ -51,6 +52,10 @@ public final class MainActivity extends PhoneScreen {
         super.onCreate(state);
         buildHeader();
         buildMonitor();
+        LinearLayout house=card();
+        homeStatus=heading(house,"",20);
+        houseButton=button(house,"家庭助手 · 安排任务",()->go(HomeActivity.class));
+        primary(houseButton);
         recent=card();
         restingPosition=layout.indexOfChild(recent);
         recentTitle=titled(recent,"最近提醒",22,R.drawable.ic_history);
@@ -215,6 +220,18 @@ public final class MainActivity extends PhoneScreen {
     private void updateWait(String sounds,boolean permissions,boolean stalled){
         long remaining=app.waitRemainingMs();
         boolean active=remaining>0;
+        long now=SystemClock.elapsedRealtime();
+        var tip=app.tip(now);
+        String summary=app.home.focus();
+        String label=app.home.count()>0 ? "查看家庭任务" : "家庭助手 · 安排任务";
+        if (tip!=null) {
+            summary=(app.home.count()>0 ? summary+"\n" : "")+tip.title;
+            label="查看家庭建议";
+        }
+        show(homeStatus,summary);
+        show(houseButton,label);
+        arrival.setVisibility(app.home.doorCount()>0 ? View.GONE : View.VISIBLE);
+        if (app.home.doorCount()>0) return;
         if (waitAction.isPressed()) return;
         displayedWaitId=app.events.waitId();
         if(active!=showingWait)
@@ -247,7 +264,7 @@ public final class MainActivity extends PhoneScreen {
 
     private void toggleWait(){
         // A tap on “end” during the final second must not start a new half hour.
-        if (displayedWaitId==app.events.waitId()) {
+        if (app.home.doorCount()==0 && displayedWaitId==app.events.waitId()) {
             if(showingWait)app.endWait();
             else if(waitAction.isEnabled())app.beginWait();
         }

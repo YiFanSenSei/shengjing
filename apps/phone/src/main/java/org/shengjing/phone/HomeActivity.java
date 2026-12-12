@@ -1,0 +1,484 @@
+package org.shengjing.phone;
+
+import android.app.AlertDialog;
+import android.content.Intent;
+import android.os.Bundle;
+import android.os.SystemClock;
+import android.text.InputType;
+import android.view.View;
+import android.view.WindowManager;
+import android.view.inputmethod.EditorInfo;
+import android.view.inputmethod.InputMethodManager;
+import android.widget.Button;
+import android.widget.EditText;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
+import org.shengjing.core.EventHistory;
+import org.shengjing.core.HomeAgent;
+import org.shengjing.core.HomeAgent.Choice;
+import org.shengjing.core.HomeAgent.Plan;
+import org.shengjing.core.HomeAgent.State;
+import org.shengjing.core.HomeAgent.Task;
+import org.shengjing.core.HomePractice;
+import org.shengjing.core.HomeRequest;
+import org.shengjing.core.HomeRequest.Goal;
+import org.shengjing.core.HomeRequest.Item;
+import org.shengjing.core.Policy.Kind;
+import org.shengjing.core.RoutineMemory;
+import org.shengjing.core.SceneAdvisor;
+import org.shengjing.core.VisitIntent.Mode;
+
+/** Live and practice sessions have distinct policy, history, habit and task instances. */
+public final class HomeActivity extends PhoneScreen {
+    private HomePractice demo;
+    private HomeAgent agent;
+    private LinearLayout content, suggestions;
+    private EditText input;
+    private TextView issue, banner;
+    private Button start, fix;
+    private Plan draft;
+    private long source=-1, fromEvent=-1;
+    private boolean adding;
+    private String shown="", tipKey="", message="";
+    private final List<TextView> times=new ArrayList<>();
+    private final List<Task> clocks=new ArrayList<>();
+
+    private long now() { return demo==null ? SystemClock.elapsedRealtime() : demo.now(); }
+    private RoutineMemory habits() { return demo==null ? app.routines : demo.memory; }
+    private SceneAdvisor advisor() { return demo==null ? app.scenes : demo.scenes; }
+    private EventHistory history() { return demo==null ? app.history : demo.history; }
+    private static String name(Task t) { return HomeAgent.title(t.goal()); }
+    private static Item item(Goal goal) { return new Item(goal,30,false,Mode.AUTO); }
+
+    @Override protected void onCreate(Bundle state) {
+        super.onCreate(state);
+        agent=app.home;
+        fromEvent=getIntent().getLongExtra("homeEvent",-1);
+        getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN
+                | WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
+        banner=heading(layout,"家庭助手",28);
+        suggestions=new LinearLayout(this);
+        suggestions.setOrientation(LinearLayout.VERTICAL);
+        layout.addView(suggestions);
+        content=new LinearLayout(this);
+        content.setOrientation(LinearLayout.VERTICAL);
+        layout.addView(content);
+    }
+
+    // Stale callbacks, including exercise buttons with the same small numeric task IDs,
+    // must not act on a different session or on a detached panel.
+    @Override Button button(LinearLayout parent,String label,Runnable action) {
+        HomeAgent owner=agent;
+        return super.button(parent,label,()->{
+            if (owner!=null) {
+                if (owner!=agent) return;
+                View node=parent;
+                while (node!=layout && node.getParent() instanceof View v) node=v;
+                if (node!=layout) return;
+            }
+            action.run();
+        });
+    }
+
+    private void rebuild() {
+        shown=tipKey="";
+        refresh();
+        scroller.scrollTo(0,0);
+    }
+    private void dashboard() {
+        adding=false; draft=null; source=fromEvent=-1;
+        message="";
+        rebuild();
+    }
+
+    private SceneAdvisor.Tip tip(long at) {
+        if (demo==null) return app.tip(at);
+        SceneAdvisor.Tip t=advisor().current(at);
+        if (t==null || t.type==SceneAdvisor.Type.UNCERTAIN) return t;
+        if (agent.count()>=HomeAgent.LIMIT) return null;
+        return ((t.type!=SceneAdvisor.Type.CLOCK && agent.doorCount()==0) ||
+                (t.type!=SceneAdvisor.Type.DOOR && !agent.has(Goal.CLOCK))) ? t : null;
+    }
+    private Plan suggested(long id) {
+        if (demo==null) return app.proposal(id,now());
+        var t=tip(now());
+        if (t==null || t.id!=id) return null;
+        List<Item> items=new ArrayList<>();
+        if (t.type!=SceneAdvisor.Type.CLOCK && agent.doorCount()==0) items.add(item(Goal.VISIT));
+        if (t.type!=SceneAdvisor.Type.DOOR && !agent.has(Goal.CLOCK)) items.add(item(Goal.CLOCK));
+        return agent.draft(items);
+    }
+
+    @Override void refresh() {
+        long at=now();
+        if (demo==null) app.tickAgents(at);
+        else agent.tick(at);
+        SceneAdvisor.Tip t=tip(at);
+        if (draft!=null && (!agent.valid(draft) || (source>0 && (t==null || t.id!=source)))) {
+            draft=null; source=-1; adding=false;
+            message="刚才的建议已失效或任务已变化，没有开始新任务。";
+            shown="";
+        }
+        boolean offer=draft==null && !adding && fromEvent<0 && t!=null;
+        String tipId=offer ? Long.toString(t.id) : "-";
+        if (!tipKey.equals(tipId)) {
+            tipKey=tipId;
+            suggestions.removeAllViews();
+            if (offer) offer(t);
+        }
+        boolean stale=fromEvent>0 && !agent.linked(fromEvent);
+        String key=(demo==null?"live":"demo")+"/"+agent.revision()+"/"+stale;
+        if (!key.equals(shown) && (input==null || shown.isEmpty() || stale)) {
+            shown=key;
+            content.removeAllViews();
+            issue=null; start=fix=null; input=null;
+            times.clear(); clocks.clear();
+            show(banner,demo==null?"家庭助手":"家庭助手 · 演练");
+            if (!message.isEmpty()) text(content,message,17).setTextColor(WARNING);
+            if (stale) {
+                text(content,"原提醒已处理、已过期或被更新。",18);
+                button(content,"查看当前任务",this::dashboard);
+            } else if (draft!=null) preview();
+            else if (adding) compose(true);
+            else {
+                if (demo!=null) practiceControls();
+                if (agent.tasks().isEmpty()) compose(false);
+                else {
+                    board();
+                    if (demo==null) practiceButton(content);
+                }
+                memory();
+            }
+        }
+        for (int i=0;i<times.size();i++) {
+            Task task=clocks.get(i);
+            show(times.get(i),name(task)+" · 余 "+task.remaining(at)+" 分钟");
+        }
+        if (issue!=null) {
+            String warning=demo!=null ? "" : draft!=null ? app.homeIssue(draft) : app.activeIssue();
+            show(issue,warning);
+            issue.setVisibility(warning.isEmpty()?View.GONE:View.VISIBLE);
+            if (start!=null) {
+                start.setEnabled(warning.isEmpty());
+                start.setAlpha(start.isEnabled()?1f:.55f);
+            }
+            fix.setVisibility(warning.isEmpty()?View.GONE:View.VISIBLE);
+            show(fix,fixLabel());
+        }
+    }
+
+    private void offer(SceneAdvisor.Tip tip) {
+        LinearLayout box=card(suggestions);
+        box.setBackground(new Glass.Surface(this,Glass.ACCENT,26));
+        TextView h=heading(box,tip.title,21);
+        h.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
+        text(box,tip.reason,17);
+        if (tip.type==SceneAdvisor.Type.UNCERTAIN) {
+            if (demo==null) primary(button(box,"去学习家里的声音",() -> {
+                if (advisor().dismiss(tip.id,now())) go(SoundLearningActivity.class);
+                rebuild();
+            }));
+        } else {
+            primary(button(box,"看看建议的计划",() -> {
+                Plan next=suggested(tip.id);
+                if (next!=null) { draft=next; source=tip.id; message=""; }
+                rebuild();
+            }));
+        }
+        button(box,"这类建议暂停 10 分钟",() -> {
+            advisor().dismiss(tip.id,now());
+            rebuild();
+        });
+    }
+
+    private void practiceButton(LinearLayout p) {
+        button(p,"不接设备，先演练",() -> {
+            demo=new HomePractice();
+            agent=demo.home;
+            dashboard();
+        });
+    }
+
+    private void compose(boolean extra) {
+        LinearLayout box=card(content);
+        heading(box,extra ? "还想留意什么？" : "帮你一起留意",22);
+        text(box,"写下要等的事，或直接选择。最多同时三项。",17);
+        input=new EditText(this);
+        input.setHint("等家人半小时，留意闹钟20分钟");
+        input.setTextSize(19);
+        input.setMinHeight(dp(60));
+        input.setPadding(dp(12),dp(12),dp(12),dp(12));
+        input.setTextColor(INK);
+        input.setHintTextColor(MUTED);
+        input.setBackground(new Glass.Surface(this,Glass.ROW,18));
+        input.setSaveEnabled(false);
+        input.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS);
+        input.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS|
+                InputType.TYPE_TEXT_FLAG_MULTI_LINE);
+        input.setHorizontallyScrolling(false);
+        input.setMaxLines(5);
+        input.setImeOptions(EditorInfo.IME_ACTION_DONE|EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING);
+        box.addView(input,new LinearLayout.LayoutParams(-1,-2));
+        TextView error=text(box,"",17);
+        error.setTextColor(WARNING);
+        error.setVisibility(View.GONE);
+        error.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
+        Button prepare=button(box,"生成家庭计划",() -> {
+            HomeRequest req=HomeRequest.parse(input.getText().toString());
+            if (req.understood) prepare(req.items,error);
+            else { show(error,req.hint); error.setVisibility(View.VISIBLE); }
+        });
+        primary(prepare);
+        input.setOnEditorActionListener((v,a,e)-> {
+            if (a!=EditorInfo.IME_ACTION_DONE) return false;
+            prepare.performClick();return true;
+        });
+        text(box,"仅在本机理解文字。请用称呼，不用写姓名地址。",16);
+        if (extra) button(box,"返回任务",this::dashboard);
+        else if (demo==null) practiceButton(box);
+        if (agent.count()==0) {
+            button(box,"等家人 ＋ 留意闹钟",()->prepare(Arrays.asList(item(Goal.FAMILY),item(Goal.CLOCK)),error));
+            button(box,"等家人 ＋ 等快递",()->prepare(Arrays.asList(item(Goal.FAMILY),item(Goal.DELIVERY)),error));
+        }
+        for (Goal g:Goal.values()) {
+            List<Item> one=Collections.singletonList(item(g));
+            if (agent.draft(one)!=null) button(box,HomeAgent.title(g),()->prepare(one,error));
+        }
+        text(box,"门口声音不能辨认来人。闹钟任务只留意已有设备的响声，不能设闹钟或控制设备。",16);
+    }
+
+    private void prepare(List<Item> items,TextView error) {
+        Plan p=agent.draft(items);
+        if (p==null) {
+            show(error,"目标重复或任务已满。一般来访与具体来访请分开安排。");
+            error.setVisibility(View.VISIBLE);return;
+        }
+        if (input!=null) {
+            input.setText("");
+            getSystemService(InputMethodManager.class).hideSoftInputFromWindow(input.getWindowToken(),0);
+        }
+        draft=p; source=-1; message="";
+        rebuild();
+    }
+    private void change(Plan expected,Choice target,Item replacement) {
+        if (draft!=expected || !agent.valid(expected)) return;
+        List<Item> list=new ArrayList<>();
+        for (Choice c:expected.add) {
+            if (c!=target) list.add(c.requested);
+            else if (replacement!=null) list.add(replacement);
+        }
+        draft=agent.draft(list);rebuild();
+    }
+    private void edit(Plan plan,Choice c) {
+        String[] options=c.goal==Goal.CLOCK ? new String[]{"修改时长","移除此项"} :
+                new String[]{"修改时长","自动安排","只提醒一次","允许补一次","移除此项"};
+        new AlertDialog.Builder(this).setTitle(HomeAgent.title(c.goal)).setItems(options,(d,i)->{
+            if (i==0) {
+                int[] values={5,10,15,20,30,45,60,90,120};
+                String[] labels=new String[values.length];
+                for (int j=0;j<values.length;j++) labels[j]=values[j]+" 分钟";
+                new AlertDialog.Builder(this).setTitle("从现在起留意多久？").setItems(labels,(dialog,k)->
+                    change(plan,c,new Item(c.goal,values[k],true,c.requested.mode))).show();
+            } else if (i==options.length-1) change(plan,c,null);
+            else change(plan,c,new Item(c.goal,c.requested.minutes,c.requested.specifiedDuration,
+                    i==1 ? Mode.AUTO : i==2 ? Mode.ONCE : Mode.RECHECK));
+        }).show();
+    }
+
+    private String fixLabel() {
+        if (draft!=null && draft.needsDoor && app.events.isWaiting(now()) && app.home.doorCount()==0)
+            return "查看原有等候";
+        if (app.policy.isQuiet()) return "恢复提醒设置";
+        if (!app.listening) return "先开始监听";
+        return "检查设置";
+    }
+    private void prompt(LinearLayout box) {
+        if (demo!=null) return;
+        issue=text(box,"",17); issue.setTextColor(WARNING);
+        fix=button(box,"检查设置",()->{
+            if (draft!=null && draft.needsDoor && app.events.isWaiting(now()) && app.home.doorCount()==0)
+                go(VisitActivity.class);
+            else if (app.policy.isQuiet()) go(OptionsActivity.class);
+            else if (!app.listening) toggleListening();
+            else if (!microphone() || !notifications()) go(SetupActivity.class);
+            else if ((draft==null ? agent.has(Goal.CLOCK) : draft.needsClock) && !app.clockAvailable()) {
+                if (app.policy.isEnabled(Kind.ALARM)) channelSettings(Alerts.channel(Kind.ALARM,app.policy.getScene()));
+                else go(OptionsActivity.class);
+            } else if ((draft==null ? agent.doorCount()>0 : draft.needsDoor) && !app.canDeliverVisit()) {
+                if (app.policy.isEnabled(Kind.KNOCK)) channelSettings(Alerts.channel(Kind.KNOCK,app.policy.getScene()));
+                else if (app.policy.isEnabled(Kind.DOORBELL)) channelSettings(Alerts.channel(Kind.DOORBELL,app.policy.getScene()));
+                else go(OptionsActivity.class);
+            } else go(DiagnosticsActivity.class);
+        });
+    }
+
+    private void preview() {
+        Plan p=draft;
+        LinearLayout box=card(content);
+        box.setBackground(new Glass.Surface(this,Glass.ACCENT,26));
+        heading(box,source>0 ? "根据刚才的声音建议" : "确认这次安排",22);
+        if (source>0) text(box,"只留意确认后新发生的声音。之前的提醒请在记录里核对。",17);
+        for (Choice c:p.add) {
+            heading(box,HomeAgent.title(c.goal)+" · "+c.minutes+" 分钟",20);
+            if (c.learnedTime || c.learnedMode) text(box,habits().explain(c.goal),16);
+            if (!c.requested.specifiedDuration && !c.learnedTime) text(box,"没写时长，建议先留意 30 分钟。",16);
+            if (c.goal!=Goal.CLOCK) text(box,HomeAgent.policy(c.mode)+"。",17);
+        }
+        if (p.needsDoor && p.visitors>1) {
+            text(box,"门口只发一份提醒。不能判断来人身份，请你选择完成哪一项。",17);
+            text(box,"等候重叠时优先少打扰。"+HomeAgent.policy(p.shared)+"。",17);
+        }
+        if (p.needsClock) text(box,"只留意附近已有闹钟或计时器的响声。不会设闹钟，到期也不代替设备响铃。",17);
+        if (p.needsDoor && demo==null) {
+            for (Kind kind:new Kind[]{Kind.KNOCK,Kind.DOORBELL}) {
+                if (!app.policy.isEnabled(kind) || !Alerts.available(this,Alerts.channel(kind,app.policy.getScene())))
+                    text(box,kind.title+"通知未开启。",16).setTextColor(WARNING);
+                else if (app.policy.isLessFrequent(app.policy.getScene(),kind))
+                    text(box,kind.title+"减少提醒设置优先。",16);
+            }
+        }
+        prompt(box);
+        start=button(box,demo==null ? "确认并开始" : "确认模拟任务",()->{
+            if (draft!=p) return;
+            if (source>0 && suggested(source)==null) { rebuild();return; }
+            boolean ok=demo==null ? app.startHome(p) : agent.start(p,now());
+            if (ok) {
+                if (source>0) advisor().dismiss(source,now());
+                dashboard();
+            } else rebuild();
+        });
+        primary(start);
+        for (Choice c:p.add) button(box,"修改 · "+HomeAgent.title(c.goal),()->edit(p,c));
+        button(box,"取消这份计划",this::dashboard);
+        text(content,"每项单独计时，超时自动结束。原有的普通提醒不变。",16);
+    }
+
+    private void board() {
+        if (agent.count()>0) {
+            LinearLayout header=card(content);
+            heading(header,agent.focus(),21).setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
+            prompt(header);
+            if (agent.pending(true)!=null) check(true);
+            if (agent.pending(false)!=null) check(false);
+            if (agent.count()<HomeAgent.LIMIT) button(content,"再加一项任务",()->{adding=true;fromEvent=-1;rebuild();});
+            for (Task t:agent.tasks()) if (t.active()) {
+                LinearLayout tile=card(content);
+                times.add(heading(tile,"",20));clocks.add(t);
+                if (t.state()==State.BLOCKED) {
+                    text(tile,"听到了可能的声音，但通知未发出。",17).setTextColor(WARNING);
+                    EventHistory.Entry e=history().find(t.event());
+                    if (e!=null && demo==null) button(tile,"检查此类通知",()->channelSettings(Alerts.channel(e.kind,e.scene)));
+                } else if (t.state()==State.CHECK) {
+                    text(tile,t.seen() ? "已看到，等你核对。" : "等待核对。",17);
+                } else text(tile,t.clock() ? "留意已有设备的铃声。" : HomeAgent.policy(agent.shared())+"。",17);
+                button(tile,"停止 · "+name(t),()->{
+                    if (demo==null) app.stopHome(t.id);else agent.stop(t.id,now());
+                    dashboard();
+                });
+            }
+        } else primary(button(content,"安排新的家庭任务",()->{adding=true;fromEvent=-1;rebuild();}));
+        List<Task> tasks=agent.tasks();
+        for (int i=tasks.size()-1;i>=0;i--) {
+            Task t=tasks.get(i);
+            if (t.active()) continue;
+            LinearLayout box=card(content);
+            heading(box,name(t)+" · "+(t.state()==State.DONE ? "已确认" :
+                    t.state()==State.EXPIRED ? "已到期" : "已停止"),20);
+            if (t.state()!=State.DONE) continue;
+            if (t.learned()) { text(box,"已记下选择。"+habits().explain(t.goal()),17);continue; }
+            text(box,"下次也用 "+t.choice.minutes+" 分钟吗？不选就不学习。",17);
+            if (t.clock()) button(box,"记住这个时长",()->remember(t,false));
+            else {
+                button(box,"记住时长 · 只提醒一次",()->remember(t,false));
+                button(box,"记住时长 · 允许补一次",()->remember(t,true));
+            }
+        }
+        LinearLayout log=card(content);
+        heading(log,"刚才的判断",20);
+        List<String> lines=agent.trail();
+        for (int j=lines.size()-1;j>=0;j--) text(log,lines.get(j),17);
+        text(log,"声音只能提供线索。提醒已请求也不能证明手表已收到。",16);
+    }
+
+    private void check(boolean alarm) {
+        Task candidate=agent.pending(alarm);
+        long id=candidate.event();
+        EventHistory.Entry event=history().find(id);
+        if (event==null) return;
+        LinearLayout box=card(content);
+        box.setBackground(new Glass.Surface(this,Glass.ACCENT,26));
+        heading(box,alarm ? "是要等的闹钟吗？" : "是哪一项来访？",22);
+        text(box,"可能听到"+event.title()+"。"+event.basis.explanation,17);
+        if (event.delivery!=EventHistory.Delivery.REQUESTED) text(box,"补提醒失败，仍可回应首次提醒。",17);
+        for (Task t:agent.tasks()) if (t.event()==id && t.state()==State.CHECK) {
+            String answer=alarm ? "是的，已处理" : t.goal()==Goal.VISIT ? "已确认来访" : name(t).substring(1)+"到了";
+            button(box,answer,()->answer(t.id,id,true));
+        }
+        button(box,"都不符合，继续留意",()->answer(candidate.id,id,false));
+        if (!candidate.seen()) {
+            button(box,"已看到，稍后确认",()->feedback(id,EventHistory.Feedback.ACK));
+            button(box,"声音认错了",()->feedback(id,EventHistory.Feedback.FALSE_ALARM));
+        }
+    }
+    private void feedback(long id,EventHistory.Feedback value) {
+        if (agent.linked(id)) {
+            if (demo!=null) demo.respond(id,value);
+            else new FeedbackReceiver().onReceive(app,new Intent().setAction(value.name()).putExtra("id",id));
+        }
+        dashboard();
+    }
+    private void answer(long task,long event,boolean yes) {
+        if (demo==null) app.answerHome(task,event,yes);
+        else agent.answer(task,event,yes,now());
+        dashboard();
+    }
+    private void remember(Task task,boolean recheck) {
+        if (agent.remember(task.id,recheck) && demo==null) app.store.saveRoutines(app.routines);
+        rebuild();
+    }
+    private void memory() {
+        RoutineMemory memory=habits();
+        if (!memory.hasMemory()) return;
+        LinearLayout p=card(content);
+        heading(p,"我的家庭习惯",21);
+        text(p,"每类只在本机记住最近 8 次主动选择。忘记后不影响进行中的任务。",16);
+        for (Goal g:Goal.values()) if (memory.count(g)>0) {
+            text(p,HomeAgent.title(g)+" · "+memory.explain(g),17);
+            button(p,"忘记 · "+HomeAgent.title(g),()->new AlertDialog.Builder(this)
+                    .setTitle("忘记这类家庭习惯？").setNegativeButton("取消",null)
+                    .setPositiveButton("忘记",(d,i)->{
+                        memory.forget(g);
+                        if (memory==app.routines) app.store.saveRoutines(memory);
+                        rebuild();
+                    }).show());
+        }
+    }
+
+    private void practiceControls() {
+        LinearLayout box=card(content);
+        heading(box,"模拟声音 · "+demo.notices()+" 次提醒",20);
+        text(box,app.listening ? "真实监听仍在后台运行，系统提醒来自真实声音。练习只改变这里的模拟任务。" :
+                "只用模拟事件。练习不会启动监听或发通知。离开练习后丢弃模拟习惯。",16);
+        text(box,demo.last(),18);
+        for (Kind kind:Kind.values()) button(box,"模拟"+kind.title,()->{demo.hear(kind);rebuild();});
+        button(box,"快进一分钟",()->{demo.advanceMinute();rebuild();});
+        button(box,"退出演练",()->{
+            demo=null;
+            agent=app.home;
+            dashboard();
+        });
+    }
+
+    @Override protected void onResume() {
+        if (draft!=null || input==null) shown=tipKey="";
+        super.onResume();
+    }
+    @Override protected void onPause() {
+        if (input!=null) input.setText("");
+        super.onPause();
+    }
+}

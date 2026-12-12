@@ -75,6 +75,9 @@ public final class VisitActivity extends PhoneScreen {
                 button(body,"查看当前状态",() -> { fromNotification = -1; rebuild(); });
             } else if (agent.active()) {
                 active();
+            } else if (other && app.home.doorCount()>0) {
+                text(body,"家庭助手正在留意门口，可在原任务中添加等候。",18);
+                primary(button(body,"查看家庭任务",() -> go(HomeActivity.class)));
             } else if (other) {
                 text(body,"正在快速等候。先结束快速等候，再制定新计划。",18);
                 button(body,"结束快速等候",() -> { app.endWait(); rebuild(); });

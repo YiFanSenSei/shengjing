@@ -88,6 +88,15 @@ public class ActivityRenderTest {
         try (var page=Robolectric.buildActivity(type).setup()) {
             T activity=page.get();
             activity.refresh();
+            if (name.endsWith("house-plan")) {
+                HomeActivityTest.input(activity.layout).setText("等快递20分钟，等家人半小时，留意闹钟15分钟");
+                HomeActivityTest.click(activity,"生成家庭计划");
+            }
+            if (name.endsWith("house-practice")) {
+                HomeActivityTest.click(activity,"不接设备，先演练");
+                HomeActivityTest.click(activity,"模拟敲门");
+                HomeActivityTest.click(activity,"模拟门铃");
+            }
             if (name.endsWith("visit-plan") || name.endsWith("visit-practice")) {
                 PreferenceFlowTest.findButton(activity.layout,"等快递或外卖").performClick();
                 if (name.endsWith("visit-practice")) {
@@ -222,6 +231,38 @@ public class ActivityRenderTest {
         assertTrue(app.answerVisit(app.assistant.token(),app.assistant.linkedId(),true));
         preview(VisitActivity.class,prefix+"visit-done",w,h,scale,true);
         assertNull(shadowOf(app).getNextStartedService());
+    }
+
+    private void houseScreens(String prefix,int w,int h,float scale) throws Exception {
+        org.junit.Assume.assumeTrue(OUTPUT!=null && !OUTPUT.isEmpty());
+        preview(HomeActivity.class,prefix+"house",w,h,scale,true);
+        preview(HomeActivity.class,prefix+"house-practice",w,h,scale,true);
+        listen();
+        preview(HomeActivity.class,prefix+"house-plan",w,h,scale,true);
+        var service=Robolectric.buildService(ListeningService.class).create();
+        try {
+            var req=org.shengjing.core.HomeRequest.parse("等快递20分钟，等家人半小时，留意闹钟15分钟");
+            assertTrue(app.startHome(app.home.draft(req.items)));
+            HomeActivityTest.frame(service.get(),500,Policy.Kind.KNOCK);
+            assertEquals(2,app.home.candidates(app.latestId));
+            preview(HomeActivity.class,prefix+"house-door",w,h,scale,true);
+            HomeActivityTest.frame(service.get(),8000,Policy.Kind.ALARM);
+            assertNotNull(app.home.pending(true));
+            preview(HomeActivity.class,prefix+"house-both",w,h,scale,true);
+            var clock=app.home.pending(true);
+            assertTrue(app.answerHome(clock.id,clock.event(),true));
+            assertTrue(app.home.remember(clock.id,false));
+            preview(HomeActivity.class,prefix+"house-after",w,h,scale,true);
+        } finally { service.destroy(); }
+    }
+
+    @Test public void familyDashboard() throws Exception { houseScreens("",390,844,1f); }
+
+    @Test @Config(sdk=35, qualifiers="zh-rCN-w320dp-h600dp-port-xhdpi")
+    public void compactFamilyDashboard() throws Exception {
+        RuntimeEnvironment.setFontScale(2f);
+        try { houseScreens("large-",320,600,2f); }
+        finally { RuntimeEnvironment.setFontScale(1f); }
     }
 
     @Test public void ordinaryAssistant() throws Exception {
