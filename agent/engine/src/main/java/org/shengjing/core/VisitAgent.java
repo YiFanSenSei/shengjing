@@ -55,7 +55,7 @@ public final class VisitAgent {
             if (requested != Mode.AUTO) return "按你这次的选择执行。";
             if (personalized()) return "最近 " + votes + " 次同类选择中，" +
                     (effective == Mode.RECHECK ? inFavor + " 次希望补提醒。" : (votes-inFavor) + " 次希望少打扰。");
-            return "敲门和门铃能互相印证。同一种声音反复响时，多等几秒再判断。";
+            return "敲门和门铃能互相印证。同一种声音再响时，把握不足就不补提醒。";
         }
 
         private FollowUp followUp() {
@@ -74,6 +74,7 @@ public final class VisitAgent {
     private Plan plan;
     private long token, deadline, start, lastObserved, linked = -1;
     private int visits, repeats;
+    private long explainedWeakAt = -1;
     private Phase phase = Phase.IDLE;
     private boolean seen, voted;
 
@@ -119,6 +120,7 @@ public final class VisitAgent {
                 draft(preview.goal,preview.minutes,preview.requested).effective) return false;
         start = lastObserved = now;
         plan = preview;
+        explainedWeakAt = -1;
         deadline = now + preview.minutes*60_000L;
         token = engine.startWait(start,deadline,preview.followUp());
         trail.clear();
@@ -149,6 +151,13 @@ public final class VisitAgent {
             Entry e = history.find(linked);
             if (e == null) resume(now,"记录已移除，继续等候。");
             else if (e.feedback != Feedback.PENDING && (e.feedback != Feedback.ACK || !seen)) feedback(e,now);
+            else if (phase == Phase.CHECK && !seen && plan.effective == Mode.AUTO) {
+                long weak = engine.weakEvidenceAt(token,linked);
+                if (weak > explainedWeakAt && now >= weak) {
+                    explainedWeakAt = weak;
+                    log(now,"又有动静，来访证据不足，暂不补提醒。");
+                }
+            }
         }
     }
 

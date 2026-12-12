@@ -63,7 +63,7 @@ public final class VisitActivity extends PhoneScreen {
         long remaining = agent.remaining(now);
         boolean other = !agent.active() && app.events.isWaiting(now);
         String key = agent.token()+"/"+agent.phase()+"/"+agent.linkedId()+"/"+agent.seen()+"/"+
-                agent.voted()+"/"+agent.hasMemory()+"/"+other+"/"+(agent.active() ? app.historyRevision : 0);
+                agent.voted()+"/"+agent.hasMemory()+"/"+other+"/"+(agent.active() ? app.historyRevision+"/"+agent.latest() : "");
         if (!key.equals(rendered)) {
             rendered = key;
             body.removeAllViews();

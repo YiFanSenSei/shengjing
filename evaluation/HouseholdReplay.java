@@ -13,6 +13,9 @@ import org.shengjing.core.SoundLesson;
 import org.shengjing.core.KnockImpacts;
 import org.shengjing.core.Policy;
 import org.shengjing.core.RingAdvisor;
+import org.shengjing.core.VisitAgent;
+import org.shengjing.core.VisitPreferences;
+import org.shengjing.core.VisitIntent;
 
 /** Compare one unpersonalized phone to N phones, each with a different single doorbell. */
 public final class HouseholdReplay {
@@ -120,11 +123,17 @@ public final class HouseholdReplay {
         private final StringJoiner actions = new StringJoiner(",", "[", "]");
         private boolean matched;
 
-        Run() {
+        private final VisitAgent coach;
+
+        Run(VisitIntent.Mode mode) {
             Policy policy = new Policy();
             policy.setEnhanced(true);
             policy.setTemporal(true);
-            engine = new EventEngine(policy, new EventHistory());
+            EventHistory history = new EventHistory();
+            engine = new EventEngine(policy,history);
+            coach = mode == null ? null : new VisitAgent(engine,history,new VisitPreferences());
+            if (coach != null && !coach.start(coach.draft(VisitIntent.Goal.FAMILY,30,mode),0))
+                throw new IllegalStateException("Expected a fresh wait");
         }
 
         void step(int now, float[] common, boolean pair, float chime,
@@ -142,12 +151,19 @@ public final class HouseholdReplay {
                 var event = engine.record(action, now, EventHistory.Delivery.REQUESTED);
                 if (event == null) throw new IllegalStateException("Missing action");
                 String kind = event.uncertainRing ? "uncertain_ring" : event.kind.name().toLowerCase(Locale.ROOT);
+                if (coach != null) {
+                    coach.recorded(action,event,now);
+                    if (!event.uncertainRing && event.kind != Policy.Kind.ALARM &&
+                            (coach.phase() != VisitAgent.Phase.CHECK || coach.linkedId() != event.id))
+                        throw new IllegalStateException("Lost a committed visitor event");
+                    if (action.type == EventEngine.Type.REPEAT) kind += "-repeat";
+                }
                 actions.add("[\"" + kind + "\"," + (action.type == EventEngine.Type.UPDATE) + "," + now + "]");
             }
         }
     }
 
-    private void compare(int profiles) throws IOException {
+    private void compare(int profiles, VisitIntent.Mode mode) throws IOException {
         Profile[] phones = new Profile[profiles];
         for (int i=0; i<phones.length; i++) phones[i] = enroll();
         for (int count; (count=input.readInt())!=-1; ) {
@@ -155,7 +171,7 @@ public final class HouseholdReplay {
             float[] pcm = new float[count];
             read(pcm);
             Run[] runs = new Run[2*phones.length+1];
-            Arrays.setAll(runs, i -> new Run());
+            Arrays.setAll(runs, i -> new Run(mode));
             advisor.reset();
             for (Profile p : phones) {
                 p.stream.reset();
@@ -207,7 +223,8 @@ public final class HouseholdReplay {
 
     public static void main(String[] args) throws IOException {
         boolean melody = args.length > 1 && args[1].equals("--melody");
+        VisitIntent.Mode mode = args.length > 2 ? VisitIntent.Mode.valueOf(args[2]) : null;
         new HouseholdReplay(args.length > 1 && args[1].equals("--beta4"),
-                args.length > 1 && args[1].equals("--lessons") || melody, melody).compare(Integer.parseInt(args[0]));
+                args.length > 1 && args[1].equals("--lessons") || melody, melody).compare(Integer.parseInt(args[0]),mode);
     }
 }

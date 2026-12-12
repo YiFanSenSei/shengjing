@@ -15,6 +15,7 @@ import org.shengjing.core.Policy.Kind;
 public final class EventEngine {
     private static final long RING_RESOLUTION_MS = 5000;
     private static final long FOLLOW_UP_MS = 4000;
+    private static final long RECHECK_WINDOW_MS = 1000;
     private static final long VISIT_BREAK_MS = 10000;
     private static final Kind[] KINDS = Kind.values();
 
@@ -52,6 +53,8 @@ public final class EventEngine {
         final Policy.Scene scene;
         long historyId;
         long lastSeen;
+        long weakAt = -1;
+        Kind weakKind;
         boolean repeated;
         boolean alternateTried;
         boolean uncertain;
@@ -217,6 +220,28 @@ public final class EventEngine {
                 !policy.isLessFrequent(policy.getScene(), kind) && pending(visit);
     }
 
+    // A soft first alert is useful. Repeating a soft sound is a different decision:
+    // require a direct second score, or two different sounds with a direct first score.
+    // Give the next overlapping windows one second to strengthen the SAME new onset.
+    private boolean considerFollowUp(Kind kind, float score, long gap, long now) {
+        if (gap <= Policy.SILENCE_GAP_MS && (visit.weakAt < 0 || visit.weakKind != kind ||
+                now - visit.weakAt > RECHECK_WINDOW_MS)) return false;
+        if (!canFollowUp(kind,now)) return false;
+        if (followUp != FollowUp.CORROBORATED || score >= Policy.THRESHOLD) return true;
+        EventHistory.Entry first = history.find(visit.historyId);
+        if (visit.initialKind != kind && first != null && first.score >= Policy.THRESHOLD) return true;
+        if (gap > Policy.SILENCE_GAP_MS) {
+            visit.weakAt = now;
+            visit.weakKind = kind;
+        }
+        return false;
+    }
+
+    synchronized long weakEvidenceAt(long token, long id) {
+        return visit != null && visit.waitingTask == token && visit.historyId == id && !visit.repeated
+                ? visit.weakAt : -1;
+    }
+
     private void observeVisit(Frame frame, Kind kind, float score, long now) {
         int i = kind.ordinal();
         if (kind == Kind.DOORBELL && undeliveredRing(alarm) && now - alarm.started <= RING_RESOLUTION_MS) {
@@ -251,7 +276,7 @@ public final class EventEngine {
                 if (planned && isWaiting(now) && visit.waitingTask == task &&
                         kind != visit.initialKind && !visit.repeated && !visit.alternateTried && undelivered(visit)) {
                     openVisit(frame,kind,score,now,true);
-                } else if (gap > Policy.SILENCE_GAP_MS && canFollowUp(kind, now)) {
+                } else if (considerFollowUp(kind,score,gap,now)) {
                     visit.repeated = true;
                     frame.actions.add(new Action(Type.REPEAT, visit, kind, score, now));
                     frame.reasons[i] = "visit_repeat";

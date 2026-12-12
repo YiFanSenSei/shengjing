@@ -86,6 +86,51 @@ public final class VisitAgentTest {
                 agent.phase()==Phase.CHECK && agent.linkedId()==first.id,"One bounded follow-up");
     }
 
+    private Frame softKnock(long at) {
+        return engine.observe(at,new float[]{.45f,0,0},false,0);
+    }
+
+    private static void qualityGate() {
+        VisitAgentTest t = new VisitAgentTest();
+        t.start(Mode.AUTO,0);
+        t.commit(t.only(t.softKnock(1000),Type.NEW),Delivery.REQUESTED);
+        check(t.softKnock(8000).actions.isEmpty(),"Two enhanced-only knocks cannot repeat in auto");
+        t.agent.tick(8000);
+        check(t.agent.latest().contains("证据不足"),"Explain weak evidence");
+        int length = t.agent.trail().size();
+        t.agent.tick(8100);
+        check(t.agent.trail().size()==length,"Do not flood the trail on each tick");
+        t.event(8250,Kind.KNOCK,Type.REPEAT);
+        check(t.agent.repeats()==1,"A stronger overlapping frame can confirm the second onset");
+
+        t = new VisitAgentTest();
+        t.start(Mode.AUTO,0);
+        t.event(1000,Kind.KNOCK,Type.NEW);
+        check(t.softKnock(8000).actions.isEmpty(),"Even a strong first knock needs another clear knock");
+        t.silent(9001,Kind.KNOCK);
+        t.event(13000,Kind.KNOCK,Type.REPEAT);
+
+        t = new VisitAgentTest();
+        t.start(Mode.AUTO,0);
+        t.event(1000,Kind.DOORBELL,Type.NEW);
+        t.commit(t.only(t.softKnock(5000),Type.REPEAT),Delivery.REQUESTED);
+        check(t.agent.repeats()==1,"A clear bell and a softer knock support each other");
+
+        t = new VisitAgentTest();
+        t.start(Mode.RECHECK,0);
+        t.commit(t.only(t.softKnock(1000),Type.NEW),Delivery.REQUESTED);
+        t.commit(t.only(t.softKnock(5000),Type.REPEAT),Delivery.REQUESTED);
+        check(t.agent.repeats()==1,"Explicit recheck retains the sensitive setting");
+
+        t = new VisitAgentTest();
+        t.start(Mode.AUTO,0);
+        Entry first = t.event(1000,Kind.KNOCK,Type.NEW);
+        check(t.softKnock(8000).actions.isEmpty(),"No premature repeat");
+        t.agent.feedback(t.history.feedback(first.id,Feedback.ACK),8050);
+        t.silent(8250,Kind.KNOCK);
+        check(t.agent.seen() && t.agent.repeats()==0,"Acknowledgement blocks even a stronger window");
+    }
+
     private static void timing() {
         new VisitAgentTest().followUp(Mode.AUTO,Kind.KNOCK,6999,false);
         new VisitAgentTest().followUp(Mode.AUTO,Kind.KNOCK,7000,true);
@@ -393,6 +438,7 @@ public final class VisitAgentTest {
         checks = 0;
         new VisitAgentTest().practice();
         timing();
+        qualityGate();
         new VisitAgentTest().feedbackAndLearning();
         new VisitAgentTest().correctionAndRecovery();
         new VisitAgentTest().uncertainAndBlocked();
