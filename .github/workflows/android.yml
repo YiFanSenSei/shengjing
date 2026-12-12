@@ -28,9 +28,7 @@ jobs:
             --tests '*DailyScreenTest.privacyControlsDescribeRealDataAndOpenSettings' \
             --tests '*PhonePairTest.privateFileIsReadFreshAndForgettingAffectsOnlyIt' \
             --tests '*PhonePairTest.sessionTrustScopedToOneRequestAndOriginAndModeBound' \
-            --tests '*PlanPanelTest.teamConsentDoesNotUseComputerTools' \
-            --tests '*PlanPanelTest.cancelAndTimeoutInvalidateLateResponses' \
-            --tests '*PlanWireTest.rejectPairCodesAndDomainInText'
+            --tests '*PlanPanelTest' --tests '*PlanWireTest' --tests '*HomeCombinationsTest'
       - name: Exercise the opt-in planner in the network build
         env:
           SHENGJING_UI_DIR: ${{ runner.temp }}/shengjing-ui

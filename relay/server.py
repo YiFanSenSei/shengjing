@@ -2,7 +2,7 @@
 
 import argparse
 from contextlib import closing
-from datetime import datetime, timedelta, timezone
+from datetime import datetime
 import hmac
 from http.client import HTTPSConnection
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -16,14 +16,14 @@ import sqlite3
 import sys
 from threading import BoundedSemaphore, Thread
 
-from . import protocol
+from . import access, protocol
 
 HOST = "127.0.0.1"
-DB = Path(__file__).resolve().parents[1] / "private" / "relay" / "usage.sqlite3"
+DB = access.DB
 REQUEST_BYTES = 4096
 PROVIDER_BYTES = 32 * 1024
 PROVIDER_TIMEOUT = 8
-BEIJING = timezone(timedelta(hours=8))
+BEIJING = access.BEIJING
 
 
 def today():
@@ -49,10 +49,17 @@ class Usage:
     def reserve(self, day):
         # One autocommit statement enforces the cap across worker threads and processes.
         with closing(self.connect()) as db:
-            cur = db.execute("""INSERT INTO usage(day, attempts) VALUES(?, 1)
-                ON CONFLICT(day) DO UPDATE SET attempts = attempts + 1 WHERE attempts < ?""",
-                             (day, self.limit))
-            return cur.rowcount == 1
+            return self.reserve_in(db, day)
+
+    def reserve_in(self, db, day):
+        cur = db.execute("""INSERT INTO usage(day, attempts) VALUES(?, 1)
+            ON CONFLICT(day) DO UPDATE SET attempts = attempts + 1 WHERE attempts < ?""",
+                         (day, self.limit))
+        return cur.rowcount == 1
+
+    def remaining(self, db, day):
+        row = db.execute("SELECT attempts FROM usage WHERE day=?", (day,)).fetchone()
+        return max(0, self.limit - (row[0] if row else 0))
 
     def record(self, day, valid, usage):
         tokens = usage.get("prompt_tokens"), usage.get("completion_tokens")
@@ -99,7 +106,9 @@ def reply(result, req):
     choice = choices[0]
     message = choice["message"]
     if (choice["finish_reason"] != "stop" or message.get("role") != "assistant"
-            or message.get("tool_calls") or message.get("function_call")):
+            or message.get("tool_calls") or message.get("function_call")
+            or message.get("server_tool_calls") or message.get("annotations")
+            or message.get("refusal")):
         raise ValueError("incomplete reply")
     return protocol.parse_reply(message["content"], req)
 
@@ -111,7 +120,7 @@ class Planner:
         self.key, self.budget = key, budget
         self.slots = BoundedSemaphore(2)
 
-    def handle(self, raw, session=None, expired=None):
+    def handle(self, raw, session=None, expired=None, *, grant=None):
         if expired is not None and expired():
             return 403, {"error": "expired"}
         try:
@@ -120,17 +129,24 @@ class Planner:
             return 400, {"error": "request"}
         if any(value and value in req["text"] for value in (session, self.key)):
             return 400, {"error": "request"}
+        if grant is not None and grant.budget is not self.budget:
+            return 403, {"error": "auth"}
         if self.key is None:
+            if grant is not None:
+                grant.reserve()
             return 200, {**protocol.mock_reply(req), "source": "mock"}
         if not self.slots.acquire(blocking=False):
             return 503, {"error": "busy"}
         queue = Queue(maxsize=1)
         try:
-            day = today()
-            if not self.budget.reserve(day):
+            day = grant.reserve() if grant is not None else today()
+            if grant is None and not self.budget.reserve(day):
                 self.slots.release()
                 return 429, {"error": "limit"}
-            Thread(target=self._call, args=(req, day, queue, expired), daemon=True).start()
+            Thread(target=self._call, args=(req, day, queue, expired, grant), daemon=True).start()
+        except access.Denied:
+            self.slots.release()
+            raise
         except (sqlite3.Error, RuntimeError):
             self.slots.release()
             return 503, {"error": "unavailable"}
@@ -141,7 +157,7 @@ class Planner:
             # Hold the slot until the real worker exits, even after a timeout.
             return 504, {"error": "timeout"}
 
-    def _call(self, req, day, queue, expired):
+    def _call(self, req, day, queue, expired, grant):
         status, body = 502, {"error": "unavailable"}
         usage = {}
         try:
@@ -150,11 +166,21 @@ class Planner:
             if expired is not None and expired():
                 status, body = 403, {"error": "expired"}
                 return
+            if grant is not None:
+                grant.check()
             result = deepseek(req, self.key)
             if isinstance(result.get("usage"), dict):
                 usage = result["usage"]
+            # A request already in flight cannot be unsent. Count any reported
+            # usage, but never return its draft to an expired or revoked invite.
+            if grant is not None:
+                grant.check()
             body = {**reply(result, req), "source": "deepseek"}
             status = 200
+        except access.Denied as error:
+            status, body = error.status, {"error": error.reason}
+        except sqlite3.Error:
+            status, body = 503, {"error": "unavailable"}
         except TimeoutError:
             status, body = 504, {"error": "timeout"}
         except Exception:
@@ -193,34 +219,65 @@ class Handler(BaseHTTPRequestHandler):
             self.wfile.write(data)
 
     def do_POST(self):
-        if self.path != "/v1/plan":
-            return self.respond(404, {"error": "route"})
+        try:
+            status, body = self._post()
+        except access.Denied as error:
+            status, body = error.status, {"error": error.reason}
+        except sqlite3.Error:
+            status, body = 503, {"error": "unavailable"}
+        self.respond(status, body)
+
+    def _post(self):
+        invites = self.server.invites
+        info = invites is not None and self.path == "/v1/access"
+        if self.path != "/v1/plan" and not info:
+            return 404, {"error": "route"}
         auth = self.headers.get_all("Authorization", [])
-        if len(auth) != 1 or not hmac.compare_digest(auth[0].encode(), self.server.auth):
-            return self.respond(401, {"error": "auth"})
+        if len(auth) != 1:
+            return 401, {"error": "auth"}
+        if invites is not None:
+            grant = invites.authenticate(auth[0], self.server.planner.budget)
+        elif not hmac.compare_digest(auth[0].encode(), self.server.auth):
+            return 401, {"error": "auth"}
         types = self.headers.get_all("Content-Type", [])
         if len(types) != 1 or not re.fullmatch(
                 r'application/json(?:\s*;\s*charset\s*=\s*"?utf-8"?)?', types[0], re.I):
-            return self.respond(415, {"error": "type"})
+            return 415, {"error": "type"}
         sizes = self.headers.get_all("Content-Length", [])
         if ("Transfer-Encoding" in self.headers or "Content-Encoding" in self.headers or
                 len(sizes) != 1 or not re.fullmatch("[0-9]{1,9}", sizes[0])):
-            return self.respond(400, {"error": "framing"})
+            return 400, {"error": "framing"}
         size = int(sizes[0])
         if size > REQUEST_BYTES:
-            return self.respond(413, {"error": "size"})
+            return 413, {"error": "size"}
+        if info and size != 2:
+            return 400, {"error": "request"}
         raw = self.rfile.read(size)
         if len(raw) != size:
-            return self.respond(400, {"error": "size"})
-        self.respond(*self.server.planner.handle(raw, self.server.session, self.server.expired))
+            return 400, {"error": "size"}
+        if info:
+            if raw != b"{}":
+                return 400, {"error": "request"}
+            return 200, grant.info()
+        if invites is not None:
+            return self.server.planner.handle(raw, grant=grant)
+        return self.server.planner.handle(raw, self.server.session, self.server.expired)
 
 
 class Relay(ThreadingHTTPServer):
-    def __init__(self, port, token, planner):
-        if (not re.fullmatch("[A-Za-z0-9_-]{16,64}", token)
-                or token.lower().startswith("sk-") or token == planner.key):
-            raise ValueError("invalid session code")
-        self.auth = ("Bearer " + token).encode()
+    def __init__(self, port, token, planner, *, invites=None):
+        if invites is not None:
+            if token is not None or (planner.budget is not None
+                                     and invites.path.resolve() != planner.budget.path.resolve()):
+                raise ValueError("team mode requires one private database and no shared token")
+            self.auth = None
+        else:
+            if (not isinstance(token, str) or not re.fullmatch("[A-Za-z0-9_-]{16,64}", token)
+                    or re.fullmatch(r"sj_[ml]_[A-Za-z0-9_-]{32}", token)
+                    or token.lower().startswith("sk-") or token == planner.key):
+                raise ValueError("invalid session code")
+            self.auth = ("Bearer " + token).encode()
+        self.invites = invites
         self.session = token
         self.planner = planner
         self.clients = BoundedSemaphore(8)
@@ -260,12 +317,14 @@ def main(argv=None):
     mode.add_argument("--stats", action="store_true", help="show today's live totals and exit")
     parser.add_argument("--port", type=int, default=8787)
     parser.add_argument("--daily-limit", type=int, default=100)
+    parser.add_argument("--team", action="store_true", help="accept only local relay.access invitations")
+    parser.add_argument("--db", type=Path, default=DB, help="private usage and invitation database")
     args = parser.parse_args(argv)
     if not 1 <= args.daily_limit <= 10_000 or not 1 <= args.port <= 65535:
         parser.error("port must be 1..65535, daily limit must be 1..10000")
     try:
         if args.stats:
-            print(json.dumps(Usage(DB, args.daily_limit).stats(today())))
+            print(json.dumps(Usage(args.db, args.daily_limit).stats(today())))
             return
         key = None
         if args.live:
@@ -273,14 +332,19 @@ def main(argv=None):
             if not re.fullmatch(r"[!-~]{16,512}", key):
                 parser.error("set DEEPSEEK_API_KEY in this process")
         token = os.environ.get("SHENGJING_RELAY_TOKEN")
-        generate = token is None
+        if args.team and token is not None:
+            parser.error("unset SHENGJING_RELAY_TOKEN for --team")
+        generate = token is None and not args.team
         if generate:
             if not sys.stdout.isatty():
                 parser.error("set SHENGJING_RELAY_TOKEN for non-interactive use")
             token = "sj_" + secrets.token_urlsafe(18)
-        planner = Planner(key, Usage(DB, args.daily_limit) if args.live else None)
-        with Relay(args.port, token, planner) as server:
+        planner = Planner(key, Usage(args.db, args.daily_limit) if args.live else None)
+        invites = access.Invites(args.db) if args.team else None
+        with Relay(args.port, token, planner, invites=invites) as server:
             label = f"LIVE (paid, daily cap {args.daily_limit})" if args.live else "MOCK (offline)"
+            if invites is not None:
+                label += " [team]"
             print(f"{label} http://{HOST}:{args.port}/v1/plan", flush=True)
             if generate:
                 print("Temporary session code:", token, flush=True)

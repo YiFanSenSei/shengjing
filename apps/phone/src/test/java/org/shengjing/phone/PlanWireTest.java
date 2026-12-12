@@ -30,6 +30,8 @@ public final class PlanWireTest {
     private static final String FAMILY = "{\"goal\":\"FAMILY\",\"minutes\":0,\"mode\":\"AUTO\"}";
     private static final String BELL = "{\"mode\":\"AUTO\",\"minutes\":120,\"goal\":\"CLOCK\"}";
     private static final String BODY = plan(FAMILY);
+    private static final String MOCK="sj_m_"+"a".repeat(32), LIVE="sj_l_"+"b".repeat(32);
+    private static final String ACCESS="{\"source\":\"mock\",\"remaining\":2,\"expiresIn\":90}";
 
     private static String plan(String items) {
         return "{\"status\":\"PLAN\",\"source\":\"deepseek\",\"items\":[" + items + "]}";
@@ -69,7 +71,8 @@ public final class PlanWireTest {
     private static final class Wire extends PlanWire {
         final Connection c;
         int opened;
-        Wire() throws IOException { c = new Connection(new URL(HOST + "/v1/plan")); }
+        Wire() throws IOException { this("/v1/plan"); }
+        Wire(String path) throws IOException { c = new Connection(new URL(HOST+path)); }
         @Override HttpsURLConnection open(URL url) {
             assertEquals(c.getURL().toString(), url.toString());
             opened++;
@@ -82,6 +85,57 @@ public final class PlanWireTest {
             assertEquals("Plan unavailable", error.getMessage());
             assertNull(error.getCause());
             assertTrue(opened == 0 || c.closed);
+        }
+    }
+
+    @Test public void checkingInviteOnlyPostsEmptyObjectWithoutConsentOrPlan() throws IOException {
+        Wire w=new Wire("/v1/access").body(ACCESS);
+        PlanWire.Access a=w.access(HOST,MOCK);
+        assertEquals("mock",a.source);
+        assertEquals(90,a.expiresIn);
+        assertEquals(2,a.remaining);
+        assertEquals("POST",w.c.getRequestMethod());
+        assertEquals("Bearer "+MOCK,w.c.getRequestProperty("Authorization"));
+        assertEquals("{}",w.c.out.toString(StandardCharsets.UTF_8));
+        assertTrue(w.c.closed);
+        assertFalse(w.c.getInstanceFollowRedirects());
+        assertThrows(IOException.class,()->w.request(HOST,MOCK,QUERY,EMPTY,"NONE"));
+        assertEquals(1,w.opened);
+        Wire live=new Wire("/v1/access").body(ACCESS.replace("mock","deepseek"));
+        assertEquals("deepseek",live.access(HOST,LIVE).source);
+    }
+
+    @Test public void accessRejectsMalformedLimitsAndChangedModes() throws IOException {
+        for (String value:new String[]{ACCESS+ACCESS, "{}", ACCESS.replace("mock","deepseek"),
+                ACCESS.replace("2,","0.1,"), ACCESS.replace("2,","10001,"),
+                ACCESS.replace("90","-1"), ACCESS.replace("90","604801"),
+                ACCESS.replace("90","\"90\""), ACCESS.replace("90","90,\"expiresIn\":90"),
+                ACCESS.replace("90","90,\"text\":\"secret\"")}) {
+            Wire w=new Wire("/v1/access").body(value);
+            assertThrows(IOException.class,()->w.access(HOST,MOCK));
+            assertTrue(w.c.closed);
+        }
+        for (String value:new String[]{null,CODE,MOCK+"a",MOCK.substring(1),LIVE.replace("sj_l","sj_x")}) {
+            Wire w=new Wire("/v1/access");
+            assertThrows(IOException.class,()->w.access(HOST,value));
+            assertEquals(0,w.opened);
+        }
+        Wire mismatch=new Wire();
+        assertThrows(IOException.class,()->mismatch.request(HOST,MOCK,QUERY,EMPTY,"NONE"));
+        assertEquals(PlanWire.Failure.MODE,mismatch.failure());
+    }
+
+    @Test public void failuresExposeOnlyMappedStatus() throws IOException {
+        int[] codes={401,403,404,429,503,504,301};
+        String[] reasons={"CODE","EXPIRED","VERSION","LIMIT","BUSY","TIMEOUT","UNKNOWN"};
+        for (int i=0;i<codes.length;i++) {
+            Wire w=new Wire("/v1/access").body("untrusted response");
+            w.c.status=codes[i];
+            IOException error=assertThrows(IOException.class,()->w.access(HOST,MOCK));
+            assertEquals("Plan unavailable",error.getMessage());
+            assertEquals(reasons[i],w.failure().name());
+            assertFalse(w.c.read);
+            assertTrue(w.c.closed);
         }
     }
 
