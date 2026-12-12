@@ -2,6 +2,12 @@ package org.shengjing.phone;
 
 import android.animation.ValueAnimator;
 import android.content.res.ColorStateList;
+import android.graphics.Canvas;
+import android.graphics.LinearGradient;
+import android.graphics.Paint;
+import android.graphics.RadialGradient;
+import android.graphics.Rect;
+import android.graphics.Shader;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.RippleDrawable;
@@ -18,28 +24,34 @@ final class Glass {
 
     static final class Surface extends GradientDrawable {
         final int kind;
-        final float density;
+        private final float density,radius;
+        private final Paint edge=new Paint(Paint.ANTI_ALIAS_FLAG|Paint.DITHER_FLAG);
+        private boolean solid,focused,disabled;
+        private Shader glint,sky,water;
         Surface(PhoneScreen screen,int kind,int radius) {
             this.kind=kind;
             density=screen.getResources().getDisplayMetrics().density;
-            setCornerRadius(screen.dp(radius));
+            this.radius=screen.dp(radius);
+            setCornerRadius(this.radius);
             setOrientation(Orientation.TL_BR);
             setDither(true);
             material(screen.solid);
         }
         void material(boolean solid) {
-            int[] colors=switch(kind) {
-                case PRIMARY -> new int[]{0xff2267da,0xff1557c4,0xff154ba7};
-                case STOP -> new int[]{0xff365373,0xff1a395d};
-                case SHEET -> new int[]{0xedffffff,0xcaffffff,0xccf8fbff};
+            this.solid=solid;
+            int role=disabled ? DISABLED : kind;
+            int[] colors=switch(role) {
+                case PRIMARY -> new int[]{0xff1667ce,0xff1557c4,0xff2546a7};
+                case STOP -> new int[]{0xff355a78,0xff143c64,0xff213963};
+                case SHEET -> new int[]{0xf7ffffff,0xc8f9fdff,0xddffffff};
                 case ROW -> new int[]{0x32ffffff,0x04ffffff};
-                case ACCENT -> new int[]{0xf3ffffff,0xd5e1f6ff,0xd0eeeaff};
+                case ACCENT -> new int[]{0xfaffffff,0xdee1f9ff,0xe0e2ebff};
                 case DISABLED -> new int[]{0xffedf1f7,0xffe9eff7};
-                case CANVAS -> new int[]{0xffe3f2ff,0xffd6eaff,0xffe5e5fd,0xfff0f6ff};
-                default -> new int[]{0xe5e8f3ff,0xcecee5ff};
+                case CANVAS -> new int[]{0xffeff9ff,0xffd9ebff,0xffe6eaff,0xfff2f8ff};
+                default -> new int[]{0xf2e9f6ff,0xe1d2e7ff,0xebe1ecff};
             };
             if(solid) {
-                int flat=switch(kind) {
+                int flat=switch(role) {
                     case PRIMARY -> 0xff104eab;
                     case STOP -> 0xff16334f;
                     case CANVAS -> 0xfff2f6fb;
@@ -50,9 +62,76 @@ final class Glass {
                 colors=new int[]{flat,flat};
             }
             setColors(colors);
-            int stroke=kind==ROW || kind==CANVAS ? 0:Math.max(1,Math.round(density*.85f));
-            int border=solid ? 0xff627b99 : (kind==SHEET || kind==ACCENT ? 0xf5ffffff : 0x66ffffff);
+            int stroke=role==ROW || role==CANVAS ? 0:Math.max(1,Math.round(density*(solid?1.2f:1f)));
+            int border=solid ? 0xff627b99 : (role==ACCENT ? 0x70548bc9 : 0x263d679b);
             setStroke(stroke,border);
+            finish(getBounds());
+        }
+        @Override protected void onBoundsChange(Rect bounds) {
+            super.onBoundsChange(bounds);
+            finish(bounds);
+        }
+        // Compute the optical edge only when size or material changes, never on a
+        // sound sample. The bright and dark portions stay out of the label area.
+        private void finish(Rect b){
+            sky=water=glint=null;
+            if(solid || disabled || b.isEmpty() || kind==ROW || kind==DISABLED)return;
+            if(kind==CANVAS){
+                float size=Math.min(b.width(),b.height());
+                sky=new RadialGradient(b.right-size*.03f,b.top+size*.72f,size*.76f,
+                        0x468589ff,0x008589ff,Shader.TileMode.CLAMP);
+                water=new RadialGradient(b.left+size*.06f,b.top+size*.45f,size*.59f,
+                        0x6147deeb,0x0047deeb,Shader.TileMode.CLAMP);
+            } else {
+                boolean dark=kind==PRIMARY || kind==STOP;
+                glint=new LinearGradient(b.left,b.top,b.left+b.width()*.38f,b.bottom,
+                        new int[]{dark?0x90ffffff:0xffffffff,0x40ffffff,0x00ffffff,0x80ffffff},
+                        new float[]{0,.38f,.74f,1},Shader.TileMode.CLAMP);
+            }
+        }
+        @Override public boolean isStateful(){return true;}
+        @Override protected boolean onStateChange(int[] state){
+            boolean changed=super.onStateChange(state);
+            boolean focus=false,enabled=false;
+            for(int value:state) {
+                if(value==android.R.attr.state_focused)focus=true;
+                if(value==android.R.attr.state_enabled)enabled=true;
+            }
+            boolean off=!enabled && (kind==PRIMARY || kind==STOP || kind==CONTROL);
+            if(disabled!=off){
+                disabled=off;
+                material(solid);
+                changed=true;
+            }
+            if(focus!=focused){focused=focus;changed=true;}
+            return changed;
+        }
+        @Override public void draw(Canvas c){
+            super.draw(c);
+            Rect b=getBounds();
+            if(b.isEmpty())return;
+            edge.setAlpha(getAlpha());
+            if(sky!=null){
+                edge.setStyle(Paint.Style.FILL);
+                edge.setShader(sky);c.drawRect(b,edge);
+                edge.setShader(water);c.drawRect(b,edge);
+            }
+            if(glint!=null){
+                edge.setShader(glint);
+                outline(c,b,1.4f,1.6f);
+            }
+            if(focused){
+                edge.setShader(null);
+                edge.setColor(kind==PRIMARY || kind==STOP?0xffffffff:0xff073d81);
+                edge.setAlpha(getAlpha());
+                outline(c,b,2.4f,3f);
+            }
+        }
+        private void outline(Canvas c,Rect b,float width,float inset){
+            float i=inset*density,r=Math.max(0,radius-i);
+            edge.setStyle(Paint.Style.STROKE);
+            edge.setStrokeWidth(width*density);
+            c.drawRoundRect(b.left+i,b.top+i,b.right-i,b.bottom-i,r,r,edge);
         }
     }
 
@@ -70,6 +149,14 @@ final class Glass {
         }
     }
 
+    static void settle(View v) {
+        if(v instanceof Action a)a.resetPress();
+        if(v instanceof SoundLens lens)lens.rest();
+        if(v instanceof ViewGroup group) {
+            for(int i=0;i<group.getChildCount();i++)settle(group.getChildAt(i));
+        } else v.jumpDrawablesToCurrentState();
+    }
+
     /** Pressing changes the layer transform only. Large-text line wrapping and hit bounds stay fixed. */
     static final class Action extends Button {
         private final PhoneScreen screen;
@@ -82,11 +169,14 @@ final class Glass {
             super.setPressed(down);
             if(!changing || screen==null)return;
             if(!screen.motionEnabled() || !isAttachedToWindow()) {
-                animate().cancel();setScaleX(1);setScaleY(1);
+                resetPress();
                 return;
             }
             float s=down?.976f:1f;
             animate().scaleX(s).scaleY(s).setInterpolator(EASE).setDuration(down?95:200).start();
+        }
+        private void resetPress(){
+            animate().cancel();setScaleX(1);setScaleY(1);
         }
     }
 

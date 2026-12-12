@@ -15,6 +15,8 @@ final class SoundLens extends View {
     private final PhoneScreen screen;
     private final Paint paint=new Paint(Paint.ANTI_ALIAS_FLAG | Paint.DITHER_FLAG);
     private final Path band=new Path(), line=new Path(), aperture=new Path();
+    private final Path mutedBell=new Path();
+    private final Rect visibleArea=new Rect();
     private final RectF edge=new RectF(-70,-70,70,70);
     private final Shader haze=new RadialGradient(-53,-8,84,0x96ffffff,0x00ffffff,CLAMP);
     private final Shader shadow=new RadialGradient(0,10,81,
@@ -31,7 +33,9 @@ final class SoundLens extends View {
                 0xffffffff,0x96acdfff,0xe5ffffff,0x96ffffff},null);
     private final Shader shine=new LinearGradient(-20,-68,3,-9,0xf8ffffff,0x00ffffff,CLAMP);
     private final Shader signal=new LinearGradient(-48,-30,45,33,
-        new int[]{0xff00a4c4,0xff1556d9,0xff4d56d7},null,CLAMP);
+        new int[]{0xff007894,0xff1556d9,0xff4d49c8},null,CLAMP);
+    private final Shader arc=new SweepGradient(0,0,
+        new int[]{0xff348bdc,0xff6f7bf2,0xff2374cd,0xff02a7bb,0xff348bdc},null);
     private final ValueAnimator pulse=ValueAnimator.ofFloat(0,1);
     private float gain=.12f,phase,fromPhase;
     private boolean listening,quiet;
@@ -40,6 +44,12 @@ final class SoundLens extends View {
         screen=owner;
         setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
         aperture.addCircle(0,0,70,Path.Direction.CW);
+        // A crossed bell means reminders are muted. The meter can still be live.
+        mutedBell.moveTo(-8,-6);
+        mutedBell.cubicTo(-8,-17,8,-17,8,-6);
+        mutedBell.lineTo(8,0);mutedBell.lineTo(11,5);
+        mutedBell.lineTo(-11,5);mutedBell.lineTo(-8,0);mutedBell.close();
+        mutedBell.moveTo(-3,9);mutedBell.quadTo(0,13,3,9);
         pulse.setDuration(226);
         pulse.setInterpolator(Glass.EASE);
         pulse.addUpdateListener(anim->{
@@ -62,7 +72,7 @@ final class SoundLens extends View {
     }
     void level(double dbfs) {
         if(!listening || !screen.motionEnabled() || !isShown() || getWindowVisibility()!=VISIBLE ||
-                getBottom()<=screen.scroller.getScrollY())return;
+                !getLocalVisibleRect(visibleArea))return;
         float input=Double.isFinite(dbfs)?(float)Math.max(0,Math.min(1,(dbfs+60)/46)):0;
         float target=input*.82f+.08f;
         if(Math.abs(gain-target)<.02f)return;
@@ -71,7 +81,11 @@ final class SoundLens extends View {
         pulse.setFloatValues(gain,target);
         pulse.start();
     }
-    void rest() {pulse.cancel();}
+    void rest() {
+        pulse.cancel();
+        phase=0;gain=listening?.24f:.12f;
+        invalidate();
+    }
     @Override protected void onDetachedFromWindow(){rest();super.onDetachedFromWindow();}
 
     private void color(int color){
@@ -107,9 +121,22 @@ final class SoundLens extends View {
         line.cubicTo(110,6,138,74,265,4);
         stroke(light,1.9f);c.drawPath(line,paint);
     }
+    private void muted(Canvas c) {
+        c.save();c.translate(50,49);
+        color(0xff823407);c.drawCircle(0,0,20,paint);
+        color(Color.WHITE);
+        paint.setStyle(Paint.Style.STROKE);paint.setStrokeCap(Paint.Cap.ROUND);
+        paint.setStrokeJoin(Paint.Join.ROUND);paint.setStrokeWidth(2.5f);
+        c.drawCircle(0,0,20,paint);
+        c.drawPath(mutedBell,paint);
+        paint.setColor(0xff823407);paint.setStrokeWidth(6.5f);c.drawLine(-11,-11,11,11,paint);
+        paint.setColor(Color.WHITE);paint.setStrokeWidth(2.8f);c.drawLine(-11,-11,11,11,paint);
+        c.restore();
+    }
     @Override protected void onDraw(Canvas c) {
         super.onDraw(c);
-        float scale=getHeight()/184f;
+        float scale=Math.min(getHeight(),getWidth())/184f;
+        if(scale<=0)return;
         c.save();c.translate(getWidth()/2f,getHeight()/2f);c.scale(scale,scale);
         if(!screen.solid){
             fill(haze);c.drawCircle(-53,-8,106,paint);
@@ -122,12 +149,20 @@ final class SoundLens extends View {
             stroke(shine,5);c.drawArc(edge,211,111,false,paint);
             fill(shine);c.drawOval(-49,-65,45,-12,paint);
             stroke(light,1.9f);c.drawArc(edge,32,84,false,paint);
-            if(listening){
-                stroke(water,1.55f);paint.setAlpha(150);c.drawCircle(0,0,75+gain*9,paint);
+            if(listening && !quiet){
+                float wave=75+gain*9;
+                stroke(arc,1.65f);paint.setAlpha(142);c.drawCircle(0,0,wave,paint);
+                stroke(arc,3f);paint.setAlpha(185);
+                c.drawArc(-wave,-wave,wave,wave,202,40+gain*62,false,paint);
+                c.drawArc(-wave,-wave,wave,wave,22,40+gain*62,false,paint);
             }
         } else {
             color(0xffffffff);c.drawCircle(0,0,68,paint);
-            color(0xff6588b7);paint.setStrokeWidth(1.5f);paint.setStyle(Paint.Style.STROKE);c.drawCircle(0,0,68,paint);
+            color(0xff53779c);paint.setStrokeWidth(1.5f);paint.setStyle(Paint.Style.STROKE);c.drawCircle(0,0,68,paint);
+            if(listening && !quiet){
+                paint.setColor(0xff174b9d);paint.setStrokeWidth(3);
+                c.drawCircle(0,0,76+gain*7,paint);
+            }
         }
         if(quiet)color(0xff94500a);else if(screen.solid)color(0xff174b9d);else fill(signal);
         paint.setStrokeCap(Paint.Cap.ROUND);paint.setStrokeWidth(6);
@@ -136,6 +171,7 @@ final class SoundLens extends View {
             float x=(i-5)*9;
             c.drawLine(x,-h,x,h,paint);
         }
+        if(quiet)muted(c);
         c.restore();
     }
 }

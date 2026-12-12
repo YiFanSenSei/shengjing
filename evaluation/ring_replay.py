@@ -158,8 +158,8 @@ def prepare(model, streams, binary, cue_peaks=None):
     return records
 
 
-def run(binary, records, resonance=False, wideband=False, specialist=False, spectral=False, room=False):
-    if sum((resonance, wideband, specialist, spectral, room)) > 1:
+def run(binary, records, resonance=False, wideband=False, specialist=False, spectral=False, room=False, knock=False):
+    if sum((resonance, wideband, specialist, spectral, room, knock)) > 1:
         raise ValueError('Select a single candidate')
     with tempfile.TemporaryDirectory() as classes:
         engine = ROOT/'agent/engine/src/main/java/org/shengjing/core'
@@ -167,7 +167,9 @@ def run(binary, records, resonance=False, wideband=False, specialist=False, spec
                         HERE/'RingReplay.java'],check=True)
         with binary.open('rb') as stream:
             command = ['java','-cp',classes,'RingReplay']
-            if resonance:
+            if knock:
+                command.append('--knock')
+            elif resonance:
                 command.append('--resonance')
             elif wideband:
                 command.append('--wideband')
@@ -181,8 +183,8 @@ def run(binary, records, resonance=False, wideband=False, specialist=False, spec
     return [list(r)+[json.loads(line)] for r,line in zip(records,output.splitlines(),strict=True)]
 
 
-def summarize(records, resonance=False, wideband=False, specialist=False, spectral=False, room=False):
-    if sum((resonance, wideband, specialist, spectral, room)) > 1:
+def summarize(records, resonance=False, wideband=False, specialist=False, spectral=False, room=False, knock=False):
+    if sum((resonance, wideband, specialist, spectral, room, knock)) > 1:
         raise ValueError('Select a single candidate')
     versions = ('beta2','resonance') if resonance else ('beta1','beta2')
     if wideband:
@@ -193,6 +195,8 @@ def summarize(records, resonance=False, wideband=False, specialist=False, spectr
         versions = ('specialist','spectral')
     if room:
         versions = ('spectral','room')
+    if knock:
+        versions = ('rc2','rc3')
     groups = {}
     for group, key, label, condition, n, results in records:
         result = groups.setdefault('/'.join((group,condition,label)), {})
@@ -212,6 +216,8 @@ def summarize(records, resonance=False, wideband=False, specialist=False, spectr
                             uncertain=int('uncertain_ring' in emitted),
                             alarm_with_revision=int('alarm' in emitted+revised),
                             doorbell_with_revision=int('doorbell' in emitted+revised))
+            if knock:
+                measures.update(knock=int('knock' in emitted), knock_requests=emitted.count('knock'))
     return groups
 
 
@@ -240,6 +246,8 @@ if __name__=='__main__':
     parser.add_argument('--development',action='store_true')
     parser.add_argument('--esc',action='store_true')
     mode = parser.add_mutually_exclusive_group()
+    mode.add_argument('--knock', action='store_true',
+                      help='compare RC2 vs RC3 knock pairs with enhanced and temporal recognition')
     mode.add_argument('--resonance',action='store_true',
                       help='compare frozen Beta 2 against mechanical resonance')
     mode.add_argument('--wideband',action='store_true',
@@ -281,8 +289,8 @@ if __name__=='__main__':
         binary = Path(cache)/'tracks.bin'
         peaks = [] if args.cue_report else None
         records = prepare(args.model,streams,binary,peaks)
-        tracks_out = run(binary,records,args.resonance,args.wideband,args.specialist,args.spectral,args.room)
-        report = summarize(tracks_out,args.resonance,args.wideband,args.specialist,args.spectral,args.room)
+        tracks_out = run(binary,records,args.resonance,args.wideband,args.specialist,args.spectral,args.room,args.knock)
+        report = summarize(tracks_out,args.resonance,args.wideband,args.specialist,args.spectral,args.room,args.knock)
     args.output.write_text(json.dumps(report,indent=2,sort_keys=True)+'\n',encoding='utf8')
     if args.cue_report:
         args.cue_report.write_text(json.dumps(explain_fresh(tracks_out,peaks),indent=2)+'\n',encoding='utf8')

@@ -86,12 +86,43 @@ public final class AcousticModelTest {
         if (profile.hasIgnoredBell()) throw new AssertionError("Deletion clears the correction");
     }
 
+    private static float[] impacts(int hz, float second) {
+        float[] pcm = new float[15600];
+        for (int i = 0; i < 1600; i++) {
+            float impact = (float) (.2 * Math.sin(i * 2 * Math.PI * hz / 16000) * Math.exp(-i / 200.));
+            pcm[80 + 160 * 24 + i] = impact;
+            pcm[80 + 160 * 52 + i] = second * impact;
+        }
+        return pcm;
+    }
+
+    private static void supportedImpacts() {
+        KnockImpacts detector = new KnockImpacts();
+        float[] dull = impacts(200, 1);
+        float weak = 1f / 256;
+        if (!detector.matches(dull, weak, 0, 0, .875))
+            throw new AssertionError("Balanced low-frequency pair with transfer support");
+        if (detector.matches(dull, weak, 0, 0) ||
+                detector.matches(dull, weak, 0, 0, .874) ||
+                detector.matches(dull, 0, 0, 0, .95) ||
+                detector.matches(dull, weak, 0, 0, AcousticModel.knockConfidence(null)) ||
+                detector.matches(dull, weak, 0, 0, Double.POSITIVE_INFINITY))
+            throw new AssertionError("No transfer-only or stale impact evidence");
+        if (detector.matches(impacts(200, 0), weak, 0, 0, .95) ||
+                detector.matches(impacts(200, .4f), weak, 0, 0, .95) ||
+                detector.matches(impacts(1500, 1), weak, 0, 0, .95))
+            throw new AssertionError("Single, unbalanced or sharp impacts");
+    }
+
     public static void main(String[] args) {
+        supportedImpacts();
         ignorePersonalDoorbellOnly();
         householdDoorbell();
         float[] scores = {0.01f, 0.03f, 0.02f};
         float[] knock = activations(838, 130, 901, 980, 864, 344, 593, 263, 386, 669, 47, 178);
         AcousticModel.enhance(scores, knock);
+        if (scores[0] != (float) AcousticModel.knockConfidence(knock))
+            throw new AssertionError("Paired path must use the frozen knock head");
         if (scores[0] < .97f || scores[2] != .02f) throw new AssertionError("Knock head");
 
         float[] bell = activations(667, 56, 600, 358, 31, 978, 245, 151, 174, 121);
@@ -102,6 +133,8 @@ public final class AcousticModelTest {
         AcousticModel.enhance(alarm, bell);
         if (!Arrays.equals(alarm, baseline)) throw new AssertionError("Competing alarm");
         knock[1023] = Float.NaN;
+        if (!Double.isNaN(AcousticModel.knockConfidence(knock)))
+            throw new AssertionError("Reject invalid embedding support");
         AcousticModel.enhance(alarm, knock);
         if (!Arrays.equals(alarm, baseline)) throw new AssertionError("Invalid features");
         try {

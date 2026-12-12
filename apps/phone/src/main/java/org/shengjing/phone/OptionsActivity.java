@@ -26,6 +26,10 @@ public final class OptionsActivity extends PhoneScreen {
 
         LinearLayout display=card();
         heading(display,"显示与动效",22);
+        toggle(display,"加大正文和按钮",app.store.visual("readable"),(view,on)->{
+            app.store.visual("readable",on);appearance();
+        });
+        text(display,"正文至少 20 sp，按钮更大，仍跟随系统字号。",16);
         toggle(display,"减少透明效果",app.store.visual("opaque"),(view,on)->{
             app.store.visual("opaque",on);appearance();
         });

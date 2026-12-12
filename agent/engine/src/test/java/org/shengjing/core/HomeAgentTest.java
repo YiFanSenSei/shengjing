@@ -9,6 +9,8 @@ import org.shengjing.core.EventHistory.Delivery;
 import org.shengjing.core.EventHistory.Entry;
 import org.shengjing.core.EventHistory.Feedback;
 import org.shengjing.core.HomeAgent.Plan;
+import org.shengjing.core.HomeAgent.Guidance;
+import org.shengjing.core.HomeAgent.Step;
 import org.shengjing.core.HomeAgent.State;
 import org.shengjing.core.HomeAgent.Task;
 import org.shengjing.core.HomeRequest.Goal;
@@ -332,6 +334,114 @@ public final class HomeAgentTest {
                 "Bound retained tasks and explanations without discarding active ones");
     }
 
+    private void priorities() {
+        start(0,FAMILY,PARCEL,CLOCK);
+        Entry door=event(1000,Kind.KNOCK);
+        Entry ring=event(8000,Kind.ALARM);
+        check(home.needsReview() && home.guidance().task.clock(),"With no deadline pressure start with timer");
+        history.feedback(ring.id,Feedback.ACK);
+        home.tick(8100);
+        check(!home.guidance().task.clock() && home.guidance().reason.contains("已看到") &&
+                home.linked(ring.id) && home.count()==3,"Keep the seen clock, put unread door first");
+        history.feedback(door.id,Feedback.ACK);
+        home.tick(59999);
+        check(home.guidance().task.clock(),"Both seen, original order until final minute");
+        long revision=home.revision();
+        home.tick(60000);
+        check(home.guidance().task.goal()==Goal.DELIVERY && home.guidance().reason.contains("一分钟") &&
+                home.revision()==revision,"Reorder on time alone using the earliest task tied to this door event");
+        check(home.answer(task(Goal.FAMILY).id,door.id,true,60001) && home.guidance().task.clock() &&
+                home.has(Goal.DELIVERY),"Deadline does not identify who arrived or finish the other task");
+        check(home.answer(task(Goal.CLOCK).id,ring.id,false,60002) && !home.needsReview() &&
+                home.guidance().step==Step.EXTEND,"Only offer optional help after the events are dealt with");
+    }
+
+    private void laterVisitorDoesNotReorder() {
+        start(0,FAMILY,CLOCK);
+        event(1000,Kind.KNOCK);
+        start(2000,GUEST);
+        event(3000,Kind.ALARM);
+        check(home.guidance().task.clock(),"New guest cannot make a prior door alert urgent");
+        check(!home.dismiss(home.guidance(),3100),"Cannot dismiss a reminder through a suggestion callback");
+    }
+
+    private void optionalExtension() {
+        start(0,FAMILY,PARCEL,CLOCK);
+        Task parcel=task(Goal.DELIVERY);
+        long token=engine.waitId();
+        home.tick(59999);
+        check(home.guidance().step==Step.WAIT,"No early nudge");
+        home.tick(60000);
+        Guidance offer=home.guidance();
+        check(offer.step==Step.EXTEND && offer.task==parcel && parcel.endsAt()==120000 &&
+                engine.waitingUntil()==180000,"Suggestion alone cannot change the shared waiting window");
+        HomeAgentTest other=new HomeAgentTest();
+        other.start(0,FAMILY,PARCEL,CLOCK);
+        check(!other.home.extend(offer,60000),"Cross-session matching numeric IDs are not a grant");
+        check(home.extend(offer,61000) && !home.extend(offer,62000) &&
+                parcel.endsAt()==720000 && parcel.remaining(62000)==11 &&
+                engine.waitId()==token && engine.waitingUntil()==720000 &&
+                task(Goal.CLOCK).endsAt()==300000 && task(Goal.FAMILY).endsAt()==180000,
+                "Extend one goal once from the original deadline, not from the button tap");
+        home.tick(300000);
+        Entry e=event(310000,Kind.KNOCK);
+        check(parcel.event()==e.id && home.count()==1 && home.answer(parcel.id,e.id,false,310100),
+                "Old deadline must not prevent a new event");
+        home.tick(660000);
+        check(home.guidance().step==Step.WAIT && !memory.hasMemory(),"No second extension or inferred routine");
+        home.tick(720000);
+        check(home.count()==0 && engine.waitingUntil()==0,"Extended task releases wait on time");
+        start(730000,item(Goal.CLOCK,2,Mode.AUTO));
+        Plan old=draft(FAMILY);
+        home.tick(790000);
+        check(home.extend(home.guidance(),790001) && !home.valid(old) && engine.waitingUntil()==0,
+                "Timer-only extension invalidates previous plan without taking over the door");
+    }
+
+    private void staleAndDismissed() {
+        start(0,PARCEL,CLOCK);
+        home.tick(61000);
+        Guidance stale=home.guidance();
+        event(62000,Kind.KNOCK);
+        check(!home.extend(stale,62001) && home.needsReview(),"New alert vetoes an open extension dialog");
+        home.tick(120000);
+        check(!home.extend(stale,120001) && !home.has(Goal.DELIVERY),"No resurrection after deadline");
+        home.tick(241000);
+        check(home.dismiss(home.guidance(),241001) && home.guidance().step==Step.WAIT,
+                "Silence suggestions for the current round");
+        home.tick(300000);
+        start(310000,PARCEL);
+        home.tick(370000);
+        check(home.guidance().step==Step.EXTEND,"New round resets dismissal");
+        check(!home.extend(home.guidance(),430000),"Confirmation at the deadline is too late");
+        start(440000,item(Goal.CLOCK,111,Mode.AUTO));
+        home.tick(7040000);
+        check(home.guidance().step==Step.WAIT,"Never suggest extending beyond the 120 minute maximum");
+    }
+
+    private void correctionGuidance() {
+        start(0,FAMILY,PARCEL,CLOCK);
+        Entry wrong=event(1000,Kind.KNOCK);
+        history.feedback(wrong.id,Feedback.FALSE_ALARM);
+        home.tick(1010);
+        check(home.guidance().step==Step.WAIT,"Two candidates sharing one correction are not two errors");
+        history.feedback(event(20000,Kind.DOORBELL).id,Feedback.FALSE_ALARM);
+        home.tick(20010);
+        check(home.guidance().step==Step.WAIT,"Two different sounds do not justify retraining advice");
+        history.feedback(event(40000,Kind.DOORBELL).id,Feedback.FALSE_ALARM);
+        home.tick(40010);
+        Guidance retry=home.guidance();
+        check(retry.step==Step.RECHECK_SOUND && retry.summary.contains("门铃") && !home.needsReview() &&
+                !memory.hasMemory() && home.count()==3,"Two independent corrections yield a local suggestion only");
+        Entry bell=event(43000,Kind.ALARM);
+        check(home.guidance().task.clock() && !home.dismiss(retry,43010),"An active event preempts optional advice");
+        check(home.answer(task(Goal.CLOCK).id,bell.id,false,44000),"Resume after unrelated timer");
+        check(home.dismiss(home.guidance(),44001) && home.guidance().step==Step.WAIT,
+                "Do not repeat the same suggestion for a second door candidate");
+        home.tick(61000);
+        check(home.guidance().step==Step.EXTEND,"Independent advice categories");
+    }
+
     public static void main(String[] args) {
         checks=0;
         for (boolean first : new boolean[]{true,false}) {
@@ -348,6 +458,11 @@ public final class HomeAgentTest {
         new HomeAgentTest().identity();
         new HomeAgentTest().learning();
         new HomeAgentTest().bounded();
+        new HomeAgentTest().priorities();
+        new HomeAgentTest().laterVisitorDoesNotReorder();
+        new HomeAgentTest().optionalExtension();
+        new HomeAgentTest().staleAndDismissed();
+        new HomeAgentTest().correctionGuidance();
         System.out.println("Home task coordinator passed "+checks+" checks");
     }
 }

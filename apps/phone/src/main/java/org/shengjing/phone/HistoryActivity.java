@@ -12,6 +12,7 @@ import org.shengjing.core.EventHistory;
 import org.shengjing.core.Policy;
 
 public final class HistoryActivity extends PhoneScreen {
+    static final String PENDING_ONLY="pendingOnly";
     private LinearLayout records;
     private long shownRevision=-1, shownVisit=-1;
     private long homeRevision=-1;
@@ -33,19 +34,23 @@ public final class HistoryActivity extends PhoneScreen {
         heading(layout,"提醒记录",28);
         text(layout,"最近 100 条提醒保存在这台设备上。",17);
         button(layout,"返回监听页面",this::returnHome);
-        pendingOnly=state!=null && state.getBoolean("pendingOnly");
+        pendingOnly=state==null ? getIntent().getBooleanExtra(PENDING_ONLY,false) : state.getBoolean(PENDING_ONLY);
         android.widget.CheckBox filter=new android.widget.CheckBox(this);
         filter.setText("只看待反馈的真实提醒");
         filter.setTextColor(INK);
         filter.setSingleLine(false);
-        filter.setMinHeight(dp(52));
-        filter.setTextSize(19);
+        type(filter,19,52);
         filter.setChecked(pendingOnly);layout.addView(filter);
-        filter.setOnCheckedChangeListener((v,checked)->{pendingOnly=checked;render();});
-        button(layout,"清空全部提醒记录",()->new AlertDialog.Builder(this).setTitle("清空本机提醒记录？")
+        var clear=button(layout,"清空全部提醒记录",()->new AlertDialog.Builder(this).setTitle("清空本机提醒记录？")
             .setMessage("将删除记录、反馈、家庭习惯和来访偏好，结束助手任务并撤回对应通知。清空后无法恢复。")
-            .setNegativeButton("取消",null).setPositiveButton("清空",(dialog,which)->{app.clearHistory();render();}).show())
-            .setTextColor(WARNING);
+            .setNegativeButton("取消",null).setPositiveButton("清空",(dialog,which)->{app.clearHistory();render();}).show());
+        clear.setTextColor(WARNING);
+        clear.setVisibility(pendingOnly ? android.view.View.GONE : android.view.View.VISIBLE);
+        filter.setOnCheckedChangeListener((v,checked)->{
+            pendingOnly=checked;
+            clear.setVisibility(checked ? android.view.View.GONE : android.view.View.VISIBLE);
+            render();
+        });
         records=new LinearLayout(this);records.setOrientation(LinearLayout.VERTICAL);layout.addView(records);render();
     }
     private void render() {
@@ -58,7 +63,7 @@ public final class HistoryActivity extends PhoneScreen {
             return;
         }
         List<EventHistory.Entry> entries=app.history.snapshot();
-        renderPreferences();
+        if(!pendingOnly)renderPreferences();
         if(entries.isEmpty()) { text(records,"暂无记录。开始监听或发送一次模拟提醒后，会显示在这里。",18);return; }
         boolean any=false;
         for(int i=entries.size()-1;i>=0;i--) {
@@ -69,7 +74,7 @@ public final class HistoryActivity extends PhoneScreen {
         if(!any)text(records,"当前没有待反馈的真实提醒。",18);
     }
     @Override protected void onSaveInstanceState(Bundle state){
-        super.onSaveInstanceState(state);state.putBoolean("pendingOnly",pendingOnly);
+        super.onSaveInstanceState(state);state.putBoolean(PENDING_ONLY,pendingOnly);
     }
     private void returnHome(){
         startActivity(new Intent(this,MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP));

@@ -17,11 +17,14 @@ import java.util.Date;
 import java.util.EnumMap;
 import java.util.StringJoiner;
 import org.shengjing.core.EventHistory;
+import org.shengjing.core.HomeAgent;
+import org.shengjing.core.ListeningConditions.Hint;
 import org.shengjing.core.Policy;
 
 public final class MainActivity extends PhoneScreen {
     private Button assistant,houseButton;
-    private TextView homeStatus;
+    private TextView homeStatus, placementText;
+    private Button pendingList, hidePlacement, checkInput;
     private TextView status, mode, latest, watch, waitTitle, waitHint;
     private Button listen, history, setup, recovery, quiet, detail, acknowledge, waitAction, notificationsHelp;
     private final EnumMap<Policy.Kind,Button> channelHelp=new EnumMap<>(Policy.Kind.class);
@@ -30,13 +33,14 @@ public final class MainActivity extends PhoneScreen {
     private boolean showingWait;
     private long displayedWaitId;
     private SoundLens lens;
-    private LinearLayout recent,arrival;
+    private LinearLayout recent,arrival,house,priority,usual,placement;
     private TextView scene, deliveryHint, latestMeta, recentTitle;
-    private int restingPosition;
+    private boolean pendingReminder, promotedHouse;
     private final java.util.function.DoubleConsumer onLevel=dbfs->lens.level(dbfs);
     private Boolean wasListening, wasEnabled;
 
     @Override protected void onResume(){
+        displayedRevision=-1; // Recheck age after returning from the lock screen.
         super.onResume();
         app.levelListener=onLevel;
         lens.invalidate();
@@ -51,13 +55,15 @@ public final class MainActivity extends PhoneScreen {
     @Override public void onCreate(Bundle state){
         super.onCreate(state);
         buildHeader();
+        priority=stack();
         buildMonitor();
-        LinearLayout house=card();
+        usual=stack();
+        house=card(usual);
         homeStatus=heading(house,"",20);
+        homeStatus.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
         houseButton=button(house,"家庭助手 · 安排任务",()->go(HomeActivity.class));
         primary(houseButton);
-        recent=card();
-        restingPosition=layout.indexOfChild(recent);
+        recent=card(usual);
         recentTitle=titled(recent,"最近提醒",22,R.drawable.ic_history);
         latest=text(recent,"",19);
         latestMeta=text(recent,"",16);
@@ -66,6 +72,8 @@ public final class MainActivity extends PhoneScreen {
         acknowledge=button(recent,"已看到",()->sendBroadcast(new Intent(this,FeedbackReceiver.class)
             .setAction("ACK").putExtra("id",displayedId)));
         primary(acknowledge);
+        pendingList=button(recent,"查看待反馈提醒",()->startActivity(
+                new Intent(this,HistoryActivity.class).putExtra(HistoryActivity.PENDING_ONLY,true)));
         detail=button(recent,"查看这条提醒",()->startActivity(new Intent(this,HistoryActivity.class)
             .putExtra("eventId",displayedId)));
         history=button(recent,"查看提醒记录与反馈",()->go(HistoryActivity.class));
@@ -88,6 +96,25 @@ public final class MainActivity extends PhoneScreen {
         text(layout,"声音在本机处理，不保存录音。请勿将声境用于紧急报警。",16);
         button(layout,"隐私与数据管理",this::privacy);
         button(layout,"诊断与测试工具",()->go(DiagnosticsActivity.class));
+    }
+
+    private LinearLayout stack(){
+        LinearLayout group=new LinearLayout(this);
+        group.setOrientation(LinearLayout.VERTICAL);
+        layout.addView(group,new LinearLayout.LayoutParams(-1,-2));
+        return group;
+    }
+
+    // Keep the real sound above any simultaneous suggestion, including at 200% font size.
+    private void arrangeCards(){
+        place(recent,pendingReminder?priority:usual,pendingReminder);
+        place(house,promotedHouse?priority:usual,!promotedHouse);
+    }
+
+    private void place(LinearLayout card,LinearLayout target,boolean first){
+        if(card.getParent()==target)return;
+        ((LinearLayout)card.getParent()).removeView(card);
+        target.addView(card,first?0:target.getChildCount());
     }
 
     private void privacy(){
@@ -160,7 +187,7 @@ public final class MainActivity extends PhoneScreen {
         deliveryHint.setGravity(Gravity.CENTER);
         listen=button(monitor,"开始监听",this::toggleListening);
         primary(listen);
-        listen.setTextSize(21);
+        type(listen,21);
         listen.setElevation(dp(3));
         listen.setLayoutParams(new LinearLayout.LayoutParams(
                 largeType() || getResources().getConfiguration().screenWidthDp<340?-1:dp(254),-2));
@@ -174,6 +201,16 @@ public final class MainActivity extends PhoneScreen {
                 else channelSettings(id);
             }));
         }
+        placement=card();
+        placementText=text(placement,"",18);
+        placementText.setTextColor(WARNING);
+        placementText.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
+        hidePlacement=button(placement,"收起这次建议",()->{
+            app.conditions.hidePlacement();
+            refresh();
+        });
+        checkInput=button(placement,"检查麦克风设置",()->go(SetupActivity.class));
+        placement.setVisibility(View.GONE);
     }
 
     @Override void refresh(){
@@ -236,13 +273,33 @@ public final class MainActivity extends PhoneScreen {
         deliveryHint.setVisibility(delivery.isEmpty()?View.GONE:View.VISIBLE);
         deliveryHint.setTextColor(stalled || (app.listening && !delivery.isEmpty())?WARNING:MUTED);
         updateWait(visitorSounds.toString(),mic && notify,stalled);
+        updatePlacement(running && !app.policy.isQuiet() && mic && enabled>0);
         long confirmed=app.store.watchConfirmedAt();
         String lastTest=confirmed==0?"手表同步待测试":"上次确认手表收到提醒 "+date(confirmed);
         show(watch,(mic && notify?"手机权限已开启":"手机权限待设置")+"\n"+lastTest);
         show(setup,mic && notify && confirmed>0?"检查权限与手表":"设置权限与手表");
         // Keep a finger-down confirmation tied to the item the person actually saw.
-        if(displayedRevision!=app.historyRevision && !acknowledge.isPressed() && !detail.isPressed())
-            updateRecent();
+        if(!acknowledge.isPressed() && !detail.isPressed() && !pendingList.isPressed()
+                && !history.isPressed() && !houseButton.isPressed()){
+            if(displayedRevision!=app.historyRevision) updateRecent();
+            arrangeCards();
+        }
+    }
+
+    private void updatePlacement(boolean active){
+        Hint hint=active?app.conditions.current(SystemClock.elapsedRealtime()):Hint.NONE;
+        placement.setVisibility(hint==Hint.NONE?View.GONE:View.VISIBLE);
+        if(hint==Hint.NONE)return;
+        boolean zero=hint==Hint.NO_SIGNAL;
+        hidePlacement.setVisibility(zero?View.GONE:View.VISIBLE);
+        checkInput.setVisibility(zero?View.VISIBLE:View.GONE);
+        boolean door=app.policy.isEnabled(Policy.Kind.KNOCK) || app.policy.isEnabled(Policy.Kind.DOORBELL);
+        boolean clock=app.policy.isEnabled(Policy.Kind.ALARM);
+        String target="想听的声源";
+        if(door && (!clock || app.events.isWaiting(SystemClock.elapsedRealtime())))target="门口";
+        else if(clock && (!door || app.home.count()>0))target="闹钟";
+        show(placementText,zero?"手机连续收到空白音频，请检查麦克风开关和其他应用是否占用。":
+                "周围声音持续较响，轻声可能被盖住。试着把手机放近"+target+"，远离背景声。");
     }
 
     private void updateWait(String sounds,boolean permissions,boolean stalled){
@@ -250,11 +307,21 @@ public final class MainActivity extends PhoneScreen {
         boolean active=remaining>0;
         long now=SystemClock.elapsedRealtime();
         var tip=app.tip(now);
-        String summary=app.home.focus();
+        HomeAgent.Guidance guide=app.home.guidance();
+        String summary=guide.summary;
         String label=app.home.count()>0 ? "查看家庭任务" : "家庭助手 · 安排任务";
-        if (tip!=null) {
+        if (guide.step==HomeAgent.Step.REVIEW) label="核对家庭任务";
+        else if (guide.step==HomeAgent.Step.BLOCKED) label="查看受阻的任务";
+        else if (guide.step==HomeAgent.Step.EXTEND) label="查看到期安排";
+        else if (guide.step==HomeAgent.Step.RECHECK_SOUND) label="查看声音建议";
+        else if (tip!=null) {
             summary=(app.home.count()>0 ? summary+"\n" : "")+tip.title;
             label="查看家庭建议";
+        }
+        boolean promote=guide.step!=HomeAgent.Step.WAIT || tip!=null;
+        if(promotedHouse!=promote) {
+            promotedHouse=promote;
+            house.setBackground(new Glass.Surface(this,promote?Glass.ACCENT:Glass.SHEET,26));
         }
         show(homeStatus,summary);
         show(houseButton,label);
@@ -301,23 +368,30 @@ public final class MainActivity extends PhoneScreen {
 
     private void updateRecent(){
         displayedRevision=app.historyRevision;
-        displayedId=app.latestId;
-        EventHistory.Entry e=app.history.find(displayedId);
-        detail.setVisibility(e==null?View.GONE:View.VISIBLE);
-        boolean pending=e!=null && !e.simulated && e.feedback==EventHistory.Feedback.PENDING;
-        // At 200% font scale the meter and monitoring controls can fill an entire screen.
-        // Keep the event, time and acknowledgement together above them until reviewed.
-        int index=pending?layout.indexOfChild(lens):restingPosition;
-        if(pending ? layout.indexOfChild(recent)>index : layout.indexOfChild(recent)!=index) {
-            layout.removeView(recent);
-            layout.addView(recent,index);
+        // A test or an ACK of a different sound must not hide an unanswered real
+        // reminder. Only bring back recent items. Older ones stay in the filtered list.
+        long now=System.currentTimeMillis();
+        EventHistory.Entry e=app.history.find(app.latestId);
+        EventHistory.Entry next=null;
+        int unanswered=0;
+        for(EventHistory.Entry entry:app.history.snapshot()){
+            if(entry.simulated || entry.feedback!=EventHistory.Feedback.PENDING)continue;
+            unanswered++;
+            if(entry.time<=now && now-entry.time<=5*60_000L)next=entry;
         }
+        if(next!=null)e=next;
+        displayedId=e==null?-1:e.id;
+        detail.setVisibility(e==null?View.GONE:View.VISIBLE);
+        boolean pending=next!=null;
+        pendingReminder=pending;
+        pendingList.setVisibility(unanswered>(pending?1:0)?View.VISIBLE:View.GONE);
+        show(pendingList,"待反馈的真实提醒（"+unanswered+" 条）");
         recentTitle.setVisibility(pending?View.GONE:View.VISIBLE);
         latest.setCompoundDrawablesRelativeWithIntrinsicBounds(pending?R.drawable.ic_bell:0,0,0,0);
         if(android.os.Build.VERSION.SDK_INT>=28)latest.setAccessibilityHeading(pending);
         acknowledge.setVisibility(pending?View.VISIBLE:View.GONE);
         recent.setBackground(new Glass.Surface(this,pending?Glass.ACCENT:Glass.SHEET,26));
-        latest.setTextSize(e==null?17:pending?27:22);
+        type(latest,e==null?17:pending?27:22);
         latest.setTextColor(e==null?MUTED:e.uncertainRing?WARNING:INK);
         latest.setTypeface(Typeface.DEFAULT,pending?Typeface.BOLD:Typeface.NORMAL);
         show(latest,e==null?"还没有提醒记录":(e.simulated?"测试提醒 · ":"")+e.title());
