@@ -91,6 +91,11 @@ public class ActivityRenderTest {
             // Settle one-off entrance effects without trying to drain periodic refresh timers.
             shadowOf(Looper.getMainLooper()).idleFor(550, TimeUnit.MILLISECONDS);
             assertEquals(scale, activity.getResources().getConfiguration().fontScale, .01f);
+            if ("listening".equals(name)) {
+                assertNotNull(app.levelListener);
+                app.levelListener.accept(-20);
+                shadowOf(Looper.getMainLooper()).idleFor(270, TimeUnit.MILLISECONDS);
+            }
             View content=activity.findViewById(android.R.id.content);
             assertNotNull(content);
             content.measure(View.MeasureSpec.makeMeasureSpec(activity.dp(width), View.MeasureSpec.EXACTLY),
@@ -127,7 +132,7 @@ public class ActivityRenderTest {
         }
     }
 
-    private void visit() {
+    private void listen() {
         shadowOf(app).grantPermissions(Manifest.permission.RECORD_AUDIO, Manifest.permission.POST_NOTIFICATIONS);
         app.listening=true;
         app.status="正在本机监听";
@@ -135,6 +140,11 @@ public class ActivityRenderTest {
         long now=SystemClock.elapsedRealtime();
         app.sessionReport.begin(now);
         app.sessionReport.completedWindow(now);
+    }
+
+    private void visit() {
+        listen();
+        long now=SystemClock.elapsedRealtime();
         app.beginWait();
         Alerts.show(app,app.policy.observe(Policy.Kind.DOORBELL, .96f, now).alert);
     }
@@ -163,6 +173,11 @@ public class ActivityRenderTest {
         preview(MainActivity.class,"plain",390,844,1f,false);
         app.store.visual("opaque",false);
         app.store.visual("reduce_motion",false);
+        listen();
+        preview(MainActivity.class, "listening", 390,844,1f,true);
+        app.policy.setQuiet(true);
+        preview(MainActivity.class, "quiet", 390,844,1f,true);
+        app.policy.setQuiet(false);
         visit();
         preview(MainActivity.class, "visitor", 390,844,1f, true);
         preview(HistoryActivity.class, "history", 390,844,1f, true);

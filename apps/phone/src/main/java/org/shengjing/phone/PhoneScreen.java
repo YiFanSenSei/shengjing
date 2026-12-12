@@ -149,14 +149,18 @@ abstract class PhoneScreen extends Activity {
         view.setSplitTrack(false);
         android.graphics.drawable.GradientDrawable thumb=new android.graphics.drawable.GradientDrawable();
         thumb.setShape(android.graphics.drawable.GradientDrawable.OVAL);
+        ColorStateList rail=new ColorStateList(new int[][]{{android.R.attr.state_checked},{}},
+                new int[]{0xff1557c4,0xff62738b});
         thumb.setColor(WHITE);
-        thumb.setSize(dp(22),dp(22));
-        view.setThumbDrawable(new android.graphics.drawable.InsetDrawable(thumb,dp(3)));
+        thumb.setSize(dp(28),dp(28));
+        // A matching rim keeps the white thumb visible on a white sheet.
+        // An InsetDrawable would also shrink Switch's track via its optical insets.
+        thumb.setStroke(dp(3),rail);
+        view.setThumbDrawable(thumb);
         android.graphics.drawable.GradientDrawable track=new android.graphics.drawable.GradientDrawable();
         track.setCornerRadius(dp(16));
         track.setSize(dp(52),dp(28));
-        track.setColor(new ColorStateList(new int[][]{{android.R.attr.state_checked},{}},
-                new int[]{0xff1557c4,0xff62738b}));
+        track.setColor(rail);
         view.setTrackDrawable(track);
         view.setSingleLine(false);
         view.setSwitchPadding(dp(12));

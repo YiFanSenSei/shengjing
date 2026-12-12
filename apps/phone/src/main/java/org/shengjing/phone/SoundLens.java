@@ -17,7 +17,7 @@ final class SoundLens extends View {
     private final Path band=new Path(), line=new Path(), aperture=new Path();
     private final RectF edge=new RectF(-70,-70,70,70);
     private final Shader haze=new RadialGradient(-53,-8,84,0x96ffffff,0x00ffffff,CLAMP);
-    private final Shader shadow=new RadialGradient(0,12,86,
+    private final Shader shadow=new RadialGradient(0,10,81,
         new int[]{0x3a4384cf,0x4c4b93da,0x00407bbe},new float[]{0,.7f,1},CLAMP);
     private final Shader water=new LinearGradient(-162,0,165,18,
         new int[]{0x0063d6ff,0xb64ccff1,0xb565aaff,0xb97c8bff,0x009f6cec},null,CLAMP);
@@ -33,7 +33,7 @@ final class SoundLens extends View {
     private final Shader signal=new LinearGradient(-48,-30,45,33,
         new int[]{0xff00a4c4,0xff1556d9,0xff4d56d7},null,CLAMP);
     private final ValueAnimator pulse=ValueAnimator.ofFloat(0,1);
-    private float gain=.12f,phase;
+    private float gain=.12f,phase,fromPhase;
     private boolean listening,quiet;
     SoundLens(PhoneScreen owner,LinearLayout parent) {
         super(owner);
@@ -42,7 +42,11 @@ final class SoundLens extends View {
         aperture.addCircle(0,0,70,Path.Direction.CW);
         pulse.setDuration(226);
         pulse.setInterpolator(Glass.EASE);
-        pulse.addUpdateListener(anim->{gain=(float)anim.getAnimatedValue();invalidate();});
+        pulse.addUpdateListener(anim->{
+            gain=(float)anim.getAnimatedValue();
+            phase=fromPhase+.73f*anim.getAnimatedFraction();
+            invalidate();
+        });
         int h=getResources().getConfiguration().screenHeightDp;
         int height=owner.largeType()?104:h<680?132:h>880?205:184;
         parent.addView(this,new LinearLayout.LayoutParams(-1,owner.dp(height)));
@@ -53,6 +57,7 @@ final class SoundLens extends View {
         listening=running;quiet=paused;
         pulse.cancel();
         gain=running?.24f:.12f;
+        if(!running)phase=0;
         invalidate();
     }
     void level(double dbfs) {
@@ -62,7 +67,7 @@ final class SoundLens extends View {
         float target=input*.82f+.08f;
         if(Math.abs(gain-target)<.02f)return;
         pulse.cancel();
-        phase+=.73f;
+        fromPhase=phase%(2f*(float)Math.PI);
         pulse.setFloatValues(gain,target);
         pulse.start();
     }
