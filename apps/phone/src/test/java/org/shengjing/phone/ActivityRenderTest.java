@@ -159,6 +159,15 @@ public class ActivityRenderTest {
             app.sounds.observe(at+1500,new float[]{0,.2f,0,0,0,0},features);
             app.sounds.finishIfDue(at+4000);
         }
+        preview(SoundLearningActivity.class,prefix+"lesson",width,height,scale,true);
+        // Leaving the screen discards the draft. Recreate it for the saved-profile tests.
+        app.sounds.cancel();
+        for (int i=0; i<HomeSounds.EXAMPLES; i++) {
+            long at=5000L*i;
+            assertTrue(app.sounds.begin(Policy.Kind.DOORBELL,at));
+            app.sounds.observe(at+1500,new float[]{0,.2f,0,0,0,0},features);
+            app.sounds.finishIfDue(at+4000);
+        }
         app.sounds.save();
         assertTrue(app.sounds.beginCheck(Policy.Kind.DOORBELL,SystemClock.elapsedRealtime()));
         preview(SoundLearningActivity.class,prefix+"verify",width,height,scale,false);

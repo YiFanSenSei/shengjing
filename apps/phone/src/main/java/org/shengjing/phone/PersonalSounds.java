@@ -5,6 +5,7 @@ import android.content.SharedPreferences;
 import android.util.Base64;
 import java.nio.ByteBuffer;
 import org.shengjing.core.HomeSounds;
+import org.shengjing.core.SoundLesson;
 import org.shengjing.core.Policy.Kind;
 
 /** Enrollment and inference run on the main thread. No audio leaves the capture worker. */
@@ -17,13 +18,90 @@ final class PersonalSounds {
     private float[] firstIgnore, pendingIgnore;
     private final SharedPreferences storage;
     private final HomeSounds profiles = new HomeSounds();
-    private HomeSounds.Examples examples = new HomeSounds.Examples();
+    private static final String STRICT_KNOCK = "strict_knock";
+    private boolean strictKnock;
+    private static final String FLOOR = "doorbell_floor";
+    private SoundLesson lesson;
+    private HomeSounds preview;
+    private Check trial;
+    private boolean previousMatch, trialFailed, alarmFailed;
+    private String trialReport = "";
     private Kind selected;
     private long start = -1;
     private float[] best;
     private float peak;
     private String message = "";
     private Check check;
+
+    boolean trying() { return trial != null; }
+    boolean tryingAlarm() { return trying() && trial.alarmCheck; }
+    boolean canSave() { return ready() && !capturing() && !trialFailed && !alarmFailed; }
+    String needsRetry() {
+        if (trialFailed) return "请试认目标声音，或重录示例。";
+        if (alarmFailed) return "请重新试放闹钟，或重录示例。";
+        return "";
+    }
+    boolean detected() { return lesson != null && lesson.detected(); }
+    String trialReport() { return trialReport; }
+    int weakest() { return ready() ? lesson.weakest() : -1; }
+
+    String review() {
+        if (!ready()) return "";
+        int hits = lesson.selfMatches(preview,selected != Kind.DOORBELL && bellPaused);
+        if (hits == 3) return "三次示例都能匹配新档案。建议换到平时放手机的位置，再响一次试试。";
+        return "新档案只匹配了 " + hits + " 次示例。建议重录第 " + (weakest()+1)
+                + " 次，或检查是否和其他已学声音太像。";
+    }
+
+    boolean redo(int index) {
+        if (capturing() || lesson == null || !lesson.remove(index)) return false;
+        preview = null;
+        trialReport = "";
+        trialFailed = alarmFailed = false;
+        message = "已移除第 " + (index+1) + " 次，保留其余示例。请补录一次。";
+        return true;
+    }
+
+    boolean beginTrial(long now) { return beginTrial(now,false); }
+
+    boolean beginTrial(long now, boolean alarm) {
+        if (alarm && selected != Kind.DOORBELL) return false;
+        if (!ready() || capturing() || preview == null || now < 0) return false;
+        trial = new Check(alarm);
+        trialReport = "";
+        previousMatch = false;
+        start = now;
+        message = alarm ? "请只让另一台设备的闹钟响起，保持门铃安静。" :
+                "请让" + selected.title + "再响一次。试认声音不会加入示例。";
+        return true;
+    }
+
+    private void finishTrial() {
+        boolean complete = trial.complete(duration());
+        boolean rejected;
+        String outcome;
+        if (tryingAlarm()) {
+            alarmFailed = !complete || !trial.alarmEvidence || trial.bellMatch;
+            rejected = alarmFailed;
+            outcome = trial.bellMatch ? "新档案把这次声音当成了门铃。"
+                    : !complete ? "采集不完整，请检查监听后重试。"
+                    : !trial.alarmEvidence ? "没有确认闹钟响起，本次无法判断。"
+                    : "这次听到了闹钟，新档案没有匹配门铃。";
+        } else {
+            trialFailed = !complete || trial.matched != selected || trial.mixed;
+            rejected = trialFailed;
+            outcome = !complete ? "采集不完整，请检查监听后重试。"
+                    : trial.mixed ? "出现多种声音，请单独试一次。"
+                    : !trialFailed ? "新档案认出了" + selected.title + "。"
+                    : "新档案未认出" + selected.title + "。";
+        }
+        if (complete && has(selected)) outcome += previousMatch
+                ? "旧档案匹配过" + selected.title + "。" : "旧档案未匹配" + selected.title + "。";
+        trialReport = outcome;
+        message = rejected || trialFailed || alarmFailed ? "暂不保存，原有设置不变。" : "确认后才会保存。";
+        trial = null;
+        start = -1;
+    }
 
     /** Only count the normal matcher's decisions. Keep no vectors from verification. */
     private static final class Check {
@@ -50,6 +128,10 @@ final class PersonalSounds {
             }
         }
 
+        boolean complete(long elapsed) {
+            return windows >= 6 && !interrupted && elapsed - last <= 750;
+        }
+
         String result(Kind target, long elapsed, boolean paused) {
             if (windows == 0) return "没有收到有效的声音数据，请检查监听后再试。";
             if (alarmCheck) {
@@ -61,7 +143,7 @@ final class PersonalSounds {
                 if (ignored) return "这次听到了闹钟，干扰声示例拦住了个人门铃匹配。通用识别仍可能提醒。";
                 return "这次听到了闹钟，没有匹配到个人门铃。其他铃声和环境下仍可能误认。";
             }
-            if (windows < 6 || interrupted || SAMPLE_MS - last > 750)
+            if (!complete(SAMPLE_MS))
                 return "声音数据不足或有中断，请再试一次。";
             if (mixed) return "这次匹配到多种声音，请只让" + target.title + "响一次。";
             if (ignored && matched == null) return "这次更像已保存的干扰声。如果按了真门铃，请删除干扰声后重试。";
@@ -77,13 +159,31 @@ final class PersonalSounds {
         catch (ClassCastException invalid) { storage.edit().remove(PAUSED).apply(); }
         for (Kind kind : Kind.values()) {
             try {
-                profiles.remember(kind, decode(storage.getString(kind.name(), "")));
+                float[] saved = decode(storage.getString(kind.name(), ""));
+                if (kind != Kind.DOORBELL || saved == null) {
+                    profiles.remember(kind, saved);
+                } else {
+                    int floor = 840;
+                    try { floor = Integer.parseInt(storage.getString(FLOOR,"840")); }
+                    catch (ClassCastException | NumberFormatException invalid) { storage.edit().remove(FLOOR).apply(); }
+                    if (!profiles.remember(kind,saved,floor)) {
+                        storage.edit().remove(FLOOR).apply();
+                        profiles.remember(kind,saved);
+                    }
+                }
             } catch (IllegalArgumentException | ClassCastException invalid) {
                 // A damaged entry must not prevent other categories or monitoring from working.
                 removeProfile(kind);
             }
+            if (storage.contains(kind.name()) && !has(kind)) removeProfile(kind);
         }
-        if (bellPaused && !has(Kind.DOORBELL)) removeProfile(Kind.DOORBELL);
+        if (has(Kind.KNOCK)) {
+            try { strictKnock = storage.getBoolean(STRICT_KNOCK,false); }
+            catch (ClassCastException invalid) { storage.edit().remove(STRICT_KNOCK).apply(); }
+            profiles.setStrictKnock(strictKnock);
+        } else if (storage.contains(STRICT_KNOCK)) storage.edit().remove(STRICT_KNOCK).apply();
+        if (!has(Kind.DOORBELL) && (bellPaused || storage.contains(FLOOR) || storage.contains(PAUSED)))
+            removeProfile(Kind.DOORBELL);
         if (storage.contains(IGNORED)) {
             try {
                 if (profiles.rememberIgnoredBell(decode(storage.getString(IGNORED, "")))) return;
@@ -164,6 +264,15 @@ final class PersonalSounds {
 
     boolean has(Kind kind) { return profiles.has(kind); }
     boolean active() { return has(Kind.ALARM) || has(Kind.KNOCK) || (has(Kind.DOORBELL) && !bellPaused); }
+    boolean strictKnock() { return strictKnock; }
+    void setStrictKnock(boolean strict) {
+        if (selected != null || !has(Kind.KNOCK)) return;
+        strictKnock = strict;
+        profiles.setStrictKnock(strict);
+        storage.edit().putBoolean(STRICT_KNOCK,strict).apply();
+        message = strict ? "已启用严格核对。请在关门后试一次轻敲，确认还能匹配。"
+                : "已恢复普通核对。通用敲门识别不变。";
+    }
     boolean bellPaused() { return has(Kind.DOORBELL) && bellPaused; }
     void setBellPaused(boolean pause) {
         if (selected != null || !has(Kind.DOORBELL)) return;
@@ -172,11 +281,11 @@ final class PersonalSounds {
         message = pause ? "已暂停个人门铃，示例已保留。通用识别和其他声音设置不变。" : "已恢复个人门铃。";
     }
     boolean testingAlarm() { return check != null && check.alarmCheck; }
-    private long duration() { return testingAlarm() || teachingIgnore ? ALARM_CHECK_MS : SAMPLE_MS; }
+    private long duration() { return tryingAlarm() ? 8000 : testingAlarm() || teachingIgnore ? ALARM_CHECK_MS : SAMPLE_MS; }
     boolean capturing() { return start >= 0; }
     boolean checking() { return check != null; }
-    boolean ready() { return examples.count() == HomeSounds.EXAMPLES; }
-    int count() { return examples.count(); }
+    boolean ready() { return lesson != null && lesson.ready(); }
+    int count() { return lesson == null ? 0 : lesson.count(); }
     String message() { return message; }
     Kind selected() { return selected; }
 
@@ -199,12 +308,12 @@ final class PersonalSounds {
     }
 
     boolean begin(Kind kind, long now) {
-        if (teachingIgnore || capturing() || ready() || kind == null || (selected != null && selected != kind)) return false;
+        if (now < 0 || teachingIgnore || capturing() || ready() || kind == null || (selected != null && selected != kind)) return false;
         selected = kind;
         start = now;
         message = "现在请让" + kind.title + "响起一次";
-        peak = .025f;
-        best = null;
+        if (lesson == null) lesson = new SoundLesson(kind);
+        lesson.startCapture();
         return true;
     }
 
@@ -215,7 +324,11 @@ final class PersonalSounds {
         selected = null;
         start = -1;
         best = null;
-        examples = new HomeSounds.Examples();
+        lesson = null;
+        trial = null;
+        preview = null;
+        trialFailed = alarmFailed = previousMatch = false;
+        trialReport = "";
         message = "";
     }
 
@@ -248,11 +361,24 @@ final class PersonalSounds {
             finishCheck(now);
             return;
         }
+        if (trying()) {
+            finishTrial();
+            return;
+        }
         start = -1;
-        if (best == null) message = "声音不够清楚。请把手机靠近声源后再试。";
-        else if (!examples.add(best)) message = "这次与之前的声音差异较大，请再试一次。";
-        else message = ready() ? "三次示例已收齐，请确认保存。" : "已学到一次。等声音停下后再继续。";
-        best = null;
+        SoundLesson.Result result = lesson.finishCapture();
+        if (ready()) {
+            preview = profiles.preview(lesson);
+            trialFailed = lesson.selfMatches(preview,selected != Kind.DOORBELL && bellPaused) == 0;
+        }
+        message = switch (result) {
+            case EMPTY -> "没有收到有效的声音数据，请检查监听后再试。";
+            case WEAK -> "声音不够清楚。请把手机靠近声源后再试。";
+            case DIFFERENT -> "与之前的声音差异较大。可以重录之前的示例。";
+            case CONFLICT -> "同时听到其他目标声，请等它停止后单独采集。";
+            case ACCEPTED -> trialFailed ? "三次示例都没有匹配新档案。请先试认成功或重录。"
+                    : ready() ? "三次示例已收齐，尚未保存。" : "已学到一次。等声音停下后再继续。";
+        };
     }
 
     Kind observe(long at, float[] raw, float[] embedding) {
@@ -271,6 +397,12 @@ final class PersonalSounds {
                             ? "听到了相似的声音。等声音停下后结束采集。"
                             : "声音太像真门铃，请保持门铃安静后重试。";
                 }
+            } else if (trying()) {
+                if (validScores(raw) && HomeSounds.normalized(embedding) != null) {
+                    Kind proposed = preview.match(embedding,raw,selected != Kind.DOORBELL && bellPaused);
+                    trial.accept(at-start,proposed,raw[2],false);
+                    previousMatch |= (selected == Kind.DOORBELL ? profiles.match(embedding,raw) : matched) == selected;
+                }
             } else if (checking()) {
                 if (HomeSounds.normalized(embedding) != null && validScores(raw)) {
                     // Inspect the saved bell even while paused, without changing live decisions.
@@ -281,11 +413,7 @@ final class PersonalSounds {
                     check.accept(at - start, compared, raw[2], corrected);
                 }
             } else {
-                float evidence = HomeSounds.support(selected, raw);
-                if (evidence > peak) {
-                    peak = evidence;
-                    best = embedding.clone();
-                }
+                lesson.observe(embedding,raw);
             }
         }
         finishIfDue(at);
@@ -298,11 +426,10 @@ final class PersonalSounds {
     }
 
     void save() {
-        if (!ready()) return;
-        float[] vector = examples.centroid();
-        if (!profiles.remember(selected, vector)) return;
+        if (!canSave() || !lesson.install(profiles)) return;
+        float[] vector = lesson.centroid();
         SharedPreferences.Editor edit = storage.edit().putString(selected.name(), encode(vector));
-        if (selected == Kind.DOORBELL) edit.remove(IGNORED);
+        if (selected == Kind.DOORBELL) edit.remove(IGNORED).putString(FLOOR,Integer.toString(lesson.floor()));
         edit.apply();
         Kind saved = selected;
         cancel();
@@ -313,9 +440,14 @@ final class PersonalSounds {
     private void removeProfile(Kind kind) {
         profiles.forget(kind);
         SharedPreferences.Editor edit = storage.edit().remove(kind.name());
+        if (kind == Kind.KNOCK) {
+            strictKnock = false;
+            profiles.setStrictKnock(false);
+            edit.remove(STRICT_KNOCK);
+        }
         if (kind == Kind.DOORBELL) {
             bellPaused = false;
-            edit.remove(PAUSED).remove(IGNORED);
+            edit.remove(PAUSED).remove(IGNORED).remove(FLOOR);
         }
         edit.apply();
     }

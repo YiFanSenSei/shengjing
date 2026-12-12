@@ -1,0 +1,681 @@
+{
+  "changes": [
+    {
+      "alerts": {
+        "beta7": [],
+        "generic": [],
+        "lesson": [
+          "doorbell"
+        ]
+      },
+      "condition": "clean",
+      "key": "23900",
+      "label": "doorbell",
+      "profile": "fs-491404",
+      "source": "fs-491404"
+    },
+    {
+      "alerts": {
+        "beta7": [
+          "alarm",
+          "alarm",
+          "doorbell"
+        ],
+        "generic": [
+          "alarm",
+          "alarm"
+        ],
+        "lesson": [
+          "alarm",
+          "alarm"
+        ]
+      },
+      "condition": "clean",
+      "key": "fs-803207",
+      "label": "alarm",
+      "profile": "fs-376945",
+      "source": "negative22"
+    },
+    {
+      "alerts": {
+        "beta7": [
+          "alarm",
+          "alarm",
+          "doorbell"
+        ],
+        "generic": [
+          "alarm",
+          "alarm"
+        ],
+        "lesson": [
+          "alarm",
+          "alarm"
+        ]
+      },
+      "condition": "10dB",
+      "key": "fs-803207",
+      "label": "alarm",
+      "profile": "fs-577280",
+      "source": "negative22"
+    },
+    {
+      "alerts": {
+        "beta7": [
+          "alarm",
+          "alarm",
+          "doorbell"
+        ],
+        "generic": [
+          "alarm",
+          "alarm"
+        ],
+        "lesson": [
+          "alarm",
+          "alarm"
+        ]
+      },
+      "condition": "10dB",
+      "key": "fs-803207",
+      "label": "alarm",
+      "profile": "fs-376945",
+      "source": "negative22"
+    },
+    {
+      "alerts": {
+        "beta7": [
+          "doorbell",
+          "alarm"
+        ],
+        "generic": [
+          "alarm"
+        ],
+        "lesson": [
+          "alarm"
+        ]
+      },
+      "condition": "10dB",
+      "key": "fs-619160",
+      "label": "alarm",
+      "profile": "fs-577280",
+      "source": "negative22"
+    },
+    {
+      "alerts": {
+        "beta7": [
+          "alarm",
+          "doorbell"
+        ],
+        "generic": [
+          "alarm"
+        ],
+        "lesson": [
+          "alarm"
+        ]
+      },
+      "condition": "10dB",
+      "key": "fs-619160",
+      "label": "alarm",
+      "profile": "fs-376945",
+      "source": "negative22"
+    },
+    {
+      "alerts": {
+        "beta7": [
+          "doorbell"
+        ],
+        "generic": [],
+        "lesson": []
+      },
+      "condition": "0dB",
+      "key": "fs-619160",
+      "label": "alarm",
+      "profile": "fs-577280",
+      "source": "negative22"
+    },
+    {
+      "alerts": {
+        "beta7": [
+          "doorbell"
+        ],
+        "generic": [],
+        "lesson": []
+      },
+      "condition": "10dB",
+      "key": "commons-Model_500_Telephone_British_ring",
+      "label": "control",
+      "profile": "fs-577280",
+      "source": "fresh25"
+    },
+    {
+      "alerts": {
+        "beta7": [
+          "doorbell"
+        ],
+        "generic": [],
+        "lesson": []
+      },
+      "condition": "0dB",
+      "key": "commons-Model_500_Telephone_British_ring",
+      "label": "control",
+      "profile": "fs-376945",
+      "source": "fresh25"
+    },
+    {
+      "alerts": {
+        "beta7": [
+          "doorbell"
+        ],
+        "generic": [
+          "doorbell",
+          "doorbell"
+        ],
+        "lesson": [
+          "doorbell",
+          "doorbell"
+        ]
+      },
+      "condition": "clean",
+      "key": "commons-Japanese_rin_played_as_struck_idiophone",
+      "label": "control",
+      "profile": "fs-577280",
+      "source": "fresh25"
+    },
+    {
+      "alerts": {
+        "beta7": [
+          "doorbell"
+        ],
+        "generic": [],
+        "lesson": []
+      },
+      "condition": "10dB",
+      "key": "bs-1631",
+      "label": "control",
+      "profile": "fs-376945",
+      "source": "fresh26"
+    },
+    {
+      "alerts": {
+        "beta7": [
+          "doorbell"
+        ],
+        "generic": [],
+        "lesson": []
+      },
+      "condition": "clean",
+      "key": "bs-1042",
+      "label": "control",
+      "profile": "fs-577280",
+      "source": "fresh26"
+    },
+    {
+      "alerts": {
+        "beta7": [
+          "doorbell"
+        ],
+        "generic": [],
+        "lesson": []
+      },
+      "condition": "clean",
+      "key": "bs-1042",
+      "label": "control",
+      "profile": "fs-376945",
+      "source": "fresh26"
+    },
+    {
+      "alerts": {
+        "beta7": [
+          "doorbell"
+        ],
+        "generic": [],
+        "lesson": []
+      },
+      "condition": "10dB",
+      "key": "bs-1042",
+      "label": "control",
+      "profile": "fs-577280",
+      "source": "fresh26"
+    },
+    {
+      "alerts": {
+        "beta7": [
+          "doorbell"
+        ],
+        "generic": [],
+        "lesson": []
+      },
+      "condition": "0dB",
+      "key": "bs-1042",
+      "label": "control",
+      "profile": "fs-577280",
+      "source": "fresh26"
+    },
+    {
+      "alerts": {
+        "beta7": [
+          "doorbell"
+        ],
+        "generic": [],
+        "lesson": []
+      },
+      "condition": "0dB",
+      "key": "bs-1042",
+      "label": "control",
+      "profile": "fs-376945",
+      "source": "fresh26"
+    },
+    {
+      "alerts": {
+        "beta7": [
+          "alarm",
+          "doorbell"
+        ],
+        "generic": [
+          "alarm"
+        ],
+        "lesson": [
+          "alarm"
+        ]
+      },
+      "condition": "clean",
+      "key": "fl-bell-alarm-clock-sound-effect",
+      "label": "alarm",
+      "profile": "fs-577280",
+      "source": "fresh27"
+    },
+    {
+      "alerts": {
+        "beta7": [
+          "alarm",
+          "doorbell"
+        ],
+        "generic": [
+          "alarm"
+        ],
+        "lesson": [
+          "alarm"
+        ]
+      },
+      "condition": "clean",
+      "key": "fl-bell-alarm-clock-sound-effect",
+      "label": "alarm",
+      "profile": "fs-376945",
+      "source": "fresh27"
+    },
+    {
+      "alerts": {
+        "beta7": [
+          "doorbell"
+        ],
+        "generic": [],
+        "lesson": []
+      },
+      "condition": "clean",
+      "key": "bs-0275",
+      "label": "control",
+      "profile": "fs-376945",
+      "source": "fresh27"
+    },
+    {
+      "alerts": {
+        "beta7": [
+          "doorbell"
+        ],
+        "generic": [],
+        "lesson": []
+      },
+      "condition": "0dB",
+      "key": "bs-0275",
+      "label": "control",
+      "profile": "fs-376945",
+      "source": "fresh27"
+    },
+    {
+      "alerts": {
+        "beta7": [
+          "alarm",
+          "doorbell"
+        ],
+        "generic": [
+          "alarm"
+        ],
+        "lesson": [
+          "alarm"
+        ]
+      },
+      "condition": "clean",
+      "key": "kr-13254462",
+      "label": "alarm",
+      "profile": "fs-376945",
+      "source": "fresh28"
+    },
+    {
+      "alerts": {
+        "beta7": [
+          "doorbell"
+        ],
+        "generic": [],
+        "lesson": []
+      },
+      "condition": "bicycle bell",
+      "key": "kr-13254469",
+      "label": "control",
+      "profile": "fs-376945",
+      "source": "kr"
+    }
+  ],
+  "groups": {
+    "dev21/doorbell": {
+      "beta7_correct": 8,
+      "generic_correct": 4,
+      "lesson_correct": 8,
+      "lost_first_correct": 0,
+      "more_requests": 0,
+      "new_wrong_bell": 0,
+      "trials": 12
+    },
+    "fresh25/alarm": {
+      "beta7_correct": 50,
+      "beta7_extra_bell": 0,
+      "beta7_extra_bell_with_updates": 0,
+      "generic_correct": 50,
+      "generic_extra_bell": 0,
+      "generic_extra_bell_with_updates": 0,
+      "lesson_correct": 50,
+      "lesson_extra_bell": 0,
+      "lesson_extra_bell_with_updates": 0,
+      "lost_first_correct": 0,
+      "more_requests": 0,
+      "new_wrong_bell": 0,
+      "trials": 75
+    },
+    "fresh25/control": {
+      "beta7_alerted_controls": 50,
+      "beta7_extra_bell": 5,
+      "beta7_extra_bell_with_updates": 5,
+      "generic_alerted_controls": 45,
+      "generic_extra_bell": 0,
+      "generic_extra_bell_with_updates": 0,
+      "lesson_alerted_controls": 48,
+      "lesson_extra_bell": 3,
+      "lesson_extra_bell_with_updates": 3,
+      "lost_first_correct": 0,
+      "more_requests": 1,
+      "new_wrong_bell": 1,
+      "trials": 90
+    },
+    "fresh26/alarm": {
+      "beta7_correct": 75,
+      "beta7_extra_bell": 0,
+      "beta7_extra_bell_with_updates": 0,
+      "generic_correct": 75,
+      "generic_extra_bell": 0,
+      "generic_extra_bell_with_updates": 0,
+      "lesson_correct": 75,
+      "lesson_extra_bell": 0,
+      "lesson_extra_bell_with_updates": 0,
+      "lost_first_correct": 0,
+      "more_requests": 0,
+      "new_wrong_bell": 0,
+      "trials": 90
+    },
+    "fresh26/control": {
+      "beta7_alerted_controls": 48,
+      "beta7_extra_bell": 8,
+      "beta7_extra_bell_with_updates": 8,
+      "generic_alerted_controls": 40,
+      "generic_extra_bell": 0,
+      "generic_extra_bell_with_updates": 0,
+      "lesson_alerted_controls": 42,
+      "lesson_extra_bell": 2,
+      "lesson_extra_bell_with_updates": 2,
+      "lost_first_correct": 0,
+      "more_requests": 0,
+      "new_wrong_bell": 0,
+      "trials": 150
+    },
+    "fresh27/alarm": {
+      "beta7_correct": 45,
+      "beta7_extra_bell": 2,
+      "beta7_extra_bell_with_updates": 2,
+      "generic_correct": 45,
+      "generic_extra_bell": 0,
+      "generic_extra_bell_with_updates": 0,
+      "lesson_correct": 45,
+      "lesson_extra_bell": 0,
+      "lesson_extra_bell_with_updates": 0,
+      "lost_first_correct": 0,
+      "more_requests": 0,
+      "new_wrong_bell": 0,
+      "trials": 60
+    },
+    "fresh27/control": {
+      "beta7_alerted_controls": 12,
+      "beta7_extra_bell": 2,
+      "beta7_extra_bell_with_updates": 2,
+      "generic_alerted_controls": 10,
+      "generic_extra_bell": 0,
+      "generic_extra_bell_with_updates": 0,
+      "lesson_alerted_controls": 10,
+      "lesson_extra_bell": 0,
+      "lesson_extra_bell_with_updates": 0,
+      "lost_first_correct": 0,
+      "more_requests": 0,
+      "new_wrong_bell": 0,
+      "trials": 120
+    },
+    "fresh28/alarm": {
+      "beta7_correct": 25,
+      "beta7_extra_bell": 1,
+      "beta7_extra_bell_with_updates": 1,
+      "generic_correct": 25,
+      "generic_extra_bell": 0,
+      "generic_extra_bell_with_updates": 0,
+      "lesson_correct": 25,
+      "lesson_extra_bell": 0,
+      "lesson_extra_bell_with_updates": 0,
+      "lost_first_correct": 0,
+      "more_requests": 0,
+      "new_wrong_bell": 0,
+      "trials": 45
+    },
+    "fresh28/control": {
+      "beta7_alerted_controls": 32,
+      "beta7_extra_bell": 2,
+      "beta7_extra_bell_with_updates": 2,
+      "generic_alerted_controls": 30,
+      "generic_extra_bell": 0,
+      "generic_extra_bell_with_updates": 0,
+      "lesson_alerted_controls": 32,
+      "lesson_extra_bell": 2,
+      "lesson_extra_bell_with_updates": 2,
+      "lost_first_correct": 0,
+      "more_requests": 0,
+      "new_wrong_bell": 0,
+      "trials": 120
+    },
+    "kr/alarm": {
+      "beta7_correct": 0,
+      "beta7_extra_bell": 0,
+      "beta7_extra_bell_with_updates": 0,
+      "generic_correct": 0,
+      "generic_extra_bell": 0,
+      "generic_extra_bell_with_updates": 0,
+      "lesson_correct": 0,
+      "lesson_extra_bell": 0,
+      "lesson_extra_bell_with_updates": 0,
+      "lost_first_correct": 0,
+      "more_requests": 0,
+      "new_wrong_bell": 0,
+      "trials": 10
+    },
+    "kr/control": {
+      "beta7_alerted_controls": 36,
+      "beta7_extra_bell": 1,
+      "beta7_extra_bell_with_updates": 1,
+      "generic_alerted_controls": 35,
+      "generic_extra_bell": 0,
+      "generic_extra_bell_with_updates": 0,
+      "lesson_alerted_controls": 35,
+      "lesson_extra_bell": 0,
+      "lesson_extra_bell_with_updates": 0,
+      "lost_first_correct": 0,
+      "more_requests": 0,
+      "new_wrong_bell": 0,
+      "trials": 95
+    },
+    "kr/knock": {
+      "beta7_correct": 30,
+      "beta7_extra_bell": 0,
+      "beta7_extra_bell_with_updates": 0,
+      "generic_correct": 30,
+      "generic_extra_bell": 0,
+      "generic_extra_bell_with_updates": 0,
+      "lesson_correct": 30,
+      "lesson_extra_bell": 0,
+      "lesson_extra_bell_with_updates": 0,
+      "lost_first_correct": 0,
+      "more_requests": 0,
+      "new_wrong_bell": 0,
+      "trials": 35
+    },
+    "kr/unfamiliar": {
+      "clips": 18,
+      "first_alarm": 0,
+      "first_correct": 9,
+      "silent": 9
+    },
+    "negative21/alarm": {
+      "beta7_correct": 150,
+      "beta7_extra_bell": 0,
+      "beta7_extra_bell_with_updates": 0,
+      "generic_correct": 150,
+      "generic_extra_bell": 0,
+      "generic_extra_bell_with_updates": 0,
+      "lesson_correct": 150,
+      "lesson_extra_bell": 0,
+      "lesson_extra_bell_with_updates": 0,
+      "lost_first_correct": 0,
+      "more_requests": 0,
+      "new_wrong_bell": 0,
+      "trials": 210
+    },
+    "negative21/control": {
+      "beta7_alerted_controls": 65,
+      "beta7_extra_bell": 0,
+      "beta7_extra_bell_with_updates": 0,
+      "generic_alerted_controls": 65,
+      "generic_extra_bell": 0,
+      "generic_extra_bell_with_updates": 0,
+      "lesson_alerted_controls": 65,
+      "lesson_extra_bell": 0,
+      "lesson_extra_bell_with_updates": 0,
+      "lost_first_correct": 0,
+      "more_requests": 0,
+      "new_wrong_bell": 0,
+      "trials": 210
+    },
+    "negative22/alarm": {
+      "beta7_correct": 84,
+      "beta7_extra_bell": 6,
+      "beta7_extra_bell_with_updates": 6,
+      "generic_correct": 85,
+      "generic_extra_bell": 0,
+      "generic_extra_bell_with_updates": 0,
+      "lesson_correct": 85,
+      "lesson_extra_bell": 0,
+      "lesson_extra_bell_with_updates": 0,
+      "lost_first_correct": 0,
+      "more_requests": 0,
+      "new_wrong_bell": 0,
+      "trials": 165
+    },
+    "negative24/alarm": {
+      "beta7_correct": 35,
+      "beta7_extra_bell": 0,
+      "beta7_extra_bell_with_updates": 0,
+      "generic_correct": 35,
+      "generic_extra_bell": 0,
+      "generic_extra_bell_with_updates": 0,
+      "lesson_correct": 35,
+      "lesson_extra_bell": 0,
+      "lesson_extra_bell_with_updates": 0,
+      "lost_first_correct": 0,
+      "more_requests": 0,
+      "new_wrong_bell": 0,
+      "trials": 105
+    },
+    "rapid21/doorbell": {
+      "beta7_correct": 42,
+      "generic_correct": 42,
+      "lesson_correct": 42,
+      "lost_first_correct": 0,
+      "more_requests": 0,
+      "new_wrong_bell": 0,
+      "trials": 42
+    },
+    "realdesed/control": {
+      "beta7_alerted_controls": 80,
+      "beta7_extra_bell": 0,
+      "beta7_extra_bell_with_updates": 0,
+      "generic_alerted_controls": 80,
+      "generic_extra_bell": 0,
+      "generic_extra_bell_with_updates": 0,
+      "lesson_alerted_controls": 80,
+      "lesson_extra_bell": 0,
+      "lesson_extra_bell_with_updates": 0,
+      "lost_first_correct": 0,
+      "more_requests": 0,
+      "new_wrong_bell": 0,
+      "trials": 215
+    },
+    "realdesed/unfamiliar": {
+      "bell_during_event": 19,
+      "clips": 48,
+      "first_alarm": 3,
+      "first_correct": 19,
+      "silent": 20
+    },
+    "replay24/doorbell": {
+      "beta7_correct": 27,
+      "generic_correct": 27,
+      "lesson_correct": 28,
+      "lost_first_correct": 0,
+      "more_requests": 1,
+      "new_wrong_bell": 0,
+      "trials": 30
+    }
+  },
+  "profiles": {
+    "fs-376945": {
+      "beta7": true,
+      "floor": 890,
+      "matched_examples": 3,
+      "saved": true
+    },
+    "fs-491404": {
+      "beta7": false,
+      "floor": 870,
+      "matched_examples": 3,
+      "saved": true
+    },
+    "fs-577280": {
+      "beta7": true,
+      "floor": 886,
+      "matched_examples": 3,
+      "saved": true
+    },
+    "fs-586409": {
+      "beta7": true,
+      "floor": 890,
+      "matched_examples": 3,
+      "saved": true
+    },
+    "fs-733560": {
+      "beta7": true,
+      "floor": 890,
+      "matched_examples": 3,
+      "saved": true
+    }
+  }
+}

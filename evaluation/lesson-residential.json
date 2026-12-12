@@ -1,0 +1,73 @@
+{
+  "changes": [],
+  "groups": {
+    "kr/alarm": {
+      "beta7_correct": 0,
+      "beta7_extra_bell": 0,
+      "beta7_extra_bell_with_updates": 0,
+      "generic_correct": 0,
+      "generic_extra_bell": 0,
+      "generic_extra_bell_with_updates": 0,
+      "lesson_correct": 0,
+      "lesson_extra_bell": 0,
+      "lesson_extra_bell_with_updates": 0,
+      "lost_first_correct": 0,
+      "more_requests": 0,
+      "new_wrong_bell": 0,
+      "trials": 4
+    },
+    "kr/control": {
+      "beta7_alerted_controls": 14,
+      "beta7_extra_bell": 0,
+      "beta7_extra_bell_with_updates": 0,
+      "generic_alerted_controls": 14,
+      "generic_extra_bell": 0,
+      "generic_extra_bell_with_updates": 0,
+      "lesson_alerted_controls": 14,
+      "lesson_extra_bell": 0,
+      "lesson_extra_bell_with_updates": 0,
+      "lost_first_correct": 0,
+      "more_requests": 0,
+      "new_wrong_bell": 0,
+      "trials": 38
+    },
+    "real-home/doorbell": {
+      "beta7_correct": 0,
+      "generic_correct": 0,
+      "lesson_correct": 0,
+      "lost_first_correct": 0,
+      "more_requests": 0,
+      "new_wrong_bell": 0,
+      "trials": 2
+    },
+    "realdesed/control": {
+      "beta7_alerted_controls": 32,
+      "beta7_extra_bell": 0,
+      "beta7_extra_bell_with_updates": 0,
+      "generic_alerted_controls": 32,
+      "generic_extra_bell": 0,
+      "generic_extra_bell_with_updates": 0,
+      "lesson_alerted_controls": 32,
+      "lesson_extra_bell": 0,
+      "lesson_extra_bell_with_updates": 0,
+      "lost_first_correct": 0,
+      "more_requests": 0,
+      "new_wrong_bell": 0,
+      "trials": 86
+    }
+  },
+  "profiles": {
+    "realdesed-002309": {
+      "beta7": true,
+      "floor": 870,
+      "matched_examples": 2,
+      "saved": true
+    },
+    "realdesed-005384": {
+      "beta7": false,
+      "floor": 840,
+      "matched_examples": 0,
+      "saved": false
+    }
+  }
+}
