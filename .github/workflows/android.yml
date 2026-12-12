@@ -20,7 +20,17 @@ jobs:
           FIELD_EXPORT_FIXTURE: ${{ runner.temp }}/field-device-test.json
         run: |
           export JAVA_HOME="$JAVA_HOME_17_X64"
-          tmp/tools/gradle-8.11.1/bin/gradle --no-daemon :engine:policyTest :engine:diagnosticsTest :engine:historyTest :phone:testDebugUnitTest :phone:assembleDebug :phone:assembleAssisted :phone:lintAssisted :watchProbe:assembleDebug :phone:lintDebug :watchProbe:lintDebug
+          tmp/tools/gradle-8.11.1/bin/gradle --no-daemon :engine:policyTest :engine:diagnosticsTest :engine:historyTest \
+            :phone:testDebugUnitTest :phone:assembleDebug :phone:assembleAssisted :phone:assembleConnected \
+            :phone:lintDebug :phone:lintAssisted :phone:lintConnected :watchProbe:assembleDebug :watchProbe:lintDebug \
+            :phone:testConnectedUnitTest \
+            --tests '*ActivityRenderTest.connectedLauncherIcon' \
+            --tests '*DailyScreenTest.privacyControlsDescribeRealDataAndOpenSettings' \
+            --tests '*PhonePairTest.privateFileIsReadFreshAndForgettingAffectsOnlyIt' \
+            --tests '*PhonePairTest.sessionTrustScopedToOneRequestAndOriginAndModeBound' \
+            --tests '*PlanPanelTest.teamConsentDoesNotUseComputerTools' \
+            --tests '*PlanPanelTest.cancelAndTimeoutInvalidateLateResponses' \
+            --tests '*PlanWireTest.rejectPairCodesAndDomainInText'
       - name: Exercise the opt-in planner in the network build
         env:
           SHENGJING_UI_DIR: ${{ runner.temp }}/shengjing-ui
@@ -47,6 +57,41 @@ jobs:
           "$ANDROID_HOME/cmdline-tools/latest/bin/apkanalyzer" manifest permissions apps/phone/build/outputs/apk/assisted/phone-assisted.apk > "$RUNNER_TEMP/assisted.txt"
           if grep -q 'android.permission.INTERNET' "$RUNNER_TEMP/offline.txt"; then exit 1; fi
           grep -q 'android.permission.INTERNET' "$RUNNER_TEMP/assisted.txt"
+      - name: Check the unsigned network release
+        run: |
+          apk=apps/phone/build/outputs/apk/connected/phone-connected-unsigned.apk
+          python3 scripts/check_apk_pages.py "$apk"
+          "$ANDROID_HOME/cmdline-tools/latest/bin/apkanalyzer" manifest print "$apk" > "$RUNNER_TEMP/connected.xml"
+          python3 - "$RUNNER_TEMP/connected.xml" <<'PY'
+          import sys
+          import xml.etree.ElementTree as ET
+
+          android = "{http://schemas.android.com/apk/res/android}"
+          manifest = ET.parse(sys.argv[1]).getroot()
+          app = manifest.find("application")
+          assert manifest.get("package") == "org.shengjing.phone"
+          assert app.get(android + "label") == "声境"
+          assert app.get(android + "debuggable", "false") == "false"
+          assert app.get(android + "testOnly", "false") == "false"
+          assert app.get(android + "allowBackup") == "false"
+          assert app.get(android + "usesCleartextTraffic") == "false"
+          assert "android.permission.INTERNET" in {
+              p.get(android + "name") for p in manifest.findall("uses-permission")
+          }
+          PY
+          cd "$(dirname "$apk")"
+          cp "$RUNNER_TEMP/shengjing-ui/connected-icon.png" .
+          sha256sum phone-connected-unsigned.apk > phone-connected-unsigned.apk.sha256
+      - name: Retain the unsigned candidate for local signing
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: shengjing-connected-unsigned-${{ github.sha }}
+          retention-days: 1
+          if-no-files-found: error
+          path: |
+            apps/phone/build/outputs/apk/connected/phone-connected-unsigned.apk
+            apps/phone/build/outputs/apk/connected/phone-connected-unsigned.apk.sha256
+            apps/phone/build/outputs/apk/connected/connected-icon.png
       - name: Upload test APKs
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:

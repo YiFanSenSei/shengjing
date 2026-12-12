@@ -22,7 +22,7 @@ def fixture(host="127.0.0.1", **changes):
 class MockAdb:
     serial = b"SYNTHETIC_DEVICE"
     listing = b"List of devices attached\nSYNTHETIC_DEVICE device product:demo transport_id:4\n"
-    package = b"  Package [org.shengjing.phone] (1):\n    versionName=2.0.0-beta13-assisted\n"
+    package = b"  Package [org.shengjing.phone] (1):\n    versionName=2.0.0-rc1-assisted\n"
     route = None
     session = None
     fault = None
@@ -155,10 +155,27 @@ class BridgeTests(unittest.TestCase):
                     self.fail("unexpected device")
         self.assertFalse(any("shell" in c for c in self.adb.commands))
 
-    def test_reject_offline_variant_and_other_packages(self):
+    def test_beta13_still_works_but_never_switch_build_during_setup(self):
+        self.adb.package = MockAdb.package.replace(b"rc1", b"beta13")
+        with usb.PhoneBridge() as bridge:
+            bridge.deliver(fixture())
+        self.assertEqual(len(self.adb.writes), 1)
+        with usb.PhoneBridge() as bridge:
+            self.adb.package = MockAdb.package
+            with self.assertRaises(usb.PhoneError):
+                bridge.deliver(fixture())
+        self.assertEqual(len(self.adb.writes), 1)
+        self.assertIsNone(self.adb.route)
+
+    def test_reject_non_assisted_variants_and_other_packages(self):
         for package in (b"", MockAdb.package.replace(b"-assisted", b""),
                         MockAdb.package.replace(b"phone", b"other"),
-                        MockAdb.package.replace(b"beta13", b"beta12")):
+                        MockAdb.package.replace(b"rc1", b"beta12"),
+                        MockAdb.package.replace(b"rc1", b"rc2"),
+                        MockAdb.package.replace(b"assisted", b"connected"),
+                        MockAdb.package.replace(b"assisted", b"assisted-debug"),
+                        MockAdb.package.replace(b"assisted", b"assisted extra"),
+                        MockAdb.package + b"    versionName=2.0.0-beta13-assisted\n"):
             self.adb.package = package
             with self.assertRaises(usb.PhoneError):
                 with usb.PhoneBridge():

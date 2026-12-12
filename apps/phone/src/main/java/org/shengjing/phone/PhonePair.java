@@ -35,6 +35,8 @@ import javax.net.ssl.TrustManagerFactory;
 final class PhonePair {
     private static final String FILE = "phone-session.json";
     private static final int LIMIT = 4096;
+    // A provisioned file is never a trust anchor in a distribution or offline build.
+    static boolean enabled() { return BuildConfig.CLOUD_PLANS && BuildConfig.DEBUG; }
     final String origin, token, mode;
     final long expires;
     private final X509Certificate leaf;
@@ -71,16 +73,19 @@ final class PhonePair {
     }
 
     static PhonePair read(Context ctx) {
+        if (!enabled()) return null;
         try { return parse(bytes(ctx),now()); }
         catch (IOException | RuntimeException ignored) { return null; }
     }
 
     boolean current(Context ctx) {
+        if (!enabled()) return false;
         try { return validNow() && MessageDigest.isEqual(snapshot,bytes(ctx)); }
         catch (IOException | RuntimeException ignored) { return false; }
     }
 
     static void forget(Context ctx) {
+        if (!enabled()) return;
         try { Files.deleteIfExists(file(ctx)); }
         catch (IOException | RuntimeException ignored) { /* No credentials in diagnostics. */ }
     }
@@ -189,7 +194,7 @@ final class PhonePair {
 
     /** Scope trust to one connection. Leave the platform HTTPS hostname verifier untouched. */
     void configure(HttpsURLConnection connection) throws IOException {
-        if (!validNow() || !connection.getURL().toString().equals(origin+"/v1/plan")) throw invalid();
+        if (!enabled() || !validNow() || !connection.getURL().toString().equals(origin+"/v1/plan")) throw invalid();
         try {
             KeyStore trust=KeyStore.getInstance(KeyStore.getDefaultType());
             trust.load(null,null);

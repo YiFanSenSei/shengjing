@@ -8,7 +8,7 @@ _GOALS = {"FAMILY", "DELIVERY", "GUEST", "VISIT", "CLOCK"}
 _SCENES = {"DOOR", "CLOCK", "BOTH", "UNCERTAIN", "NONE"}
 _MODES = {"AUTO", "ONCE", "RECHECK"}
 _CONTACT = re.compile(
-    r"@|://|https?:|www\.|[a-z0-9-]+\.(?:com|org|net|cn|io)(?![a-z0-9])|(?:sk-|sj_)[a-z0-9_-]{12,}",
+    r"@|://|https?:|www\.|[a-z0-9-]+\.(?:com|org|net|cn|io|top)(?![a-z0-9])|(?:sk-|sj_)[a-z0-9_-]{12,}",
     re.IGNORECASE | re.ASCII,
 )
 

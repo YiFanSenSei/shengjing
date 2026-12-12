@@ -44,7 +44,7 @@ class ApprovalTest(unittest.TestCase):
 
     def test_contact_heuristics(self):
         for suffix in ("1" * 7, "１" * 7, "0-0.0 0+0(0)0", "a＠b", "https://example.invalid",
-                       "wＷw.example.invalid", "SITE.CN", "sk-" + "x" * 12, "sj_" + "x" * 13):
+                       "wＷw.example.invalid", "SITE.CN", "example.ＴＯＰ", "sk-" + "x" * 12, "sj_" + "x" * 13):
             with self.subTest(suffix=suffix), self.assertRaises(ValueError):
                 request("等包裹" + suffix)
 

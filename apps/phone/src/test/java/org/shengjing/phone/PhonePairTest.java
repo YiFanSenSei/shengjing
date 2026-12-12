@@ -121,6 +121,13 @@ public final class PhonePairTest {
             assertNull(PhonePair.read(context));
             Files.write(target,data(sample()));
             PhonePair pair=PhonePair.read(context);
+            if (!(BuildConfig.CLOUD_PLANS && BuildConfig.DEBUG)) {
+                assertNull(pair);
+                assertFalse(PhonePair.parse(data(sample()),now).current(context));
+                PhonePair.forget(context);
+                assertArrayEquals(data(sample()),Files.readAllBytes(target));
+                return;
+            }
             assertNotNull(pair);
             assertTrue(pair.current(context));
             Files.write(target,data(sample().replace("\"mock\"","\"live\"")));
@@ -170,6 +177,16 @@ public final class PhonePairTest {
         PhonePair pair=PhonePair.parse(data(sample()),now);
         var system=HttpsURLConnection.getDefaultSSLSocketFactory();
         var verifier=HttpsURLConnection.getDefaultHostnameVerifier();
+        if (!(BuildConfig.CLOUD_PLANS && BuildConfig.DEBUG)) {
+            Wire blocked=new Wire(pair,"mock");
+            assertThrows(IOException.class,()->blocked.send(ORIGIN,CODE));
+            assertNull(blocked.connection);
+            Connection direct=new Connection(new URL(ORIGIN+"/v1/plan"),"mock");
+            assertThrows(IOException.class,()->pair.configure(direct));
+            assertSame(system,direct.getSSLSocketFactory());
+            assertSame(verifier,direct.getHostnameVerifier());
+            return;
+        }
         Wire invalid=new Wire(pair,"mock");
         assertThrows(IOException.class,()->invalid.send(ORIGIN+"0",CODE));
         assertNull(invalid.connection);

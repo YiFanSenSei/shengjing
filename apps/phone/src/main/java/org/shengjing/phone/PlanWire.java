@@ -42,7 +42,7 @@ class PlanWire {
 
     private static final int LIMIT = 4096;
     private static final Pattern SENSITIVE = Pattern.compile(
-            "@|://|https?:|www\\.|[a-z0-9-]\\.(?:com|org|net|cn|io)(?![a-z0-9])|sk-[a-z0-9_-]{12}");
+            "@|://|https?:|www\\.|[a-z0-9-]\\.(?:com|org|net|cn|io|top)(?![a-z0-9])|(?:sk-|sj_)[a-z0-9_-]{12}");
     private static final Pattern LONG_DIGITS = Pattern.compile("\\p{Nd}{7}");
     private final AtomicBoolean started = new AtomicBoolean();
     private final PhonePair pair;
@@ -104,7 +104,7 @@ class PlanWire {
 
     private void check() throws IOException {
         if (cancelled || Thread.currentThread().isInterrupted() ||
-                (pair!=null && !pair.validNow())) throw invalid();
+                (pair!=null && (!PhonePair.enabled() || !pair.validNow()))) throw invalid();
     }
 
     Reply request(String endpoint, String token, String text, List<Goal> active, String scene)

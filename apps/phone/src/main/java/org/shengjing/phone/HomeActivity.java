@@ -294,7 +294,7 @@ public final class HomeActivity extends PhoneScreen {
                     error.setVisibility(View.VISIBLE);
                     return;
                 }
-                showReview(box,text,PhonePair.read(this));
+                showReview(box,text,PhonePair.enabled() ? PhonePair.read(this) : null);
             });
         } else text(box,"仅在本机理解文字。请用称呼，不用写姓名地址。",16);
         if (extra) button(box,"返回任务",this::dashboard);
@@ -322,6 +322,7 @@ public final class HomeActivity extends PhoneScreen {
     }
 
     private void pairControls(LinearLayout parent) {
+        if (!PhonePair.enabled()) return;
         pairTools=new LinearLayout(this);
         pairTools.setOrientation(LinearLayout.VERTICAL);
         parent.addView(pairTools);
@@ -329,7 +330,7 @@ public final class HomeActivity extends PhoneScreen {
     }
 
     private void updatePairTools() {
-        if (pairTools==null || panel!=null || demo!=null || !assisted) return;
+        if (!PhonePair.enabled() || pairTools==null || panel!=null || demo!=null || !assisted) return;
         pairTools.removeAllViews();
         LinearLayout p=pairTools;
         PhonePair pair=PhonePair.read(this);
