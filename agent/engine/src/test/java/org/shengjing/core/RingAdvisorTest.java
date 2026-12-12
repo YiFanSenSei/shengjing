@@ -80,7 +80,51 @@ public final class RingAdvisorTest {
             check(advisor.observe(tone,hints,v,250L*i)==Advice.NONE,"metal alone cannot trigger a bell");
     }
 
+    private static void widebandTests() {
+        RingAdvisor advisor = RingAdvisor.wideband(RingAdvisor.labels());
+        float[] cues = new float[RingAdvisor.labels().length];
+        float[] v = bellVector();
+        set(cues,"Doorbell",.10f);
+        set(cues,"Ding-dong",.12f);
+        set(cues,"Ding",.6f);
+        set(cues,"Mallet percussion",.6f);
+        set(cues,"Bicycle bell",.55f);
+        float[] first = signal(0,2700,2100), second = signal(4000,2700,2100);
+        RingAdvisor baseline = new RingAdvisor(RingAdvisor.labels(),false);
+        baseline.observe(first,cues,v,0);
+        check(baseline.observe(second,cues,v,250)==Advice.NONE,"baseline excludes high partials");
+        check(advisor.observe(first,cues,v,0)==Advice.NONE,"one window is insufficient");
+        check(advisor.observe(second,cues,v,250)==Advice.TWO_NOTES,"falling upper partials");
+        check(advisor.observe(second,cues,v,500)==Advice.NONE,"one alert per strike");
+        for (String label : new String[]{"Alarm clock","Alarm","Telephone","Telephone bell ringing",
+                "Ringtone","Beep, bleep","Church bell","Wind chime","Clock","Speech"}) {
+            advisor.reset();
+            set(cues,label,.3f);
+            advisor.observe(first,cues,v,0);
+            set(cues,label,0);
+            check(advisor.observe(second,cues,v,250)==Advice.NONE,"veto competing sound "+label);
+        }
+        advisor.reset();
+        advisor.observe(first,cues,v,0);
+        check(advisor.observe(second,cues,v,1000)==Advice.NONE,"ignore a stale first window");
+        advisor.reset();
+        float[] steady = signal(0,880,880);
+        for (int i=0;i<3;i++)
+            check(advisor.observe(steady,cues,v,i*250L)==Advice.NONE,"sustained note needs 1.5 s");
+        check(advisor.observe(steady,cues,v,750)==Advice.LONG_CHIME,"sustained tone and repeated hints");
+        advisor.reset();
+        for (int i=0;i<8;i++)
+            check(advisor.observe(signal(0,2700,2700),cues,v,i*250L)==Advice.NONE,
+                    "steady high-pitched ringing alone is not a chime");
+        advisor.reset();
+        set(cues,"Doorbell",0);
+        set(cues,"Ding-dong",0);
+        advisor.observe(first,cues,v,0);
+        check(advisor.observe(second,cues,v,250)==Advice.NONE,"pitch without bell evidence");
+    }
+
     public static void main(String[] args) {
+        widebandTests();
         resonantStrikeTests();
         RingAdvisor advisor = new RingAdvisor(RingAdvisor.labels());
         float[] cues = new float[RingAdvisor.labels().length];

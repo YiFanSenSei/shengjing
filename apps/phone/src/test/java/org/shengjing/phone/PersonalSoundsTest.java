@@ -51,6 +51,46 @@ public class PersonalSoundsTest {
         sounds.save();
     }
 
+    private void handleClock(boolean enabled) {
+        shadowOf(app).grantPermissions(android.Manifest.permission.POST_NOTIFICATIONS);
+        enroll(app.sounds, Kind.ALARM, 5);
+        app.policy.setEnabled(Kind.ALARM, enabled);
+        app.policy.setEnhanced(true);
+        app.policy.setTemporal(true);
+        var service = Robolectric.buildService(ListeningService.class).create();
+        try {
+            var diagnostics = new org.shengjing.core.AudioDiagnostics();
+            app.sessionReport.begin(SystemClock.elapsedRealtime());
+            for (int i=0;i<2;i++) {
+                shadowOf(Looper.getMainLooper()).idleFor(250,TimeUnit.MILLISECONDS);
+                SoundDetector.Result frame = new SoundDetector.Result();
+                frame.raw[1]=.20f;
+                frame.raw[2]=i==1?.10f:0f;
+                frame.topLabel="Doorbell";
+                frame.topScore=.2f;
+                if (i==1) {
+                    frame.embedding=feature(5);
+                    frame.ring=org.shengjing.core.RingAdvisor.Advice.TWO_NOTES;
+                }
+                service.get().handleFrame(frame,SystemClock.elapsedRealtime(),diagnostics,-27,12);
+            }
+            assertEquals(1,app.history.snapshot().size());
+            var saved=app.store.loadHistory().find(app.latestId);
+            assertEquals(enabled?Kind.ALARM:Kind.DOORBELL,saved.kind);
+            assertFalse(saved.uncertainRing);
+            assertEquals(enabled?org.shengjing.core.EventHistory.Basis.PERSONAL:
+                    org.shengjing.core.EventHistory.Basis.TWO_NOTES,saved.basis);
+        } finally { service.destroy(); }
+    }
+
+    @Test public void personalAlarmOutweighsWeakDoorbellAcrossServiceAndHistory() {
+        handleClock(true);
+    }
+
+    @Test public void disabledPersonalAlarmDoesNotBlockTheDoorbellAdvisor() {
+        handleClock(false);
+    }
+
     @Test public void checkingUsesLiveMatchesAndNeverWritesExamplesOrProfiles() {
         PersonalSounds sounds = app.sounds;
         assertFalse(sounds.beginCheck(Kind.DOORBELL, 10));

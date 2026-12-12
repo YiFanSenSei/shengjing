@@ -71,12 +71,30 @@ public final class Policy {
         clearAlarmWindows=alarm>=THRESHOLD && bell<.02f ? Math.min(4,clearAlarmWindows+1) : 0;
         return lastBellHint>=0 && now-lastBellHint<5000 && clearAlarmWindows<4;
     }
+    // This changes even if the user turns a control off and on between captures.
+    private long evidenceRevision;
+    public synchronized long evidenceRevision() { return evidenceRevision; }
+
+    private void clearWindows(Kind kind) {
+        State state = states.get(kind);
+        state.weakWindows = 0;
+        state.lastWindow = -1;
+    }
+    synchronized void clearRingEvidence() {
+        clearWindows(Kind.DOORBELL);
+        resetBellContext();
+    }
+    private void restartEvidence() {
+        evidenceRevision++;
+        clearWindows(Kind.KNOCK);
+        clearRingEvidence();
+    }
+
     private boolean temporal;
     public synchronized boolean isTemporal() { return temporal; }
     public synchronized void setTemporal(boolean value) {
         if (temporal != value) {
-            for (State state : states.values()) state.weakWindows = 0;
-            resetBellContext();
+            restartEvidence();
             pendingRingAt=-1;
             temporal = value;
         }
@@ -120,15 +138,25 @@ public final class Policy {
     public static final long SILENCE_GAP_MS=2500, COOLDOWN_MS=15000;
     public static final float THRESHOLD=0.60f;
     public static final float ENHANCED_THRESHOLD=0.40f;
-    public synchronized void setEnhanced(boolean value) { enhanced=value; }
+    public synchronized void setEnhanced(boolean value) {
+        if (enhanced != value) { restartEvidence(); enhanced=value; }
+    }
     public synchronized boolean isEnhanced() { return enhanced; }
     public synchronized float threshold(Kind kind) {
         return enhanced && kind!=Kind.DOORBELL ? ENHANCED_THRESHOLD : THRESHOLD;
     }
 
     public Policy() { for (Kind k:Kind.values()) { states.put(k,new State()); enabled.put(k,true); } }
-    public synchronized void setQuiet(boolean value) { quiet=value; }
-    public synchronized void setEnabled(Kind kind, boolean value) { enabled.put(kind,value); }
+    public synchronized void setQuiet(boolean value) {
+        if (quiet != value) { restartEvidence(); quiet=value; }
+    }
+    public synchronized void setEnabled(Kind kind, boolean value) {
+        if (enabled.put(kind,value) != value) {
+            evidenceRevision++;
+            clearWindows(kind);
+            if (kind != Kind.KNOCK) resetBellContext();
+        }
+    }
     public synchronized boolean isQuiet() { return quiet; }
     public synchronized boolean isEnabled(Kind kind) { return enabled.get(kind); }
     public synchronized Decision observe(Kind kind, float score, long now) {
@@ -138,15 +166,21 @@ public final class Policy {
     // Both the original per-label replay and the whole-frame engine use these acoustic tests.
     enum Evidence {
         INVALID("invalid_event"), BELOW("below_threshold"), DIRECT("new_event"),
+        QUIET("quiet_mode"), DISABLED("disabled"),
         TEMPORAL("temporal_event"), PAIR("impact_pair"), UNCERTAIN("uncertain_ring"),
         CLEAR_ALARM("new_event");
 
         final String reason;
         Evidence(String reason) { this.reason = reason; }
+        boolean actionable() {
+            return this != INVALID && this != BELOW && this != QUIET && this != DISABLED;
+        }
     }
 
     synchronized Evidence classify(Kind kind, float score, long now, boolean pairedKnock, float bellHint) {
         if (!Float.isFinite(score) || score < 0 || score > 1) return Evidence.INVALID;
+        if (!enabled.get(kind)) return Evidence.DISABLED;
+        if (quiet) return Evidence.QUIET;
         boolean corroborated = temporal && states.get(kind).corroborated(kind, score, now);
         boolean conflict = temporal && kind == Kind.ALARM && competingBell(score, bellHint, now);
         if (score < threshold(kind)) {
@@ -164,12 +198,10 @@ public final class Policy {
         Evidence evidence = classify(kind,score,now,pairedKnock,bellHint);
         if (evidence == Evidence.INVALID) return new Decision(null, evidence.reason);
         clock=now;
-        if (evidence == Evidence.BELOW) return new Decision(null, evidence.reason);
+        if (!evidence.actionable()) return new Decision(null, evidence.reason);
         State s=states.get(kind);
         boolean continuing=s.lastSeen>=0 && now-s.lastSeen<=SILENCE_GAP_MS;
         s.lastSeen=now;
-        if (!enabled.get(kind)) return new Decision(null,"disabled");
-        if (quiet) return new Decision(null,"quiet_mode");
         boolean confirmed=evidence==Evidence.CLEAR_ALARM
                 && pendingRingAt>=0 && now-pendingRingAt<=5000 && continuing;
         if (!confirmed && continuing) return new Decision(null,"same_event");

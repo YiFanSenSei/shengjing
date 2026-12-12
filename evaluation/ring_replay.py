@@ -30,8 +30,10 @@ def validation(name='holdout21'):
     held = json.loads((HERE/(name+'.json')).read_text(encoding='utf8'))
     existing = (training_sources() + manifest(True)
                 + json.loads((HERE/'holdout2.json').read_text(encoding='utf8')))
-    if name == 'holdout22':
+    if name in ('holdout22','holdout24'):
         existing += validation()
+    if name == 'holdout24':
+        existing += validation('holdout22')
     ids = {r['id'].removeprefix('fs-') for r in existing}
     hashes = {r['sha256'] for r in existing}
     authors = {r.get('author', '').casefold() for r in existing}
@@ -62,7 +64,8 @@ def blind(folder, fetch, name='holdout21'):
         for condition in ('clean', '10dB', '0dB'):
             mixed = audio if condition == 'clean' else mix_at_snr(
                 audio, room[start:start+len(audio)], int(condition[:-2]))[0]
-            yield ('holdout' if name == 'holdout22' else 'blind'), key, item['label'], condition, np.pad(mixed, (16000,16000))
+            group = {'holdout21':'blind','holdout22':'holdout','holdout24':'fresh24'}[name]
+            yield group, key, item['label'], condition, np.pad(mixed, (16000,16000))
 
 
 def development(folder, fetch):
@@ -90,7 +93,7 @@ def esc(folder):
             yield 'esc',r['filename'][:-4],label,'clean',np.pad(audio,(16000,16000))
 
 
-def prepare(model, streams, binary):
+def prepare(model, streams, binary, cue_peaks=None):
     import tensorflow as tf
     if digest(model) != MODEL_SHA:
         raise ValueError('Wrong YAMNet graph')
@@ -108,6 +111,7 @@ def prepare(model, streams, binary):
         for stream in streams:
             for group,key,label,condition,audio in stream:
                 records.append((group,key,label,condition,len(audio)))
+                peak = np.zeros(len(cues), dtype=np.float32) if cue_peaks is not None else None
                 output.write(struct.pack('>i',len(audio)))
                 output.write(audio.astype('>f4').tobytes())
                 for end in range(16000,len(audio)+1,4000):
@@ -115,12 +119,18 @@ def prepare(model, streams, binary):
                     engine.invoke()
                     y = engine.get_tensor(scores['index'])[0]
                     e = engine.get_tensor(pooled['index']).ravel().astype(np.float32)+128
+                    if peak is not None:
+                        np.maximum(peak, y[cues], out=peak)
                     output.write(np.concatenate((y[indices],e,y[cues])).astype('>f4').tobytes())
+                if peak is not None:
+                    cue_peaks.append(peak)
         output.write(struct.pack('>i',-1))
     return records
 
 
-def run(binary, records, resonance=False):
+def run(binary, records, resonance=False, wideband=False):
+    if resonance and wideband:
+        raise ValueError('Select a single candidate')
     with tempfile.TemporaryDirectory() as classes:
         engine = ROOT/'agent/engine/src/main/java/org/shengjing/core'
         subprocess.run(['javac','-encoding','UTF-8','-d',classes,*engine.glob('*.java'),
@@ -129,12 +139,18 @@ def run(binary, records, resonance=False):
             command = ['java','-cp',classes,'RingReplay']
             if resonance:
                 command.append('--resonance')
+            elif wideband:
+                command.append('--wideband')
             output = subprocess.check_output(command,stdin=stream,text=True)
     return [list(r)+[json.loads(line)] for r,line in zip(records,output.splitlines(),strict=True)]
 
 
-def summarize(records, resonance=False):
+def summarize(records, resonance=False, wideband=False):
+    if resonance and wideband:
+        raise ValueError('Select a single candidate')
     versions = ('beta2','resonance') if resonance else ('beta1','beta2')
+    if wideband:
+        versions = ('beta2','wideband')
     groups = {}
     for group, key, label, condition, n, results in records:
         result = groups.setdefault('/'.join((group,condition,label)), {})
@@ -157,6 +173,23 @@ def summarize(records, resonance=False):
     return groups
 
 
+def explain_fresh(records, peaks):
+    """Per-recording raw YAMNet peaks and actual requests. Never export audio or vectors."""
+    report = []
+    for (group,key,label,condition,_,versions), peak in zip(records,peaks,strict=True):
+        if group != 'fresh24':
+            raise ValueError('Only use this report for licensed fresh24 sources')
+        strongest = max((i for i,n in enumerate(NAMES) if n != 'Silence'),key=peak.__getitem__)
+        def first(actions):
+            return next((kind for kind,revision,_ in actions if not revision), 'missed')
+        report.append(dict(id=key,condition=condition,label=label,
+                           before=first(versions[0]),after=first(versions[1]),
+                           doorbell_peak=float(max(peak[0],peak[1])),alarm_clock_peak=float(peak[7]),
+                           strongest_cue=NAMES[strongest] if peak[strongest] else None,
+                           strongest_peak=float(peak[strongest])))
+    return report
+
+
 if __name__=='__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     for arg in ('downloads','model','output'):
@@ -164,22 +197,37 @@ if __name__=='__main__':
     parser.add_argument('--fetch',action='store_true')
     parser.add_argument('--development',action='store_true')
     parser.add_argument('--esc',action='store_true')
-    parser.add_argument('--resonance',action='store_true',
-                        help='compare frozen Beta 2 against the new mechanical resonance path')
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument('--resonance',action='store_true',
+                      help='compare frozen Beta 2 against mechanical resonance')
+    mode.add_argument('--wideband',action='store_true',
+                      help='compare frozen Beta 2 against high partials and sustained chimes')
+    parser.add_argument('--fresh24',action='store_true',
+                        help='run the new recordings separately from all prior replay sets')
+    parser.add_argument('--cue-report',type=Path,help='per-track evidence for --fresh24 only')
     parser.add_argument('--require-safe',action='store_true',
                         help='exit nonzero if any tested clip loses a correct first alert or gains a cross-error')
     args = parser.parse_args()
-    streams = [blind(args.downloads,args.fetch), blind(args.downloads,args.fetch,'holdout22')]
+    if args.fresh24 and (args.development or args.esc):
+        parser.error('--fresh24 is separate from --development and --esc')
+    if args.cue_report and (not args.fresh24 or not args.wideband or
+                            args.cue_report.resolve()==args.output.resolve()):
+        parser.error('--cue-report needs --fresh24 --wideband and a separate output path')
+    streams = ([blind(args.downloads,args.fetch,'holdout24')] if args.fresh24 else
+               [blind(args.downloads,args.fetch), blind(args.downloads,args.fetch,'holdout22')])
     if args.development:
         streams.append(development(args.downloads,args.fetch))
     if args.esc:
         streams.append(esc(args.downloads))
     with tempfile.TemporaryDirectory() as cache:
         binary = Path(cache)/'tracks.bin'
-        records = prepare(args.model,streams,binary)
-        tracks_out = run(binary,records,args.resonance)
-        report = summarize(tracks_out,args.resonance)
+        peaks = [] if args.cue_report else None
+        records = prepare(args.model,streams,binary,peaks)
+        tracks_out = run(binary,records,args.resonance,args.wideband)
+        report = summarize(tracks_out,args.resonance,args.wideband)
     args.output.write_text(json.dumps(report,indent=2,sort_keys=True)+'\n',encoding='utf8')
+    if args.cue_report:
+        args.cue_report.write_text(json.dumps(explain_fresh(tracks_out,peaks),indent=2)+'\n',encoding='utf8')
     changes = compare_tracks(tracks_out)
     print(json.dumps(changes,sort_keys=True))
     if args.require_safe and not regression_free(changes):

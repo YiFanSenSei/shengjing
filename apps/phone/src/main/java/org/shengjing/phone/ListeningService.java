@@ -97,6 +97,7 @@ public final class ListeningService extends Service {
             long sampleAt = 0;
             short[] chunk=new short[4000];
             int pending=0;
+            long revision=app.policy.evidenceRevision();
             long lastAudio=SystemClock.elapsedRealtime();
             long nextInputCheck=lastAudio, nextEmptyWarning=lastAudio+3000;
             while(active(token)) {
@@ -109,8 +110,11 @@ public final class ListeningService extends Service {
                     }
                     nextInputCheck=now+1000;
                 }
-                // Discard even a partial hop before appending audio after a dropout.
-                if (now - lastAudio > 650) {
+                // Do not reuse partial PCM or ring contours across a pause, re-enable or mode switch.
+                long activeRevision=app.policy.evidenceRevision();
+                if (activeRevision != revision || now - lastAudio > 650) {
+                    if (activeRevision != revision) detector.restartEvidence();
+                    revision=activeRevision;
                     pending = filled = 0;
                     sampleAt = 0;
                 }
@@ -152,8 +156,10 @@ public final class ListeningService extends Service {
                         app.policy.isTemporal() && app.policy.isEnhanced() && !app.policy.isQuiet());
                 long inferenceMs = SystemClock.elapsedRealtime() - started;
                 final long at = sampleAt;
+                final long captureRevision = revision;
                 main.post(() -> {
-                    if (active(token)) handleFrame(frame, at, diagnostics, dbfs, inferenceMs);
+                    if (active(token) && captureRevision == app.policy.evidenceRevision())
+                        handleFrame(frame, at, diagnostics, dbfs, inferenceMs);
                 });
             }
         } catch(InterruptedException e) { Thread.currentThread().interrupt(); }
@@ -169,7 +175,7 @@ public final class ListeningService extends Service {
             });
         }
     }
-    private void handleFrame(SoundDetector.Result frame, long at, AudioDiagnostics diagnostics,
+    void handleFrame(SoundDetector.Result frame, long at, AudioDiagnostics diagnostics,
                              double dbfs, long inferenceMs) {
         long lag = SystemClock.elapsedRealtime() - at;
         if (lag > 1000) {
@@ -190,6 +196,7 @@ public final class ListeningService extends Service {
         }
         boolean ringMode = app.policy.isTemporal() && app.policy.isEnhanced() && !app.policy.isQuiet();
         Policy.Kind personal = app.sounds.observe(at, frame.raw, frame.embedding);
+        if (personal != null && !app.policy.isEnabled(personal)) personal=null;
         if (ringMode && app.policy.isEnabled(Policy.Kind.DOORBELL) && personal != Policy.Kind.ALARM &&
                 frame.ring.apply(scores)) {
             basis[1] = switch (frame.ring) {
@@ -198,15 +205,16 @@ public final class ListeningService extends Service {
                 default -> Basis.LONG_CHIME;
             };
         }
-        if (personal != null && app.policy.isEnabled(personal)) {
+        if (personal != null) {
             int index = personal.ordinal();
-            if (scores[index] < Policy.THRESHOLD) {
-                scores[index] = Policy.THRESHOLD;
+            if (scores[index] < Policy.THRESHOLD || personal == Policy.Kind.ALARM) {
+                scores[index] = Math.max(scores[index], Policy.THRESHOLD);
                 basis[index] = Basis.PERSONAL;
             }
         }
         if (!app.policy.isQuiet() && app.companion.active()) {
             float[] shared = scores.clone();
+            if (personal == Policy.Kind.ALARM) shared[Policy.Kind.DOORBELL.ordinal()] = 0;
             for (Policy.Kind kind : Policy.Kind.values()) {
                 if (!app.policy.isEnabled(kind)) shared[kind.ordinal()] = 0;
             }
@@ -224,7 +232,7 @@ public final class ListeningService extends Service {
         }
         boolean conflict = ringMode && frame.ring == RingAdvisor.Advice.CONFLICT && personal != Policy.Kind.ALARM;
         EventEngine.Frame result = app.events.observe(at, scores, frame.pair,
-                Math.max(scores[1], frame.raw[5]), conflict);
+                Math.max(scores[1], frame.raw[5]), conflict, personal);
         for (EventEngine.Action action : result.actions) {
             int index = action.alert.kind.ordinal();
             Basis explanation = switch (result.reasons[index]) {

@@ -10,7 +10,7 @@ public final class RingAdvisor {
     private final float[][] history = new float[HOPS][WIDTH];
     private final double[] heads = new double[HOPS];
     private final double[] sequences = new double[HOPS];
-    private final boolean resonance;
+    private final boolean resonance, wideband;
     private final boolean[] highMetal = new boolean[HOPS];
     private final int[] indices = new int[WIDTH];
     private final float[] peak = new float[WIDTH], sum = new float[WIDTH];
@@ -36,7 +36,16 @@ public final class RingAdvisor {
 
     /** Research replay only. The default stays on Beta 2 until independent alarms pass. */
     public RingAdvisor(String[] labels, boolean resonance) {
+        this(labels, resonance, false);
+    }
+
+    public static RingAdvisor wideband(String[] labels) {
+        return new RingAdvisor(labels, false, true);
+    }
+
+    private RingAdvisor(String[] labels, boolean resonance, boolean wideband) {
         this.resonance = resonance;
+        this.wideband = wideband;
         List<String> names = Arrays.asList(labels);
         for (int i=0; i<WIDTH; i++) indices[i] = names.indexOf(RingWeights.LABELS[i]);
     }
@@ -138,6 +147,36 @@ public final class RingAdvisor {
                 (hints>=5 && clangs>=2 && cowbell>=.25f && sequence>=.50);
     }
 
+    /** Correlate a falling strike or sustained tone with the preceding two seconds.
+     * Two or more overlapping windows can support one strike, not several visits. */
+    private Advice extended() {
+        int shape = contour.extendedShape();
+        if (shape == 0) return Advice.NONE;
+        double head = 0, sequence = 0;
+        int hints = 0;
+        float bell = 0, tone = 0, bike = 0;
+        for (int age=0; age<Math.min(count, 9); age++) {
+            int at = (next+HOPS-1-age)%HOPS;
+            float[] r = history[at];
+            // Avoid confusing clocks, alarms, telephone bells or wind chimes with a visitor.
+            if (r[7]>=.25f || r[8]>=.25f || r[9]>=.25f || r[11]>=.25f ||
+                    r[12]>=.25f || r[14]>=.25f || r[17]>=.15f || r[18]>=.15f ||
+                    r[22]>=.15f || r[23]>=.15f) return Advice.NONE;
+            float hint = Math.max(r[0],r[1]);
+            if (hint >= .015f) hints++;
+            bell = Math.max(bell,hint);
+            bike = Math.max(bike,r[10]);
+            for (int j=2; j<=6; j++) tone = Math.max(tone,r[j]);
+            head = Math.max(head,heads[at]);
+            sequence = Math.max(sequence,sequences[at]);
+        }
+        if (shape==1 && hints>=2 && bell>=.04f && head>=.55 && sequence>=.45 &&
+                (tone>=.30f || bike>=.50f)) return Advice.TWO_NOTES;
+        if (shape==2 && hints>=4 && bell>=.06f && head>=.45 && sequence>=.40 &&
+                tone>=.20f) return Advice.LONG_CHIME;
+        return Advice.NONE;
+    }
+
     private Advice evaluate(float[] current, int shape, boolean metallic, double head, long now) {
         boolean priorBell = count > 0 && history[(next+HOPS-1)%HOPS][0] >= .18f;
         // Do not turn an already recognized chime into a succession of artificial high scores.
@@ -178,7 +217,7 @@ public final class RingAdvisor {
                 sum[i] += r[i];
             }
         }
-        if (resonance) sequences[(next+HOPS-1)%HOPS] = sequenceScore();
+        if (resonance || wideband) sequences[(next+HOPS-1)%HOPS] = sequenceScore();
         // The clock label alone is unreliable for metallic door buzzers. Ask for clarification,
         // never assert a visitor from a bicycle bell. Sustained alarms can still resolve the ring.
         // A second burst during the same visit may be too short to reconstruct the whole strike.
@@ -193,6 +232,8 @@ public final class RingAdvisor {
         if (windAt >= 0 && now-windAt < 10000) return Advice.NONE;
         if (corroboratedAt >= 0 && now-corroboratedAt < 5000) return Advice.NONE;
         Advice alternative = secondary();
+        if (alternative == Advice.NONE && wideband && count>=2 && (lastClock<0 || now-lastClock>5000))
+            alternative = extended();
         if (alternative != Advice.NONE) {
             corroboratedAt = now;
             return alternative;

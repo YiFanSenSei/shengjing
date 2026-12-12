@@ -52,7 +52,7 @@ public final class ChimeContour {
             }
         }
         last = now;
-        return classify();
+        return classify(false);
     }
 
     private boolean append(float[] samples, int offset) {
@@ -134,8 +134,13 @@ public final class ChimeContour {
         return blocks >= 4 && blocks < 30;
     }
 
-    private int classify() {
-        falling = false;
+    // The ordinary path looks for stable fundamentals below 1.7 kHz. A metal
+    // chime may be dominated by higher partials. Re-read the same FFT peaks
+    // across the full band, so a third, higher note can also veto a match.
+    int extendedShape() { return classify(true); }
+
+    private int classify(boolean wide) {
+        if (!wide) falling = false;
         double max = 0;
         for (int i = 0; i < count; i++) max = Math.max(max, peaks[i]);
         if (max == 0) return 0;
@@ -148,7 +153,7 @@ public final class ChimeContour {
         for (int i = 0; i <= count; i++) {
             int at = (oldest + i) % HISTORY;
             int bin = i == count ? 0 : bins[at];
-            if (bin < 20 || bin > 108 || peaks[at] < .09 * max) bin = 0;
+            if (bin < (wide ? 15 : 20) || (!wide && bin > 108) || peaks[at] < (wide ? .10 : .09) * max) bin = 0;
             if (bin == 0 || Math.abs(startBin - bin) > 2) {
                 if (length >= 3 && strength >= .15 * max) {
                     if (++runs > 2) return 0;
@@ -169,11 +174,14 @@ public final class ChimeContour {
                 strength = Math.max(strength, peaks[at]);
             }
         }
-        if (runs == 1) return firstLength >= 30 ? 2 : 0;
+        if (runs == 1) return firstLength >= 30 && (!wide || first >= 22 && first <= 108) ? 2 : 0;
         if (runs != 2) return 0;
         int shorter = Math.min(firstLength, secondLength);
         int longer = Math.max(firstLength, secondLength);
         double ratio = (double) second / first;
+        // At least 150 and 300 ms. A downward shift of roughly one octave
+        // is allowed only when the caller corroborates it with model evidence.
+        if (wide) return second >= 24 && ratio >= .52 && ratio <= .91 && longer >= 6 ? 1 : 0;
         boolean down = ratio >= .62 && ratio <= .91 && shorter >= 3;
         falling = down && shorter >= 4 && longer <= 3*shorter && second >= 25 && ratio > 2.0/3;
         boolean up = ratio >= 1.10 && ratio <= 1.62 && shorter >= 5;

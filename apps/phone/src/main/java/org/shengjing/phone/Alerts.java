@@ -36,6 +36,13 @@ final class Alerts {
         return manager.areNotificationsEnabled() && settings!=null && settings.getImportance()!=NotificationManager.IMPORTANCE_NONE;
     }
     static void cancel(Context c,long id) { c.getSystemService(NotificationManager.class).cancel("event:"+id,100); }
+    private static void withdrawStaleRing(App app, long id, EventEngine.Type type) {
+        // A failed correction leaves the old ambiguous notification visible. A failed
+        // repeat, by contrast, must not remove the original visit reminder.
+        if (type != EventEngine.Type.UPDATE) return;
+        try { cancel(app, id); }
+        catch (RuntimeException unavailable) { app.lastEvent += " · 旧铃声通知未能撤回"; }
+    }
     static PendingIntent open(Context c) {
         return PendingIntent.getActivity(c,0,new Intent(c,MainActivity.class),PendingIntent.FLAG_IMMUTABLE|PendingIntent.FLAG_UPDATE_CURRENT);
     }
@@ -95,6 +102,7 @@ final class Alerts {
         }
         if (!allowed) {
             app.lastEvent += " · 通知被系统设置阻止，请检查权限和类别通知";
+            withdrawStaleRing(app, entry.id, type);
             app.saveHistory();
             app.fieldRound.record(entry, at, type);
             return;
@@ -127,7 +135,12 @@ final class Alerts {
         }
         app.saveHistory();
         try { manager.notify("event:"+entry.id,100,b.build()); }
-        catch(RuntimeException e) { app.history.delivery(entry.id,EventHistory.Delivery.FAILED);app.lastEvent+=" · 通知发送失败";app.saveHistory(); }
+        catch(RuntimeException e) {
+            app.history.delivery(entry.id,EventHistory.Delivery.FAILED);
+            app.lastEvent+=" · 通知发送失败";
+            withdrawStaleRing(app, entry.id, type);
+            app.saveHistory();
+        }
         app.fieldRound.record(app.history.find(entry.id),at,type);
     }
 }
