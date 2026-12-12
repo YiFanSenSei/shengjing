@@ -27,7 +27,7 @@ public final class DiagnosticsActivity extends PhoneScreen {
             app.policy.setTemporal(on);
             app.saveSettings();
         });
-        text(recognition,"综合连续声音判断轻敲和门铃。门铃与闹钟难区分时会显示“铃声待确认”。",17);
+        text(recognition,"同时打开两个选项可分析门铃的音调变化。遇到难以区分的机械铃声会先显示“铃声待确认”。",17);
         LinearLayout session=card();
         heading(session,"最近一次监听",22);
         sessionSummary=text(session,"",18);

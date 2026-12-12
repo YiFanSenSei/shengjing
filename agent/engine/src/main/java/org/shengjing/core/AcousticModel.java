@@ -78,6 +78,18 @@ public final class AcousticModel {
         }
     }
 
+    /** Raw transfer evidence for the temporal model, before applying the single-frame gate. */
+    static double bellConfidence(float[] embedding) {
+        double energy = 0, bell = 0;
+        for (int i=0; i<DIMENSIONS; i++) {
+            float value = embedding[i];
+            if (!(value >= 0 && value <= 255)) return Double.NaN;
+            energy += value * value;
+            bell += value * AcousticWeights.DOORBELL[i];
+        }
+        return energy == 0 ? 0 : logistic(bell / Math.sqrt(energy) + AcousticWeights.DOORBELL_BIAS);
+    }
+
     private static double logistic(double milliLogit) {
         return 1.0 / (1.0 + Math.exp(-milliLogit / 1000));
     }

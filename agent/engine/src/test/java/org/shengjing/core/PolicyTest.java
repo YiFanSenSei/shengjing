@@ -161,5 +161,7 @@ public final class PolicyTest {
         System.out.println("Policy tests passed: "+checks);
         EventEngineTest.main(args);
         AcousticModelTest.main(args);
+        ChimeContourTest.main(args);
+        RingAdvisorTest.main(args);
     }
 }

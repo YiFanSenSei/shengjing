@@ -1,0 +1,185 @@
+package org.shengjing.core;
+
+import java.util.Arrays;
+
+/** Streaming pitch evidence at 16 kHz. One instance per stream, called by one worker. */
+public final class ChimeContour {
+    private static final int BLOCK = 800, FFT = 1024, HISTORY = 40;
+    private static final int WINDOW = 15600, HOP_BLOCKS = 5;
+    private static final double[] HANN = new double[BLOCK];
+    private static final int[] REVERSED = new int[BLOCK];
+    private static final double[] COS = new double[FFT / 2], SIN = new double[FFT / 2];
+    static {
+        for (int i = 0; i < BLOCK; i++) {
+            HANN[i] = 0.5 - 0.5 * Math.cos(2 * Math.PI * i / (BLOCK - 1));
+            REVERSED[i] = Integer.reverse(i) >>> (32 - 10);
+        }
+        for (int i = 0; i < FFT / 2; i++) {
+            COS[i] = Math.cos(-2 * Math.PI * i / FFT);
+            SIN[i] = Math.sin(-2 * Math.PI * i / FFT);
+        }
+    }
+
+    // FFT scratch and a two-second ring buffer of descriptors. Never keep the PCM array.
+    private final double[] real = new double[FFT], imag = new double[FFT];
+    private final int[] bins = new int[HISTORY];
+    private final int[] highBins = new int[HISTORY];
+    private final boolean[] treble = new boolean[HISTORY];
+    private boolean falling;
+    private final double[] peaks = new double[HISTORY];
+    private int next, count;
+    private long last = -1;
+
+    public void reset() {
+        last = -1;
+        count = next = 0;
+        falling = false;
+    }
+
+    /** Return 0 for no contour, 1 for a two-note chime, 2 for a sustained tone. */
+    public int observe(float[] samples, long now) {
+        if (samples == null || samples.length != WINDOW || now < 0) {
+            reset();
+            return 0;
+        }
+        if (last >= 0 && (now - last < 125 || now - last > 375)) reset();
+        // Align complete 50 ms blocks to the end of the window, skipping the initial 400 samples.
+        int blocks = last < 0 ? WINDOW / BLOCK : HOP_BLOCKS;
+        for (int offset = WINDOW - blocks * BLOCK; offset < WINDOW; offset += BLOCK) {
+            if (!append(samples, offset)) {
+                reset();
+                return 0;
+            }
+        }
+        last = now;
+        return classify();
+    }
+
+    private boolean append(float[] samples, int offset) {
+        Arrays.fill(real, 0);
+        Arrays.fill(imag, 0);
+        for (int i = 0; i < BLOCK; i++) {
+            float value = samples[offset + i];
+            if (!Float.isFinite(value)) return false;
+            real[REVERSED[i]] = HANN[i] * value;
+        }
+        // Radix-2, zero-padded to 1024 bins. Input was loaded in bit-reversed order.
+        for (int width = 2; width <= FFT; width <<= 1) {
+            int half = width / 2, stride = FFT / width;
+            for (int start = 0; start < FFT; start += width) {
+                for (int a = start, t = 0; a < start + half; a++, t += stride) {
+                    int b = a + half;
+                    double x = COS[t] * real[b] - SIN[t] * imag[b];
+                    double y = SIN[t] * real[b] + COS[t] * imag[b];
+                    real[b] = real[a] - x;
+                    imag[b] = imag[a] - y;
+                    real[a] += x;
+                    imag[a] += y;
+                }
+            }
+        }
+        int bin = 0;
+        double peak = 0, total = 0;
+        for (int i = 15; i < 320; i++) {
+            double power = real[i] * real[i] + imag[i] * imag[i];
+            total += power;
+            if (power > peak) {
+                bin = i;
+                peak = power;
+            }
+        }
+        double fraction = peak / Math.max(total, 1e-12);
+        bins[next] = fraction >= .075 ? bin : 0;
+        highBins[next] = fraction >= .05 && bin >= 160 ? bin : 0;
+        treble[next] = fraction >= .045 && bin >= 128;
+        // The amplitude reference includes all blocks, even ones ineligible as notes.
+        peaks[next] = Math.sqrt(peak);
+        next = (next + 1) % HISTORY;
+        if (count < HISTORY) count++;
+        return true;
+    }
+
+    /** Five consecutive 50 ms blocks with a stable high-frequency metallic peak. */
+    public boolean metallic() {
+        if (count < 5) return false;
+        double max = 0;
+        for (int i = 0; i < count; i++) max = Math.max(max, peaks[i]);
+        int oldest = (next + HISTORY - count) % HISTORY;
+        int first = 0, length = 0;
+        for (int i = 0; i < count; i++) {
+            int at = (oldest + i) % HISTORY;
+            int bin = highBins[at];
+            if (bin == 0 || peaks[at] < .15 * max) {
+                length = 0;
+                continue;
+            }
+            if (length == 0 || Math.abs(first - bin) > 2) {
+                first = bin;
+                length = 0;
+            }
+            if (++length >= 5) return true;
+        }
+        return false;
+    }
+
+    boolean fallingPair() { return falling; }
+
+    /** At least 200 ms of bright ringing, but no sustained high-pitched tone. */
+    boolean shortRing() {
+        double max = 0;
+        for (int i=0; i<count; i++) max = Math.max(max, peaks[i]);
+        if (max == 0) return false;
+        int blocks = 0;
+        for (int i=0; i<count; i++) if (treble[i] && peaks[i] >= .1*max) blocks++;
+        return blocks >= 4 && blocks < 30;
+    }
+
+    private int classify() {
+        falling = false;
+        double max = 0;
+        for (int i = 0; i < count; i++) max = Math.max(max, peaks[i]);
+        if (max == 0) return 0;
+        int oldest = (next + HISTORY - count) % HISTORY;
+        int startBin = 0, length = 0, runs = 0;
+        double strength = 0;
+        int first = 0, second = 0, firstLength = 0, secondLength = 0;
+        // Include a silent sentinel to flush the final run. A rejected block always
+        // breaks a run. Compare to its initial bin, not the last accepted bin.
+        for (int i = 0; i <= count; i++) {
+            int at = (oldest + i) % HISTORY;
+            int bin = i == count ? 0 : bins[at];
+            if (bin < 20 || bin > 108 || peaks[at] < .09 * max) bin = 0;
+            if (bin == 0 || Math.abs(startBin - bin) > 2) {
+                if (length >= 3 && strength >= .15 * max) {
+                    if (++runs > 2) return 0;
+                    if (runs == 1) {
+                        first = startBin;
+                        firstLength = length;
+                    } else {
+                        second = startBin;
+                        secondLength = length;
+                    }
+                }
+                startBin = bin;
+                length = 0;
+                strength = 0;
+            }
+            if (bin != 0) {
+                length++;
+                strength = Math.max(strength, peaks[at]);
+            }
+        }
+        if (runs == 1) return firstLength >= 30 ? 2 : 0;
+        if (runs != 2) return 0;
+        int shorter = Math.min(firstLength, secondLength);
+        int longer = Math.max(firstLength, secondLength);
+        double ratio = (double) second / first;
+        boolean down = ratio >= .62 && ratio <= .91 && shorter >= 3;
+        falling = down && shorter >= 4 && longer <= 3*shorter && second >= 25 && ratio > 2.0/3;
+        boolean up = ratio >= 1.10 && ratio <= 1.62 && shorter >= 5;
+        boolean same = ratio >= .96 && ratio <= 1.04 && shorter >= 5
+                && Math.min(first, second) >= 32
+                && Math.max(first, second) <= 1.05 * Math.min(first, second);
+        return (down || up) && longer >= 6 || same ? 1 : 0;
+    }
+}

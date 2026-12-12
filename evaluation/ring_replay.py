@@ -1,0 +1,172 @@
+"""Compare shipped Beta 1 vs Beta 2 using the same graph output and aligned PCM."""
+import argparse
+from collections import Counter
+import csv
+import hashlib
+import io
+import json
+from pathlib import Path
+import struct
+import subprocess
+import tempfile
+import zipfile
+
+import numpy as np
+
+from audio_baseline import DEMAND, ESC_SHA, MODEL_SHA, digest, mix_at_snr, read_audio
+from continuous_background import ROOT, read_background
+from home_replay import bundle, tracks
+from impact_replay import LABELS, sources
+from noisy_recognition import source_file
+from doorbell_probe import load_ogg
+from train_ring import NAMES, training_sources
+from transfer_audio import expose_embedding, manifest
+
+HERE = Path(__file__).parent
+
+
+def validation(name='holdout21'):
+    held = json.loads((HERE/(name+'.json')).read_text(encoding='utf8'))
+    existing = (training_sources() + manifest(True)
+                + json.loads((HERE/'holdout2.json').read_text(encoding='utf8')))
+    if name == 'holdout22':
+        existing += validation()
+    ids = {r['id'].removeprefix('fs-') for r in existing}
+    hashes = {r['sha256'] for r in existing}
+    authors = {r.get('author', '').casefold() for r in existing}
+    for row in held:
+        key = row['id'].removeprefix('fs-')
+        author = row['author'].casefold()
+        if key in ids or row['sha256'] in hashes or author in authors or (
+                row['license'] not in ('CC0-1.0','CC-BY-3.0','CC-BY-4.0')):
+            raise ValueError('Unexpected holdout source: ' + key)
+        ids.add(key)
+        authors.add(author)
+        hashes.add(row['sha256'])
+    return held
+
+
+def blind(folder, fetch, name='holdout21'):
+    noises = []
+    for archive_name in ('OHALLWAY_16k.zip', 'DWASHING_16k.zip'):
+        with bundle(folder, archive_name, fetch) as archive:
+            channel, = [n for n in archive.namelist() if n.endswith('ch01.wav')]
+            noises.append(load_ogg(io.BytesIO(archive.read(channel)))[0])
+    for item in validation(name):
+        key = item['id']
+        audio = load_ogg(source_file(folder, item, fetch))[0]
+        seed = int(hashlib.sha256(key.encode()).hexdigest()[:12], 16)
+        room = noises[seed % 2]
+        start = seed % (len(room)-len(audio)+1)
+        for condition in ('clean', '10dB', '0dB'):
+            mixed = audio if condition == 'clean' else mix_at_snr(
+                audio, room[start:start+len(audio)], int(condition[:-2]))[0]
+            yield ('holdout' if name == 'holdout22' else 'blind'), key, item['label'], condition, np.pad(mixed, (16000,16000))
+
+
+def development(folder, fetch):
+    for g,k,label,c,a in tracks(folder,fetch):
+        yield 'hard' if g=='regression' else g,k.split('/')[0],label,c,a
+    rooms = {key:read_background(folder,key) for key in DEMAND}
+    rows = [row for row in manifest(True) if row['split'] != 'train']
+    for key,a,row,c,onset in sources(folder,rows,rooms,fetch):
+        if row['split'] in ('independent','eval','val','paired'):
+            yield row['split'],key.split('/')[0],row['label'],c,a
+
+
+def esc(folder):
+    excluded = set(json.loads((HERE/'esc-ring-exclusions.json').read_text(encoding='utf8')))
+    path = folder/'ESC-50-33c8ce9.zip'
+    if digest(path) != ESC_SHA:
+        raise ValueError('Wrong ESC archive')
+    with zipfile.ZipFile(path) as archive:
+        meta, = [n for n in archive.namelist() if n.endswith('/meta/esc50.csv')]
+        for r in csv.DictReader(io.StringIO(archive.read(meta).decode())):
+            if r['filename'] in excluded:
+                continue
+            label = {'clock_alarm':'alarm', 'door_wood_knock':'knock'}.get(r['category'],'control')
+            audio = read_audio(archive.read(meta.split('/meta/')[0]+'/audio/'+r['filename']))
+            yield 'esc',r['filename'][:-4],label,'clean',np.pad(audio,(16000,16000))
+
+
+def prepare(model, streams, binary):
+    import tensorflow as tf
+    if digest(model) != MODEL_SHA:
+        raise ValueError('Wrong YAMNet graph')
+    graph = expose_embedding(model.read_bytes())
+    with zipfile.ZipFile(model) as archive:
+        names = archive.read('yamnet_label_list.txt').decode().splitlines()
+    engine = tf.lite.Interpreter(model_content=graph,num_threads=2)
+    engine.allocate_tensors()
+    inp = engine.get_input_details()[0]['index']
+    scores, pooled = engine.get_output_details()
+    indices = [names.index(n) for n in LABELS]
+    cues = [names.index(n) for n in NAMES]
+    records = []
+    with binary.open('wb') as output:
+        for stream in streams:
+            for group,key,label,condition,audio in stream:
+                records.append((group,key,label,condition,len(audio)))
+                output.write(struct.pack('>i',len(audio)))
+                output.write(audio.astype('>f4').tobytes())
+                for end in range(16000,len(audio)+1,4000):
+                    engine.set_tensor(inp,audio[end-15600:end])
+                    engine.invoke()
+                    y = engine.get_tensor(scores['index'])[0]
+                    e = engine.get_tensor(pooled['index']).ravel().astype(np.float32)+128
+                    output.write(np.concatenate((y[indices],e,y[cues])).astype('>f4').tobytes())
+        output.write(struct.pack('>i',-1))
+    return records
+
+
+def run(binary, records):
+    with tempfile.TemporaryDirectory() as classes:
+        engine = ROOT/'agent/engine/src/main/java/org/shengjing/core'
+        subprocess.run(['javac','-encoding','UTF-8','-d',classes,*engine.glob('*.java'),
+                        HERE/'RingReplay.java'],check=True)
+        with binary.open('rb') as stream:
+            output = subprocess.check_output(['java','-cp',classes,'RingReplay'],stdin=stream,text=True)
+    return [list(r)+[json.loads(line)] for r,line in zip(records,output.splitlines(),strict=True)]
+
+
+def summarize(records):
+    groups = {}
+    for group, key, label, condition, n, results in records:
+        result = groups.setdefault('/'.join((group,condition,label)), {})
+        for version, actions in zip(('beta1','beta2'),results,strict=True):
+            # For paired tracks the ground-truth alarm begins after the specified gap.
+            start = 1000*(1+int(condition)) if group=='paired' else 0
+            emitted = [k for k,update,t in actions if not update and t>=start]
+            revised = [k for k,update,t in actions if update and t>=start]
+            measures = result.setdefault(version,Counter())
+            measures.update(clips=1, first_correct=int(emitted[:1]==[label]), hits=int(label in emitted),
+                            first_alarm=int(emitted[:1]==['alarm']),
+                            first_doorbell=int(emitted[:1]==['doorbell']),
+                            first_uncertain=int(emitted[:1]==['uncertain_ring']),
+                            first_knock=int(emitted[:1]==['knock']),
+                            silent_revisions=len(revised), missed=int(not emitted), requests=len(emitted),
+                            alarm=int('alarm' in emitted), doorbell=int('doorbell' in emitted),
+                            uncertain=int('uncertain_ring' in emitted),
+                            alarm_with_revision=int('alarm' in emitted+revised),
+                            doorbell_with_revision=int('doorbell' in emitted+revised))
+    return groups
+
+
+if __name__=='__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    for arg in ('downloads','model','output'):
+        parser.add_argument(arg,type=Path)
+    parser.add_argument('--fetch',action='store_true')
+    parser.add_argument('--development',action='store_true')
+    parser.add_argument('--esc',action='store_true')
+    args = parser.parse_args()
+    streams = [blind(args.downloads,args.fetch), blind(args.downloads,args.fetch,'holdout22')]
+    if args.development:
+        streams.append(development(args.downloads,args.fetch))
+    if args.esc:
+        streams.append(esc(args.downloads))
+    with tempfile.TemporaryDirectory() as cache:
+        binary = Path(cache)/'tracks.bin'
+        records = prepare(args.model,streams,binary)
+        report = summarize(run(binary,records))
+    args.output.write_text(json.dumps(report,indent=2,sort_keys=True)+'\n',encoding='utf8')

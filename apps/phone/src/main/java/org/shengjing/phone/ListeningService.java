@@ -16,6 +16,7 @@ import android.os.SystemClock;
 import java.util.Arrays;
 import org.shengjing.core.AcousticModel;
 import org.shengjing.core.EventEngine;
+import org.shengjing.core.RingAdvisor;
 import org.shengjing.core.EventHistory.Basis;
 import org.shengjing.core.AudioDiagnostics;
 import org.shengjing.core.Policy;
@@ -147,7 +148,8 @@ public final class ListeningService extends Service {
                 final double dbfs=AudioDiagnostics.rmsDbfs(samples);
                 stage=State.INFERENCE;
                 long started=SystemClock.elapsedRealtime();
-                SoundDetector.Result frame = detector.infer(samples, app.fieldRound.collectingWindows());
+                SoundDetector.Result frame = detector.infer(samples, app.fieldRound.collectingWindows(), sampleAt,
+                        app.policy.isTemporal() && app.policy.isEnhanced() && !app.policy.isQuiet());
                 long inferenceMs = SystemClock.elapsedRealtime() - started;
                 final long at = sampleAt;
                 main.post(() -> {
@@ -185,7 +187,16 @@ public final class ListeningService extends Service {
                 if (scores[i] > frame.raw[i]) basis[i] = Basis.TRANSFER;
             }
         }
+        boolean ringMode = app.policy.isTemporal() && app.policy.isEnhanced() && !app.policy.isQuiet();
         Policy.Kind personal = app.sounds.observe(at, frame.raw, frame.embedding);
+        if (ringMode && app.policy.isEnabled(Policy.Kind.DOORBELL) && personal != Policy.Kind.ALARM &&
+                frame.ring.apply(scores)) {
+            basis[1] = switch (frame.ring) {
+                case TWO_NOTES -> Basis.TWO_NOTES;
+                case MECHANICAL -> Basis.MECHANICAL;
+                default -> Basis.LONG_CHIME;
+            };
+        }
         if (personal != null && app.policy.isEnabled(personal)) {
             int index = personal.ordinal();
             if (scores[index] < Policy.THRESHOLD) {
@@ -210,7 +221,9 @@ public final class ListeningService extends Service {
             }
             if (received) app.fieldRound.recordCompanion(reinforced);
         }
-        EventEngine.Frame result = app.events.observe(at, scores, frame.pair, Math.max(scores[1], frame.raw[5]));
+        boolean conflict = ringMode && frame.ring == RingAdvisor.Advice.CONFLICT && personal != Policy.Kind.ALARM;
+        EventEngine.Frame result = app.events.observe(at, scores, frame.pair,
+                Math.max(scores[1], frame.raw[5]), conflict);
         for (EventEngine.Action action : result.actions) {
             int index = action.alert.kind.ordinal();
             Basis explanation = switch (result.reasons[index]) {

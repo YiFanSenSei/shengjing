@@ -16,6 +16,7 @@ import org.shengjing.core.AcousticModel;
 import org.shengjing.core.DoorbellProbe;
 import org.shengjing.core.HomeSounds;
 import org.shengjing.core.KnockImpacts;
+import org.shengjing.core.RingAdvisor;
 import org.tensorflow.lite.Interpreter;
 
 /** One inference per PCM window. Inference buffers are confined to the capture worker. */
@@ -28,6 +29,7 @@ final class SoundDetector implements AutoCloseable {
     private final Map<Integer, Object> tensors = new HashMap<>();
     private final KnockImpacts detector = new KnockImpacts();
     private final DoorbellProbe probe;
+    private final RingAdvisor rings;
     private Interpreter interpreter;
     private boolean dual;
 
@@ -41,6 +43,7 @@ final class SoundDetector implements AutoCloseable {
             labels = reader.lines().toArray(String[]::new);
         }
         probe = new DoorbellProbe(labels);
+        rings = new RingAdvisor(labels);
         String[] names = {"Knock", "Doorbell", "Alarm clock", "Door", "Wood", "Ding-dong"};
         selected = new int[names.length];
         for (int i = 0; i < names.length; i++) {
@@ -84,9 +87,10 @@ final class SoundDetector implements AutoCloseable {
         String topLabel;
         float topScore = -1;
         byte probe;
+        RingAdvisor.Advice ring = RingAdvisor.Advice.NONE;
     }
 
-    Result infer(float[] samples, boolean collectProbe) {
+    Result infer(float[] samples, boolean collectProbe, long at, boolean analyzeRings) {
         Result frame = new Result();
         if (dual) {
             try {
@@ -107,6 +111,8 @@ final class SoundDetector implements AutoCloseable {
                 frame.topScore = value;
             }
         }
+        if (analyzeRings && dual) frame.ring = rings.observe(samples, output[0], frame.embedding, at);
+        else rings.reset();
         if (collectProbe) frame.probe = probe.compare(output[0]);
         return frame;
     }

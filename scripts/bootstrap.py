@@ -37,6 +37,15 @@ if __name__=='__main__':
                  'https://creativecommons.org/licenses/by/3.0/']
         for item in credits:
             lines.append(f"{item['title']} · {item['author']}\n{item['source']}")
+        rings = json.loads((ROOT / 'evaluation/ring-training.json').read_text(encoding='utf8'))
+        lines.append('门铃时序分类器使用 FSD50K 和 Freesound 录音，经单声道重采样与背景混音。以下列出需署名的新增录音。')
+        for item in rings:
+            if item['license'] == 'CC0-1.0':
+                continue
+            if item['license'] not in ('CC-BY-3.0', 'CC-BY-4.0'):
+                raise ValueError('Unknown training license')
+            version = item['license'].split('-')[-1]
+            lines.append(f"{item['title']} · {item['author']}\n{item['source']}\nhttps://creativecommons.org/licenses/by/{version}/")
         (assets / 'credits.txt').write_text('\n\n'.join(lines), encoding='utf8')
     if args.gradle:
         archive=ROOT/'tmp/tools/gradle-8.11.1-bin.zip'
