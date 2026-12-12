@@ -37,6 +37,18 @@ public final class PlanReviewTest {
         check(propose(p,example,clock,delivery)==null,"no substitution");
         check(propose(p,example,family,delivery,visit)==null,"no extra");
         check(propose(p,example,family,family)==null,"no duplicate");
+        String cooking="我在做饭，等家人半小时，快递来了只提醒一次";
+        Item halfHour=new Item(Goal.FAMILY,30,true,Mode.AUTO);
+        Item once=new Item(Goal.DELIVERY,30,false,Mode.ONCE);
+        check(propose(p,cooking,halfHour,once)!=null,"spoken context with separate parameters");
+        check(propose(p,cooking,once,halfHour)!=null,"order alone cannot change per-goal bindings");
+        check(propose(p,cooking,new Item(Goal.FAMILY,30,true,Mode.ONCE),delivery)==null,"preference on wrong visitor");
+        check(propose(p,cooking,family,once)==null,"half hour is explicit, not a default");
+        check(propose(p,cooking,halfHour,delivery)==null,"dropped reminder preference");
+        check(propose(p,cooking,halfHour,new Item(Goal.DELIVERY,30,true,Mode.ONCE))==null,"copied half hour");
+        check(propose(p,"我正在洗澡，等快递20分钟，等家人10分钟",
+                new Item(Goal.FAMILY,20,true,Mode.AUTO),new Item(Goal.DELIVERY,10,true,Mode.AUTO))==null,
+                "context does not authorize swapping two durations");
         for (Goal g:Goal.values()) for (Mode m:Mode.values()) for (int n=1;n<=120;n++) {
             if (g==Goal.CLOCK && m!=Mode.AUTO) continue;
             check(propose(p,example,new Item(g,n,true,m),delivery)==null,"no invented duration");

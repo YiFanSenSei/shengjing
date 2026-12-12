@@ -239,6 +239,116 @@ public final class HomeActivityTest {
         }
     }
 
+    @Test public void recentSoundsAddOnlyClockAndKeepFamilyPendingUntilAnswered() {
+        listen();
+        var service=Robolectric.buildService(ListeningService.class).create();
+        try (var page=Robolectric.buildActivity(HomeActivity.class).setup()) {
+            var s=page.get();
+            s.assisted=true;
+            s.plannerExecutor=job->fail("local follow-up must not contact a service");
+            click(s,"等家人");
+            click(s,"确认并开始");
+            var original=app.home.tasks().get(0);
+            frame(service.get(),500,Kind.KNOCK);
+            frame(service.get(),8000,Kind.ALARM);
+            s.refresh();
+            assertTrue(shows(s.layout,"要再留意闹钟吗"));
+            click(s,"再加一项任务");
+            input(s.layout).setText("帮我继续留意刚才的动静");
+            click(s,"生成家庭计划");
+            assertTrue(shows(s.layout,"只需新增闹钟"));
+            assertTrue(shows(s.layout,"本机建议"));
+            assertEquals(1,app.home.count());
+            assertNotNull(app.home.pending(false));
+            click(s,"确认并开始");
+            assertSame(original,app.home.tasks().get(0));
+            assertEquals(2,app.home.count());
+            assertTrue(app.home.has(Goal.CLOCK));
+            assertNull(app.home.pending(true));
+            assertNotNull(app.home.pending(false));
+        } finally { service.destroy(); }
+    }
+
+    @Test public void practiceFollowUpFillsOnlyMissingDoor() {
+        try (var page=Robolectric.buildActivity(HomeActivity.class).setup()) {
+            var s=page.get();
+            click(s,"不接设备，先演练");
+            input(s.layout).setText("继续留意刚才的动静");
+            click(s,"生成家庭计划");
+            assertTrue(shows(s.layout,"没有可用的近期线索"));
+            input(s.layout).setText("");
+            click(s,"留意闹钟或计时器");
+            click(s,"确认模拟任务");
+            click(s,"模拟敲门");
+            click(s,"模拟闹钟");
+            click(s,"再加一项任务");
+            input(s.layout).setText("继续留意刚才的动静");
+            click(s,"生成家庭计划");
+            assertTrue(shows(s.layout,"只需新增门口"));
+            assertTrue(shows(s.layout,"留意门口 · 30 分钟"));
+            click(s,"确认模拟任务");
+            assertTrue(shows(s.layout,"留意门口 · 余"));
+            assertTrue(shows(s.layout,"留意闹钟或计时器 · 余"));
+            assertEquals(0,app.home.count());
+            assertTrue(app.history.snapshot().isEmpty());
+        }
+    }
+
+    @Test public void practiceKeepsTypedTextWhenTimeAdvancesAndExplainsCoveredSounds() {
+        try (var page=Robolectric.buildActivity(HomeActivity.class).setup()) {
+            var s=page.get();
+            click(s,"不接设备，先演练");
+            click(s,"模拟敲门");
+            click(s,"模拟门铃");
+            input(s.layout).setText("继续留意刚才的动静");
+            click(s,"快进一分钟");
+            assertEquals("继续留意刚才的动静",input(s.layout).getText().toString());
+            click(s,"生成家庭计划");
+            assertTrue(shows(s.layout,"输入期间"));
+            click(s,"生成家庭计划");
+            assertTrue(shows(s.layout,"没有可用的近期线索"));
+            input(s.layout).setText("");
+            click(s,"等家人 ＋ 留意闹钟");
+            click(s,"确认模拟任务");
+            click(s,"模拟敲门");
+            click(s,"模拟闹钟");
+            assertFalse(shows(s.layout,"看看建议的计划"));
+            click(s,"再加一项任务");
+            input(s.layout).setText("继续留意刚才的动静");
+            click(s,"生成家庭计划");
+            assertTrue(shows(s.layout,"已在留意中"));
+            assertNull(findButton(s.layout,"确认模拟任务"));
+            assertEquals(0,app.home.count());
+        }
+    }
+
+    @Test public void cueChangedWhileTypingAndFeedbackAfterPreviewRequireRecheck() {
+        listen();
+        var service=Robolectric.buildService(ListeningService.class).create();
+        try (var page=Robolectric.buildActivity(HomeActivity.class).setup()) {
+            var s=page.get();
+            frame(service.get(),500,Kind.KNOCK);
+            frame(service.get(),4000,Kind.DOORBELL);
+            s.refresh();
+            Button old=findButton(s.layout,"看看建议的计划");
+            input(s.layout).setText("继续留意刚才的动静");
+            old.performClick();
+            assertEquals("继续留意刚才的动静",input(s.layout).getText().toString());
+            frame(service.get(),8000,Kind.ALARM);
+            click(s,"生成家庭计划");
+            assertTrue(shows(s.layout,"输入期间"));
+            assertNull(findButton(s.layout,"确认并开始"));
+            click(s,"生成家庭计划");
+            assertTrue(shows(s.layout,"留意门口 · 30 分钟"));
+            assertTrue(shows(s.layout,"留意闹钟或计时器 · 30 分钟"));
+            Button stale=findButton(s.layout,"确认并开始");
+            app.history.feedback(app.latestId,org.shengjing.core.EventHistory.Feedback.ACK);
+            stale.performClick();
+            assertEquals(0,app.home.count());
+            assertTrue(shows(s.layout,"刚才的建议已失效"));
+        } finally { service.destroy(); }
+    }
+
     @Test public void legacyVisitCanCoexistWithClockButCannotBeReplaced() {
         listen();
         app.beginWait();

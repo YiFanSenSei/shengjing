@@ -28,6 +28,7 @@ import org.robolectric.annotation.Config;
 import org.shengjing.core.HomeRequest.Goal;
 import org.shengjing.core.HomeRequest.Item;
 import org.shengjing.core.PlanReview;
+import org.shengjing.core.Policy.Kind;
 import org.shengjing.core.VisitIntent.Mode;
 
 @RunWith(RobolectricTestRunner.class)
@@ -42,7 +43,7 @@ public final class PlanPanelTest {
     private static final class Fake extends PlanWire {
         int calls,checks;
         int remaining=3,expires=3600;
-        boolean unavailable;
+        boolean unavailable, follow;
         boolean cancelled;
         Reply reply=new Reply("deepseek","PLAN",EXAMPLE);
         @Override Access access(String endpoint,String token) throws IOException {
@@ -54,9 +55,9 @@ public final class PlanPanelTest {
         }
         @Override Reply request(String endpoint,String token,String text,List<Goal> active,String scene) throws IOException {
             calls++;
-            assertEquals(PlanReview.EXAMPLE,text);
-            assertEquals("NONE",scene);
-            assertTrue(active.isEmpty());
+            assertEquals(follow ? PlanReview.FOLLOW : PlanReview.EXAMPLE,text);
+            assertEquals(follow ? "BOTH" : "NONE",scene);
+            assertEquals(follow ? Collections.singletonList(Goal.FAMILY) : Collections.emptyList(),active);
             if (reply==null) throw new IOException("sensitive-detail");
             return reply;
         }
@@ -176,6 +177,7 @@ public final class PlanPanelTest {
             HomeActivity s=page.get();
             open(s); send(s);
             assertTrue(shows(s.layout,"未取得可用的计划"));
+            assertFalse(shows(s.layout,"改用本机核对"));
             assertFalse(shows(s.layout,"sensitive-detail"));
             click(s,"返回本机规划");
             assertNull(field(s.layout,"邀请码"));
@@ -185,6 +187,51 @@ public final class PlanPanelTest {
             assertNotNull(findButton(s.layout,"确认并开始"));
             assertEquals(1,fake.calls);
         }
+    }
+
+    @Test public void followAfterServiceFailureNeedsSeparateLocalChoiceAndConfirmation() {
+        fake.follow=true;
+        fake.reply=null;
+        shadowOf(app).grantPermissions(Manifest.permission.RECORD_AUDIO,Manifest.permission.POST_NOTIFICATIONS);
+        app.listening=true;
+        long now=SystemClock.elapsedRealtime();
+        app.sessionReport.begin(now);
+        app.sessionReport.completedWindow(now);
+        var service=Robolectric.buildService(ListeningService.class).create();
+        try (var page=Robolectric.buildActivity(HomeActivity.class).setup()) {
+            var s=page.get();
+            s.assisted=true;
+            s.wireFactory=()->fake;
+            s.plannerExecutor=Runnable::run;
+            click(s,"等家人");
+            click(s,"确认并开始");
+            var original=app.home.tasks().get(0);
+            HomeActivityTest.frame(service.get(),500,Kind.KNOCK);
+            HomeActivityTest.frame(service.get(),8000,Kind.ALARM);
+            s.refresh();
+            click(s,"再加一项任务");
+            input(s.layout).setText(PlanReview.FOLLOW);
+            click(s,CLOUD);
+            field(s.layout,"服务地址").setText("https://example.org");
+            field(s.layout,"邀请码").setText(LIVE);
+            click(s,CHECK);
+            shadowOf(Looper.getMainLooper()).idle();
+            assertFalse(shows(s.layout,"改用本机核对"));
+            click(s,SEND);
+            shadowOf(Looper.getMainLooper()).idle();
+            assertTrue(shows(s.layout,"改用本机核对"));
+            assertFalse(shows(s.layout,"确认并开始"));
+            assertEquals(1,app.home.count());
+            click(s,"改用本机核对");
+            assertNull(field(s.layout,"邀请码"));
+            assertTrue(shows(s.layout,"只需新增闹钟"));
+            assertEquals(1,app.home.count());
+            click(s,"确认并开始");
+            assertSame(original,app.home.tasks().get(0));
+            assertTrue(app.home.has(Goal.CLOCK));
+            assertEquals(2,app.home.count());
+            assertEquals(1,fake.calls);
+        } finally { service.destroy(); }
     }
 
     @Test public void mockedRelayCannotStartRealTasks() {

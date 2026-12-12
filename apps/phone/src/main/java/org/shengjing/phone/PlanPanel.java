@@ -12,6 +12,7 @@ import android.widget.TextView;
 import java.io.IOException;
 import org.shengjing.core.HomeAgent;
 import org.shengjing.core.PlanReview;
+import org.shengjing.core.SceneFollowUp;
 
 /** Single-use consent screen. All UI and checks are on the main thread. */
 final class PlanPanel {
@@ -19,7 +20,7 @@ final class PlanPanel {
     private final LinearLayout form, panel;
     private final EditText server, code;
     private final TextView status;
-    private final Button send, probe;
+    private final Button send, probe, localFollowUp;
     private final PlanReview review;
     private final PhonePair pair;
     private String sentence;
@@ -71,6 +72,10 @@ final class PlanPanel {
             send.setVisibility(View.GONE);
             send.setEnabled(false);
         }
+        localFollowUp=page.button(panel,"改用本机核对",()->{
+            if (localFollowUpAvailable()) page.tryLocalFollowUp(this);
+        });
+        localFollowUp.setVisibility(View.GONE);
         page.button(panel,"返回本机规划",()->page.leavePanel(this,"已返回本机。"));
         page.scroller.scrollTo(0,0);
     }
@@ -215,12 +220,24 @@ final class PlanPanel {
         });
     }
 
+    private boolean localFollowUpAvailable() {
+        return !closed && attempted && pending==null && SceneFollowUp.matches(sentence) &&
+                "deepseek".equals(pair==null ? verifiedSource : pair.mode) &&
+                ("DOOR".equals(review.scene) || "CLOCK".equals(review.scene) || "BOTH".equals(review.scene));
+    }
+
+    // No retry or automatic conversion of a remote result into a local task.
+    private void offerLocal() {
+        if (localFollowUpAvailable() && valid()) localFollowUp.setVisibility(View.VISIBLE);
+    }
+
     private void failed(String reason) {
         if (closed || pending==null) return;
         pending.cancel();
         pending=null;
         if (!attempted) editing(true);
         report(attempted ? reason : "检查超时。未发送任务，可返回本机规划。");
+        if (attempted) offerLocal();
     }
 
     private void complete(PlanWire call,PlanWire.Reply result) {
@@ -231,6 +248,7 @@ final class PlanPanel {
         if (result==null) {
             report(pair==null ? problem(call,"未取得可用的计划。请检查网络或服务。")+"可以返回本机继续。" :
                     "未取得结果。请检查电脑服务窗口和连接，必要时重新配对。本机提醒仍可使用。");
+            offerLocal();
             return;
         }
         if (pair==null && !verifiedSource.equals(result.source)) {
@@ -245,11 +263,13 @@ final class PlanPanel {
         if (!"PLAN".equals(result.status)) {
             report("CLARIFY".equals(result.status) ? "还需要说清楚要等的事和时长。请返回本机分开写。" :
                     "只能留意来访或已有铃声。没有开始任务。");
+            if ("CLARIFY".equals(result.status)) offerLocal();
             return;
         }
         HomeAgent.Plan plan=page.checkReply(review,sentence,result.items);
         if (plan==null) {
             report("计划与原句或当前任务不一致，已拦下。请返回本机逐项选择。");
+            offerLocal();
             return;
         }
         if (!"deepseek".equals(result.source)) {

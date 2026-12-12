@@ -63,6 +63,12 @@ public final class HomeRequestTest {
         ok("等快递一刻钟，等维修师傅半小时",task(DELIVERY,15),task(GUEST,30));
         ok("等我哥回来，留意卧室的闹钟一小时",task(FAMILY,0),task(CLOCK,60));
         ok("我等家人半小时，留意已有的闹钟20分钟",task(FAMILY,30),task(CLOCK,20));
+        ok("我在做饭，等家人半小时，快递来了只提醒一次",task(FAMILY,30),new Item(DELIVERY,30,false,ONCE));
+        ok("我正在厨房洗碗，等家人半小时，快递来了只提醒一次，留意厨房计时器15分钟",
+                task(FAMILY,30),new Item(DELIVERY,30,false,ONCE),task(CLOCK,15));
+        ok("我戴着耳机，等外卖20分钟，没回应再提醒一次，留意闹钟15分钟",
+                new Item(DELIVERY,20,true,RECHECK),task(CLOCK,15));
+        ok("我听不太清楚。等家人半小时，等朋友十分钟",task(FAMILY,30),task(GUEST,10));
         ok("同时等快递和家人",task(DELIVERY,0),task(FAMILY,0));
         ok("帮我同时留意门口和厨房定时器",task(VISIT,0),task(CLOCK,0));
         ok("等快递15分钟并留意定时器10分钟",task(DELIVERY,15),task(CLOCK,10));
@@ -76,6 +82,8 @@ public final class HomeRequestTest {
     }
 
     private static void invalid() {
+        reject("我在做饭，等家人和快递20分钟","我在做饭，先去开门，等快递20分钟","我在洗澡，别等家人，等客人",
+                "我在做饭20分钟，等家人","我在做饭，帮我定个闹钟","我去洗个澡，等家人，等客人，等快递，听闹钟");
         reject(null,"", "  ","。","等".repeat(181),"等家人，，留意闹钟","，等家人","等朋友；","等客人和","等外卖，顺便",
                 "等我女儿，看看门铃","留意闹钟好吗", "等家人，等家人","等快递和外卖","等朋友、邻居","等女儿和儿子","留意门口，等家人","等外卖，留意敲门声",
                 "等家人，等快递，等客人，听厨房闹钟","留意闹钟，留意厨房计时器","等妈妈，等爸爸，听闹钟",

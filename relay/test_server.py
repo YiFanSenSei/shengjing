@@ -1,13 +1,14 @@
 """Local sockets and fake HTTPS responses only. Never contact the provider."""
 
 from concurrent.futures import ThreadPoolExecutor
-from contextlib import redirect_stdout, redirect_stderr
+from contextlib import closing, redirect_stdout, redirect_stderr
 import http.client
 import io
 import json
 import os
 from pathlib import Path
 import secrets
+import sqlite3
 import tempfile
 import threading
 import unittest
@@ -97,6 +98,7 @@ class RelayTests(unittest.TestCase):
                 self.assertEqual(self.post(raw)[0], 400)
             self.assertEqual(log.getvalue(), "")
         self.assertEqual(self.budget.stats(server.today())["attempts"], 0)
+        self.assertFalse(any(self.budget.stats(server.today(), diagnostics=True)["failures"].values()))
         self.https.assert_not_called()
 
     def test_paid_contract_and_accounting_offline(self):
@@ -151,6 +153,122 @@ class RelayTests(unittest.TestCase):
         self.assertEqual(conn.request.call_count, 6)
         stats = self.budget.stats(server.today())
         self.assertEqual((stats["attempts"], stats["valid"], stats["metered"]), (6, 0, 2))
+        failures = self.budget.stats(server.today(), diagnostics=True)["failures"]
+        self.assertEqual((failures["provider_http"], failures["format"], failures["timeout"]), (1, 4, 1))
+        self.assertEqual(sum(failures.values()), 6)
+
+    def test_diagnostics_for_valid_http_but_invalid_plans_are_aggregate_only(self):
+        self.start(live=True)
+        response = self.https.return_value.getresponse.return_value.__enter__.return_value
+        response.status = 200
+        follow = {"text": "帮我继续留意刚才的动静", "active": ["FAMILY"], "scene": "BOTH"}
+        clock = {"goal": "CLOCK", "minutes": 0, "mode": "AUTO"}
+        bad = (
+            (follow, [{**clock, "goal": "VISIT"}, clock]),  # conflict
+            (REQUEST, [PLAN["items"][0]]),  # missing goal
+            (follow, [{**clock, "minutes": 30}]),  # invented duration
+            (REQUEST, [{**PLAN["items"][0], "mode": "ONCE"}, PLAN["items"][1]]),
+        )
+        for request, items in bad:
+            response.read.return_value = json.dumps(completion({"status": "PLAN", "items": items})).encode()
+            self.assertEqual(self.post(json.dumps(request).encode()), (502, {"error": "unavailable"}))
+        response.read.return_value = json.dumps(completion({"status": "PLAN", "items": [clock]})).encode()
+        self.assertEqual(self.post(json.dumps(follow).encode())[0], 200)
+        self.https.return_value.request.side_effect = OSError(self.token)
+        self.assertEqual(self.post(), (502, {"error": "unavailable"}))
+        self.assertEqual(self.https.return_value.request.call_count, 6)
+        with redirect_stdout(io.StringIO()) as out:
+            server.main(["--db", str(self.path), "--stats"])
+        stats = json.loads(out.getvalue())
+        self.assertEqual((stats["attempts"], stats["metered"], stats["valid"]), (6, 5, 1))
+        expected = dict.fromkeys(server.FAILURES, 0)
+        expected.update(conflict=1, evidence=1, duration=1, mode=1, provider_network=1)
+        self.assertEqual(stats["failures"], expected)
+        for private in (self.key, self.token, REQUEST["text"], follow["text"], "FAMILY", "BOTH"):
+            self.assertNotIn(private.encode(), self.path.read_bytes())
+            self.assertNotIn(private, out.getvalue())
+
+    def test_legacy_totals_survive_and_failure_buckets_are_bounded(self):
+        path = self.path.with_name("older.sqlite3")
+        day = server.today()
+        with closing(sqlite3.connect(path)) as db:
+            db.execute("""CREATE TABLE usage (day TEXT PRIMARY KEY, attempts INTEGER,
+                         valid INTEGER, metered INTEGER, input_tokens INTEGER, output_tokens INTEGER)""")
+            db.execute("INSERT INTO usage VALUES(?, 2, 1, 2, 30, 6)", (day,))
+            db.commit()
+        budget = server.Usage(path, 3)
+        totals = budget.stats(day)
+        self.assertEqual(totals, dict(day=day, attempts=2, valid=1, metered=2,
+                                      input_tokens=30, output_tokens=6))
+        self.assertFalse(any(budget.stats(day, diagnostics=True)["failures"].values()))
+        self.assertTrue(budget.reserve(day))
+        self.assertFalse(budget.reserve(day))
+        budget.record(day, False, {}, self.key)
+        self.assertNotIn(self.key.encode(), path.read_bytes())
+        with closing(budget.connect()) as db:
+            db.execute("INSERT INTO usage_failures VALUES(?, 'unknown-reason', 9)", (day,))
+        stats = server.Usage(path, 3).stats(day, diagnostics=True)
+        self.assertNotIn("unknown-reason", stats["failures"])
+        self.assertEqual(stats["failures"]["internal"], 1)
+        self.assertEqual(sum(stats["failures"].values()), 1)
+        self.assertEqual(stats["input_tokens"], 30)
+        self.assertFalse(any(budget.stats("other-day", diagnostics=True)["failures"].values()))
+
+    def test_team_invites_share_daily_totals_without_keeping_per_user_events(self):
+        invites = server.access.Invites(self.path)
+        planner = server.Planner(self.key, self.budget)
+        day = server.today()
+        tokens = []
+        for _ in range(2):
+            _, token = invites.issue(live=True, daily_limit=1)
+            tokens.append(token)
+            grant = invites.authenticate("Bearer " + token, self.budget)
+            self.assertEqual(grant.info()["remaining"], 1)
+            with patch.object(server, "deepseek", return_value=completion(finish="length")):
+                self.assertEqual(planner.handle(RAW, grant=grant), (502, {"error": "unavailable"}))
+            self.assertEqual(grant.info()["remaining"], 0)
+        stats = self.budget.stats(day, diagnostics=True)
+        self.assertEqual(stats["failures"]["format"], 2)
+        self.assertEqual((stats["attempts"], stats["metered"], stats["valid"]), (2, 2, 0))
+        self.assertTrue(all(token.encode() not in self.path.read_bytes() for token in tokens))
+
+    def test_post_reservation_failures_count_once_even_without_an_outbound_call(self):
+        planner = server.Planner(self.key, self.budget)
+        expired = lambda: self.budget.stats(server.today())["attempts"] > 0
+        self.assertEqual(planner.handle(RAW, expired=expired), (403, {"error": "expired"}))
+        with patch.object(server.Thread, "start", side_effect=RuntimeError(self.key)):
+            self.assertEqual(planner.handle(RAW), (503, {"error": "unavailable"}))
+        self.https.assert_not_called()
+        stats = self.budget.stats(server.today(), diagnostics=True)
+        self.assertEqual((stats["attempts"], stats["metered"], stats["valid"]), (2, 0, 0))
+        self.assertEqual(stats["failures"]["expired"], 1)
+        self.assertEqual(stats["failures"]["internal"], 1)
+        self.assertNotIn(self.key.encode(), self.path.read_bytes())
+
+    def test_failed_diagnostic_write_rolls_back_metering_but_keeps_the_reservation(self):
+        day = server.today()
+        self.assertTrue(self.budget.reserve(day))
+        with closing(self.budget.connect()) as db:
+            db.execute("""CREATE TRIGGER stop_write BEFORE INSERT ON usage_failures
+                          BEGIN SELECT RAISE(ABORT, 'simulated storage error'); END""")
+        with self.assertRaises(sqlite3.Error):
+            self.budget.record(day, False, completion()["usage"], "conflict")
+        stats = self.budget.stats(day, diagnostics=True)
+        self.assertEqual((stats["attempts"], stats["metered"], stats["input_tokens"]), (1, 0, 0))
+        self.assertFalse(any(stats["failures"].values()))
+
+    def test_two_instances_update_the_same_day_without_losing_counts(self):
+        shared = server.Usage(self.path, 10)
+        day = server.today()
+        def fail(i):
+            budget = shared if i % 2 else self.budget
+            if budget.reserve(day):
+                budget.record(day, False, completion()["usage"], "evidence")
+        with ThreadPoolExecutor(4) as pool:
+            list(pool.map(fail, range(15)))
+        stats = shared.stats(day, diagnostics=True)
+        self.assertEqual((stats["attempts"], stats["metered"], stats["input_tokens"]), (10, 10, 1000))
+        self.assertEqual(stats["failures"]["evidence"], 10)
 
     def test_no_provider_actions_and_no_quota_bypass_on_storage_error(self):
         self.start(live=True)
@@ -187,12 +305,16 @@ class RelayTests(unittest.TestCase):
                 self.assertEqual(planner.handle(RAW)[0], 504)
                 self.assertEqual(planner.handle(RAW)[0], 504)
                 self.assertEqual(planner.handle(RAW)[0], 503)
+                self.assertEqual(self.budget.stats(server.today(), diagnostics=True)["failures"]["timeout"], 2)
             finally:
                 release.set()
             # Join both workers through the two permits before deleting the test database.
             self.assertTrue(planner.slots.acquire(timeout=3))
             self.assertTrue(planner.slots.acquire(timeout=3))
-            self.assertEqual(self.budget.stats(server.today())["attempts"], 2)
+            stats = self.budget.stats(server.today(), diagnostics=True)
+            self.assertEqual((stats["attempts"], stats["valid"], stats["metered"]), (2, 0, 2))
+            self.assertEqual(stats["input_tokens"], 200)
+            self.assertEqual(sum(stats["failures"].values()), 2)
 
     def test_cli_no_key_in_logs_and_mock_is_the_default(self):
         with patch.dict(os.environ, {"SHENGJING_RELAY_TOKEN": self.token,

@@ -1,15 +1,15 @@
 """A loopback-only planning gateway. Start with python -m relay.server (offline)."""
 
 import argparse
+from concurrent.futures import Future
 from contextlib import closing
 from datetime import datetime
 import hmac
-from http.client import HTTPSConnection
+from http.client import HTTPException, HTTPSConnection
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 import os
 from pathlib import Path
-from queue import Empty, Queue
 import re
 import secrets
 import sqlite3
@@ -24,6 +24,12 @@ REQUEST_BYTES = 4096
 PROVIDER_BYTES = 32 * 1024
 PROVIDER_TIMEOUT = 8
 BEIJING = access.BEIJING
+PLAN_FAILURES = ("format", "conflict", "evidence", "duration", "mode")
+FAILURES = ("provider_http", "provider_network", "timeout", *PLAN_FAILURES, "expired", "internal")
+
+
+class ProviderRejected(ValueError):
+    """Non-200 status. Do not read or retain a provider error body."""
 
 
 def today():
@@ -41,6 +47,11 @@ class Usage:
                 day TEXT PRIMARY KEY, attempts INTEGER NOT NULL DEFAULT 0,
                 valid INTEGER NOT NULL DEFAULT 0, metered INTEGER NOT NULL DEFAULT 0,
                 input_tokens INTEGER NOT NULL DEFAULT 0, output_tokens INTEGER NOT NULL DEFAULT 0
+            )""")
+            # Keep existing counters intact on upgrade. No per-request rows or text.
+            db.execute("""CREATE TABLE IF NOT EXISTS usage_failures (
+                day TEXT NOT NULL, reason TEXT NOT NULL, total INTEGER NOT NULL,
+                PRIMARY KEY(day, reason)
             )""")
 
     def connect(self):
@@ -61,22 +72,36 @@ class Usage:
         row = db.execute("SELECT attempts FROM usage WHERE day=?", (day,)).fetchone()
         return max(0, self.limit - (row[0] if row else 0))
 
-    def record(self, day, valid, usage):
+    def record(self, day, valid, usage, failure=None):
         tokens = usage.get("prompt_tokens"), usage.get("completion_tokens")
         metered = all(type(n) is int and 0 <= n <= 2_000_000 for n in tokens)
         if not metered:
             tokens = 0, 0
-        with closing(self.connect()) as db:
+        with closing(self.connect()) as db, db:
+            db.execute("BEGIN IMMEDIATE")
             db.execute("""UPDATE usage SET valid=valid+?, metered=metered+?,
                 input_tokens=input_tokens+?, output_tokens=output_tokens+? WHERE day=?""",
                        (int(valid), int(metered), *tokens, day))
+            if failure is not None:
+                reason = failure if failure in FAILURES else "internal"
+                db.execute("""INSERT INTO usage_failures(day, reason, total) VALUES(?, ?, 1)
+                    ON CONFLICT(day, reason) DO UPDATE SET total=total+1""", (day, reason))
 
-    def stats(self, day):
+    def stats(self, day, *, diagnostics=False):
         with closing(self.connect()) as db:
             db.row_factory = sqlite3.Row
-            row = db.execute("SELECT * FROM usage WHERE day=?", (day,)).fetchone()
-        return dict(row) if row else dict(day=day, attempts=0, valid=0, metered=0,
-                                          input_tokens=0, output_tokens=0)
+            db.execute("BEGIN")
+            row = db.execute("""SELECT day, attempts, valid, metered, input_tokens, output_tokens
+                                FROM usage WHERE day=?""", (day,)).fetchone()
+            totals = dict(row) if row else dict(day=day, attempts=0, valid=0, metered=0,
+                                                input_tokens=0, output_tokens=0)
+            if diagnostics:
+                failures = dict.fromkeys(FAILURES, 0)
+                for reason, count in db.execute("SELECT reason, total FROM usage_failures WHERE day=?", (day,)):
+                    if reason in failures and type(count) is int and count > 0:
+                        failures[reason] = count
+                totals["failures"] = failures
+            return totals
 
 
 def deepseek(req, key):
@@ -92,7 +117,7 @@ def deepseek(req, key):
         })
         with conn.getresponse() as response:
             if response.status != 200:
-                raise ValueError("provider unavailable")
+                raise ProviderRejected("provider unavailable")
             raw = response.read(PROVIDER_BYTES + 1)
             if len(raw) > PROVIDER_BYTES:
                 raise ValueError("provider response too large")
@@ -137,13 +162,12 @@ class Planner:
             return 200, {**protocol.mock_reply(req), "source": "mock"}
         if not self.slots.acquire(blocking=False):
             return 503, {"error": "busy"}
-        queue = Queue(maxsize=1)
+        future = Future()
         try:
             day = grant.reserve() if grant is not None else today()
             if grant is None and not self.budget.reserve(day):
                 self.slots.release()
                 return 429, {"error": "limit"}
-            Thread(target=self._call, args=(req, day, queue, expired, grant), daemon=True).start()
         except access.Denied:
             self.slots.release()
             raise
@@ -151,20 +175,41 @@ class Planner:
             self.slots.release()
             return 503, {"error": "unavailable"}
         try:
-            return queue.get(timeout=PROVIDER_TIMEOUT)
-        except Empty:
-            # A slow DNS lookup or response cannot make the caller wait indefinitely.
-            # Hold the slot until the real worker exits, even after a timeout.
-            return 504, {"error": "timeout"}
+            Thread(target=self._call, args=(req, future, expired, grant), daemon=True).start()
+        except RuntimeError:
+            self.slots.release()
+            future.set_result((503, {"error": "unavailable"}, {}, "internal"))
+        try:
+            status, body, usage, failure = future.result(timeout=PROVIDER_TIMEOUT)
+        except TimeoutError:
+            # The client sees only one failure. A late reply can still carry billable
+            # usage. It must never count as a second outcome or a successful draft.
+            future.add_done_callback(lambda done: self._late_usage(day, done))
+            status, body, usage, failure = 504, {"error": "timeout"}, {}, "timeout"
+        try:
+            self.budget.record(day, status == 200, usage, failure)
+        except sqlite3.Error:
+            return 503, {"error": "unavailable"}
+        return status, body
 
-    def _call(self, req, day, queue, expired, grant):
+    def _late_usage(self, day, done):
+        usage = done.result()[2]
+        if usage:
+            try:
+                self.budget.record(day, False, usage)
+            except sqlite3.Error:
+                pass  # The caller has timed out. Never log late payloads.
+
+    def _call(self, req, future, expired, grant):
         status, body = 502, {"error": "unavailable"}
         usage = {}
+        failure = "internal"
         try:
             # Storage contention can consume the last second of a session.
             # Keep the reservation but do not submit a stale provider call.
             if expired is not None and expired():
                 status, body = 403, {"error": "expired"}
+                failure = "expired"
                 return
             if grant is not None:
                 grant.check()
@@ -176,23 +221,29 @@ class Planner:
             if grant is not None:
                 grant.check()
             body = {**reply(result, req), "source": "deepseek"}
-            status = 200
+            status, failure = 200, None
         except access.Denied as error:
             status, body = error.status, {"error": error.reason}
+            failure = "expired"
         except sqlite3.Error:
             status, body = 503, {"error": "unavailable"}
         except TimeoutError:
             status, body = 504, {"error": "timeout"}
+            failure = "timeout"
+        except ProviderRejected:
+            failure = "provider_http"
+        except (OSError, HTTPException):
+            failure = "provider_network"
+        except protocol.PlanViolation as error:
+            failure = error.reason if error.reason in PLAN_FAILURES else "format"
+        except (ValueError, KeyError, AttributeError, TypeError, RecursionError):
+            failure = "format"
         except Exception:
             # Do not return exception strings, request data or provider responses.
             pass
         finally:
-            try:
-                self.budget.record(day, status == 200, usage)
-            except sqlite3.Error:
-                status, body = 503, {"error": "unavailable"}
+            future.set_result((status, body, usage, failure))
             self.slots.release()
-            queue.put((status, body))
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -314,7 +365,7 @@ def main(argv=None):
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--live", action="store_true", help="enable paid DeepSeek calls")
     mode.add_argument("--mock", action="store_true", help="use offline examples (default)")
-    mode.add_argument("--stats", action="store_true", help="show today's live totals and exit")
+    mode.add_argument("--stats", action="store_true", help="show today's live totals and failure counts and exit")
     parser.add_argument("--port", type=int, default=8787)
     parser.add_argument("--daily-limit", type=int, default=100)
     parser.add_argument("--team", action="store_true", help="accept only local relay.access invitations")
@@ -324,7 +375,7 @@ def main(argv=None):
         parser.error("port must be 1..65535, daily limit must be 1..10000")
     try:
         if args.stats:
-            print(json.dumps(Usage(args.db, args.daily_limit).stats(today())))
+            print(json.dumps(Usage(args.db, args.daily_limit).stats(today(), diagnostics=True)))
             return
         key = None
         if args.live:
