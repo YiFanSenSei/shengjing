@@ -52,6 +52,18 @@ public final class RingAdvisorTest {
             check(advisor.observe(signal(i%2*4000,880,660),cues,v,1500+i*250L)==Advice.NONE,"wind history");
         advisor.reset();
         Arrays.fill(cues,0);
+        set(cues,"Doorbell",.08f);
+        set(cues,"Ding",.8f);
+        set(cues,"Bicycle bell",.6f);
+        set(cues,"Telephone",.3f);
+        check(advisor.observe(signal(0,3000,3000),cues,v,0)==Advice.NONE,"isolated strike");
+        check(advisor.observe(signal(4000,3000,3000),cues,v,250)==Advice.MECHANICAL,"two strikes");
+        advisor.reset();
+        set(cues,"Clock",.7f);
+        advisor.observe(signal(0,3000,3000),cues,v,0);
+        check(advisor.observe(signal(4000,3000,3000),cues,v,250)==Advice.NONE,"clock veto");
+        advisor.reset();
+        Arrays.fill(cues,0);
         set(cues,"Alarm clock",.6f);
         set(cues,"Bicycle bell",.85f);
         set(cues,"Ding",.3f);

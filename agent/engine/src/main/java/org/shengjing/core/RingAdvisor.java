@@ -18,8 +18,8 @@ public final class RingAdvisor {
     private int previousShape;
     private long corroboratedAt = -1;
 
-    public enum Advice { NONE, TWO_NOTES, LONG_CHIME, CONFLICT;
-        public boolean supportsBell() { return this == TWO_NOTES || this == LONG_CHIME; }
+    public enum Advice { NONE, TWO_NOTES, LONG_CHIME, MECHANICAL, CONFLICT;
+        public boolean supportsBell() { return this == TWO_NOTES || this == LONG_CHIME || this == MECHANICAL; }
         public boolean apply(float[] scores) {
             if (!supportsBell() || !(scores[1] < Policy.THRESHOLD)) return false;
             scores[1] = Policy.THRESHOLD;
@@ -59,6 +59,40 @@ public final class RingAdvisor {
 
     private Advice invalid() {
         reset();
+        return Advice.NONE;
+    }
+
+    private double sequenceScore() {
+        double logit = RingWeights.BIAS;
+        for (int i=0; i<WIDTH; i++) {
+            logit += RingWeights.VALUES[i]*Math.sqrt(peak[i]);
+            logit += RingWeights.VALUES[WIDTH+i]*Math.sqrt(sum[i]/5.0);
+        }
+        return 1.0/(1.0+Math.exp(-logit/10000));
+    }
+
+    /** Look over a longer interval for intermittent strikes and short falling notes. */
+    private Advice secondary() {
+        if (!contour.shortRing() && !contour.fallingPair()) return Advice.NONE;
+        float[] recent = new float[WIDTH];
+        int bells = 0, strikes = 0;
+        double support = 0;
+        for (int age=0; age<Math.min(9,count); age++) {
+            int at = (next+HOPS-1-age)%HOPS;
+            float[] r = history[at];
+            if (Math.max(r[0],r[1]) >= .015f) bells++;
+            if (r[10] >= .15f) strikes++;
+            support = Math.max(support, heads[at]);
+            for (int i=0; i<WIDTH; i++) recent[i] = Math.max(recent[i],r[i]);
+        }
+        float hint = Math.max(recent[0],recent[1]);
+        if (bells < 2 || recent[22] >= .15f || recent[7] >= .25f) return Advice.NONE;
+        if (contour.shortRing() && hint >= .06f && support >= .65 && strikes >= 2 &&
+                recent[10] >= .40f && recent[2] >= .70f && recent[12] < .20f &&
+                recent[9] >= .15f && recent[9] < .95f) return Advice.MECHANICAL;
+        if (contour.fallingPair() && hint >= .1f && support >= .5 && recent[7] < .2f &&
+                recent[10] < .4f && recent[9] < .4f && recent[23] < .2f &&
+                recent[17] < .15f && recent[18] < .15f && sequenceScore() >= .48) return Advice.TWO_NOTES;
         return Advice.NONE;
     }
 
@@ -114,17 +148,17 @@ public final class RingAdvisor {
         // A gust can generate several separate note pairs after the wind chime is first recognized.
         if (windAt >= 0 && now-windAt < 10000) return Advice.NONE;
         if (corroboratedAt >= 0 && now-corroboratedAt < 5000) return Advice.NONE;
+        Advice alternative = secondary();
+        if (alternative != Advice.NONE) {
+            corroboratedAt = now;
+            return alternative;
+        }
         // Require a stable pair, not the beginning of a multi-note melody.
         if (shape == 0 || !stable || hints < 2 || bestHead < .60 || recentVeto >= .4f) return Advice.NONE;
         for (int i : COMPETING) if (peak[i] >= .15f) return Advice.NONE;
         float tone = Math.max(peak[2], Math.max(peak[3],peak[4]));
         if (tone < .07f) return Advice.NONE;
-        double logit = RingWeights.BIAS;
-        for (int i=0; i<WIDTH; i++) {
-            logit += RingWeights.VALUES[i]*Math.sqrt(peak[i]);
-            logit += RingWeights.VALUES[WIDTH+i]*Math.sqrt(sum[i]/5.0);
-        }
-        double p = 1.0/(1.0+Math.exp(-logit/10000));
+        double p = sequenceScore();
         if (shape == 1 && p >= .65) {
             corroboratedAt = now;
             return Advice.TWO_NOTES;

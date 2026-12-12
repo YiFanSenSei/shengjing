@@ -24,6 +24,8 @@ public final class ChimeContour {
     private final double[] real = new double[FFT], imag = new double[FFT];
     private final int[] bins = new int[HISTORY];
     private final int[] highBins = new int[HISTORY];
+    private final boolean[] treble = new boolean[HISTORY];
+    private boolean falling;
     private final double[] peaks = new double[HISTORY];
     private int next, count;
     private long last = -1;
@@ -31,6 +33,7 @@ public final class ChimeContour {
     public void reset() {
         last = -1;
         count = next = 0;
+        falling = false;
     }
 
     /** Return 0 for no contour, 1 for a two-note chime, 2 for a sustained tone. */
@@ -88,6 +91,7 @@ public final class ChimeContour {
         double fraction = peak / Math.max(total, 1e-12);
         bins[next] = fraction >= .075 ? bin : 0;
         highBins[next] = fraction >= .05 && bin >= 160 ? bin : 0;
+        treble[next] = fraction >= .045 && bin >= 128;
         // The amplitude reference includes all blocks, even ones ineligible as notes.
         peaks[next] = Math.sqrt(peak);
         next = (next + 1) % HISTORY;
@@ -118,7 +122,20 @@ public final class ChimeContour {
         return false;
     }
 
+    boolean fallingPair() { return falling; }
+
+    /** At least 200 ms of bright ringing, but no sustained high-pitched tone. */
+    boolean shortRing() {
+        double max = 0;
+        for (int i=0; i<count; i++) max = Math.max(max, peaks[i]);
+        if (max == 0) return false;
+        int blocks = 0;
+        for (int i=0; i<count; i++) if (treble[i] && peaks[i] >= .1*max) blocks++;
+        return blocks >= 4 && blocks < 30;
+    }
+
     private int classify() {
+        falling = false;
         double max = 0;
         for (int i = 0; i < count; i++) max = Math.max(max, peaks[i]);
         if (max == 0) return 0;
@@ -158,6 +175,7 @@ public final class ChimeContour {
         int longer = Math.max(firstLength, secondLength);
         double ratio = (double) second / first;
         boolean down = ratio >= .62 && ratio <= .91 && shorter >= 3;
+        falling = down && shorter >= 4 && longer <= 3*shorter && second >= 25 && ratio > 2.0/3;
         boolean up = ratio >= 1.10 && ratio <= 1.62 && shorter >= 5;
         boolean same = ratio >= .96 && ratio <= 1.04 && shorter >= 5
                 && Math.min(first, second) >= 32

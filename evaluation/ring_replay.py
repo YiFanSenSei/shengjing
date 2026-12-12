@@ -25,17 +25,20 @@ from transfer_audio import expose_embedding, manifest
 HERE = Path(__file__).parent
 
 
-def validation():
-    held = json.loads((HERE/'holdout21.json').read_text(encoding='utf8'))
+def validation(name='holdout21'):
+    held = json.loads((HERE/(name+'.json')).read_text(encoding='utf8'))
     existing = (training_sources() + manifest(True)
                 + json.loads((HERE/'holdout2.json').read_text(encoding='utf8')))
+    if name == 'holdout22':
+        existing += validation()
     ids = {r['id'].removeprefix('fs-') for r in existing}
     hashes = {r['sha256'] for r in existing}
     authors = {r.get('author', '').casefold() for r in existing}
     for row in held:
         key = row['id'].removeprefix('fs-')
         author = row['author'].casefold()
-        if key in ids or row['sha256'] in hashes or author in authors or row['license'] != 'CC0-1.0':
+        if key in ids or row['sha256'] in hashes or author in authors or (
+                row['license'] not in ('CC0-1.0','CC-BY-3.0','CC-BY-4.0')):
             raise ValueError('Unexpected holdout source: ' + key)
         ids.add(key)
         authors.add(author)
@@ -43,13 +46,13 @@ def validation():
     return held
 
 
-def blind(folder, fetch):
+def blind(folder, fetch, name='holdout21'):
     noises = []
     for name in ('OHALLWAY_16k.zip', 'DWASHING_16k.zip'):
         with bundle(folder, name, fetch) as archive:
             channel, = [n for n in archive.namelist() if n.endswith('ch01.wav')]
             noises.append(load_ogg(io.BytesIO(archive.read(channel)))[0])
-    for item in validation():
+    for item in validation(name):
         key = item['id']
         audio = load_ogg(source_file(folder, item, fetch))[0]
         seed = int(hashlib.sha256(key.encode()).hexdigest()[:12], 16)
@@ -58,7 +61,7 @@ def blind(folder, fetch):
         for condition in ('clean', '10dB', '0dB'):
             mixed = audio if condition == 'clean' else mix_at_snr(
                 audio, room[start:start+len(audio)], int(condition[:-2]))[0]
-            yield 'blind', key, item['label'], condition, np.pad(mixed, (16000,16000))
+            yield ('holdout' if name == 'holdout22' else 'blind'), key, item['label'], condition, np.pad(mixed, (16000,16000))
 
 
 def development(folder, fetch):
@@ -151,7 +154,7 @@ if __name__=='__main__':
     parser.add_argument('--development',action='store_true')
     parser.add_argument('--esc',action='store_true')
     args = parser.parse_args()
-    streams = [blind(args.downloads,args.fetch)]
+    streams = [blind(args.downloads,args.fetch), blind(args.downloads,args.fetch,'holdout22')]
     if args.development:
         streams.append(development(args.downloads,args.fetch))
     if args.esc:

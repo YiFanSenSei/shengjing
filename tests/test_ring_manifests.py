@@ -19,11 +19,15 @@ class RingSourcesTest(unittest.TestCase):
                             'recognition-015-extra', 'recognition-015-frozen', 'knock-training-cc0',
                             'transfer-credits', 'holdout2') for r in self.read(name)]
         self.assertEqual(Counter(doorbell=16, alarm=14, control=14), Counter(x['label'] for x in test))
+        second = self.read('holdout22')
+        self.assertEqual(Counter(doorbell=16, alarm=11),Counter(x['label'] for x in second))
+        self.assertEqual(Counter({'CC0-1.0':19,'CC-BY-4.0':5,'CC-BY-3.0':3}),
+                         Counter(x['license'] for x in second))
         for key in ('id', 'author', 'sha256'):
             def normalized(row):
                 return row.get(key, '').removeprefix('fs-').casefold()
-            values = {normalized(r) for r in test}
-            self.assertEqual(len(values),len(test))
+            values = {normalized(r) for r in test+second}
+            self.assertEqual(len(values),len(test+second))
             self.assertFalse(values & {normalized(r) for r in other})
         self.assertTrue(all(r['license']=='CC0-1.0' for r in test))
         self.assertEqual(Counter(alarm=19, doorbell=22, control=99), Counter(x['label'] for x in training))
@@ -32,11 +36,11 @@ class RingSourcesTest(unittest.TestCase):
             self.assertIn(x['license'], ('CC0-1.0','CC-BY-3.0','CC-BY-4.0'))
             self.assertEqual(x['split'], 'train')
             self.assertTrue(x['author'] and x['title'] and x['source'])
-        for x in test + training:
+        for x in test + second + training:
             self.assertRegex(x['sha256'],r'^[a-f0-9]{64}$')
             self.assertIn(urlsplit(x['url']).hostname, ('cdn.freesound.org','huggingface.co'))
             self.assertEqual(urlsplit(x['url']).scheme, 'https')
-            self.assertRegex(x['file'],r'^(holdout21|ringtrain21)/[A-Za-z0-9_-]+\.(wav|ogg|mp3)$')
+            self.assertRegex(x['file'],r'^(holdout21|holdout22|ringtrain21)/[A-Za-z0-9_-]+\.(wav|ogg|mp3)$')
 
     def test_esc_exclusion_list(self):
         excluded = self.read('esc-ring-exclusions')

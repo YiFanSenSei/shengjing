@@ -191,7 +191,11 @@ public final class ListeningService extends Service {
         Policy.Kind personal = app.sounds.observe(at, frame.raw, frame.embedding);
         if (ringMode && app.policy.isEnabled(Policy.Kind.DOORBELL) && personal != Policy.Kind.ALARM &&
                 frame.ring.apply(scores)) {
-            basis[1] = frame.ring == RingAdvisor.Advice.TWO_NOTES ? Basis.TWO_NOTES : Basis.LONG_CHIME;
+            basis[1] = switch (frame.ring) {
+                case TWO_NOTES -> Basis.TWO_NOTES;
+                case MECHANICAL -> Basis.MECHANICAL;
+                default -> Basis.LONG_CHIME;
+            };
         }
         if (personal != null && app.policy.isEnabled(personal)) {
             int index = personal.ordinal();

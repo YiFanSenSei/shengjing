@@ -14,6 +14,7 @@ public final class EventHistory {
         TWO_IMPACTS("短时间内听到了两次相似的敲击。"),
         TWO_NOTES("连续听到了两段铃音，与门铃的音调变化相符。"),
         LONG_CHIME("持续的铃音和多次识别结果都指向门铃。"),
+        MECHANICAL("短促的金属铃音和连续的识别结果都指向门铃。"),
         TRANSFER("本机的居家声音模型识别到了这类声音。"),
         PERSONAL("这次声音与您保存的示例相似。"),
         AUXILIARY("两台设备在相近时间都听到了相似的声音。"),
