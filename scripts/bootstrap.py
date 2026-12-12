@@ -40,7 +40,8 @@ if __name__=='__main__':
         rings = json.loads((ROOT / 'evaluation/ring-training.json').read_text(encoding='utf8'))
         rings.extend(json.loads((ROOT / 'evaluation/specialist-training.json').read_text(encoding='utf8')))
         rings.extend(json.loads((ROOT / 'evaluation/spectrum-training.json').read_text(encoding='utf8')))
-        lines.append('门铃时序、专用和频谱分类器使用 FSD50K 和 Freesound 录音，经单声道重采样、背景混音，部分另作变速变调。以下列出需署名的新增录音。')
+        rings.extend(json.loads((ROOT / 'evaluation/room-training.json').read_text(encoding='utf8')))
+        lines.append('门铃和闹钟分类器使用 FSD50K 和 Freesound 录音，经单声道重采样、背景混音，部分另作变速变调、滤波和混响处理。以下列出需署名的新增录音。')
         for item in rings:
             if item['license'] == 'CC0-1.0':
                 continue

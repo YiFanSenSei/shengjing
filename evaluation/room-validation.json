@@ -1,0 +1,138 @@
+{
+  "folds": [
+    {
+      "alarm": 6,
+      "control": 64,
+      "doorbell": 30,
+      "knock": 28
+    },
+    {
+      "alarm": 6,
+      "control": 64,
+      "doorbell": 30,
+      "knock": 23
+    },
+    {
+      "alarm": 6,
+      "control": 65,
+      "doorbell": 30,
+      "knock": 16
+    },
+    {
+      "alarm": 6,
+      "control": 65,
+      "doorbell": 30,
+      "knock": 17
+    }
+  ],
+  "metrics": {
+    "augmented/alarm/0dB": {
+      "average_precision": 0.54855,
+      "negatives": 462,
+      "positives": 24,
+      "roc_auc": 0.89917
+    },
+    "augmented/alarm/clean": {
+      "average_precision": 0.64575,
+      "negatives": 462,
+      "positives": 24,
+      "roc_auc": 0.86882
+    },
+    "augmented/alarm/filtered": {
+      "average_precision": 0.53326,
+      "negatives": 378,
+      "positives": 24,
+      "roc_auc": 0.8341
+    },
+    "augmented/doorbell/0dB": {
+      "average_precision": 0.68603,
+      "negatives": 366,
+      "positives": 120,
+      "roc_auc": 0.84057
+    },
+    "augmented/doorbell/clean": {
+      "average_precision": 0.71585,
+      "negatives": 366,
+      "positives": 120,
+      "roc_auc": 0.84998
+    },
+    "augmented/doorbell/filtered": {
+      "average_precision": 0.68469,
+      "negatives": 282,
+      "positives": 120,
+      "roc_auc": 0.79406
+    },
+    "balanced/alarm/0dB": {
+      "average_precision": 0.53533,
+      "negatives": 462,
+      "positives": 24,
+      "roc_auc": 0.89863
+    },
+    "balanced/alarm/clean": {
+      "average_precision": 0.63362,
+      "negatives": 462,
+      "positives": 24,
+      "roc_auc": 0.86549
+    },
+    "balanced/alarm/filtered": {
+      "average_precision": 0.53687,
+      "negatives": 378,
+      "positives": 24,
+      "roc_auc": 0.82573
+    },
+    "balanced/doorbell/0dB": {
+      "average_precision": 0.66344,
+      "negatives": 366,
+      "positives": 120,
+      "roc_auc": 0.81951
+    },
+    "balanced/doorbell/clean": {
+      "average_precision": 0.74495,
+      "negatives": 366,
+      "positives": 120,
+      "roc_auc": 0.84902
+    },
+    "balanced/doorbell/filtered": {
+      "average_precision": 0.71231,
+      "negatives": 282,
+      "positives": 120,
+      "roc_auc": 0.79598
+    },
+    "original/alarm/0dB": {
+      "average_precision": 0.47842,
+      "negatives": 462,
+      "positives": 24,
+      "roc_auc": 0.88654
+    },
+    "original/alarm/clean": {
+      "average_precision": 0.60775,
+      "negatives": 462,
+      "positives": 24,
+      "roc_auc": 0.85511
+    },
+    "original/alarm/filtered": {
+      "average_precision": 0.47532,
+      "negatives": 378,
+      "positives": 24,
+      "roc_auc": 0.80467
+    },
+    "original/doorbell/0dB": {
+      "average_precision": 0.60309,
+      "negatives": 366,
+      "positives": 120,
+      "roc_auc": 0.78276
+    },
+    "original/doorbell/clean": {
+      "average_precision": 0.74043,
+      "negatives": 366,
+      "positives": 120,
+      "roc_auc": 0.83165
+    },
+    "original/doorbell/filtered": {
+      "average_precision": 0.71147,
+      "negatives": 282,
+      "positives": 120,
+      "roc_auc": 0.78879
+    }
+  }
+}

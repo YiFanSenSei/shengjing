@@ -197,13 +197,18 @@ public final class ListeningService extends Service {
         boolean ringMode = app.policy.isTemporal() && app.policy.isEnhanced() && !app.policy.isQuiet();
         Policy.Kind personal = app.sounds.observe(at, frame.raw, frame.embedding);
         if (personal != null && !app.policy.isEnabled(personal)) personal=null;
-        if (ringMode && app.policy.isEnabled(Policy.Kind.DOORBELL) && personal != Policy.Kind.ALARM &&
+        if (ringMode && frame.ring == RingAdvisor.Advice.ROOM_CLOCK && personal == null &&
+                app.policy.isEnabled(Policy.Kind.ALARM) && frame.ring.apply(scores)) {
+            basis[2] = Basis.ROOM_CLOCK;
+        } else if (ringMode && frame.ring.supportsBell() && app.policy.isEnabled(Policy.Kind.DOORBELL) &&
+                personal != Policy.Kind.ALARM &&
                 frame.ring.apply(scores)) {
             basis[1] = switch (frame.ring) {
                 case TWO_NOTES -> Basis.TWO_NOTES;
                 case MECHANICAL -> Basis.MECHANICAL;
                 case SPECIALIST -> Basis.SPECIALIST;
                 case SPECTRUM -> Basis.SPECTRUM;
+                case ROOM_BELL -> Basis.ROOM_BELL;
                 default -> Basis.LONG_CHIME;
             };
         }

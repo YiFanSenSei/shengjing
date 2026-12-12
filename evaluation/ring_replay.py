@@ -39,16 +39,20 @@ def validation(name='holdout21'):
         existing += validation('holdout24')
         existing += json.loads((HERE/'specialist-training.json').read_text(encoding='utf8'))
         licenses.update({'CC-BY-SA-3.0','CC-BY-SA-4.0'})
-    if name == 'holdout26':
+    if name in ('holdout26', 'holdout27'):
         # Different devices may share a recordist. Disallow any known training
         # author, and all source IDs and checksums from previous releases.
         existing += validation() + validation('holdout22') + validation('holdout24') + validation('holdout25')
         for file in ('specialist-training','spectrum-training'):
             existing += json.loads((HERE/(file+'.json')).read_text(encoding='utf8'))
+    if name == 'holdout27':
+        existing += validation('holdout26')
+        existing += json.loads((HERE/'room-training.json').read_text(encoding='utf8'))
+        licenses.add('CC-BY-SA-3.0')
     ids = {r['id'].removeprefix('fs-') for r in existing}
     hashes = {r['sha256'] for r in existing}
     authors = {r.get('author', '').casefold() for r in existing}
-    if name == 'holdout26':
+    if name in ('holdout26', 'holdout27'):
         authors = {r.get('author','').casefold() for r in existing if r.get('split') == 'train'}
     for row in held:
         key = row['id'].removeprefix('fs-')
@@ -57,7 +61,7 @@ def validation(name='holdout21'):
                 row['license'] not in licenses):
             raise ValueError('Unexpected holdout source: ' + key)
         ids.add(key)
-        if name != 'holdout26':
+        if name not in ('holdout26', 'holdout27'):
             authors.add(author)
         hashes.add(row['sha256'])
     return held
@@ -78,7 +82,7 @@ def blind(folder, fetch, name='holdout21'):
         for condition in ('clean', '10dB', '0dB'):
             mixed = audio if condition == 'clean' else mix_at_snr(
                 audio, room[start:start+len(audio)], int(condition[:-2]))[0]
-            group = {'holdout21':'blind','holdout22':'holdout','holdout24':'fresh24','holdout25':'fresh25','holdout26':'fresh26'}[name]
+            group = {'holdout21':'blind','holdout22':'holdout','holdout24':'fresh24','holdout25':'fresh25','holdout26':'fresh26','holdout27':'fresh27'}[name]
             yield group, key, item['label'], condition, np.pad(mixed, (16000,16000))
 
 
@@ -150,8 +154,8 @@ def prepare(model, streams, binary, cue_peaks=None):
     return records
 
 
-def run(binary, records, resonance=False, wideband=False, specialist=False, spectral=False):
-    if sum((resonance, wideband, specialist, spectral)) > 1:
+def run(binary, records, resonance=False, wideband=False, specialist=False, spectral=False, room=False):
+    if sum((resonance, wideband, specialist, spectral, room)) > 1:
         raise ValueError('Select a single candidate')
     with tempfile.TemporaryDirectory() as classes:
         engine = ROOT/'agent/engine/src/main/java/org/shengjing/core'
@@ -163,6 +167,8 @@ def run(binary, records, resonance=False, wideband=False, specialist=False, spec
                 command.append('--resonance')
             elif wideband:
                 command.append('--wideband')
+            elif room:
+                command.append('--room')
             elif spectral:
                 command.append('--spectral')
             elif specialist:
@@ -171,8 +177,8 @@ def run(binary, records, resonance=False, wideband=False, specialist=False, spec
     return [list(r)+[json.loads(line)] for r,line in zip(records,output.splitlines(),strict=True)]
 
 
-def summarize(records, resonance=False, wideband=False, specialist=False, spectral=False):
-    if sum((resonance, wideband, specialist, spectral)) > 1:
+def summarize(records, resonance=False, wideband=False, specialist=False, spectral=False, room=False):
+    if sum((resonance, wideband, specialist, spectral, room)) > 1:
         raise ValueError('Select a single candidate')
     versions = ('beta2','resonance') if resonance else ('beta1','beta2')
     if wideband:
@@ -181,6 +187,8 @@ def summarize(records, resonance=False, wideband=False, specialist=False, spectr
         versions = ('wideband','specialist')
     if spectral:
         versions = ('specialist','spectral')
+    if room:
+        versions = ('spectral','room')
     groups = {}
     for group, key, label, condition, n, results in records:
         result = groups.setdefault('/'.join((group,condition,label)), {})
@@ -236,7 +244,11 @@ if __name__=='__main__':
                       help='compare Beta 4 and the learned specialist')
     mode.add_argument('--spectral',action='store_true',
                       help='compare Beta 5 and the causal spectral advisor')
+    mode.add_argument('--room',action='store_true',
+                      help='compare Beta 6 against the room-augmented classifier')
     batch = parser.add_mutually_exclusive_group()
+    batch.add_argument('--fresh27',action='store_true',
+                       help='separate test on the new bell and clock collection')
     batch.add_argument('--fresh26',action='store_true',
                        help='separate test from BigSoundBank and SoundBible')
     batch.add_argument('--fresh25',action='store_true',
@@ -247,12 +259,12 @@ if __name__=='__main__':
     parser.add_argument('--require-safe',action='store_true',
                         help='exit nonzero if any tested clip loses a correct first alert or gains a cross-error')
     args = parser.parse_args()
-    if (args.fresh24 or args.fresh25 or args.fresh26) and (args.development or args.esc):
+    if (args.fresh24 or args.fresh25 or args.fresh26 or args.fresh27) and (args.development or args.esc):
         parser.error('Fresh batches are separate from --development and --esc')
     if args.cue_report and (not args.fresh24 or not args.wideband or
                             args.cue_report.resolve()==args.output.resolve()):
         parser.error('--cue-report needs --fresh24 --wideband and a separate output path')
-    fresh = 'holdout26' if args.fresh26 else 'holdout25' if args.fresh25 else 'holdout24' if args.fresh24 else None
+    fresh = next((f'holdout{n}' for n in (24,25,26,27) if getattr(args, f'fresh{n}')), None)
     streams = ([blind(args.downloads,args.fetch,fresh)] if fresh else
                [blind(args.downloads,args.fetch), blind(args.downloads,args.fetch,'holdout22')])
     if args.development:
@@ -263,8 +275,8 @@ if __name__=='__main__':
         binary = Path(cache)/'tracks.bin'
         peaks = [] if args.cue_report else None
         records = prepare(args.model,streams,binary,peaks)
-        tracks_out = run(binary,records,args.resonance,args.wideband,args.specialist,args.spectral)
-        report = summarize(tracks_out,args.resonance,args.wideband,args.specialist,args.spectral)
+        tracks_out = run(binary,records,args.resonance,args.wideband,args.specialist,args.spectral,args.room)
+        report = summarize(tracks_out,args.resonance,args.wideband,args.specialist,args.spectral,args.room)
     args.output.write_text(json.dumps(report,indent=2,sort_keys=True)+'\n',encoding='utf8')
     if args.cue_report:
         args.cue_report.write_text(json.dumps(explain_fresh(tracks_out,peaks),indent=2)+'\n',encoding='utf8')

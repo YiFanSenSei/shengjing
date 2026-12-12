@@ -216,7 +216,56 @@ public final class RingAdvisorTest {
                 "spectrum only raises doorbell");
     }
 
+    private static void roomTests() {
+        RoomEvidence room = new RoomEvidence();
+        // Reference scores exported by Python on the same seven synthetic windows.
+        float[] e = new float[AcousticModel.DIMENSIONS];
+        for (int t = 0; t < 7; t++) {
+            for (int i = 0; i < e.length; i++) e[i] = (i+t)%11 == 0 ? (i%23)*(t+1)%180 : 0;
+            room.append(e);
+        }
+        check(Math.abs(room.shortBell + 2.567257) < .00001, "short clean + augmented projection");
+        check(Math.abs(room.longBell + 4.619402) < .00001, "long clean + augmented projection");
+        check(Math.abs(room.shortClock + 4.290624) < .00001, "clock projection");
+        check(Math.abs(room.longClock + 4.864161) < .00001, "clock root projection");
+        room.reset();
+        for (int i = 0; i < e.length; i++) e[i] = i%11 == 0 ? i%23 : 0;
+        room.append(e);
+        check(Math.abs(room.shortBell + 3.584474) < .00001 && Math.abs(room.longClock + 4.671145) < .00001,
+                "reset must not retain previous room evidence");
+        float[] quiet = new float[RingAdvisor.labels().length];
+        RingAdvisor advisor = RingAdvisor.room(RingAdvisor.labels());
+        for (int t=0; t<12; t++)
+            check(advisor.observe(new float[15600],quiet,new float[1024],t*250L)==Advice.NONE,
+                    "silence cannot trigger room heads");
+        float[] hints = quiet.clone();
+        set(hints,"Bell",.75f);
+        set(hints,"Jingle, tinkle",.5f);
+        room.shortBell = room.longBell = 2;
+        room.shortClock = room.longClock = -2;
+        check(room.bell(hints), "both models and hanging bell evidence");
+        set(hints,"Telephone",.3f);
+        check(!room.bell(hints), "competing phone must veto a hanging bell");
+        hints = quiet.clone();
+        set(hints,"Alarm clock",.33f);
+        set(hints,"Beep, bleep",.6f);
+        check(!room.clock(hints), "negative clock models veto a weak beep");
+        room.shortBell = room.longBell = -2;
+        room.shortClock = room.longClock = 1;
+        check(room.clock(hints), "both clock models plus a weak clock and a beep");
+        set(hints,"Doorbell",.4f);
+        check(!room.clock(hints), "do not label a competing doorbell as a clock");
+        check(!Advice.ROOM_CLOCK.supportsBell(), "clock cannot corroborate a doorbell");
+        float[] scores = {0,0,.25f};
+        check(Advice.ROOM_CLOCK.apply(scores) && scores[2]==Policy.ENHANCED_THRESHOLD && scores[1]==0,
+                "raise only weak clock evidence");
+        check(!Advice.ROOM_CLOCK.apply(new float[]{0,0,.7f}), "never reduce a clock score");
+        check(!Advice.ROOM_CLOCK.apply(new float[]{.9f,0,0}), "do not override a knock");
+        check(!Advice.ROOM_CLOCK.apply(new float[]{0,.6f,0}), "do not override a bell");
+    }
+
     public static void main(String[] args) {
+        roomTests();
         spectralTests();
         specialistTests();
         widebandTests();

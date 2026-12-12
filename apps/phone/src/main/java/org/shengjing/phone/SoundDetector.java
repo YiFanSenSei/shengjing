@@ -43,7 +43,7 @@ final class SoundDetector implements AutoCloseable {
             labels = reader.lines().toArray(String[]::new);
         }
         probe = new DoorbellProbe(labels);
-        rings = RingAdvisor.spectral(labels);
+        rings = RingAdvisor.room(labels);
         String[] names = {"Knock", "Doorbell", "Alarm clock", "Door", "Wood", "Ding-dong"};
         selected = new int[names.length];
         for (int i = 0; i < names.length; i++) {
