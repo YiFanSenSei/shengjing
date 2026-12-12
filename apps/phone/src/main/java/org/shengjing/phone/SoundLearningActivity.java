@@ -20,7 +20,9 @@ public final class SoundLearningActivity extends PhoneScreen {
         super.onCreate(state);
         heading(layout, "学习家里的声音", 28);
         text(layout, "选一种声音，分三次让它响起。每次有 4 秒，请尽量避开谈话和其他响声。", 19);
-        text(layout, "学习期间正常提醒。确认保存后，仅在本机保留平均声音特征，替换这一类原有特征。可随时删除。", 17);
+        text(layout, "学习期间照常提醒。离开页面会放弃未保存的示例，监听仍会继续。点“停止监听”可关闭麦克风。", 17);
+        text(layout, "保存时仅在本机保留平均声音特征，可随时删除。", 17);
+        text(layout, "相似的敲桌声也可能触发提醒。若误报增多，请删除或重新学习。", 17);
         LinearLayout task = card();
         progress = text(task, "", 20);
         progress.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
@@ -61,14 +63,14 @@ public final class SoundLearningActivity extends PhoneScreen {
         sound.finishIfDue(now);
         String prompt = sound.message();
         if (!app.listening) prompt = "请先开启本机监听。";
-        else if (!app.featuresAvailable) prompt = app.status.startsWith("正在加载")
+        else if (!app.featuresAvailable) prompt = app.sessionReport.windows == 0
                 ? "正在准备声音学习…" : "当前只能使用基础识别。请停止监听后重新开启。";
         else if (sound.selected() != null) {
             prompt = sound.selected().title + " · 已完成 " + sound.count() + " / " + HomeSounds.EXAMPLES + "\n" + prompt;
             if (sound.capturing()) prompt += "（剩余 " + sound.secondsLeft(now) + " 秒）";
         } else if (prompt.isEmpty()) prompt = "请选择要学习的声音。";
         show(progress, prompt);
-        listen.setVisibility(app.listening ? View.GONE : View.VISIBLE);
+        show(listen, app.listening ? "停止监听" : "开始监听");
         cancel.setVisibility(sound.selected() == null ? View.GONE : View.VISIBLE);
         save.setVisibility(sound.ready() ? View.VISIBLE : View.GONE);
         for (Kind kind : Kind.values()) {

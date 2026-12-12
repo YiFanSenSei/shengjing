@@ -58,6 +58,7 @@ public class PersonalSoundsTest {
             app.listening = true;
             app.featuresAvailable = true;
             screen.refresh();
+            assertEquals(View.VISIBLE, findButton(screen.layout, "停止监听").getVisibility());
             var learn = findButton(screen.layout, "学习门铃");
             var save = findButton(screen.layout, "保存这三次示例");
             for (int i = 0; i < HomeSounds.EXAMPLES; i++) {

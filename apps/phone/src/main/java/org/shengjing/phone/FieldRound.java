@@ -16,7 +16,7 @@ final class FieldRound {
     private final SharedPreferences prefs;
     private final String appVersion;
     private final App app;
-    private int revisions, repeats;
+    private int revisions, repeats, receivedWindows, reinforcedWindows;
     private JSONArray events=new JSONArray();
     private long start=-1;
     private int simulated;
@@ -35,7 +35,7 @@ final class FieldRound {
     void begin(EventHistory history, Policy policy){
         if(active())return;
         events=new JSONArray();start=SystemClock.elapsedRealtime();simulated=0;overflow=false;
-        revisions = repeats = 0;
+        revisions = repeats = receivedWindows = reinforcedWindows = 0;
         startConfig=configuration(policy);configChanged=false;
         windows=new FieldWindows();
         prefs.edit().clear().putBoolean("active",true).putLong("after",history.sequence())
@@ -89,6 +89,12 @@ final class FieldRound {
             if(entry.feedback!=EventHistory.Feedback.PENDING)feedback++;
         }
         StringBuilder result=new StringBuilder("开始场景 · ").append(prefs.getString("scene",""));
+        result.append("\n以下按独立事件的最终判断统计。补提醒 ").append(repeats)
+                .append(" 次，静默修正 ").append(revisions).append(" 次，另记在导出文件中。");
+        if (startConfig != null && (startConfig.optBoolean("companion") || receivedWindows > 0)) {
+            result.append("\n本机接收有效辅助分数 ").append(receivedWindows)
+                    .append(" 个窗口，其中提高声音分数 ").append(reinforcedWindows).append(" 个。");
+        }
         if(configChanged)result.append("\n本轮中途调整过提醒设置，复盘时请按混合配置解读。");
         for(Policy.Kind kind:Policy.Kind.values())result.append("\n").append(kind.title).append("识别提醒：").append(sounds[kind.ordinal()]);
         return result+"\n铃声待确认："+uncertain+" 条\n真实提醒中，已请求通知 "+requests+" 条，系统阻止 "+blocked+" 条，发送失败 "+failed+" 条。"
@@ -119,8 +125,17 @@ final class FieldRound {
     }
     String roundCode(){return prefs.getString("round","");}
     boolean collectingWindows(){return windows!=null;}
+    void recordCompanion(boolean reinforced) {
+        if (windows == null) return;
+        receivedWindows++;
+        if (reinforced) reinforcedWindows++;
+    }
     void recordWindow(long at,float[] scores,String[] reasons,byte probe){
         if (windows == null) return;
+        if (app.sessionReport.windows == 1 && !startConfig.optBoolean("features") && app.featuresAvailable) {
+            try { startConfig.put("features", true); }
+            catch (JSONException impossible) { throw new IllegalStateException(impossible); }
+        }
         if (startConfig.optBoolean("waiting") != (app.waitRemainingMs() > 0)
                 || startConfig.optBoolean("companion") != app.companion.active()
                 || startConfig.optBoolean("features") != app.featuresAvailable) markChanged();
@@ -142,6 +157,7 @@ final class FieldRound {
                     .put("enhanced_at_start",prefs.getBoolean("enhanced",false))
                     .put("configuration_at_start",startConfig).put("configuration_changed",configChanged)
                     .put("silent_updates", revisions).put("follow_ups", repeats)
+                    .put("companion_received", receivedWindows).put("companion_reinforced", reinforcedWindows)
                     .put("windows",windows.export())
                     .put("app_version",appVersion)
                     .put("phone",events);

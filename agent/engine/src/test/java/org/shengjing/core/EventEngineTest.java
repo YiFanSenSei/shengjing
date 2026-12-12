@@ -130,6 +130,28 @@ public final class EventEngineTest {
         check(sample(500, 0, .85f, 0).actions.isEmpty(), "do not reopen acknowledged ring");
     }
 
+    private void undeliveredRings() {
+        for (Delivery delivery : new Delivery[]{Delivery.BLOCKED, Delivery.FAILED}) {
+            engine.reset();
+            Entry ring = unknownRing();
+            history.delivery(ring.id, delivery);
+            Entry bell = record(only(sample(500, 0, .8f, 0), Type.NEW, Kind.DOORBELL));
+            check(bell.id != ring.id && !bell.uncertainRing, "blocked ring cannot swallow a bell");
+            check(sample(750, 0, .8f, 0).actions.isEmpty(), "new bell still deduplicated");
+            engine.reset();
+            ring = unknownRing();
+            history.delivery(ring.id, delivery);
+            for (int t = 500; t <= 1000; t += 250) sample(t, 0, 0, .8f);
+            Entry alarm = record(only(sample(1250, 0, 0, .8f), Type.NEW, Kind.ALARM));
+            check(alarm.id != ring.id && !alarm.uncertainRing, "clear alarm can use its own channel");
+            engine.reset();
+            ring = unknownRing();
+            history.delivery(ring.id, delivery);
+            history.clear();
+            check(sample(500, 0, .8f, 0).actions.isEmpty(), "cleared blocked ring stays cleared");
+        }
+    }
+
     private void controls() {
         Frame both = sample(0, .8f, 0, .8f);
         check(both.actions.size() == 2, "alarm and knock coexist");
@@ -163,6 +185,7 @@ public final class EventEngineTest {
         new EventEngineTest().visits();
         new EventEngineTest().waitingLimits();
         new EventEngineTest().ringResolution();
+        new EventEngineTest().undeliveredRings();
         new EventEngineTest().controls();
         System.out.println("Event engine tests passed: " + checks);
     }

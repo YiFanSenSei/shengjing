@@ -72,7 +72,7 @@ def configuration(device):
     pause = '已暂停' if settings['paused'] else '正常开启'
     changed = ('中途改动过提醒设置，本轮包含多种配置。' if device['configuration_changed']
                else '本轮未记录到应用内提醒设置变更。')
-    return f'<p>{scene}场景，{mode}档，开场真实提醒{pause}。{changed}</p>' + table(['开场声音', '关注状态', '最短提醒间隔'], rows)
+    return f'<p>{scene}场景，识别模式为{mode}，开场真实提醒{pause}。{changed}</p>' + table(['开场声音', '关注状态', '最短提醒间隔'], rows)
 
 
 def render(device, observer, *, practice=False):
@@ -98,6 +98,12 @@ def render(device, observer, *, practice=False):
         if any(type(n) is not int or n < 0 for n in (updates, repeats)):
             raise ValueError('事件更新计数无效')
         section('事件跟进', f'静默修正 {updates} 次，另有补提醒 {repeats} 次。静默修正不追溯改写首次提醒，补提醒按实际请求单独计数。')
+    if 'companion_received' in device or 'companion_reinforced' in device:
+        received, reinforced = device.get('companion_received'), device.get('companion_reinforced')
+        if type(received) is not int or type(reinforced) is not int or not 0 <= reinforced <= received:
+            raise ValueError('辅助窗口计数无效')
+        section('本机接收辅助', f'收到有效分数 {received} 个窗口，其中提高声音分数 {reinforced} 个窗口。'
+                '发送端不计接收次数。提高分数并不保证触发提醒或判断正确。')
     if result.get('uncertain_rings'):
         section('铃声待确认',f"有 {result['uncertain_rings']} 条待确认提醒，单独统计，不计入门铃或闹钟识别命中。")
     if 'windows' in device:

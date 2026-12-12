@@ -18,7 +18,7 @@ public final class DiagnosticsActivity extends PhoneScreen {
         button(layout,"现场演示与锁屏核对",()->go(FieldDemoActivity.class));
         LinearLayout recognition=card();
         heading(recognition,"识别选项",22);
-        toggle(recognition,"敲门 / 闹钟增强模式（试验）",app.policy.isEnhanced(),(button,on)->{
+        toggle(recognition,"居家声音增强模式（试验）",app.policy.isEnhanced(),(button,on)->{
             app.policy.setEnhanced(on);
             app.saveSettings();
         });
@@ -74,6 +74,9 @@ public final class DiagnosticsActivity extends PhoneScreen {
             android.app.NotificationChannel config=getSystemService(android.app.NotificationManager.class).getNotificationChannel(channel);
             report.append("\n").append(k.title).append("：").append(!Alerts.available(this,channel)?"系统通知被阻止":
                 config!=null && config.shouldVibrate()?"允许振动":"振动关闭");
+        }
+        if (!Alerts.available(this,"uncertain_ring") || !Alerts.available(this,"ALARM")) {
+            report.append("\n待确认铃声通知受阻，请同时检查闹钟和待确认铃声通知。");
         }
         PowerManager power=getSystemService(PowerManager.class);
         report.append("\n电池优化：").append(power.isIgnoringBatteryOptimizations(getPackageName())?"已豁免":"受系统优化");

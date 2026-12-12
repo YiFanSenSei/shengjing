@@ -137,6 +137,15 @@ public final class EventEngine {
                 entry.delivery == EventHistory.Delivery.REQUESTED;
     }
 
+    // A blocked ambiguous channel cannot consume evidence on a different, enabled channel.
+    // Entries that the user acknowledged or removed must never be resurrected.
+    private boolean undeliveredRing(Track track) {
+        if (track == null || !track.uncertain) return false;
+        EventHistory.Entry entry = history.find(track.historyId);
+        return entry != null && entry.feedback == EventHistory.Feedback.PENDING &&
+                (entry.delivery == EventHistory.Delivery.BLOCKED || entry.delivery == EventHistory.Delivery.FAILED);
+    }
+
     private boolean canFollowUp(Kind kind, long now) {
         return isWaiting(now) && visit.waitingTask == task && !visit.repeated &&
                 now - visit.started >= FOLLOW_UP_MS && policy.isEnabled(visit.initialKind) &&
@@ -146,6 +155,9 @@ public final class EventEngine {
 
     private void observeVisit(Frame frame, Kind kind, float score, long now) {
         int i = kind.ordinal();
+        if (kind == Kind.DOORBELL && undeliveredRing(alarm) && now - alarm.started <= RING_RESOLUTION_MS) {
+            alarm = null; // Apply normal visit deduplication before making a new request.
+        }
         if (kind == Kind.DOORBELL && alarm != null && alarm.uncertain &&
                 now - alarm.started <= RING_RESOLUTION_MS) {
             visit = alarm;
@@ -192,6 +204,7 @@ public final class EventEngine {
             frame.reasons[i] = "same_event";
             return;
         }
+        if (evidence == Evidence.CLEAR_ALARM && undeliveredRing(alarm)) alarm = null;
         if (alarm != null) {
             boolean continuous = now - alarm.lastSeen <= Policy.SILENCE_GAP_MS;
             alarm.lastSeen = now;
@@ -217,13 +230,22 @@ public final class EventEngine {
 
     /** Commit each action before the next frame. A cleared, answered or stale event cannot reappear. */
     public synchronized EventHistory.Entry record(Action action, long wallTime, EventHistory.Delivery delivery) {
+        return record(action, wallTime, delivery, EventHistory.Basis.LOCAL);
+    }
+
+    public synchronized EventHistory.Entry record(Action action, long wallTime, EventHistory.Delivery delivery,
+                                                  EventHistory.Basis basis) {
         Track track = action.track;
         if (action.recorded || action.alert.detectedAt != lastFrame || (track != visit && track != alarm)) {
             return null;
         }
         action.recorded = true;
-        if (action.type != Type.NEW) return history.revise(track.historyId, action.alert, delivery);
-        EventHistory.Entry entry = history.add(action.alert, wallTime, delivery);
+        if (action.type != Type.NEW) {
+            EventHistory.Basis change = action.type == Type.REPEAT ? EventHistory.Basis.REPEATED : EventHistory.Basis.REVISED;
+            return history.revise(track.historyId, action.alert, delivery, change);
+        }
+        EventHistory.Entry entry = history.add(action.alert, wallTime, delivery,
+                action.alert.uncertainRing ? EventHistory.Basis.AMBIGUOUS : basis);
         track.historyId = entry.id;
         return entry;
     }

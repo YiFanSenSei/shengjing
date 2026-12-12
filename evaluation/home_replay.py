@@ -20,6 +20,9 @@ from noisy_recognition import source_file
 from transfer_audio import extractor
 
 BUNDLES = {
+    'DKITCHEN_16k.zip': ('1227121/DKITCHEN_16k.zip', '9d68e46d2709847c59580770e2f8aa160607ebff7475788174aa1080332cc845'),
+    'DLIVING_16k.zip': ('1227121/DLIVING_16k.zip', '2b1726fe06e41551ce2397f2aaf3e4fb692c912d81914b04708df0bbb5252338'),
+    'OOFFICE_16k.zip': ('1227121/OOFFICE_16k.zip', '7570c952f621990d0d71b8398107d9a78066254f883a5569abec9c233ffda358'),
     'york-knocking.zip': ('3668503/Knocking%20Sound%20Effects%20With%20Emotional%20Intentions.zip',
                           '5279bee500b5e39ef0ae5a19b60973045923bc33b144344985725c226c16cb84'),
     'OHALLWAY_16k.zip': ('1227121/OHALLWAY_16k.zip', '4d5ef858a05954f03340048131f60a2004b7b28afc65f7bd2301636a7002d6cb'),
@@ -33,6 +36,7 @@ def bundle(folder, name, fetch):
     locator, expected = BUNDLES[name]
     path = folder / name
     if fetch and not path.exists():
+        folder.mkdir(parents=True, exist_ok=True)
         url = 'https://zenodo.org/records/' + locator.replace('/', '/files/') + '?download=1'
         with urlopen(url, timeout=180) as response:
             data = response.read(115_000_000)
@@ -49,15 +53,19 @@ def clips(folder, fetch):
         for name in sorted(archive.namelist()):
             if name.endswith('.wav'):
                 yield 'york', Path(name).stem, 'knock', load_ogg(io.BytesIO(archive.read(name)))[0]
-    rows = json.loads((HERE / 'holdout2.json').read_text())
-    seen = set()
+    rows = json.loads((HERE / 'holdout2.json').read_text(encoding='utf8'))
+    seen, ids = set(), set()
     for name in ['knock-training-cc0', 'transfer-credits', 'recognition-corpus', 'recognition-015-corpus',
                  'recognition-015-extra', 'recognition-015-frozen']:
-        seen.update(row['sha256'] for row in json.loads((HERE / (name + '.json')).read_text()))
+        prior = json.loads((HERE / (name + '.json')).read_text(encoding='utf8'))
+        seen.update(row['sha256'] for row in prior)
+        ids.update(row['id'].removeprefix('fs-') for row in prior)
     for item in rows:
-        if item['sha256'] in seen or item['license'] != 'CC0-1.0':
+        key = item['id'].removeprefix('fs-')
+        if key in ids or item['sha256'] in seen or item['license'] != 'CC0-1.0':
             raise ValueError('Invalid holdout source')
         seen.add(item['sha256'])
+        ids.add(key)
         yield 'new', item['id'], item['label'], load_ogg(source_file(folder, item, fetch))[0]
 
 
@@ -80,8 +88,11 @@ def tracks(folder, fetch):
             yield group, key, label, str(level) + 'dB', np.pad(mix, (pad, pad))
     rows = []
     for suffix in ('corpus', 'extra', 'frozen'):
-        rows.extend(json.loads((HERE / f'recognition-015-{suffix}.json').read_text()))
-    backgrounds = {name: read_background(folder, name) for name in DEMAND}
+        rows.extend(json.loads((HERE / f'recognition-015-{suffix}.json').read_text(encoding='utf8')))
+    backgrounds = {}
+    for name in DEMAND:
+        with bundle(folder, name + '_16k.zip', fetch):
+            backgrounds[name] = read_background(folder, name)
     for key, audio, item, condition, onset in sources(folder, rows, backgrounds, fetch):
         if item['split'] == 'paired':
             continue
@@ -103,8 +114,8 @@ def prepare(folder, model, path, fetch):
 
 
 def evaluate(path):
-    meta = json.loads(path.with_suffix('.json').read_text())
-    reference = json.loads((HERE / 'recognition-015-results.json').read_text())['fresh_by_clip_ms']
+    meta = json.loads(path.with_suffix('.json').read_text(encoding='utf8'))
+    reference = json.loads((HERE / 'recognition-015-results.json').read_text(encoding='utf8'))['fresh_by_clip_ms']
     with tempfile.TemporaryDirectory() as build:
         core = ROOT / 'agent/engine/src/main/java/org/shengjing/core'
         subprocess.run(['javac', '-encoding', 'UTF-8', '-d', build,

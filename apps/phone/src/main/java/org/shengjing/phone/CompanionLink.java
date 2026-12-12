@@ -59,18 +59,22 @@ final class CompanionLink {
     }
 
     /** Main-thread handoff. No Bluetooth operations, waits, or retention of microphone buffers. */
-    void exchange(long sampleAtMs, float[] scores) {
+    boolean exchange(long sampleAtMs, float[] scores) {
         Session session = current;
-        if (session == null || scores.length != 3) return;
+        if (session == null || scores.length != 3) return false;
         long now = SystemClock.elapsedRealtime();
-        if (sampleAtMs < 0 || sampleAtMs > now || now - sampleAtMs > MAX_AGE_MS) return;
+        if (sampleAtMs < 0 || sampleAtMs > now || now - sampleAtMs > MAX_AGE_MS) return false;
         session.lastLocal = now;
         if (session.sending) {
             session.latest.set(new Sample(sampleAtMs, scores.clone()));
         } else {
             Sample remote = session.latest.getAndSet(null);
-            if (remote != null && remote.fresh(now)) remote.reinforce(scores);
+            if (remote != null && remote.fresh(now)) {
+                remote.reinforce(scores);
+                return true;
+            }
         }
+        return false;
     }
 
     static final class Sample {

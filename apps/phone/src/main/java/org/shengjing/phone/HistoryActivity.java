@@ -79,12 +79,13 @@ public final class HistoryActivity extends PhoneScreen {
         text(item,dates.format(new Date(e.time))+"\n"+
             deliveryText(e.delivery)+" · "+feedbackText(e.feedback),18);
         if(!e.simulated && getIntent().hasExtra("eventId")){
-            if(e.uncertainRing)text(item,"听到了相似的铃声，可能是门铃或闹钟。",18);
+            if(e.basis != EventHistory.Basis.UNKNOWN) text(item,e.basis.explanation,18);
+            else if(e.uncertainRing)text(item,"听到了相似的铃声，可能是门铃或闹钟。",18);
             if(e.delivery==EventHistory.Delivery.REQUESTED)
                 text(item,"已向手机系统请求通知，手表是否收到请在腕上核对。",17);
             button(item,"查看识别信息",()->new AlertDialog.Builder(this)
                 .setTitle("声音识别信息")
-                .setMessage((e.uncertainRing?"闹钟":e.kind.title)+"模型分数 "+
+                .setMessage((e.uncertainRing?"铃声":e.kind.title)+"综合判定分数 "+
                     String.format(Locale.ROOT,"%.3f",e.score)+"。分数用于辅助判断，不能代表正确率。")
                 .setPositiveButton("关闭",null).show());
         }

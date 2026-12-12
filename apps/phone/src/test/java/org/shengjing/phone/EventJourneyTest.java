@@ -43,6 +43,7 @@ public class EventJourneyTest {
         assertEquals(first, app.latestId);
         assertEquals(1, manager.getActiveNotifications().length);
         assertEquals(Kind.DOORBELL, app.store.loadHistory().find(first).kind);
+        assertEquals(EventHistory.Basis.REVISED, app.store.loadHistory().find(first).basis);
         Notification posted = manager.getActiveNotifications()[0].getNotification();
         assertTrue((posted.flags & Notification.FLAG_ONLY_ALERT_ONCE) != 0);
         app.fieldRound.complete(app.history);
@@ -50,6 +51,32 @@ public class EventJourneyTest {
         assertEquals(1, export.getInt("silent_updates"));
         assertEquals(1, export.getJSONArray("phone").length());
         assertEquals("uncertain_ring", export.getJSONArray("phone").getJSONObject(0).getString("label"));
+    }
+
+    @Test public void companionEvidenceCountsReceivedAndReinforcedWindowsSeparately() throws Exception {
+        app.fieldRound.recordCompanion(true);
+        app.fieldRound.begin(app.history, app.policy);
+        app.fieldRound.recordCompanion(false);
+        app.fieldRound.recordCompanion(true);
+        shadowOf(Looper.getMainLooper()).idleFor(1000, TimeUnit.MILLISECONDS);
+        app.fieldRound.complete(app.history);
+        JSONObject export = new JSONObject(app.fieldRound.exportJson());
+        assertEquals(2, export.getInt("companion_received"));
+        assertEquals(1, export.getInt("companion_reinforced"));
+    }
+
+    @Test public void missingRingChannelDoesNotBlockLaterBell() {
+        shadowOf(app).grantPermissions(Manifest.permission.POST_NOTIFICATIONS);
+        manager.deleteNotificationChannel("uncertain_ring");
+        frame(1000, 0, .10f, 0);
+        frame(250, 0, .10f, .7f);
+        long blocked = app.latestId;
+        assertEquals(EventHistory.Delivery.BLOCKED, app.history.find(blocked).delivery);
+        frame(250, 0, .85f, 0);
+        assertNotEquals(blocked, app.latestId);
+        assertEquals(Kind.DOORBELL, app.history.find(app.latestId).kind);
+        assertEquals(1, manager.getActiveNotifications().length);
+        assertEquals("DOORBELL", manager.getActiveNotifications()[0].getNotification().getChannelId());
     }
 
     @Test public void sameVisitCanVibrateAgainUntilAnsweredAndAlarmRemainsIndependent() throws Exception {
@@ -67,6 +94,7 @@ public class EventJourneyTest {
         reminder.actions[0].actionIntent.send();
         shadowOf(Looper.getMainLooper()).idle();
         assertEquals(EventHistory.Feedback.ACK, app.history.find(first).feedback);
+        assertEquals(EventHistory.Basis.REPEATED, app.store.loadHistory().find(first).basis);
         frame(5000, .8f, 0, 0);
         assertEquals(0, manager.getActiveNotifications().length);
         frame(250, 0, 0, .9f);

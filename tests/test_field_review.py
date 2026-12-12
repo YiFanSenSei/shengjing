@@ -41,6 +41,14 @@ class FieldReviewTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             render(self.phone, self.observer)
 
+    def test_companion_evidence_distinguishes_receipt_from_reinforcement(self):
+        self.phone.update(companion_received=6, companion_reinforced=1)
+        self.assertIn('收到有效分数 6 个窗口，其中提高声音分数 1 个窗口', render(self.phone, self.observer))
+        for bad in (-1, 7, True, None):
+            self.phone.update(companion_reinforced=bad)
+            with self.assertRaises(ValueError):
+                render(self.phone, self.observer)
+
     def test_invalid_pair_preserves_existing_output(self):
         with tempfile.TemporaryDirectory() as tmp:
             folder = Path(tmp)

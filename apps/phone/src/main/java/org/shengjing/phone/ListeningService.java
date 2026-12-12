@@ -16,6 +16,7 @@ import android.os.SystemClock;
 import java.util.Arrays;
 import org.shengjing.core.AcousticModel;
 import org.shengjing.core.EventEngine;
+import org.shengjing.core.EventHistory.Basis;
 import org.shengjing.core.AudioDiagnostics;
 import org.shengjing.core.Policy;
 import org.shengjing.phone.ListeningSession.State;
@@ -107,6 +108,11 @@ public final class ListeningService extends Service {
                     }
                     nextInputCheck=now+1000;
                 }
+                // Discard even a partial hop before appending audio after a dropout.
+                if (now - lastAudio > 650) {
+                    pending = filled = 0;
+                    sampleAt = 0;
+                }
                 int captured=recorder.read(chunk,pending,chunk.length-pending,AudioRecord.READ_NON_BLOCKING);
                 if(!active(token)) break;
                 if(captured<0) throw new IllegalStateException("Audio read failed");
@@ -172,24 +178,48 @@ public final class ListeningService extends Service {
         app.sessionReport.completedWindow(at);
         app.featuresAvailable = frame.embedding != null;
         float[] scores = Arrays.copyOf(frame.raw, 3);
-        if (app.policy.isEnhanced() && app.featuresAvailable) AcousticModel.enhance(scores, frame.embedding);
+        Basis[] basis = {Basis.LOCAL, Basis.LOCAL, Basis.LOCAL};
+        if (app.policy.isEnhanced() && app.featuresAvailable) {
+            AcousticModel.enhance(scores, frame.embedding);
+            for (int i = 0; i < scores.length; i++) {
+                if (scores[i] > frame.raw[i]) basis[i] = Basis.TRANSFER;
+            }
+        }
         Policy.Kind personal = app.sounds.observe(at, frame.raw, frame.embedding);
         if (personal != null && app.policy.isEnabled(personal)) {
             int index = personal.ordinal();
-            scores[index] = Math.max(scores[index], Policy.THRESHOLD);
+            if (scores[index] < Policy.THRESHOLD) {
+                scores[index] = Policy.THRESHOLD;
+                basis[index] = Basis.PERSONAL;
+            }
         }
         if (!app.policy.isQuiet() && app.companion.active()) {
             float[] shared = scores.clone();
             for (Policy.Kind kind : Policy.Kind.values()) {
                 if (!app.policy.isEnabled(kind)) shared[kind.ordinal()] = 0;
             }
-            app.companion.exchange(at, shared);
+            boolean received = app.companion.exchange(at, shared);
+            boolean reinforced = false;
             for (Policy.Kind kind : Policy.Kind.values()) {
-                if (app.policy.isEnabled(kind)) scores[kind.ordinal()] = shared[kind.ordinal()];
+                int i = kind.ordinal();
+                if (app.policy.isEnabled(kind) && shared[i] > scores[i]) {
+                    scores[i] = shared[i];
+                    basis[i] = Basis.AUXILIARY;
+                    reinforced = true;
+                }
             }
+            if (received) app.fieldRound.recordCompanion(reinforced);
         }
         EventEngine.Frame result = app.events.observe(at, scores, frame.pair, Math.max(scores[1], frame.raw[5]));
-        for (EventEngine.Action action : result.actions) Alerts.show(this, action);
+        for (EventEngine.Action action : result.actions) {
+            int index = action.alert.kind.ordinal();
+            Basis explanation = switch (result.reasons[index]) {
+                case "impact_pair" -> Basis.TWO_IMPACTS;
+                case "temporal_event" -> Basis.ACROSS_WINDOWS;
+                default -> basis[index];
+            };
+            Alerts.show(this, action, explanation);
+        }
         app.fieldRound.recordWindow(at, scores, result.reasons, frame.probe);
         app.diagnostics = diagnostics.updateLevel(dbfs, scores, result.reasons, frame.topLabel, frame.topScore,
                 inferenceMs, app.policy.isEnhanced()) + "\n采集至判定 " + lag + " ms"

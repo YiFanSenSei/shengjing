@@ -59,12 +59,15 @@ final class Alerts {
             .addAction(new Notification.Action.Builder(null,"停止",PendingIntent.getService(c,0,stop,PendingIntent.FLAG_IMMUTABLE)).build()).build();
     }
     static void show(Context c, Policy.Alert alert) {
-        show(c, alert, null);
+        show(c, alert, null, EventHistory.Basis.UNKNOWN);
     }
     static void show(Context c, EventEngine.Action action) {
-        show(c, action.alert, action);
+        show(c, action, EventHistory.Basis.LOCAL);
     }
-    private static void show(Context c, Policy.Alert alert, EventEngine.Action action) {
+    static void show(Context c, EventEngine.Action action, EventHistory.Basis basis) {
+        show(c, action.alert, action, basis);
+    }
+    private static void show(Context c, Policy.Alert alert, EventEngine.Action action, EventHistory.Basis basis) {
         EventEngine.Type type = action == null ? EventEngine.Type.NEW : action.type;
         App app=(App)c.getApplicationContext();
         long at=android.os.SystemClock.elapsedRealtime();
@@ -76,7 +79,7 @@ final class Alerts {
         }
         EventHistory.Delivery delivery = allowed ? EventHistory.Delivery.REQUESTED : EventHistory.Delivery.BLOCKED;
         EventHistory.Entry entry = action == null ? app.history.add(alert, System.currentTimeMillis(), delivery)
-                : app.events.record(action, System.currentTimeMillis(), delivery);
+                : app.events.record(action, System.currentTimeMillis(), delivery, basis);
         if (entry == null) return;
         if (action == null) app.policy.feedback(alert.id);
         app.latestId=entry.id;
