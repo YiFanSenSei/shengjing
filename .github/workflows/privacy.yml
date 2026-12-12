@@ -21,3 +21,5 @@ jobs:
         run: python3 scripts/privacy_guard.py --history
       - name: Test the guard
         run: python3 -m unittest discover -s tests
+      - name: Exercise the planning protocol and loopback relay without provider credentials
+        run: python3 -m unittest discover -s relay -t .

@@ -24,6 +24,7 @@ import org.shengjing.core.HomeAgent.Plan;
 import org.shengjing.core.HomeAgent.State;
 import org.shengjing.core.HomeAgent.Task;
 import org.shengjing.core.HomePractice;
+import org.shengjing.core.PlanReview;
 import org.shengjing.core.HomeRequest;
 import org.shengjing.core.HomeRequest.Goal;
 import org.shengjing.core.HomeRequest.Item;
@@ -35,6 +36,12 @@ import org.shengjing.core.VisitIntent.Mode;
 /** Live and practice sessions have distinct policy, history, habit and task instances. */
 public final class HomeActivity extends PhoneScreen {
     private HomePractice demo;
+    boolean assisted=BuildConfig.CLOUD_PLANS;
+    java.util.function.Supplier<PlanWire> wireFactory=PlanWire::new;
+    java.util.concurrent.Executor plannerExecutor=job->new Thread(job,"household-plan").start();
+    private PlanPanel panel;
+    private PlanReview assistedDraft;
+    private boolean exampleDraft;
     private HomeAgent agent;
     private LinearLayout content, suggestions;
     private EditText input;
@@ -89,7 +96,39 @@ public final class HomeActivity extends PhoneScreen {
         refresh();
         scroller.scrollTo(0,0);
     }
+    private void discardPanel() {
+        if (panel!=null) panel.close();
+        panel=null;
+    }
+    void leavePanel(PlanPanel owner,String why) {
+        if (panel!=owner) return;
+        discardPanel();
+        if (input!=null) input.setEnabled(true);
+        android.widget.Toast.makeText(this,why,android.widget.Toast.LENGTH_SHORT).show();
+        scroller.scrollTo(0,0);
+    }
+    boolean currentReview(PlanReview review) {
+        long at=now();
+        if (demo!=null || !assisted) return false;
+        app.tickAgents(at);
+        return review.current(agent,tip(at),at);
+    }
+    Plan checkReply(PlanReview review,String sentence,List<Item> items) {
+        long at=now();
+        return review.review(agent,tip(at),at,sentence,items);
+    }
+    void acceptReview(PlanPanel owner,PlanReview review,Plan plan) {
+        if (panel!=owner || !owner.valid() || !agent.valid(plan)) return;
+        discardPanel();
+        input.setText("");
+        assistedDraft=review;
+        draft=plan; source=-1; message="";
+        rebuild();
+    }
+
     private void dashboard() {
+        discardPanel();
+        assistedDraft=null; exampleDraft=false;
         adding=false; draft=null; source=fromEvent=-1;
         message="";
         rebuild();
@@ -117,13 +156,15 @@ public final class HomeActivity extends PhoneScreen {
         long at=now();
         if (demo==null) app.tickAgents(at);
         else agent.tick(at);
+        if (panel!=null && !panel.valid()) leavePanel(panel,"任务或线索已变化，请重新核对。");
         SceneAdvisor.Tip t=tip(at);
-        if (draft!=null && (!agent.valid(draft) || (source>0 && (t==null || t.id!=source)))) {
-            draft=null; source=-1; adding=false;
+        if (draft!=null && (!agent.valid(draft) || (assistedDraft!=null && !currentReview(assistedDraft)) ||
+                (source>0 && (t==null || t.id!=source)))) {
+            draft=null; source=-1; adding=false; assistedDraft=null; exampleDraft=false;
             message="刚才的建议已失效或任务已变化，没有开始新任务。";
             shown="";
         }
-        boolean offer=draft==null && !adding && fromEvent<0 && t!=null;
+        boolean offer=panel==null && draft==null && !adding && fromEvent<0 && t!=null;
         String tipId=offer ? Long.toString(t.id) : "-";
         if (!tipKey.equals(tipId)) {
             tipKey=tipId;
@@ -134,6 +175,7 @@ public final class HomeActivity extends PhoneScreen {
         String key=(demo==null?"live":"demo")+"/"+agent.revision()+"/"+stale;
         if (!key.equals(shown) && (input==null || shown.isEmpty() || stale)) {
             shown=key;
+            discardPanel();
             content.removeAllViews();
             issue=null; start=fix=null; input=null;
             times.clear(); clocks.clear();
@@ -237,7 +279,26 @@ public final class HomeActivity extends PhoneScreen {
             if (a!=EditorInfo.IME_ACTION_DONE) return false;
             prepare.performClick();return true;
         });
-        text(box,"仅在本机理解文字。请用称呼，不用写姓名地址。",16);
+        if (assisted && demo==null) {
+            text(box,"默认在本机处理。长句有困难时，可先核对内容，再选择是否发送。",16);
+            button(box,"试试云端规划",()->{
+                if (panel!=null || input==null || demo!=null || draft!=null) return;
+                String text=input.getText().toString().trim();
+                String issueText=PlanReview.issue(text);
+                if (!issueText.isEmpty() || !PlanWire.validText(text)) {
+                    show(error,issueText.isEmpty() ? "请简化描述，移除个人信息。" : issueText);
+                    error.setVisibility(View.VISIBLE);
+                    return;
+                }
+                long at=now();
+                app.tickAgents(at);
+                if (agent.count()>=HomeAgent.LIMIT) { dashboard();return; }
+                getSystemService(InputMethodManager.class).hideSoftInputFromWindow(input.getWindowToken(),0);
+                input.setEnabled(false);
+                panel=new PlanPanel(this,box,text,new PlanReview(agent,tip(at),text,at));
+                refresh();
+            });
+        } else text(box,"仅在本机理解文字。请用称呼，不用写姓名地址。",16);
         if (extra) button(box,"返回任务",this::dashboard);
         else if (demo==null) practiceButton(box);
         if (agent.count()==0) {
@@ -252,6 +313,7 @@ public final class HomeActivity extends PhoneScreen {
     }
 
     private void prepare(List<Item> items,TextView error) {
+        if (panel!=null) return;
         Plan p=agent.draft(items);
         if (p==null) {
             show(error,"目标重复或任务已满。一般来访与具体来访请分开安排。");
@@ -261,6 +323,7 @@ public final class HomeActivity extends PhoneScreen {
             input.setText("");
             getSystemService(InputMethodManager.class).hideSoftInputFromWindow(input.getWindowToken(),0);
         }
+        assistedDraft=null; exampleDraft=false;
         draft=p; source=-1; message="";
         rebuild();
     }
@@ -271,7 +334,9 @@ public final class HomeActivity extends PhoneScreen {
             if (c!=target) list.add(c.requested);
             else if (replacement!=null) list.add(replacement);
         }
-        draft=agent.draft(list);rebuild();
+        draft=agent.draft(list);
+        if (draft==null) { assistedDraft=null; exampleDraft=false; }
+        rebuild();
     }
     private void edit(Plan plan,Choice c) {
         String[] options=c.goal==Goal.CLOCK ? new String[]{"修改时长","移除此项"} :
@@ -320,7 +385,10 @@ public final class HomeActivity extends PhoneScreen {
         Plan p=draft;
         LinearLayout box=card(content);
         box.setBackground(new Glass.Surface(this,Glass.ACCENT,26));
-        heading(box,source>0 ? "根据刚才的声音建议" : "确认这次安排",22);
+        heading(box,exampleDraft ? "长句演练 · 核对两项安排" : assistedDraft!=null ?
+                "云端建议 · 请逐项核对" : source>0 ? "根据刚才的声音建议" : "确认这次安排",22);
+        if (exampleDraft) text(box,"本机固定示例，未联网。\n“"+PlanReview.EXAMPLE+"”",17);
+        if (assistedDraft!=null) text(box,"DeepSeek 给出了草稿，本机已检查任务范围。可修改或取消，确认前不会执行。",17);
         if (source>0) text(box,"只留意确认后新发生的声音。之前的提醒请在记录里核对。",17);
         for (Choice c:p.add) {
             heading(box,HomeAgent.title(c.goal)+" · "+c.minutes+" 分钟",20);
@@ -344,6 +412,7 @@ public final class HomeActivity extends PhoneScreen {
         prompt(box);
         start=button(box,demo==null ? "确认并开始" : "确认模拟任务",()->{
             if (draft!=p) return;
+            if (assistedDraft!=null && !currentReview(assistedDraft)) { rebuild();return; }
             if (source>0 && suggested(source)==null) { rebuild();return; }
             boolean ok=demo==null ? app.startHome(p) : agent.start(p,now());
             if (ok) {
@@ -464,6 +533,13 @@ public final class HomeActivity extends PhoneScreen {
         text(box,app.listening ? "真实监听仍在后台运行，系统提醒来自真实声音。练习只改变这里的模拟任务。" :
                 "只用模拟事件。练习不会启动监听或发通知。离开练习后丢弃模拟习惯。",16);
         text(box,demo.last(),18);
+        if (agent.count()==0) button(box,"体验长句规划示例",()->{
+            String sample=PlanReview.EXAMPLE;
+            long at=now();
+            PlanReview request=new PlanReview(agent,null,sample,at);
+            draft=request.review(agent,null,at,sample,Arrays.asList(item(Goal.FAMILY),item(Goal.DELIVERY)));
+            if (draft!=null) { exampleDraft=true; source=-1; message=""; rebuild(); }
+        });
         for (Kind kind:Kind.values()) button(box,"模拟"+kind.title,()->{demo.hear(kind);rebuild();});
         button(box,"快进一分钟",()->{demo.advanceMinute();rebuild();});
         button(box,"退出演练",()->{
@@ -478,6 +554,10 @@ public final class HomeActivity extends PhoneScreen {
         super.onResume();
     }
     @Override protected void onPause() {
+        if (panel!=null) {
+            discardPanel();
+            if (input!=null) input.setEnabled(true);
+        }
         if (input!=null) input.setText("");
         super.onPause();
     }

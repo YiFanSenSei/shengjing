@@ -20,7 +20,14 @@ jobs:
           FIELD_EXPORT_FIXTURE: ${{ runner.temp }}/field-device-test.json
         run: |
           export JAVA_HOME="$JAVA_HOME_17_X64"
-          tmp/tools/gradle-8.11.1/bin/gradle --no-daemon :engine:policyTest :engine:diagnosticsTest :engine:historyTest :phone:testDebugUnitTest :phone:assembleDebug :watchProbe:assembleDebug :phone:lintDebug :watchProbe:lintDebug
+          tmp/tools/gradle-8.11.1/bin/gradle --no-daemon :engine:policyTest :engine:diagnosticsTest :engine:historyTest :phone:testDebugUnitTest :phone:assembleDebug :phone:assembleAssisted :phone:lintAssisted :watchProbe:assembleDebug :phone:lintDebug :watchProbe:lintDebug
+      - name: Exercise the opt-in planner in the network build
+        env:
+          SHENGJING_UI_DIR: ${{ runner.temp }}/shengjing-ui
+        run: |
+          export JAVA_HOME="$JAVA_HOME_17_X64"
+          tmp/tools/gradle-8.11.1/bin/gradle --no-daemon :phone:testAssistedUnitTest --tests '*PlanPanelTest' --tests '*PlanWireTest' --tests '*ActivityRenderTest.assistedConsent*'
+          python3 -m evaluation.planner_bench "$RUNNER_TEMP/planner-bench.html"
       - name: Upload simulated interface previews
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
@@ -32,7 +39,13 @@ jobs:
       - name: Join Android test output with a real browser observation form
         run: python3 -m evaluation.verify_field_handoff google-chrome "$RUNNER_TEMP/field-device-test.json"
       - name: Verify 16 KB native library alignment
-        run: python3 scripts/check_apk_pages.py apps/phone/build/outputs/apk/debug/phone-debug.apk
+        run: |
+          python3 scripts/check_apk_pages.py apps/phone/build/outputs/apk/debug/phone-debug.apk
+          python3 scripts/check_apk_pages.py apps/phone/build/outputs/apk/assisted/phone-assisted.apk
+          "$ANDROID_HOME/cmdline-tools/latest/bin/apkanalyzer" manifest permissions apps/phone/build/outputs/apk/debug/phone-debug.apk > "$RUNNER_TEMP/offline.txt"
+          "$ANDROID_HOME/cmdline-tools/latest/bin/apkanalyzer" manifest permissions apps/phone/build/outputs/apk/assisted/phone-assisted.apk > "$RUNNER_TEMP/assisted.txt"
+          if grep -q 'android.permission.INTERNET' "$RUNNER_TEMP/offline.txt"; then exit 1; fi
+          grep -q 'android.permission.INTERNET' "$RUNNER_TEMP/assisted.txt"
       - name: Upload test APKs
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
@@ -40,4 +53,5 @@ jobs:
           retention-days: 7
           path: |
             apps/phone/build/outputs/apk/debug/*.apk
+            apps/phone/build/outputs/apk/assisted/*.apk
             apps/watch-probe/build/outputs/apk/debug/*.apk

@@ -94,6 +94,13 @@ public final class HomeRequest {
     }
 
     /** Parse all clauses or reject the whole request. A missing duration is a suggestion only. */
+    static boolean unsupportedAction(String s) {
+        return OTHER.matcher(s).find() || (HAS_CLOCK.matcher(s).find() &&
+                s.matches(".*(?:设|定个|定一个|调个|调一个|创建|新增|开启|启动|叫醒|倒计时|到点|请在|之后|后再|播放).*"));
+    }
+
+    static Matcher durations(String s) { return DURATION.matcher(s); }
+
     public static HomeRequest parse(String text) {
         if (text == null || text.length() > 180) return reject(EXAMPLE);
         String s = Normalizer.normalize(text,Normalizer.Form.NFKC).replaceAll("[\\r\\n]+",";")
@@ -101,8 +108,7 @@ public final class HomeRequest {
         if (s.isEmpty()) return reject(EXAMPLE);
         s = s.replace("闹钟或计时器","闹钟").replace("快递或外卖","快递");
         if (OTHER.matcher(s).find()) return reject(ACTION);
-        if (s.matches(".*(?:设|定个|定一个|调个|调一个|创建|新增|开启|启动|叫醒|倒计时|到点|请在|之后|后再|播放).*")
-                && HAS_CLOCK.matcher(s).find()) return reject(CLOCK_HELP);
+        if (unsupportedAction(s)) return reject(CLOCK_HELP);
 
         // Only a leading adverb of simultaneity can be dropped. Do not strip
         // an unknown first action merely because there is also a supported one.
