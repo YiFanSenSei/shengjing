@@ -111,9 +111,7 @@ public class ActivityRenderTest {
                 HomeActivityTest.click(activity,"开始看节奏");
             }
             if(name.endsWith("family-review")){
-                for(String step:new String[]{"请家人帮我设置","同意本次协助","长辈模式",
-                        "下一步，选提醒节奏","全部使用分明节奏","下一步，和本人核对"})
-                    HomeActivityTest.click(activity,step);
+                AccessActivityTest.draft((AccessActivity)activity);
             }
             if (name.endsWith("house-connected")) {
                 HomeActivityTest.click(activity,"用示例试连电脑");

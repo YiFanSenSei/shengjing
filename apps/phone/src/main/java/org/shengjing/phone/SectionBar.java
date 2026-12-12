@@ -1,6 +1,6 @@
 package org.shengjing.phone;
 
-import android.content.res.ColorStateList;
+import android.graphics.drawable.Drawable;
 import android.graphics.Typeface;
 import android.view.Gravity;
 import android.widget.Button;
@@ -46,7 +46,6 @@ final class SectionBar extends LinearLayout {
             tab.setTypeface(Typeface.DEFAULT,here?Typeface.BOLD:Typeface.NORMAL);
             tab.setGravity(Gravity.CENTER);
             tab.setPadding(0,gap,0,gap);
-            tab.setCompoundDrawableTintList(ColorStateList.valueOf(tab.getCurrentTextColor()));
             tab.setOnClickListener(v->{
                 if(!here)page.go(item.screen);
                 else if(page.motionEnabled())page.scroller.smoothScrollTo(0,0);
@@ -67,7 +66,9 @@ final class SectionBar extends LinearLayout {
             tab.setText(wide?item.title:item.shortTitle);
             tab.setTextSize(compact && config.screenWidthDp<360?16:size);
             tab.setMinHeight(page.dp(size==20?60:52));
-            tab.setCompoundDrawablesRelativeWithIntrinsicBounds(0,compact?0:item.icon,0,0);
+            Drawable glyph=compact?null:page.getDrawable(item.icon).mutate();
+            if(glyph!=null)glyph.setTint(tab.getCurrentTextColor());
+            tab.setCompoundDrawablesRelativeWithIntrinsicBounds(null,glyph,null,null);
         }
     }
 }

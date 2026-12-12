@@ -28,13 +28,20 @@ public final class AccessActivityTest {
     private final App app=(App)RuntimeEnvironment.getApplication();
     private final NotificationManager manager=app.getSystemService(NotificationManager.class);
 
-    private static void draft(AccessActivity page){
+    static void draft(AccessActivity page){
         click(page,"请家人帮我设置");
         click(page,"同意本次协助");
-        click(page,"长辈模式");
+        // RadioButton uses the checked-change listener, not an OnClickListener.
+        // Check the selection itself instead of the return value of performClick().
+        android.widget.RadioButton elder=(android.widget.RadioButton)findButton(page.layout,"长辈模式");
+        assertNotNull(elder);
+        assertTrue(elder.isEnabled());
+        elder.performClick();
+        assertTrue(elder.isChecked());
         click(page,"下一步，选提醒节奏");
         click(page,"全部使用分明节奏");
         click(page,"下一步，和本人核对");
+        assertTrue(PlanPanelTest.shows(page.layout,"长辈模式"));
     }
 
     @Test public void familyConsentIsOneSessionAndOnlyConfirmationWrites(){
