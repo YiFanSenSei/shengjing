@@ -1,0 +1,1511 @@
+{
+  "enrollment": {
+    "profiles": 19,
+    "authors": 14,
+    "examples": {
+      "saved": 19,
+      "attempts": {
+        "ACCEPTED": 57
+      },
+      "profiles_with_match": 19
+    },
+    "lesson": {
+      "saved": 19,
+      "attempts": {
+        "ACCEPTED": 57
+      },
+      "profiles_with_match": 19
+    }
+  },
+  "results": {
+    "later": {
+      "events": 77,
+      "generic_first_knock": 72,
+      "profile_trials": 77,
+      "generic_first_knock_trials": 72,
+      "examples_saved_trials": 77,
+      "examples_matched": 76,
+      "examples_first_knock": 76,
+      "examples_gain": 4,
+      "examples_loss": 0,
+      "examples_extra_knock": 4,
+      "lesson_saved_trials": 77,
+      "lesson_matched": 76,
+      "lesson_first_knock": 76,
+      "lesson_gain": 4,
+      "lesson_loss": 0,
+      "lesson_extra_knock": 4
+    },
+    "other_knock": {
+      "events": 72,
+      "generic_first_knock": 67,
+      "profile_trials": 1368,
+      "generic_first_knock_trials": 1273,
+      "examples_saved_trials": 1368,
+      "examples_matched": 1113,
+      "examples_first_knock": 1289,
+      "examples_gain": 16,
+      "examples_loss": 0,
+      "examples_extra_knock": 16,
+      "lesson_saved_trials": 1368,
+      "lesson_matched": 1113,
+      "lesson_first_knock": 1289,
+      "lesson_gain": 16,
+      "lesson_loss": 0,
+      "lesson_extra_knock": 16
+    },
+    "alarm": {
+      "events": 3,
+      "generic_first_knock": 0,
+      "profile_trials": 57,
+      "generic_first_knock_trials": 0,
+      "examples_saved_trials": 57,
+      "examples_matched": 0,
+      "examples_first_knock": 0,
+      "examples_gain": 0,
+      "examples_loss": 0,
+      "examples_extra_knock": 0,
+      "lesson_saved_trials": 57,
+      "lesson_matched": 0,
+      "lesson_first_knock": 0,
+      "lesson_gain": 0,
+      "lesson_loss": 0,
+      "lesson_extra_knock": 0
+    },
+    "archive21_doorbell": {
+      "events": 16,
+      "generic_first_knock": 0,
+      "profile_trials": 304,
+      "generic_first_knock_trials": 0,
+      "examples_saved_trials": 304,
+      "examples_matched": 0,
+      "examples_first_knock": 0,
+      "examples_gain": 0,
+      "examples_loss": 0,
+      "examples_extra_knock": 0,
+      "lesson_saved_trials": 304,
+      "lesson_matched": 0,
+      "lesson_first_knock": 0,
+      "lesson_gain": 0,
+      "lesson_loss": 0,
+      "lesson_extra_knock": 0
+    },
+    "archive21_alarm": {
+      "events": 14,
+      "generic_first_knock": 0,
+      "profile_trials": 266,
+      "generic_first_knock_trials": 0,
+      "examples_saved_trials": 266,
+      "examples_matched": 4,
+      "examples_first_knock": 0,
+      "examples_gain": 0,
+      "examples_loss": 0,
+      "examples_extra_knock": 4,
+      "lesson_saved_trials": 266,
+      "lesson_matched": 4,
+      "lesson_first_knock": 0,
+      "lesson_gain": 0,
+      "lesson_loss": 0,
+      "lesson_extra_knock": 4
+    },
+    "archive21_control": {
+      "events": 14,
+      "generic_first_knock": 1,
+      "profile_trials": 266,
+      "generic_first_knock_trials": 19,
+      "examples_saved_trials": 266,
+      "examples_matched": 0,
+      "examples_first_knock": 19,
+      "examples_gain": 0,
+      "examples_loss": 0,
+      "examples_extra_knock": 0,
+      "lesson_saved_trials": 266,
+      "lesson_matched": 0,
+      "lesson_first_knock": 19,
+      "lesson_gain": 0,
+      "lesson_loss": 0,
+      "lesson_extra_knock": 0
+    }
+  },
+  "negative_matches": [
+    {
+      "profile": "fs-554732",
+      "source": "fs-789513",
+      "version": "examples",
+      "matched": true,
+      "first": "alarm",
+      "generic": "alarm",
+      "additional_knocks": 1
+    },
+    {
+      "profile": "fs-554732",
+      "source": "fs-789513",
+      "version": "lesson",
+      "matched": true,
+      "first": "alarm",
+      "generic": "alarm",
+      "additional_knocks": 1
+    },
+    {
+      "profile": "fs-507113",
+      "source": "fs-789513",
+      "version": "examples",
+      "matched": true,
+      "first": "alarm",
+      "generic": "alarm",
+      "additional_knocks": 1
+    },
+    {
+      "profile": "fs-507113",
+      "source": "fs-789513",
+      "version": "lesson",
+      "matched": true,
+      "first": "alarm",
+      "generic": "alarm",
+      "additional_knocks": 1
+    },
+    {
+      "profile": "fs-679243",
+      "source": "fs-789513",
+      "version": "examples",
+      "matched": true,
+      "first": "alarm",
+      "generic": "alarm",
+      "additional_knocks": 1
+    },
+    {
+      "profile": "fs-679243",
+      "source": "fs-789513",
+      "version": "lesson",
+      "matched": true,
+      "first": "alarm",
+      "generic": "alarm",
+      "additional_knocks": 1
+    },
+    {
+      "profile": "fs-587300",
+      "source": "fs-789513",
+      "version": "examples",
+      "matched": true,
+      "first": "alarm",
+      "generic": "alarm",
+      "additional_knocks": 1
+    },
+    {
+      "profile": "fs-587300",
+      "source": "fs-789513",
+      "version": "lesson",
+      "matched": true,
+      "first": "alarm",
+      "generic": "alarm",
+      "additional_knocks": 1
+    }
+  ],
+  "profiles": {
+    "fs-402441": {
+      "examples": true,
+      "lesson": true,
+      "attempts": [
+        [
+          "ACCEPTED",
+          "ACCEPTED"
+        ],
+        [
+          "ACCEPTED",
+          "ACCEPTED"
+        ],
+        [
+          "ACCEPTED",
+          "ACCEPTED"
+        ]
+      ],
+      "later": [
+        {
+          "ms": 19310,
+          "generic": "knock",
+          "examples": [
+            true,
+            "knock"
+          ],
+          "lesson": [
+            true,
+            "knock"
+          ]
+        }
+      ]
+    },
+    "402443": {
+      "examples": true,
+      "lesson": true,
+      "attempts": [
+        [
+          "ACCEPTED",
+          "ACCEPTED"
+        ],
+        [
+          "ACCEPTED",
+          "ACCEPTED"
+        ],
+        [
+          "ACCEPTED",
+          "ACCEPTED"
+        ]
+      ],
+      "later": [
+        {
+          "ms": 14240,
+          "generic": "knock",
+          "examples": [
+            true,
+            "knock"
+          ],
+          "lesson": [
+            true,
+            "knock"
+          ]
+        },
+        {
+          "ms": 18630,
+          "generic": "knock",
+          "examples": [
+            true,
+            "knock"
+          ],
+          "lesson": [
+            true,
+            "knock"
+          ]
+        }
+      ]
+    },
+    "fs-448359": {
+      "examples": true,
+      "lesson": true,
+      "attempts": [
+        [
+          "ACCEPTED",
+          "ACCEPTED"
+        ],
+        [
+          "ACCEPTED",
+          "ACCEPTED"
+        ],
+        [
+          "ACCEPTED",
+          "ACCEPTED"
+        ]
+      ],
+      "later": [
+        {
+          "ms": 21170,
+          "generic": "knock",
+          "examples": [
+            true,
+            "knock"
+          ],
+          "lesson": [
+            true,
+            "knock"
+          ]
+        }
+      ]
+    },
+    "fs-554732": {
+      "examples": true,
+      "lesson": true,
+      "attempts": [
+        [
+          "ACCEPTED",
+          "ACCEPTED"
+        ],
+        [
+          "ACCEPTED",
+          "ACCEPTED"
+        ],
+        [
+          "ACCEPTED",
+          "ACCEPTED"
+        ]
+      ],
+      "later": [
+        {
+          "ms": 7850,
+          "generic": "knock",
+          "examples": [
+            true,
+            "knock"
+          ],
+          "lesson": [
+            true,
+            "knock"
+          ]
+        },
+        {
+          "ms": 9650,
+          "generic": "knock",
+          "examples": [
+            true,
+            "knock"
+          ],
+          "lesson": [
+            true,
+            "knock"
+          ]
+        },
+        {
+          "ms": 12800,
+          "generic": "knock",
+          "examples": [
+            true,
+            "knock"
+          ],
+          "lesson": [
+            true,
+            "knock"
+          ]
+        },
+        {
+          "ms": 16370,
+          "generic": "none",
+          "examples": [
+            true,
+            "knock"
+          ],
+          "lesson": [
+            true,
+            "knock"
+          ]
+        },
+        {
+          "ms": 18210,
+          "generic": "knock",
+          "examples": [
+            true,
+            "knock"
+          ],
+          "lesson": [
+            true,
+            "knock"
+          ]
+        },
+        {
+          "ms": 23620,
+          "generic": "none",
+          "examples": [
+            true,
+            "knock"
+          ],
+          "lesson": [
+            true,
+            "knock"
+          ]
+        },
+        {
+          "ms": 25270,
+          "generic": "knock",
+          "examples": [
+            true,
+            "knock"
+          ],
+          "lesson": [
+            true,
+            "knock"
+          ]
+        },
+        {
+          "ms": 31650,
+          "generic": "knock",
+          "examples": [
+            true,
+            "knock"
+          ],
+          "lesson": [
+            true,
+            "knock"
+          ]
+        },
+        {
+          "ms": 33400,
+          "generic": "knock",
+          "examples": [
+            true,
+            "knock"
+          ],
+          "lesson": [
+            true,
+            "knock"
+          ]
+        },
+        {
+          "ms": 35810,
+          "generic": "none",
+          "examples": [
+            true,
+            "knock"
+          ],
+          "lesson": [
+            true,
+            "knock"
+          ]
+        },
+        {
+          "ms": 39260,
+          "generic": "knock",
+          "examples": [
+            true,
+            "knock"
+          ],
+          "lesson": [
+            true,
+            "knock"
+          ]
+        },
+        {
+          "ms": 41220,
+          "generic": "knock",
+          "examples": [
+            true,
+            "knock"
+          ],
+          "lesson": [
+            true,
+            "knock"
+          ]
+        },
+        {
+          "ms": 43130,
+          "generic": "knock",
+          "examples": [
+            true,
+            "knock"
+          ],
+          "lesson": [
+            true,
+            "knock"
+          ]
+        },
+        {
+          "ms": 45260,
+          "generic": "knock",
+          "examples": [
+            true,
+            "knock"
+          ],
+          "lesson": [
+            true,
+            "knock"
+          ]
+        },
+        {
+          "ms": 48500,
+          "generic": "knock",
+          "examples": [
+            true,
+            "knock"
+          ],
+          "lesson": [
+            true,
+            "knock"
+          ]
+        }
+      ]
+    },
+    "fs-507113": {
+      "examples": true,
+      "lesson": true,
+      "attempts": [
+        [
+          "ACCEPTED",
+          "ACCEPTED"
+        ],
+        [
+          "ACCEPTED",
+          "ACCEPTED"
+        ],
+        [
+          "ACCEPTED",
+          "ACCEPTED"
+        ]
+      ],
+      "later": [
+        {
+          "ms": 10390,
+          "generic": "knock",
+          "examples": [
+            true,
+            "knock"
+          ],
+          "lesson": [
+            true,
+            "knock"
+          ]
+        },
+        {
+          "ms": 12730,
+          "generic": "knock",
+          "examples": [
+            true,
+            "knock"
+          ],
+          "lesson": [
+            true,
+            "knock"
+          ]
+        },
+        {
+          "ms": 15270,
+          "generic": "knock",
+          "examples": [
+            true,
+            "knock"
+          ],
+          "lesson": [
+            true,
+            "knock"
+          ]
+        },
+        {
+          "ms": 16590,
+          "generic": "knock",
+          "examples": [
+            true,
+            "knock"
+          ],
+          "lesson": [
+            true,
+            "knock"
+          ]
+        },
+        {
+          "ms": 19720,
+          "generic": "knock",
+          "examples": [
+            true,
+            "knock"
+          ],
+          "lesson": [
+            true,
+            "knock"
+          ]
+        },
+        {
+          "ms": 22310,
+          "generic": "knock",
+          "examples": [
+            true,
+            "knock"
+          ],
+          "lesson": [
+            true,
+            "knock"
+          ]
+        },
+        {
+          "ms": 24230,
+          "generic": "knock",
+          "examples": [
+            true,
+            "knock"
+          ],
+          "lesson": [
+            true,
+            "knock"
+          ]
+        }
+      ]
+    },
+    "fs-479333": {
+      "examples": true,
+      "lesson": true,
+      "attempts": [
+        [
+          "ACCEPTED",
+          "ACCEPTED"
+        ],
+        [
+          "ACCEPTED",
+          "ACCEPTED"
+        ],
+        [
+          "ACCEPTED",
+          "ACCEPTED"
+        ]
+      ],
+      "later": [
+        {
+          "ms": 14520,
+          "generic": "knock",
+          "examples": [
+            true,
+            "knock"
+          ],
+          "lesson": [
+            true,
+            "knock"
+          ]
+        },
+        {
+          "ms": 18150,
+          "generic": "knock",
+          "examples": [
+            true,
+            "knock"
+          ],
+          "lesson": [
+            true,
+            "knock"
+          ]
+        },
+        {
+          "ms": 21800,
+          "generic": "knock",
+          "examples": [
+            true,
+            "knock"
+          ],
+          "lesson": [
+            true,
+            "knock"
+          ]
+        },
+        {
+          "ms": 24140,
+          "generic": "knock",
+          "examples": [
+            true,
+            "knock"
+          ],
+          "lesson": [
+            true,
+            "knock"
+          ]
+        },
+        {
+          "ms": 30280,
+          "generic": "knock",
+          "examples": [
+            true,
+            "knock"
+          ],
+          "lesson": [
+            true,
+            "knock"
+          ]
+        },
+        {
+          "ms": 33440,
+          "generic": "knock",
+          "examples": [
+            true,
+            "knock"
+          ],
+          "lesson": [
+            true,
+            "knock"
+          ]
+        }
+      ]
+    },
+    "fs-679232": {
+      "examples": true,
+      "lesson": true,
+      "attempts": [
+        [
+          "ACCEPTED",
+          "ACCEPTED"
+        ],
+        [
+          "ACCEPTED",
+          "ACCEPTED"
+        ],
+        [
+          "ACCEPTED",
+          "ACCEPTED"
+        ]
+      ],
+      "later": [
+        {
+          "ms": 8990,
+          "generic": "knock",
+          "examples": [
+            true,
+            "knock"
+          ],
+          "lesson": [
+            true,
+            "knock"
+          ]
+        },
+        {
+          "ms": 11270,
+          "generic": "knock",
+          "examples": [
+            true,
+            "knock"
+          ],
+          "lesson": [
+            true,
+            "knock"
+          ]
+        },
+        {
+          "ms": 13400,
+          "generic": "knock",
+          "examples": [
+            true,
+            "knock"
+          ],
+          "lesson": [
+            true,
+            "knock"
+          ]
+        }
+      ]
+    },
+    "fs-679239": {
+      "examples": true,
+      "lesson": true,
+      "attempts": [
+        [
+          "ACCEPTED",
+          "ACCEPTED"
+        ],
+        [
+          "ACCEPTED",
+          "ACCEPTED"
+        ],
+        [
+          "ACCEPTED",
+          "ACCEPTED"
+        ]
+      ],
+      "later": [
+        {
+          "ms": 9030,
+          "generic": "knock",
+          "examples": [
+            true,
+            "knock"
+          ],
+          "lesson": [
+            true,
+            "knock"
+          ]
+        },
+        {
+          "ms": 11180,
+          "generic": "knock",
+          "examples": [
+            true,
+            "knock"
+          ],
+          "lesson": [
+            true,
+            "knock"
+          ]
+        },
+        {
+          "ms": 14700,
+          "generic": "knock",
+          "examples": [
+            true,
+            "knock"
+          ],
+          "lesson": [
+            true,
+            "knock"
+          ]
+        }
+      ]
+    },
+    "fs-679241": {
+      "examples": true,
+      "lesson": true,
+      "attempts": [
+        [
+          "ACCEPTED",
+          "ACCEPTED"
+        ],
+        [
+          "ACCEPTED",
+          "ACCEPTED"
+        ],
+        [
+          "ACCEPTED",
+          "ACCEPTED"
+        ]
+      ],
+      "later": [
+        {
+          "ms": 7160,
+          "generic": "knock",
+          "examples": [
+            true,
+            "knock"
+          ],
+          "lesson": [
+            true,
+            "knock"
+          ]
+        },
+        {
+          "ms": 9770,
+          "generic": "knock",
+          "examples": [
+            true,
+            "knock"
+          ],
+          "lesson": [
+            true,
+            "knock"
+          ]
+        },
+        {
+          "ms": 12250,
+          "generic": "knock",
+          "examples": [
+            true,
+            "knock"
+          ],
+          "lesson": [
+            true,
+            "knock"
+          ]
+        }
+      ]
+    },
+    "fs-679242": {
+      "examples": true,
+      "lesson": true,
+      "attempts": [
+        [
+          "ACCEPTED",
+          "ACCEPTED"
+        ],
+        [
+          "ACCEPTED",
+          "ACCEPTED"
+        ],
+        [
+          "ACCEPTED",
+          "ACCEPTED"
+        ]
+      ],
+      "later": [
+        {
+          "ms": 8920,
+          "generic": "knock",
+          "examples": [
+            true,
+            "knock"
+          ],
+          "lesson": [
+            true,
+            "knock"
+          ]
+        },
+        {
+          "ms": 11450,
+          "generic": "knock",
+          "examples": [
+            true,
+            "knock"
+          ],
+          "lesson": [
+            true,
+            "knock"
+          ]
+        },
+        {
+          "ms": 14720,
+          "generic": "knock",
+          "examples": [
+            true,
+            "knock"
+          ],
+          "lesson": [
+            true,
+            "knock"
+          ]
+        },
+        {
+          "ms": 16990,
+          "generic": "knock",
+          "examples": [
+            true,
+            "knock"
+          ],
+          "lesson": [
+            true,
+            "knock"
+          ]
+        },
+        {
+          "ms": 19530,
+          "generic": "knock",
+          "examples": [
+            true,
+            "knock"
+          ],
+          "lesson": [
+            true,
+            "knock"
+          ]
+        }
+      ]
+    },
+    "fs-679243": {
+      "examples": true,
+      "lesson": true,
+      "attempts": [
+        [
+          "ACCEPTED",
+          "ACCEPTED"
+        ],
+        [
+          "ACCEPTED",
+          "ACCEPTED"
+        ],
+        [
+          "ACCEPTED",
+          "ACCEPTED"
+        ]
+      ],
+      "later": [
+        {
+          "ms": 7960,
+          "generic": "knock",
+          "examples": [
+            true,
+            "knock"
+          ],
+          "lesson": [
+            true,
+            "knock"
+          ]
+        },
+        {
+          "ms": 10320,
+          "generic": "knock",
+          "examples": [
+            true,
+            "knock"
+          ],
+          "lesson": [
+            true,
+            "knock"
+          ]
+        },
+        {
+          "ms": 12410,
+          "generic": "knock",
+          "examples": [
+            true,
+            "knock"
+          ],
+          "lesson": [
+            true,
+            "knock"
+          ]
+        },
+        {
+          "ms": 15600,
+          "generic": "knock",
+          "examples": [
+            true,
+            "knock"
+          ],
+          "lesson": [
+            true,
+            "knock"
+          ]
+        },
+        {
+          "ms": 18320,
+          "generic": "knock",
+          "examples": [
+            true,
+            "knock"
+          ],
+          "lesson": [
+            true,
+            "knock"
+          ]
+        }
+      ]
+    },
+    "fs-661640": {
+      "examples": true,
+      "lesson": true,
+      "attempts": [
+        [
+          "ACCEPTED",
+          "ACCEPTED"
+        ],
+        [
+          "ACCEPTED",
+          "ACCEPTED"
+        ],
+        [
+          "ACCEPTED",
+          "ACCEPTED"
+        ]
+      ],
+      "later": [
+        {
+          "ms": 13500,
+          "generic": "none",
+          "examples": [
+            true,
+            "knock"
+          ],
+          "lesson": [
+            true,
+            "knock"
+          ]
+        },
+        {
+          "ms": 18270,
+          "generic": "knock",
+          "examples": [
+            true,
+            "knock"
+          ],
+          "lesson": [
+            true,
+            "knock"
+          ]
+        },
+        {
+          "ms": 23630,
+          "generic": "knock",
+          "examples": [
+            true,
+            "knock"
+          ],
+          "lesson": [
+            true,
+            "knock"
+          ]
+        }
+      ]
+    },
+    "82421": {
+      "examples": true,
+      "lesson": true,
+      "attempts": [
+        [
+          "ACCEPTED",
+          "ACCEPTED"
+        ],
+        [
+          "ACCEPTED",
+          "ACCEPTED"
+        ],
+        [
+          "ACCEPTED",
+          "ACCEPTED"
+        ]
+      ],
+      "later": [
+        {
+          "ms": 8200,
+          "generic": "knock",
+          "examples": [
+            true,
+            "knock"
+          ],
+          "lesson": [
+            true,
+            "knock"
+          ]
+        },
+        {
+          "ms": 11380,
+          "generic": "knock",
+          "examples": [
+            true,
+            "knock"
+          ],
+          "lesson": [
+            true,
+            "knock"
+          ]
+        },
+        {
+          "ms": 15000,
+          "generic": "knock",
+          "examples": [
+            true,
+            "knock"
+          ],
+          "lesson": [
+            true,
+            "knock"
+          ]
+        }
+      ]
+    },
+    "fs-613845": {
+      "examples": true,
+      "lesson": true,
+      "attempts": [
+        [
+          "ACCEPTED",
+          "ACCEPTED"
+        ],
+        [
+          "ACCEPTED",
+          "ACCEPTED"
+        ],
+        [
+          "ACCEPTED",
+          "ACCEPTED"
+        ]
+      ],
+      "later": [
+        {
+          "ms": 9840,
+          "generic": "knock",
+          "examples": [
+            true,
+            "knock"
+          ],
+          "lesson": [
+            true,
+            "knock"
+          ]
+        },
+        {
+          "ms": 18170,
+          "generic": "knock",
+          "examples": [
+            true,
+            "knock"
+          ],
+          "lesson": [
+            true,
+            "knock"
+          ]
+        },
+        {
+          "ms": 20550,
+          "generic": "knock",
+          "examples": [
+            true,
+            "knock"
+          ],
+          "lesson": [
+            true,
+            "knock"
+          ]
+        }
+      ]
+    },
+    "fs-587300": {
+      "examples": true,
+      "lesson": true,
+      "attempts": [
+        [
+          "ACCEPTED",
+          "ACCEPTED"
+        ],
+        [
+          "ACCEPTED",
+          "ACCEPTED"
+        ],
+        [
+          "ACCEPTED",
+          "ACCEPTED"
+        ]
+      ],
+      "later": [
+        {
+          "ms": 13140,
+          "generic": "knock",
+          "examples": [
+            true,
+            "knock"
+          ],
+          "lesson": [
+            true,
+            "knock"
+          ]
+        },
+        {
+          "ms": 16230,
+          "generic": "knock",
+          "examples": [
+            true,
+            "knock"
+          ],
+          "lesson": [
+            true,
+            "knock"
+          ]
+        },
+        {
+          "ms": 19560,
+          "generic": "knock",
+          "examples": [
+            true,
+            "knock"
+          ],
+          "lesson": [
+            true,
+            "knock"
+          ]
+        },
+        {
+          "ms": 22720,
+          "generic": "knock",
+          "examples": [
+            true,
+            "knock"
+          ],
+          "lesson": [
+            true,
+            "knock"
+          ]
+        },
+        {
+          "ms": 25690,
+          "generic": "knock",
+          "examples": [
+            true,
+            "knock"
+          ],
+          "lesson": [
+            true,
+            "knock"
+          ]
+        },
+        {
+          "ms": 28600,
+          "generic": "knock",
+          "examples": [
+            true,
+            "knock"
+          ],
+          "lesson": [
+            true,
+            "knock"
+          ]
+        }
+      ]
+    },
+    "429964": {
+      "examples": true,
+      "lesson": true,
+      "attempts": [
+        [
+          "ACCEPTED",
+          "ACCEPTED"
+        ],
+        [
+          "ACCEPTED",
+          "ACCEPTED"
+        ],
+        [
+          "ACCEPTED",
+          "ACCEPTED"
+        ]
+      ],
+      "later": [
+        {
+          "ms": 11670,
+          "generic": "knock",
+          "examples": [
+            true,
+            "knock"
+          ],
+          "lesson": [
+            true,
+            "knock"
+          ]
+        },
+        {
+          "ms": 14270,
+          "generic": "knock",
+          "examples": [
+            true,
+            "knock"
+          ],
+          "lesson": [
+            true,
+            "knock"
+          ]
+        }
+      ]
+    },
+    "fs-508667": {
+      "examples": true,
+      "lesson": true,
+      "attempts": [
+        [
+          "ACCEPTED",
+          "ACCEPTED"
+        ],
+        [
+          "ACCEPTED",
+          "ACCEPTED"
+        ],
+        [
+          "ACCEPTED",
+          "ACCEPTED"
+        ]
+      ],
+      "later": [
+        {
+          "ms": 9500,
+          "generic": "knock",
+          "examples": [
+            true,
+            "knock"
+          ],
+          "lesson": [
+            true,
+            "knock"
+          ]
+        },
+        {
+          "ms": 11720,
+          "generic": "knock",
+          "examples": [
+            true,
+            "knock"
+          ],
+          "lesson": [
+            true,
+            "knock"
+          ]
+        }
+      ]
+    },
+    "fs-524599": {
+      "examples": true,
+      "lesson": true,
+      "attempts": [
+        [
+          "ACCEPTED",
+          "ACCEPTED"
+        ],
+        [
+          "ACCEPTED",
+          "ACCEPTED"
+        ],
+        [
+          "ACCEPTED",
+          "ACCEPTED"
+        ]
+      ],
+      "later": [
+        {
+          "ms": 8870,
+          "generic": "knock",
+          "examples": [
+            true,
+            "knock"
+          ],
+          "lesson": [
+            true,
+            "knock"
+          ]
+        },
+        {
+          "ms": 12620,
+          "generic": "knock",
+          "examples": [
+            true,
+            "knock"
+          ],
+          "lesson": [
+            true,
+            "knock"
+          ]
+        },
+        {
+          "ms": 15830,
+          "generic": "knock",
+          "examples": [
+            true,
+            "knock"
+          ],
+          "lesson": [
+            true,
+            "knock"
+          ]
+        },
+        {
+          "ms": 19070,
+          "generic": "knock",
+          "examples": [
+            true,
+            "knock"
+          ],
+          "lesson": [
+            true,
+            "knock"
+          ]
+        },
+        {
+          "ms": 22080,
+          "generic": "knock",
+          "examples": [
+            true,
+            "knock"
+          ],
+          "lesson": [
+            true,
+            "knock"
+          ]
+        }
+      ]
+    },
+    "fs-543376": {
+      "examples": true,
+      "lesson": true,
+      "attempts": [
+        [
+          "ACCEPTED",
+          "ACCEPTED"
+        ],
+        [
+          "ACCEPTED",
+          "ACCEPTED"
+        ],
+        [
+          "ACCEPTED",
+          "ACCEPTED"
+        ]
+      ],
+      "later": [
+        {
+          "ms": 25720,
+          "generic": "knock",
+          "examples": [
+            true,
+            "knock"
+          ],
+          "lesson": [
+            true,
+            "knock"
+          ]
+        },
+        {
+          "ms": 29420,
+          "generic": "none",
+          "examples": [
+            false,
+            "none"
+          ],
+          "lesson": [
+            false,
+            "none"
+          ]
+        }
+      ]
+    }
+  },
+  "strict_knock": false
+}

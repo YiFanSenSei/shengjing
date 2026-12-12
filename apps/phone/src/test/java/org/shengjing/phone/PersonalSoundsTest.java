@@ -373,9 +373,19 @@ public class PersonalSoundsTest {
         assertFalse(new PersonalSounds(app).bellPaused());
     }
 
+    // Earlier releases allowed identical profiles. Restore that state directly,
+    // because new drafts with zero self-matches require an independent trial.
+    private static void legacyAlarm(Context app,int index) {
+        ByteBuffer data = ByteBuffer.allocate(HomeSounds.SIZE * Float.BYTES);
+        data.asFloatBuffer().put(feature(index));
+        app.getSharedPreferences("home_yamnet_v1",Context.MODE_PRIVATE).edit()
+                .putString(Kind.ALARM.name(), Base64.encodeToString(data.array(),Base64.NO_WRAP)).apply();
+    }
+
     @Test public void pausedBellDoesNotCompeteWithClockOrSurviveBrokenProfile() {
         enroll(app.sounds,Kind.DOORBELL,1);
-        enroll(app.sounds,Kind.ALARM,1);
+        legacyAlarm(app,1);
+        app.sounds = new PersonalSounds(app);
         assertNull(app.sounds.observe(25_000,evidence(Kind.ALARM),feature(1)));
         app.sounds.setBellPaused(true);
         assertEquals(Kind.ALARM,app.sounds.observe(26_000,evidence(Kind.ALARM),feature(1)));
@@ -559,7 +569,8 @@ public class PersonalSoundsTest {
         float[] conflict = evidence(Kind.DOORBELL);
         conflict[Kind.ALARM.ordinal()] = .9f;
         assertNull(app.sounds.observe(22_000, conflict, vector));
-        enroll(app.sounds, Kind.ALARM, 4);
+        legacyAlarm(app,4);
+        app.sounds = new PersonalSounds(app);
         assertNull(app.sounds.observe(23_000, evidence(Kind.DOORBELL), vector));
         app.sounds.forget(Kind.ALARM);
         assertEquals(Kind.DOORBELL, app.sounds.observe(24_000, evidence(Kind.DOORBELL), vector));
@@ -578,5 +589,178 @@ public class PersonalSoundsTest {
         assertEquals(Kind.KNOCK, restored.observe(20_000, evidence(Kind.KNOCK), feature(3)));
         storage.edit().putString(Kind.DOORBELL.name(), "AQI=").apply();
         assertFalse(new PersonalSounds(app).has(Kind.DOORBELL));
+    }
+
+    private static void draft(PersonalSounds sounds, Kind kind, int index) {
+        for (int i=0;i<3;i++) sample(sounds,kind,feature(index),30_000+5000L*i);
+        assertTrue(sounds.ready());
+    }
+
+    @Test public void replacementTrialCannotPublishOrChangeLiveDecisions() {
+        PersonalSounds sounds=app.sounds;
+        Kind bell=Kind.DOORBELL;
+        enroll(sounds,bell,1);
+        draft(sounds,bell,4);
+        assertTrue(sounds.beginTrial(50000));
+        assertFalse(sounds.canSave());
+        assertFalse(sounds.redo(0));
+        sounds.save();
+        for(int i=1000;i<=4000;i+=250)
+            assertEquals(bell,sounds.observe(50000+i,evidence(bell),feature(1)));
+        assertTrue(sounds.trialReport().contains("旧档案匹配过"));
+        assertFalse(sounds.canSave());
+        sounds.save();
+        assertEquals(bell,new PersonalSounds(app).observe(55000,evidence(bell),feature(1)));
+        assertTrue(sounds.beginTrial(60000));
+        for(int i=1000;i<=4000;i+=250)
+            assertNull(sounds.observe(60000+i,evidence(bell),feature(4)));
+        assertTrue(sounds.canSave());
+        assertTrue(sounds.trialReport().contains("新档案认出了"));
+        sounds.save();
+        PersonalSounds restored = new PersonalSounds(app);
+        assertEquals(bell,restored.observe(66000,evidence(bell),feature(4)));
+        assertNull(restored.observe(67000,evidence(bell),feature(1)));
+    }
+
+    @Test public void alarmAndPositiveChallengesHaveIndependentResults() {
+        PersonalSounds sounds=app.sounds;
+        draft(sounds,Kind.DOORBELL,1);
+        assertTrue(sounds.beginTrial(50000,true));
+        assertEquals(8,sounds.secondsLeft(50000));
+        for(int i=1000;i<=8000;i+=250)
+            sounds.observe(50000+i,evidence(Kind.DOORBELL),feature(1));
+        assertTrue(sounds.trialReport().contains("当成了门铃"));
+        assertFalse(sounds.canSave());
+        assertTrue(sounds.beginTrial(60000));
+        for(int i=1000;i<=4000;i+=250)
+            sounds.observe(60000+i,evidence(Kind.DOORBELL),feature(1));
+        assertFalse(sounds.canSave());
+        assertTrue(sounds.beginTrial(70000,true));
+        float[] clock=evidence(Kind.ALARM);
+        clock[2]=.75f;
+        for(int i=1000;i<=8000;i+=250) sounds.observe(70000+i,clock,feature(3));
+        assertTrue(sounds.canSave());
+        assertTrue(sounds.beginTrial(80000));
+        sounds.observe(81500,evidence(Kind.DOORBELL),feature(1));
+        sounds.finishIfDue(84000);
+        assertFalse(sounds.canSave());
+        assertFalse(new PersonalSounds(app).active());
+    }
+
+    @Test public void replaceOnlyOneExampleAndRejectInvalidWindows() {
+        PersonalSounds sounds=app.sounds;
+        Kind kind=Kind.KNOCK;
+        draft(sounds,kind,1);
+        assertFalse(sounds.beginTrial(45000,true));
+        assertTrue(sounds.redo(1));
+        assertEquals(2,sounds.count());
+        assertFalse(sounds.ready());
+        assertTrue(sounds.begin(kind,46000));
+        sounds.observe(47500,new float[]{2,0,0,0,0,0},feature(1));
+        sounds.observe(48000,new float[]{.8f,.8f,0,0,0,0},feature(1));
+        sounds.finishIfDue(50000);
+        assertTrue(sounds.message().contains("其他目标声"));
+        assertEquals(2,sounds.count());
+        sample(sounds,kind,feature(1),51000);
+        assertTrue(sounds.canSave());
+        sounds.cancel();
+        assertFalse(sounds.canSave());
+        assertFalse(sounds.active());
+    }
+
+    @Test public void calibratedBellRequiresStrongAgreementForFaintCuesAndSurvivesRestart() {
+        Kind bell=Kind.DOORBELL;
+        PersonalSounds sounds=app.sounds;
+        float[] faint={0,.015f,0,0,0,0};
+        assertTrue(sounds.begin(bell,0));
+        sounds.observe(1500,faint,feature(2));
+        sounds.finishIfDue(4000);
+        assertEquals(0,sounds.count());
+        sample(sounds,bell,feature(2),5000);
+        sample(sounds,bell,feature(2),10000);
+        assertTrue(sounds.begin(bell,15000));
+        sounds.observe(16500,faint,feature(2));
+        sounds.finishIfDue(19000);
+        assertTrue(sounds.canSave());
+        sounds.save();
+        PersonalSounds restored=new PersonalSounds(app);
+        assertEquals(bell,restored.observe(20000,faint,feature(2)));
+        assertNull(restored.observe(21000,faint,feature(3)));
+        assertNull(restored.observe(22000,new float[6],feature(2)));
+        var prefs = app.getSharedPreferences("home_yamnet_v1",Context.MODE_PRIVATE);
+        prefs.edit().putString("doorbell_floor","broken").apply();
+        assertNull(new PersonalSounds(app).observe(23000,faint,feature(2)));
+        assertEquals(bell,new PersonalSounds(app).observe(24000,evidence(bell),feature(2)));
+        sounds.forget(bell);
+        assertFalse(prefs.contains("doorbell_floor"));
+    }
+
+    @Test public void unusableDraftAndCorruptStorageCannotReplaceGoodProfiles() {
+        PersonalSounds s=app.sounds;
+        enroll(s,Kind.DOORBELL,1);
+        for(int i=0;i<3;i++) {
+            float[] vec=feature(2);
+            vec[3+i]=9;
+            sample(s,Kind.DOORBELL,vec,30000+5000L*i);
+        }
+        assertTrue(s.ready());
+        assertFalse(s.canSave());
+        s.save();
+        assertEquals(Kind.DOORBELL,new PersonalSounds(app).observe(50000,evidence(Kind.DOORBELL),feature(1)));
+        var prefs=app.getSharedPreferences("home_yamnet_v1",Context.MODE_PRIVATE);
+        prefs.edit().putString(Kind.DOORBELL.name(),"AA==").apply();
+        assertFalse(new PersonalSounds(app).active());
+        assertFalse(prefs.contains(Kind.DOORBELL.name()));
+        assertFalse(prefs.contains("doorbell_floor"));
+    }
+
+    @Test public void proposedProfileButtonsAndCancelRemainSeparate() {
+        app.listening = app.featuresAvailable = true;
+        try (var page=Robolectric.buildActivity(SoundLearningActivity.class).setup()) {
+            var screen=page.get();
+            draft(app.sounds,Kind.DOORBELL,3);
+            screen.refresh();
+            findButton(screen.layout,"重录第 2 次").performClick();
+            ShadowAlertDialog.getLatestAlertDialog().getButton(DialogInterface.BUTTON_POSITIVE).performClick();
+            shadowOf(Looper.getMainLooper()).idle();
+            assertEquals(2,app.sounds.count());
+            sample(app.sounds,Kind.DOORBELL,feature(3),46000);
+            screen.refresh();
+            findButton(screen.layout,"保存前试认 · 4 秒").performClick();
+            assertTrue(app.sounds.trying());
+            assertEquals(View.GONE,findButton(screen.layout,"保存这三次示例").getVisibility());
+            page.pause();
+            assertFalse(app.sounds.trying());
+            assertFalse(app.sounds.active());
+        }
+    }
+
+    @Test public void strictKnockIsOptionalAndIndependentOfDoorbell() {
+        PersonalSounds s=app.sounds;
+        float[] similar=feature(1);
+        similar[4]=6;
+        Kind knock=Kind.KNOCK;
+        s.setStrictKnock(true);
+        assertFalse(s.strictKnock());
+        enroll(s,knock,1);
+        assertEquals(knock,s.observe(25000,evidence(knock),similar));
+        s.setStrictKnock(true);
+        PersonalSounds restored=new PersonalSounds(app);
+        assertTrue(restored.strictKnock());
+        assertNull(restored.observe(26000,evidence(knock),similar));
+        assertEquals(knock,restored.observe(27000,evidence(knock),feature(1)));
+        assertTrue(restored.beginCheck(knock,28000));
+        restored.setStrictKnock(false);
+        assertTrue(restored.strictKnock());
+        restored.cancel();
+        draft(restored,Kind.DOORBELL,5);
+        restored.save();
+        assertTrue(new PersonalSounds(app).strictKnock());
+        restored.setStrictKnock(false);
+        assertEquals(knock,restored.observe(55000,evidence(knock),similar));
+        restored.setStrictKnock(true);
+        restored.forget(knock);
+        assertFalse(new PersonalSounds(app).strictKnock());
+        assertTrue(new PersonalSounds(app).has(Kind.DOORBELL));
     }
 }

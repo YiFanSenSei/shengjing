@@ -1,0 +1,105 @@
+{
+  "macro_ap": {
+    "room": 0.6323549999999999,
+    "transfer": 0.6960666666666667
+  },
+  "method": "transfer29",
+  "metrics": {
+    "room/alarm/0dB": {
+      "average_precision": 0.56457,
+      "negatives": 445,
+      "positives": 23,
+      "roc_auc": 0.93483
+    },
+    "room/alarm/clean": {
+      "average_precision": 0.67341,
+      "negatives": 445,
+      "positives": 23,
+      "roc_auc": 0.932
+    },
+    "room/alarm/filtered": {
+      "average_precision": 0.56656,
+      "negatives": 361,
+      "positives": 23,
+      "roc_auc": 0.88631
+    },
+    "room/doorbell/0dB": {
+      "average_precision": 0.63703,
+      "negatives": 371,
+      "positives": 97,
+      "roc_auc": 0.84917
+    },
+    "room/doorbell/clean": {
+      "average_precision": 0.70275,
+      "negatives": 371,
+      "positives": 97,
+      "roc_auc": 0.87432
+    },
+    "room/doorbell/filtered": {
+      "average_precision": 0.64981,
+      "negatives": 287,
+      "positives": 97,
+      "roc_auc": 0.79037
+    },
+    "transfer/alarm/0dB": {
+      "average_precision": 0.61312,
+      "negatives": 445,
+      "positives": 23,
+      "roc_auc": 0.91422
+    },
+    "transfer/alarm/clean": {
+      "average_precision": 0.75043,
+      "negatives": 445,
+      "positives": 23,
+      "roc_auc": 0.90923
+    },
+    "transfer/alarm/filtered": {
+      "average_precision": 0.7275,
+      "negatives": 361,
+      "positives": 23,
+      "roc_auc": 0.92123
+    },
+    "transfer/doorbell/0dB": {
+      "average_precision": 0.64667,
+      "negatives": 371,
+      "positives": 97,
+      "roc_auc": 0.82674
+    },
+    "transfer/doorbell/clean": {
+      "average_precision": 0.72938,
+      "negatives": 371,
+      "positives": 97,
+      "roc_auc": 0.87951
+    },
+    "transfer/doorbell/filtered": {
+      "average_precision": 0.7093,
+      "negatives": 287,
+      "positives": 97,
+      "roc_auc": 0.82054
+    }
+  },
+  "model_sha256": "f55cbcb034d58cfee2f249b82fc230489aca847cc6b6bcf2b31b19089bff9aa4",
+  "source_labels": {
+    "alarm": 23,
+    "control": 264,
+    "doorbell": 97,
+    "knock": 84
+  },
+  "thresholds": {
+    "room/alarm": 1.4788398742675781,
+    "room/doorbell": 1.6788448095321655,
+    "transfer/alarm": 0.267991840839386,
+    "transfer/doorbell": 0.5897641181945801
+  },
+  "training_views": [
+    0,
+    1,
+    2,
+    5,
+    7,
+    10,
+    13,
+    15
+  ],
+  "validation_views": 1320
+}

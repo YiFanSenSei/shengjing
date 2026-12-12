@@ -7,6 +7,11 @@ public final class HomeSounds {
     public static final int SIZE = 1024;
     public static final int EXAMPLES = 3;
     private float[] ignoredBell;
+    private boolean strictKnock;
+    /** Restrict only the personal vote, never change the generic knock score. */
+    public void setStrictKnock(boolean strict) { strictKnock = strict; }
+
+    private int bellFloor = 840; // thousandths. Legacy centroids have no enrollment spread.
     private final EnumMap<Policy.Kind, float[]> profiles = new EnumMap<>(Policy.Kind.class);
 
     public static float[] normalized(float[] embedding) {
@@ -20,7 +25,7 @@ public final class HomeSounds {
         return unit;
     }
 
-    private static double similarity(float[] a, float[] b) {
+    static double similarity(float[] a, float[] b) {
         double dot = 0;
         for (int i = 0; i < SIZE; i++) dot += a[i] * b[i];
         return dot;
@@ -32,6 +37,10 @@ public final class HomeSounds {
     private static final float ACTIVE = (float) (1.0 / Math.sqrt(SIZE));
 
     private static boolean sameBellPattern(float[] sample, float[] saved) {
+        return overlap(sample, saved) >= .60;
+    }
+
+    static double overlap(float[] sample, float[] saved) {
         int active = 0, shared = 0;
         for (int i = 0; i < SIZE; i++) {
             boolean a = sample[i] >= ACTIVE;
@@ -41,7 +50,7 @@ public final class HomeSounds {
             if (a && b) shared++;
         }
         // Sørensen–Dice coefficient of the two sets of active channels.
-        return active > 0 && 2 * shared >= .60 * active;
+        return active > 0 ? 2. * shared / active : 0;
     }
 
     public static final class Examples {
@@ -71,7 +80,10 @@ public final class HomeSounds {
 
     public void forget(Policy.Kind kind) {
         profiles.remove(kind);
-        if (kind == Policy.Kind.DOORBELL) clearIgnoredBell();
+        if (kind == Policy.Kind.DOORBELL) {
+            clearIgnoredBell();
+            bellFloor = 840;
+        }
     }
 
     public boolean hasIgnoredBell() { return ignoredBell != null; }
@@ -122,9 +134,28 @@ public final class HomeSounds {
     public boolean empty() { return profiles.isEmpty(); }
 
     public boolean remember(Policy.Kind kind, float[] centroid) {
+        return remember(kind, centroid, 840);
+    }
+
+    /** Preview a replacement with the same competing profiles, leaving live matching untouched. */
+    public HomeSounds preview(SoundLesson lesson) {
+        HomeSounds copy = new HomeSounds();
+        copy.profiles.putAll(profiles);
+        copy.bellFloor = bellFloor;
+        copy.strictKnock = strictKnock;
+        copy.ignoredBell = ignoredBell;
+        return lesson.install(copy) ? copy : null;
+    }
+
+    public boolean remember(Policy.Kind kind, float[] centroid, int floor) {
+        if (kind == null || (floor != 840 && (kind != Policy.Kind.DOORBELL || floor < 870 || floor > 890)))
+            return false;
         float[] vector = normalized(centroid);
         if (vector == null) return false;
-        if (kind == Policy.Kind.DOORBELL) clearIgnoredBell();
+        if (kind == Policy.Kind.DOORBELL) {
+            clearIgnoredBell();
+            bellFloor = floor;
+        }
         profiles.put(kind, vector);
         return true;
     }
@@ -145,13 +176,19 @@ public final class HomeSounds {
 
     /** A paused profile must also stop competing with the other personal sounds. */
     public Policy.Kind match(float[] features, float[] raw, boolean skipDoorbell) {
-        if (empty()) return null;
+        if (empty() || !valid(raw)) return null;
         float[] unit = normalized(features);
         if (unit == null) return null;
         Policy.Kind result = classify(unit, raw, skipDoorbell);
         if (result == Policy.Kind.DOORBELL && ignoredBell != null && closerToIgnored(unit,ignoredBell))
             return null;
         return result;
+    }
+
+    static boolean valid(float[] raw) {
+        if (raw == null || raw.length < 6) return false;
+        for (float value : raw) if (!(value >= 0 && value <= 1)) return false;
+        return true;
     }
 
     private Policy.Kind classify(float[] unit, float[] raw, boolean skipDoorbell) {
@@ -168,7 +205,15 @@ public final class HomeSounds {
                 next = Math.max(score, next);
             }
         }
-        if (winner == null || best < .84 || best - next < .07 || !(support(winner, raw) >= .025f)) return null;
+        if (winner == null || best - next < .07) return null;
+        boolean bell = winner == Policy.Kind.DOORBELL;
+        boolean strict = winner == Policy.Kind.KNOCK && strictKnock;
+        double threshold = bell ? bellFloor / 1000. : strict ? .90 : .84;
+        if (best < threshold || (strict && overlap(unit, profiles.get(winner)) < .65)) return null;
+        float evidence = support(winner, raw);
+        // A weak generic cue is usable only for an exceptionally close, calibrated bell.
+        if (evidence < .025f && !(bell && bellFloor > 840 && evidence >= .01f &&
+                best >= .93 && raw[2] < .10f && overlap(unit, profiles.get(winner)) >= .70)) return null;
         for (Policy.Kind other : Policy.Kind.values()) {
             if (other != winner && support(other, raw) >= .40f) return null;
         }

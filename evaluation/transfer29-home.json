@@ -1,0 +1,223 @@
+{
+  "by_source": {
+    "kr": {
+      "alarm": {
+        "alarm": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "any": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "clips": 2,
+        "doorbell": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "first_alarm": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "first_both": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "first_doorbell": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "control": {
+        "alarm": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "any": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "clips": 19,
+        "doorbell": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "first_alarm": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "first_both": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "first_doorbell": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "doorbell": {
+        "alarm": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "any": [
+          6,
+          5,
+          1,
+          2
+        ],
+        "clips": 18,
+        "doorbell": [
+          6,
+          5,
+          1,
+          2
+        ],
+        "first_alarm": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "first_both": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "first_doorbell": [
+          6,
+          5,
+          1,
+          2
+        ]
+      }
+    },
+    "realdesed": {
+      "control": {
+        "alarm": [
+          2,
+          0,
+          0,
+          2
+        ],
+        "any": [
+          5,
+          2,
+          1,
+          4
+        ],
+        "clips": 43,
+        "doorbell": [
+          3,
+          2,
+          1,
+          2
+        ],
+        "first_alarm": [
+          2,
+          0,
+          0,
+          2
+        ],
+        "first_both": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "first_doorbell": [
+          3,
+          2,
+          1,
+          2
+        ]
+      },
+      "doorbell": {
+        "alarm": [
+          3,
+          0,
+          0,
+          3
+        ],
+        "any": [
+          16,
+          17,
+          4,
+          3
+        ],
+        "clips": 48,
+        "doorbell": [
+          13,
+          17,
+          4,
+          0
+        ],
+        "during_event": [
+          13,
+          16,
+          3,
+          0
+        ],
+        "first_alarm": [
+          3,
+          0,
+          0,
+          3
+        ],
+        "first_both": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "first_doorbell": [
+          13,
+          17,
+          4,
+          0
+        ]
+      }
+    }
+  },
+  "condition": "clean",
+  "count_order": [
+    "room",
+    "transfer",
+    "transfer_only",
+    "room_only"
+  ],
+  "model_sha256": "f55cbcb034d58cfee2f249b82fc230489aca847cc6b6bcf2b31b19089bff9aa4",
+  "thresholds": {
+    "room/alarm": 1.4788398742675781,
+    "room/doorbell": 1.6788448095321655,
+    "transfer/alarm": 0.267991840839386,
+    "transfer/doorbell": 0.5897641181945801
+  }
+}
