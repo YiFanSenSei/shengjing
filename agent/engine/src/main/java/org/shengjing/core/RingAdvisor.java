@@ -3,7 +3,7 @@ package org.shengjing.core;
 import java.util.Arrays;
 import java.util.List;
 
-/** Causal, per-stream corroboration. The new path never lowers the alarm or raises a knock score. */
+/** Causal, per-stream corroboration. Supplemental decisions never lower existing scores. */
 public final class RingAdvisor {
     private static final int HOPS = 17, WIDTH = RingWeights.LABELS.length;
     private static final int[] COMPETING = {7, 8, 9, 10, 11, 14, 17, 18, 22, 23};
@@ -17,6 +17,8 @@ public final class RingAdvisor {
     private final float[] peak = new float[WIDTH], sum = new float[WIDTH];
     private final ChimeContour contour;
     private final BellSpectrum spectrum;
+    private final RoomEvidence room;
+    private final float[] roomPeak = new float[WIDTH];
     private final double[] spectralScores = new double[HOPS];
     private int next, count;
     private long last = -1, windAt = -1, metalAt = -1;
@@ -24,9 +26,15 @@ public final class RingAdvisor {
     private long corroboratedAt = -1;
     private long lastClock = -1;
 
-    public enum Advice { NONE, TWO_NOTES, LONG_CHIME, MECHANICAL, CONFLICT, SPECIALIST, SPECTRUM;
-        public boolean supportsBell() { return this == TWO_NOTES || this == LONG_CHIME || this == MECHANICAL || this == SPECIALIST || this == SPECTRUM; }
+    public enum Advice { NONE, TWO_NOTES, LONG_CHIME, MECHANICAL, CONFLICT, SPECIALIST, SPECTRUM, ROOM_BELL, ROOM_CLOCK;
+        public boolean supportsBell() { return this == TWO_NOTES || this == LONG_CHIME || this == MECHANICAL || this == SPECIALIST || this == SPECTRUM || this == ROOM_BELL; }
         public boolean apply(float[] scores) {
+            if (this == ROOM_CLOCK) {
+                if (!(scores[2] < Policy.ENHANCED_THRESHOLD && scores[1] < .10f && scores[0] < Policy.ENHANCED_THRESHOLD))
+                    return false;
+                scores[2] = Policy.ENHANCED_THRESHOLD;
+                return true;
+            }
             if (!supportsBell() || !(scores[1] < Policy.THRESHOLD)) return false;
             scores[1] = Policy.THRESHOLD;
             return true;
@@ -51,14 +59,20 @@ public final class RingAdvisor {
     }
 
     public static RingAdvisor spectral(String[] labels) {
-        return new RingAdvisor(labels, false, true, true, new BellSpectrum());
+        return new RingAdvisor(labels, false, true, true, new BellSpectrum(), null);
+    }
+
+    public static RingAdvisor room(String[] labels) {
+        return new RingAdvisor(labels, false, true, true, new BellSpectrum(), new RoomEvidence());
     }
 
     private RingAdvisor(String[] labels, boolean resonance, boolean wideband, boolean learned) {
-        this(labels, resonance, wideband, learned, null);
+        this(labels, resonance, wideband, learned, null, null);
     }
 
-    private RingAdvisor(String[] labels, boolean resonance, boolean wideband, boolean learned, BellSpectrum spectrum) {
+    private RingAdvisor(String[] labels, boolean resonance, boolean wideband, boolean learned,
+                        BellSpectrum spectrum, RoomEvidence room) {
+        this.room = room;
         this.spectrum = spectrum;
         contour = new ChimeContour(spectrum);
         specialist = learned ? new double[HOPS] : null;
@@ -75,6 +89,7 @@ public final class RingAdvisor {
         previousShape = 0;
         corroboratedAt = lastClock = -1;
         contour.reset();
+        if (room != null) room.reset();
     }
 
     public Advice observe(float[] pcm, float[] raw, float[] embedding, long now) {
@@ -90,6 +105,7 @@ public final class RingAdvisor {
         double confidence = AcousticModel.bellConfidence(embedding);
         if (!Double.isFinite(confidence)) return invalid();
         if (specialist != null) specialist[next] = projection(embedding);
+        if (room != null) room.append(embedding);
         int shape = contour.observe(pcm, now);
         if (spectrum != null) spectralScores[next] = spectrum.score();
         return evaluate(current, shape, contour.metallic(), confidence, now);
@@ -344,6 +360,18 @@ public final class RingAdvisor {
         if (spectrum != null && (lastClock < 0 || now-lastClock > 5000) && spectralBell(bestHead)) {
             corroboratedAt = now;
             return Advice.SPECTRUM;
+        }
+        if (room != null && count >= 5 && (lastClock < 0 || now-lastClock > 5000)) {
+            Arrays.fill(roomPeak, 0);
+            for (int age = 0; age < Math.min(count, 7); age++) {
+                float[] r = history[(next+HOPS-1-age)%HOPS];
+                for (int i=0; i<WIDTH; i++) roomPeak[i] = Math.max(roomPeak[i], r[i]);
+            }
+            if (room.bell(roomPeak)) {
+                corroboratedAt = now;
+                return Advice.ROOM_BELL;
+            }
+            if (room.clock(roomPeak)) return Advice.ROOM_CLOCK;
         }
         // Require a stable pair, not the beginning of a multi-note melody.
         if (shape == 0 || !stable || hints < 2 || bestHead < .60 || recentVeto >= .4f) return Advice.NONE;

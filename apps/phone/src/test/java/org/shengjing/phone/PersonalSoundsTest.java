@@ -104,6 +104,43 @@ public class PersonalSoundsTest {
                 org.shengjing.core.EventHistory.Basis.SPECTRUM);
     }
 
+    @Test public void roomBellHasItsOwnReason() {
+        handleClock(false, org.shengjing.core.RingAdvisor.Advice.ROOM_BELL,
+                org.shengjing.core.EventHistory.Basis.ROOM_BELL);
+    }
+
+    @Test public void roomBellDefersToPersonalClock() {
+        handleClock(true, org.shengjing.core.RingAdvisor.Advice.ROOM_BELL,
+                org.shengjing.core.EventHistory.Basis.ROOM_BELL);
+    }
+
+    @Test public void roomClockNeedsEnabledAlarmAndStoresCorrectReason() {
+        shadowOf(app).grantPermissions(android.Manifest.permission.POST_NOTIFICATIONS);
+        app.policy.setEnhanced(true);
+        app.policy.setTemporal(true);
+        app.policy.setEnabled(Kind.DOORBELL, false);
+        var service = Robolectric.buildService(ListeningService.class).create();
+        try {
+            app.sessionReport.begin(SystemClock.elapsedRealtime());
+            for (boolean enabled : new boolean[]{false,true}) {
+                app.policy.setEnabled(Kind.ALARM, enabled);
+                shadowOf(Looper.getMainLooper()).idleFor(250,TimeUnit.MILLISECONDS);
+                SoundDetector.Result frame = new SoundDetector.Result();
+                frame.raw[2] = .25f;
+                frame.topLabel = "Alarm clock";
+                frame.topScore = .25f;
+                frame.embedding = new float[HomeSounds.SIZE];
+                frame.ring = org.shengjing.core.RingAdvisor.Advice.ROOM_CLOCK;
+                service.get().handleFrame(frame,SystemClock.elapsedRealtime(),
+                        new org.shengjing.core.AudioDiagnostics(),-27,12);
+                assertEquals(enabled ? 1 : 0, app.history.snapshot().size());
+            }
+            var saved = app.store.loadHistory().find(app.latestId);
+            assertEquals(Kind.ALARM, saved.kind);
+            assertEquals(org.shengjing.core.EventHistory.Basis.ROOM_CLOCK, saved.basis);
+        } finally { service.destroy(); }
+    }
+
     @Test public void spectrumNeverOverridesEnrolledAlarm() {
         handleClock(true, org.shengjing.core.RingAdvisor.Advice.SPECTRUM,
                 org.shengjing.core.EventHistory.Basis.SPECTRUM);
