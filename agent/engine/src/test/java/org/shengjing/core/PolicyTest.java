@@ -165,6 +165,7 @@ public final class PolicyTest {
         VisitAgentTest.main(args);
         HomeRequestTest.main(args);
         RoutineMemoryTest.main(args);
+        HouseholdHabitsTest.main(args);
         HomeAgentTest.main(args);
         SceneAdvisorTest.main(args);
         PlanReviewTest.main(args);

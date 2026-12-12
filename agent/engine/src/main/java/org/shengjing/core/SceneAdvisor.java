@@ -121,7 +121,7 @@ public final class SceneAdvisor {
     private void prune(long now) {
         if (tip != null && (now - tip.at >= DISPLAY_MS || !usable(tip.first) || !usable(tip.latest)))
             tip = null;
-        if (door != null && (now - doorAt > BOTH_MS || !usable(door))) door = null;
+        if (door != null && (now - doorAt > PAIR_MS || !usable(door))) door = null;
         if (ring != null && (now - ringAt > PAIR_MS || !usable(ring))) ring = null;
     }
 
@@ -176,6 +176,14 @@ public final class SceneAdvisor {
                         "要继续留意门口吗？","先听到可能的" + door.kind.title + "，随后又像" +
                         kind.title + "。可以安排一段来访等候。");
             }
+            // Same sound, separate visits. Never promote a repeated window, a
+            // correction, or the optional second notification for one event.
+            if (committed != null && door != null && door.kind == kind && door.id != committed.id &&
+                    capture-doorAt >= Policy.COOLDOWN_MS && capture-doorAt <= PAIR_MS &&
+                    independent(door) && independent(committed)) {
+                offer(Type.DOOR,door,committed,"要继续留意门口吗？",
+                        "一分钟内有两次独立提醒都像"+kind.title+"。可以继续留意门口，由你判断是谁来了。");
+            }
             if (committed != null) {
                 door = committed;
                 doorAt = capture;
@@ -197,6 +205,11 @@ public final class SceneAdvisor {
         }
         ring = committed;
         ringAt = capture;
+    }
+
+    private static boolean independent(Entry e) {
+        return e.score>=STRONG && !e.uncertainRing && e.basis!=EventHistory.Basis.REPEATED &&
+                e.basis!=EventHistory.Basis.REVISED;
     }
 
     private void both(Entry first, Entry latest) {

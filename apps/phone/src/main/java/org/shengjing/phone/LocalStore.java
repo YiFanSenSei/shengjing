@@ -8,6 +8,7 @@ import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 import org.shengjing.core.EventHistory;
+import org.shengjing.core.HouseholdHabits;
 import org.shengjing.core.Policy;
 
 /** App-private metadata only. Android backup is disabled in the manifest. */
@@ -35,6 +36,19 @@ final class LocalStore {
     void saveRoutines(org.shengjing.core.RoutineMemory memory) {
         if (memory.hasMemory()) prefs.edit().putString("home_routines",memory.encode()).apply();
         else prefs.edit().remove("home_routines").apply();
+    }
+    HouseholdHabits habits() {
+        String encoded=null;
+        try { encoded=prefs.getString("home_combinations",null); }
+        catch (ClassCastException corrupt) { /* A damaged entry cannot grant consent. */ }
+        HouseholdHabits result=HouseholdHabits.decode(encoded);
+        if (!result.enabled() && prefs.contains("home_combinations"))
+            prefs.edit().remove("home_combinations").apply();
+        return result;
+    }
+    void saveHabits(HouseholdHabits habits) {
+        if (habits.enabled()) prefs.edit().putString("home_combinations",habits.encode()).apply();
+        else prefs.edit().remove("home_combinations").apply();
     }
     boolean visual(String key) { return prefs.getBoolean("display_"+key,false); }
     void visual(String key,boolean on) { prefs.edit().putBoolean("display_"+key,on).apply(); }

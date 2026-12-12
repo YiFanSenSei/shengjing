@@ -60,6 +60,35 @@ public final class SceneAdvisorTest {
                 "Tip refers to the most recent real event");
     }
 
+    private static void independentDoorEvents() {
+        for (Kind k:new Kind[]{Kind.KNOCK,Kind.DOORBELL}) {
+            for (int gap:new int[]{4000,14999,15000,20001,59999,60000,60001}) {
+                var t=new SceneAdvisorTest();
+                t.at(1000,k);
+                long first=t.last.id;
+                Tip tip=t.at(1000+gap,k);
+                if (gap<Policy.COOLDOWN_MS || gap>60000) check(tip==null,"Same door gap "+gap);
+                else {
+                    t.type(tip,Type.DOOR);
+                    check(tip.reason.contains("独立提醒") && t.last.id!=first,"Two separate alerts");
+                    t.history.feedback(first,Feedback.FALSE_ALARM);
+                    check(t.advisor.current(1001+gap)==null,"Withdraw when first evidence is corrected");
+                }
+            }
+            var t=new SceneAdvisorTest();
+            t.at(1000,k);
+            check(t.at(21001,Kind.ALARM)==null,"Longer door memory must not widen mixed-sound window");
+            t=new SceneAdvisorTest();
+            t.at(1000,k);
+            t.history.feedback(t.last.id,Feedback.ACK);
+            check(t.at(31000,k)==null,"No suggestion based on a handled reminder");
+            t=new SceneAdvisorTest();
+            t.at(1000,k);
+            check(t.frame(31000,k==Kind.KNOCK?.94f:0,k==Kind.DOORBELL?.94f:0,0,false,
+                    Delivery.BLOCKED)==null,"Unsent alerts cannot prompt continuation");
+        }
+    }
+
     private static void doors() {
         for (Kind first:new Kind[]{Kind.KNOCK,Kind.DOORBELL}) {
             Kind other=first==Kind.KNOCK?Kind.DOORBELL:Kind.KNOCK;
@@ -287,6 +316,7 @@ public final class SceneAdvisorTest {
     public static void main(String[] args) {
         checks=0;
         doors();
+        independentDoorEvents();
         strengthening();
         rings();
         both();

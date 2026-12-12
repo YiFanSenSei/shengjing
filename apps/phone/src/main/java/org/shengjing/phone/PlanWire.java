@@ -127,8 +127,7 @@ class PlanWire {
     }
 
     private void checkSource(String token, String actual) throws IOException {
-        String expected = pair==null ? invitationMode(token) :
-                ("live".equals(pair.mode) ? "deepseek" : "mock");
+        String expected = pair==null ? invitationMode(token) : pair.expectedSource();
         if (expected!=null && !expected.equals(actual)) {
             failure=Failure.MODE;
             throw invalid();

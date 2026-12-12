@@ -8,6 +8,7 @@ import org.shengjing.core.EventEngine.Type;
 import org.shengjing.core.EventHistory.Delivery;
 import org.shengjing.core.EventHistory.Entry;
 import org.shengjing.core.EventHistory.Feedback;
+import org.shengjing.core.HomeAgent.Adjustment;
 import org.shengjing.core.HomeAgent.Plan;
 import org.shengjing.core.HomeAgent.Guidance;
 import org.shengjing.core.HomeAgent.Step;
@@ -442,6 +443,150 @@ public final class HomeAgentTest {
         check(home.guidance().step==Step.EXTEND,"Independent advice categories");
     }
 
+    private void liveAdjustment() {
+        start(0,FAMILY,CLOCK,PARCEL);
+        Task family=task(Goal.FAMILY), timer=task(Goal.CLOCK), parcel=task(Goal.DELIVERY);
+        long token=engine.waitId();
+        Entry door=event(1000,Kind.KNOCK), ring=event(8000,Kind.ALARM);
+        long before=home.revision();
+        Adjustment change=home.adjust(family,-2,Mode.ONCE,8100);
+        check(change!=null && change.task==family && change.deltaMinutes==-2 &&
+                change.totalMinutes==1 && change.endsAt==60000 && change.remaining(8100)==1 &&
+                change.mode==Mode.ONCE && change.shared==Mode.ONCE,"Preview the whole effect of one edit");
+        check(home.revision()==before && home.guidance().task==timer && family.mode()==Mode.AUTO &&
+                engine.waitingUntil()==180000 && family.totalMinutes()==3,"Preview has no side effects");
+        Adjustment alternative=home.adjust(parcel,10,Mode.RECHECK,8200);
+        check(home.apply(change,10000) && !home.apply(change,10001) && !home.apply(alternative,10002),
+                "One confirmation applies once and invalidates competing offers");
+        check(family.totalMinutes()==1 && family.deadline==180000 && family.endsAt()==60000 &&
+                family.mode()==Mode.ONCE && family.choice.mode==Mode.AUTO && family.start==0 &&
+                home.shared()==Mode.ONCE && engine.waitingUntil()==parcel.deadline &&
+                engine.waitId()==token,"Preserve original choice and shared tracking, shorten only the selected goal");
+        check(timer.event()==ring.id && family.event()==door.id && parcel.event()==door.id &&
+                home.candidates(door.id)==2 && home.pending(false)==family && home.guidance().task==family &&
+                history.find(door.id).feedback==Feedback.PENDING && history.find(ring.id).feedback==Feedback.PENDING,
+                "Re-rank actual pending events without acknowledging, deleting or replaying either");
+        check(home.apply(home.adjust(timer,10,Mode.AUTO,12000),13000) && timer.endsAt()==900000 &&
+                timer.event()==ring.id && engine.waitingUntil()==120000 && home.shared()==Mode.ONCE,
+                "Moving a clock deadline cannot enlarge the door window");
+        check(home.answer(parcel.id,door.id,true,14000) && family.state()==State.LISTENING &&
+                engine.waitingUntil()==60000 && home.pending(true)==timer,"Only the selected answer finishes");
+        check(home.answer(timer.id,ring.id,true,15000) && home.guidance().step==Step.WAIT &&
+                !memory.hasMemory(),"Do not counter a manual reduction with a suggestion to extend");
+        home.tick(60000);
+        check(family.state()==State.EXPIRED && engine.waitingUntil()==0 && home.count()==0,
+                "An edited deadline releases the shared wait exactly on time");
+    }
+
+    private void adjustmentGuards() {
+        start(0,FAMILY,CLOCK);
+        Task family=task(Goal.FAMILY), timer=task(Goal.CLOCK);
+        Plan draft=draft(PARCEL);
+        check(home.adjust(null,1,Mode.AUTO,0)==null && home.adjust(family,1,null,0)==null &&
+                home.adjust(timer,1,Mode.ONCE,0)==null && home.adjust(timer,1,Mode.RECHECK,0)==null &&
+                home.adjust(family,0,Mode.AUTO,0)==null && home.adjust(family,1,Mode.AUTO,-1)==null &&
+                home.adjust(family,-3,Mode.ONCE,0)==null && home.adjust(family,118,Mode.AUTO,0)==null &&
+                home.adjust(family,Integer.MAX_VALUE,Mode.RECHECK,0)==null &&
+                home.adjust(family,Integer.MIN_VALUE,Mode.AUTO,0)==null && !home.apply(null,0) &&
+                home.valid(draft) && family.totalMinutes()==3,"Reject invalid requests atomically");
+        HomeAgentTest other=new HomeAgentTest();
+        other.start(0,FAMILY,CLOCK);
+        Adjustment preview=home.adjust(family,117,Mode.RECHECK,100);
+        check(other.home.adjust(family,1,Mode.AUTO,100)==null && !other.home.apply(preview,100) &&
+                !home.apply(preview,99) && !home.apply(preview,60100) && family.totalMinutes()==3,
+                "Reject matching IDs in another session, time reversal and stale dialog");
+        Adjustment shrink=home.adjust(family,-1,Mode.ONCE,61000);
+        check(!home.apply(shrink,120000) && family.mode()==Mode.AUTO && family.endsAt()==180000 &&
+                home.adjust(family,-1,Mode.ONCE,120000)==null,"Do not expire a task by applying a late reduction");
+        Guidance offer=home.guidance();
+        check(offer.step==Step.EXTEND && home.apply(home.adjust(family,117,Mode.ONCE,120100),120110) &&
+                !home.valid(draft) && !home.extend(offer,120120) && family.totalMinutes()==120 &&
+                family.endsAt()==7200000 && home.adjust(family,1,Mode.AUTO,120120)==null,
+                "Cap total time from original start, invalidate open plans and deadline suggestions");
+        Adjustment late=home.adjust(timer,5,Mode.AUTO,299999);
+        check(!home.apply(late,300000) && !timer.active() && timer.totalMinutes()==5,
+                "An expired task cannot be resurrected by confirmation");
+        Adjustment revoked=home.adjust(family,0,Mode.AUTO,301000);
+        engine.setWaitingUntil(500000);
+        check(!home.apply(revoked,301100) && !family.active() && engine.waitingUntil()==500000,
+                "Do not take over an unrelated visitor wait");
+        start(302000,CLOCK);
+        Task replacement=task(Goal.CLOCK);
+        check(home.adjust(timer,5,Mode.AUTO,302001)==null &&
+                home.apply(home.adjust(replacement,-1,Mode.AUTO,302001),302002) &&
+                engine.waitingUntil()==500000,"Old task handles cannot edit new tasks or other owners");
+    }
+
+    private void adjustmentDuringEvents() {
+        start(0,PARCEL,CLOCK);
+        Task parcel=task(Goal.DELIVERY);
+        Adjustment obsolete=home.adjust(parcel,5,Mode.ONCE,100);
+        Entry door=event(1000,Kind.KNOCK);
+        check(!home.apply(obsolete,1200) && home.linked(door.id),"Arriving alert vetoes an open edit");
+        check(home.apply(home.adjust(parcel,0,Mode.ONCE,1300),1400) && frame(5000,Kind.DOORBELL).actions.isEmpty(),
+                "Changing mode prevents a repeat without dismissing the first event");
+        check(home.apply(home.adjust(parcel,0,Mode.RECHECK,5100),5200),"Allow repeat again");
+        Entry again=commit(only(frame(9000,Kind.KNOCK),Type.REPEAT),Delivery.REQUESTED);
+        check(again.id==door.id && home.apply(home.adjust(parcel,10,Mode.AUTO,9100),9200) &&
+                home.apply(home.adjust(parcel,0,Mode.RECHECK,9300),9400) &&
+                frame(13000,Kind.DOORBELL).actions.isEmpty() && history.snapshot().size()==1,
+                "Editing cannot grant a second repeat or recreate a reminder");
+        Adjustment old=home.adjust(parcel,-1,Mode.ONCE,13100);
+        history.feedback(door.id,Feedback.ACK);
+        check(!home.apply(old,13200) && parcel.seen() && parcel.mode()==Mode.RECHECK &&
+                parcel.event()==door.id,"Reject a change reviewed before acknowledgment");
+        check(home.apply(home.adjust(parcel,0,Mode.ONCE,13300),13400) && parcel.seen() &&
+                parcel.state()==State.CHECK && parcel.event()==door.id,"Keep acknowledged reminders reviewable");
+        Adjustment prior=home.adjust(parcel,5,Mode.AUTO,13500);
+        check(history.feedback(door.id,Feedback.TOO_FREQUENT)!=null,"Confirmed user's frequency report");
+        check(!home.apply(prior,13600) && parcel.state()==State.LISTENING && parcel.totalMinutes()==12,
+                "A frequency report invalidates the preview");
+        Entry blocked=commit(only(frame(22000,Kind.ALARM),Type.NEW),Delivery.BLOCKED);
+        Task timer=task(Goal.CLOCK);
+        check(home.apply(home.adjust(timer,10,Mode.AUTO,22100),22200) &&
+                timer.state()==State.BLOCKED && timer.event()==blocked.id && home.guidance().step==Step.BLOCKED &&
+                !home.answer(timer.id,blocked.id,true,22300),"Editing does not pretend a blocked delivery succeeded");
+    }
+
+    private void adjustmentLearning(boolean manual) {
+        start(0,PARCEL);
+        Task parcel=task(Goal.DELIVERY);
+        home.tick(60000);
+        check(home.extend(home.guidance(),60100) && parcel.totalMinutes()==12 && parcel.rememberMinutes()==2,
+                "One-off extension leaves the proposed routine unchanged");
+        check(home.apply(home.adjust(parcel,manual ? -5 : 0,Mode.ONCE,60200),60300) &&
+                parcel.rememberMinutes()==(manual ? 7 : 2) && !memory.hasMemory(),"No unconsented learning");
+        Entry door=event(61000,Kind.DOORBELL);
+        check(home.answer(parcel.id,door.id,true,62000) && home.remember(parcel.id,false) &&
+                home.adjust(parcel,1,Mode.ONCE,63000)==null,"Only the explicit choice on a completed task is stored");
+        RoutineMemory expected=new RoutineMemory();
+        expected.learn(Goal.DELIVERY,manual ? 7 : 2,false);
+        check(memory.encode().equals(expected.encode()),"Save exactly the duration the user reviewed");
+    }
+
+    private static void adjustedStrategies() {
+        for (Mode a:Mode.values()) for (Mode b:Mode.values()) for (Mode target:Mode.values()) {
+            HomeAgentTest test=new HomeAgentTest();
+            test.start(0,item(Goal.FAMILY,10,a),item(Goal.GUEST,8,b));
+            Task family=test.task(Goal.FAMILY);
+            Mode expected=target==Mode.ONCE || b==Mode.ONCE ? Mode.ONCE :
+                    target==Mode.RECHECK && b==Mode.RECHECK ? Mode.RECHECK : Mode.AUTO;
+            Adjustment change=test.home.adjust(family,-5,target,100);
+            check(change.shared==expected && test.home.apply(change,110) && test.home.shared()==expected &&
+                    test.draft(CLOCK).shared==expected && test.engine.waitingUntil()==480000 &&
+                    family.mode()==target && test.task(Goal.GUEST).mode()==b,
+                    "Preview, effective wait and subsequent plans agree for every visitor mode combination");
+        }
+        HomeAgentTest test=new HomeAgentTest();
+        long base=Long.MAX_VALUE-7200000L;
+        test.start(base,PARCEL);
+        Task task=test.task(Goal.DELIVERY);
+        Adjustment last=test.home.adjust(task,118,Mode.AUTO,base);
+        check(last.endsAt==Long.MAX_VALUE && last.remaining(base)==120 && test.home.apply(last,base+1) &&
+                task.remaining(Long.MAX_VALUE-1)==1 && test.home.tick(Long.MAX_VALUE) && !task.active(),
+                "Largest supported start time cannot wrap a revised deadline");
+    }
+
     public static void main(String[] args) {
         checks=0;
         for (boolean first : new boolean[]{true,false}) {
@@ -463,6 +608,12 @@ public final class HomeAgentTest {
         new HomeAgentTest().optionalExtension();
         new HomeAgentTest().staleAndDismissed();
         new HomeAgentTest().correctionGuidance();
+        new HomeAgentTest().liveAdjustment();
+        new HomeAgentTest().adjustmentGuards();
+        new HomeAgentTest().adjustmentDuringEvents();
+        new HomeAgentTest().adjustmentLearning(true);
+        new HomeAgentTest().adjustmentLearning(false);
+        adjustedStrategies();
         System.out.println("Home task coordinator passed "+checks+" checks");
     }
 }
