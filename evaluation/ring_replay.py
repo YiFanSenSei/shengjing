@@ -158,8 +158,9 @@ def prepare(model, streams, binary, cue_peaks=None):
     return records
 
 
-def run(binary, records, resonance=False, wideband=False, specialist=False, spectral=False, room=False, knock=False):
-    if sum((resonance, wideband, specialist, spectral, room, knock)) > 1:
+def run(binary, records, resonance=False, wideband=False, specialist=False, spectral=False, room=False,
+        knock=False, contrast=False):
+    if sum((resonance, wideband, specialist, spectral, room, knock, contrast)) > 1:
         raise ValueError('Select a single candidate')
     with tempfile.TemporaryDirectory() as classes:
         engine = ROOT/'agent/engine/src/main/java/org/shengjing/core'
@@ -167,7 +168,9 @@ def run(binary, records, resonance=False, wideband=False, specialist=False, spec
                         HERE/'RingReplay.java'],check=True)
         with binary.open('rb') as stream:
             command = ['java','-cp',classes,'RingReplay']
-            if knock:
+            if contrast:
+                command.append('--contrast')
+            elif knock:
                 command.append('--knock')
             elif resonance:
                 command.append('--resonance')

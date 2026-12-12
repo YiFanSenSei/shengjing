@@ -25,11 +25,13 @@ final class Glass {
     static final class Surface extends GradientDrawable {
         final int kind;
         private final float density,radius;
+        private final boolean night;
         private final Paint edge=new Paint(Paint.ANTI_ALIAS_FLAG|Paint.DITHER_FLAG);
         private boolean solid,focused,disabled;
         private Shader glint,sky,water;
         Surface(PhoneScreen screen,int kind,int radius) {
             this.kind=kind;
+            this.night=screen.night;
             density=screen.getResources().getDisplayMetrics().density;
             this.radius=screen.dp(radius);
             setCornerRadius(this.radius);
@@ -50,7 +52,20 @@ final class Glass {
                 case CANVAS -> new int[]{0xffeff9ff,0xffd9ebff,0xffe6eaff,0xfff2f8ff};
                 default -> new int[]{0xf2e9f6ff,0xe1d2e7ff,0xebe1ecff};
             };
-            if(solid) {
+            if(night)colors=switch(role){
+                case PRIMARY -> new int[]{0xff1662bd,0xff2352ac,0xff423ea0};
+                case STOP -> new int[]{0xff304f6f,0xff283f62};
+                case CANVAS -> new int[]{0xff081326,0xff0b1f33,0xff141c36,0xff091427};
+                case SHEET -> new int[]{0xf01e344d,0xe011263d,0xf11b2744};
+                case ACCENT -> new int[]{0xff154264,0xff172f50,0xff202e58};
+                case ROW -> new int[]{0x08ffffff,0x00ffffff};
+                case DISABLED -> new int[]{0xff24354a,0xff1b2a41};
+                default -> new int[]{0xff233f61,0xff1b3455,0xff203557};
+            };
+            if(solid && night) {
+                int flat=role==ROW?0xff1e344d:colors[0];
+                colors=new int[]{flat,flat};
+            } else if(solid) {
                 int flat=switch(role) {
                     case PRIMARY -> 0xff104eab;
                     case STOP -> 0xff16334f;
@@ -64,6 +79,7 @@ final class Glass {
             setColors(colors);
             int stroke=role==ROW || role==CANVAS ? 0:Math.max(1,Math.round(density*(solid?1.2f:1f)));
             int border=solid ? 0xff627b99 : (role==ACCENT ? 0x70548bc9 : 0x263d679b);
+            if(night)border=solid?0xff91acca:role==ACCENT?0xa687c9ff:0x4c91bff4;
             setStroke(stroke,border);
             finish(getBounds());
         }
@@ -79,13 +95,14 @@ final class Glass {
             if(kind==CANVAS){
                 float size=Math.min(b.width(),b.height());
                 sky=new RadialGradient(b.right-size*.03f,b.top+size*.72f,size*.76f,
-                        0x468589ff,0x008589ff,Shader.TileMode.CLAMP);
+                        night?0x333758af:0x468589ff,0x008589ff,Shader.TileMode.CLAMP);
                 water=new RadialGradient(b.left+size*.06f,b.top+size*.45f,size*.59f,
-                        0x6147deeb,0x0047deeb,Shader.TileMode.CLAMP);
+                        night?0x3221a3b6:0x6147deeb,0x0047deeb,Shader.TileMode.CLAMP);
             } else {
                 boolean dark=kind==PRIMARY || kind==STOP;
                 glint=new LinearGradient(b.left,b.top,b.left+b.width()*.38f,b.bottom,
-                        new int[]{dark?0x90ffffff:0xffffffff,0x40ffffff,0x00ffffff,0x80ffffff},
+                        night?new int[]{0x70b8dcff,0x167ec6fa,0x00ffffff,0x38adebff}:
+                            new int[]{dark?0x90ffffff:0xffffffff,0x40ffffff,0x00ffffff,0x80ffffff},
                         new float[]{0,.38f,.74f,1},Shader.TileMode.CLAMP);
             }
         }
@@ -122,7 +139,7 @@ final class Glass {
             }
             if(focused){
                 edge.setShader(null);
-                edge.setColor(kind==PRIMARY || kind==STOP?0xffffffff:0xff073d81);
+                edge.setColor(night || kind==PRIMARY || kind==STOP?0xffffffff:0xff073d81);
                 edge.setAlpha(getAlpha());
                 outline(c,b,2.4f,3f);
             }

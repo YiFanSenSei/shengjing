@@ -429,7 +429,7 @@ public final class HomeActivity extends PhoneScreen {
         type(input,19,60);
         input.setPadding(dp(12),dp(12),dp(12),dp(12));
         input.setTextColor(INK);
-        input.setHintTextColor(MUTED);
+        input.setHintTextColor(muted);
         input.setBackground(new Glass.Surface(this,Glass.ROW,18));
         input.setSaveEnabled(false);
         input.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS);

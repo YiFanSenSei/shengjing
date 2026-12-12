@@ -106,6 +106,15 @@ public class ActivityRenderTest {
         try (var page=Robolectric.buildActivity(type).setup()) {
             T activity=page.get();
             activity.refresh();
+            if(name.endsWith("drill")){
+                HomeActivityTest.click(activity,"节奏辨认练习");
+                HomeActivityTest.click(activity,"开始看节奏");
+            }
+            if(name.endsWith("family-review")){
+                for(String step:new String[]{"请家人帮我设置","同意本次协助","长辈模式",
+                        "下一步，选提醒节奏","全部使用分明节奏","下一步，和本人核对"})
+                    HomeActivityTest.click(activity,step);
+            }
             if (name.endsWith("house-connected")) {
                 HomeActivityTest.click(activity,"用示例试连电脑");
             }
@@ -384,6 +393,40 @@ public class ActivityRenderTest {
         RuntimeEnvironment.setFontScale(2f);
         try { assistantScreens("large-",320,600,2f); }
         finally { RuntimeEnvironment.setFontScale(1f); }
+    }
+
+    private void dailyTools(String prefix,int w,int h,float scale) throws IOException {
+        org.junit.Assume.assumeTrue(OUTPUT!=null && !OUTPUT.isEmpty());
+        preview(PersonalActivity.class,prefix+"personal",w,h,scale,true);
+        preview(AccessActivity.class,prefix+"access",w,h,scale,true);
+        preview(AccessActivity.class,prefix+"drill",w,h,scale,true);
+        preview(AccessActivity.class,prefix+"family-review",w,h,scale,true);
+        app.store.profile("elder");
+        preview(MainActivity.class,prefix+"elder",w,h,scale,true);
+        listen();
+        app.clues.observe(SystemClock.elapsedRealtime(),new float[]{.24f,0,0},
+                new String[]{"below_threshold","below_threshold","below_threshold"},-42,32);
+        preview(MissedActivity.class,prefix+"missed",w,h,scale,true);
+        app.store.profile("hearing");
+        visit();
+        preview(MainActivity.class,prefix+"hearing-visitor",w,h,scale,true);
+        assertNull(shadowOf(app).getNextStartedService());
+    }
+
+    @Test public void dailyAssistance() throws Exception {dailyTools("",390,844,1f);}
+
+    @Test @Config(sdk=35,qualifiers="zh-rCN-w390dp-h844dp-port-night-xhdpi")
+    public void darkAssistance() throws Exception {
+        dailyTools("night-",390,844,1f);
+        app.store.profile("standard");
+        preview(HomeActivity.class,"night-house",390,844,1f,true);
+    }
+
+    @Test @Config(sdk=35,qualifiers="zh-rCN-w320dp-h600dp-port-xhdpi")
+    public void largeAssistance() throws Exception {
+        RuntimeEnvironment.setFontScale(2f);
+        try{dailyTools("large-",320,600,2f);}
+        finally{RuntimeEnvironment.setFontScale(1f);}
     }
 
     @Test public void ordinaryPhone() throws Exception {

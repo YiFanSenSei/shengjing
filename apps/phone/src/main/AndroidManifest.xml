@@ -17,6 +17,9 @@
         <activity android:name=".CompanionActivity" android:exported="false" />
         <activity android:name=".FieldDemoActivity" android:exported="false" />
         <activity android:name=".OptionsActivity" android:exported="false" />
+        <activity android:name=".AccessActivity" android:exported="false" />
+        <activity android:name=".MissedActivity" android:exported="false" />
+        <activity android:name=".PersonalActivity" android:exported="false" />
         <activity android:name=".SetupActivity" android:exported="false" />
         <activity android:name=".DiagnosticsActivity" android:exported="false" />
         <activity android:name=".MainActivity" android:exported="true">

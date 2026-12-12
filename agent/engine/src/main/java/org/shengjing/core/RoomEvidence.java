@@ -4,7 +4,7 @@ package org.shengjing.core;
  * observations per projection, never PCM or training examples. */
 final class RoomEvidence {
     private static final int LONG = 5, SHORT = 3;
-    private final double[][] dots = new double[4][LONG];
+    private final double[][] dots = new double[5][LONG];
     private int next;
     private boolean priorAlarm;
     double shortBell, longBell, shortClock, longClock;
@@ -20,7 +20,7 @@ final class RoomEvidence {
     // RingAdvisor already checked range and length. Average projections,
     // equivalent to projecting the window means used in training.
     void append(float[] embedding) {
-        double norm = 0, sum = 0, bell = 0, clock = 0, rootBell = 0, rootClock = 0;
+        double norm = 0, sum = 0, bell = 0, clock = 0, rootBell = 0, rootClock = 0, contrast = 0;
         for (int i = 0; i < embedding.length; i++) {
             double value = embedding[i];
             double root = Math.sqrt(value);
@@ -30,6 +30,7 @@ final class RoomEvidence {
             clock += value * RoomWeights.ALARM3[i];
             rootBell += root * RoomWeights.DOORBELL5[i];
             rootClock += root * RoomWeights.ALARM5[i];
+            contrast += root * ContrastWeights.VALUES[i];
         }
         norm = Math.max(1, Math.sqrt(norm));
         double rootNorm = Math.max(1, Math.sqrt(sum));
@@ -37,6 +38,7 @@ final class RoomEvidence {
         dots[1][next] = clock / norm;
         dots[2][next] = rootBell / rootNorm;
         dots[3][next] = rootClock / rootNorm;
+        dots[4][next] = contrast / rootNorm;
         next = (next + 1) % LONG;
         shortBell = score(0, SHORT, RoomWeights.DOORBELL3_BIAS) / 2;
         shortClock = score(1, SHORT, RoomWeights.ALARM3_BIAS);
@@ -51,6 +53,14 @@ final class RoomEvidence {
         double sum = 0;
         for (int i=1; i<=size; i++) sum += dots[row][(next+LONG-i)%LONG];
         return (bias + sum/size) / 10000;
+    }
+
+    // A fading chime can briefly look like an alarm. Do not question a
+    // clear clock, an electronic beep or a rising doorbell projection.
+    boolean disputedTail(float alarm, float beep) {
+        if (!(alarm >= Policy.ENHANCED_THRESHOLD && alarm < Policy.THRESHOLD && beep < .10f)) return false;
+        double recent = score(4, 4, ContrastWeights.BIAS);
+        return recent >= .85 && score(4, 1, ContrastWeights.BIAS) < recent;
     }
 
     // Input is the seven most recent windows' peak YAMNet cues in RingWeights order.

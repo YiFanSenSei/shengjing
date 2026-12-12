@@ -19,8 +19,11 @@ import android.widget.*;
 import java.util.WeakHashMap;
 
 abstract class PhoneScreen extends Activity {
-    static final int INK=0xff102846, BLUE=0xff154f9d;
-    static final int MUTED=0xff38516d, WHITE=0xffffffff, WARNING=0xff88370b;
+    static final int MUTED=0xff38516d, WHITE=0xffffffff;
+    int INK=0xff102846, BLUE=0xff154f9d, WARNING=0xff88370b, muted=MUTED;
+    boolean night,elder,hearing;
+    private LinearLayout shell;
+    private SectionBar sections;
     ScrollView scroller;
     boolean solid;
     private boolean reduceMotion,readable;
@@ -30,18 +33,21 @@ abstract class PhoneScreen extends Activity {
     boolean largeType(){return getResources().getConfiguration().fontScale>1.24f;}
     boolean motionEnabled(){return Glass.motion(reduceMotion);}
     void appearance(){
-        reduceMotion=app.store.visual("reduce_motion");
-        boolean big=app.store.visual("readable");
+        elder=app.store.visual("elder");
+        hearing=app.store.visual("hearing");
+        reduceMotion=elder || app.store.visual("reduce_motion");
+        boolean big=elder || app.store.visual("readable");
         if(readable!=big){
             readable=big;
             typeSpecs.forEach(this::applyType);
         }
-        boolean next=app.store.visual("opaque");
+        boolean next=elder || app.store.visual("opaque");
         if(solid!=next){
             solid=next;
-            Glass.applyMaterial(scroller,solid);
+            Glass.applyMaterial(shell,solid);
         }
-        if(!motionEnabled())Glass.settle(scroller);
+        if(!motionEnabled())Glass.settle(shell);
+        if(sections!=null)sections.resize();
     }
     App app;
     LinearLayout layout;
@@ -49,32 +55,50 @@ abstract class PhoneScreen extends Activity {
     private final Runnable tick=new Runnable(){public void run(){refresh();handler.postDelayed(this,1000);}};
 
     @Override protected void onCreate(Bundle state){
+        night=(getResources().getConfiguration().uiMode & android.content.res.Configuration.UI_MODE_NIGHT_MASK)
+                ==android.content.res.Configuration.UI_MODE_NIGHT_YES;
+        if(night){
+            setTheme(android.R.style.Theme_Material_NoActionBar);
+            INK=0xfff0f7ff;muted=0xffc1d6ef;BLUE=0xffa7d9ff;WARNING=0xffffca93;
+        }
         super.onCreate(state);
         app=(App)getApplication();
-        solid=app.store.visual("opaque");
-        readable=app.store.visual("readable");
-        reduceMotion=app.store.visual("reduce_motion");
+        elder=app.store.visual("elder");
+        hearing=app.store.visual("hearing");
+        solid=elder || app.store.visual("opaque");
+        readable=elder || app.store.visual("readable");
+        reduceMotion=elder || app.store.visual("reduce_motion");
+        shell=new LinearLayout(this);
+        shell.setOrientation(LinearLayout.VERTICAL);
+        shell.setBackground(new Glass.Surface(this,Glass.CANVAS,0));
         ScrollView scroll=scroller=new ScrollView(this);
         scroll.setFillViewport(true);
-        scroll.setBackground(new Glass.Surface(this,Glass.CANVAS,0));
         scroll.setVerticalScrollBarEnabled(false);
         scroll.setOverScrollMode(View.OVER_SCROLL_IF_CONTENT_SCROLLS);
         if(Build.VERSION.SDK_INT>=30){
             getWindow().setDecorFitsSystemWindows(false);
-            scroll.setOnApplyWindowInsetsListener((v,insets)->{
+            shell.setOnApplyWindowInsetsListener((v,insets)->{
                 android.graphics.Insets edges=insets.getInsets(android.view.WindowInsets.Type.systemBars() |
-                    android.view.WindowInsets.Type.displayCutout());
+                    android.view.WindowInsets.Type.displayCutout() | android.view.WindowInsets.Type.ime());
                 v.setPadding(edges.left,edges.top,edges.right,edges.bottom);
+                if(sections!=null)sections.setVisibility(insets.isVisible(android.view.WindowInsets.Type.ime())?View.GONE:View.VISIBLE);
                 return insets;
             });
-            getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
+            getWindow().getDecorView().setSystemUiVisibility(night?0:View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
         }
         layout=new LinearLayout(this);
         layout.setOrientation(LinearLayout.VERTICAL);
         int side=dp(Math.max(compact()?12:16,(getResources().getConfiguration().screenWidthDp-600)/2));
         layout.setPadding(side,dp(8),side,dp(28));
         scroll.addView(layout);
-        setContentView(scroll);
+        shell.addView(scroll,new LinearLayout.LayoutParams(-1,0,1f));
+        if(SectionBar.contains(this)){
+            sections=new SectionBar(this);
+            LinearLayout.LayoutParams bar=new LinearLayout.LayoutParams(-1,-2);
+            bar.setMargins(side,dp(3),side,dp(7));
+            shell.addView(sections,bar);
+        }
+        setContentView(shell);
         if(!(this instanceof MainActivity)) {
             Button back=button(layout,"返回",this::finish);
             back.setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.ic_back,0,0,0);
@@ -123,7 +147,8 @@ abstract class PhoneScreen extends Activity {
     }
     TextView text(LinearLayout parent,String value,int size){
         TextView view=new TextView(this);
-        view.setText(value);type(view,size);view.setTextColor(size<19?MUTED:INK);
+        view.setText(value);type(view,size);view.setTextColor(size<19?muted:INK);
+        if(night)view.setCompoundDrawableTintList(ColorStateList.valueOf(BLUE));
         view.setLineSpacing(0,1.10f);
         view.setTextDirection(View.TEXT_DIRECTION_LOCALE);
         view.setPadding(0,dp(5),0,dp(5));view.setTextIsSelectable(false);
@@ -138,7 +163,8 @@ abstract class PhoneScreen extends Activity {
     Button button(LinearLayout parent,String title,Runnable action){
         Button b=new Glass.Action(this);b.setText(title);b.setAllCaps(false);b.setSingleLine(false);
         type(b,18,52);
-        b.setTextColor(new ColorStateList(new int[][]{{-android.R.attr.state_enabled},{}},new int[]{MUTED,BLUE}));
+        b.setTextColor(new ColorStateList(new int[][]{{-android.R.attr.state_enabled},{}},new int[]{muted,BLUE}));
+        if(night)b.setCompoundDrawableTintList(ColorStateList.valueOf(BLUE));
         b.setBackgroundTintList(null);
         b.setGravity(Gravity.CENTER);b.setPadding(dp(12),dp(10),dp(12),dp(10));
         b.setStateListAnimator(null);
@@ -148,7 +174,7 @@ abstract class PhoneScreen extends Activity {
     }
     void primary(Button b){
         b.setTypeface(Typeface.DEFAULT,Typeface.BOLD);
-        b.setTextColor(new ColorStateList(new int[][]{{-android.R.attr.state_enabled},{}},new int[]{MUTED,WHITE}));
+        b.setTextColor(new ColorStateList(new int[][]{{-android.R.attr.state_enabled},{}},new int[]{muted,WHITE}));
         b.setBackground(Glass.control(this,Glass.PRIMARY,30));
         type(b,typeSpecs.get(b).sp(),56);
     }
@@ -212,7 +238,16 @@ abstract class PhoneScreen extends Activity {
         return choice;
     }
     void show(TextView view,String value){if(!value.contentEquals(view.getText()))view.setText(value);}
-    void go(Class<? extends Activity> screen){startActivity(new Intent(this,screen));}
+    @SuppressWarnings("deprecation")
+    void go(Class<? extends Activity> screen){
+        Intent intent=new Intent(this,screen);
+        if(screen==MainActivity.class)intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        else if(SectionBar.contains(this) && SectionBar.contains(screen))
+            intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
+        startActivity(intent);
+        if(!motionEnabled())overridePendingTransition(0,0);
+        else if(SectionBar.contains(screen))overridePendingTransition(android.R.anim.fade_in,android.R.anim.fade_out);
+    }
     void toggleListening(){
         if(app.listening){startService(Alerts.listeningAction(this,"STOP"));return;}
         if(!microphone() || !notifications()){
@@ -243,9 +278,38 @@ abstract class PhoneScreen extends Activity {
     void channelSettings(String channel){
         Intent intent=new Intent(Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS)
             .putExtra(Settings.EXTRA_APP_PACKAGE,getPackageName())
-            .putExtra(Settings.EXTRA_CHANNEL_ID,channel);
+            .putExtra(Settings.EXTRA_CHANNEL_ID,TouchSignals.resolve(this,channel));
         try{startActivity(intent);}catch(ActivityNotFoundException e){systemSettings(true);}
     }
+    void privacy(){
+        android.widget.ScrollView scroll=new android.widget.ScrollView(this);
+        LinearLayout body=new LinearLayout(this);
+        body.setOrientation(LinearLayout.VERTICAL);
+        body.setPadding(dp(20),dp(8),dp(20),dp(12));
+        scroll.addView(body);
+        heading(body,"麦克风与通知",20);
+        text(body,"监听时在本机识别声音，锁屏后也可能继续收音。暂停提醒仍在收音，请在首页点“停止监听”关闭麦克风。",17);
+        text(body,"手机通知可同步到手表。连接辅助设备时，蓝牙默认传三类声音分数和时效，可选同步已看到回执，仅对本次连接有效。不传录音。可在“连接辅助设备”里断开。",17);
+        text(body,"“刚才没提醒”只查看近 30 秒的线索，不写入文件。家人协助只在这台设备进行，退出协助前可放弃草稿。",17);
+        button(body,"管理系统权限",()->systemSettings(false));
+        heading(body,"本机保存的数据",20);
+        text(body,"保留最近 100 条提醒。在记录页点“清空全部提醒记录”也会删除反馈、家庭习惯和来访偏好，并结束助手任务。",17);
+        button(body,"管理提醒记录",()->go(HistoryActivity.class));
+        text(body,"你确认记住的家庭习惯可在“家庭助手”逐类忘记。保存过的声音特征需在“学习家里的声音”中单独删除。",17);
+        text(body,"常用组合学习默认关闭。开启后只在本机保留最近 12 次主动安排的居家组合和时长，可撤回、清空或关闭。",17);
+        button(body,"管理声音特征",()->go(SoundLearningActivity.class));
+        heading(body,"家庭计划",20);
+        if(BuildConfig.CLOUD_PLANS){
+            text(body,"检查团队邀请码时，只向你填写的服务发送邀请码，不发送任务，不调用模型。",17);
+            text(body,"默认在本机规划。每次点“同意并发送这一次”，才会将核对的原句、任务类别和场景线索发给所选服务。真实模式会转交 DeepSeek。不上传录音、提醒记录或家庭习惯。",17);
+            text(body,"发送前可点“返回本机规划”取消。已经发出的内容无法撤回。下次仍需单独同意。",17);
+            if(PhonePair.enabled()) text(body,"在“家庭助手”点“忘记电脑配对”可移除临时连接信息。",17);
+        } else text(body,"此版本只在本机规划，不联网发送任务。",17);
+        button(body,"查看家庭助手与习惯",()->go(HomeActivity.class));
+        new android.app.AlertDialog.Builder(this).setTitle("隐私与数据管理").setView(scroll)
+                .setPositiveButton("关闭",null).show();
+    }
+
     void refresh(){}
     @Override protected void onResume(){super.onResume();appearance();tick.run();}
     @Override protected void onPause(){handler.removeCallbacks(tick);super.onPause();}

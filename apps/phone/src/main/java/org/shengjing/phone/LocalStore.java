@@ -51,6 +51,12 @@ final class LocalStore {
         else prefs.edit().remove("home_combinations").apply();
     }
     boolean visual(String key) { return prefs.getBoolean("display_"+key,false); }
+    void profile(String key) {
+        if(!"elder".equals(key) && !"hearing".equals(key) && !"standard".equals(key))
+            throw new IllegalArgumentException("Unknown display profile");
+        prefs.edit().putBoolean("display_elder","elder".equals(key))
+                .putBoolean("display_hearing","hearing".equals(key)).apply();
+    }
     void visual(String key,boolean on) { prefs.edit().putBoolean("display_"+key,on).apply(); }
     void restoreSettings(Policy policy) {
         policy.setTemporal(prefs.getBoolean("temporal",true));

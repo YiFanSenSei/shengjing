@@ -17,6 +17,7 @@ public final class SoundLearningActivity extends PhoneScreen {
     private TextView progress, intro, checkNote, heading;
     private boolean wasBusy, wasCapturing;
     private Button melody;
+    private Button undo;
     private Button listen, cancel, save, alarmCheck, pauseBell, finishAlarm;
     private TextView alarmNote, ignoreNote, guidance, verdict;
     private Button trySound, tryAlarm, strictKnock;
@@ -35,6 +36,19 @@ public final class SoundLearningActivity extends PhoneScreen {
         verdict = text(task, "", 19);
         verdict.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
         guidance = text(task, "", 17);
+        undo = button(task,"恢复上一次示例",()->{
+            Kind old=app.sounds.undoKind();
+            if(old==null)return;
+            new AlertDialog.Builder(this).setTitle("恢复上一次的"+old.title+"示例？")
+                    .setMessage(old==Kind.DOORBELL ? "本次门铃示例会被覆盖，原有的门铃门槛和干扰声一并恢复。旋律和暂停设置不变。"
+                            : "本次示例会被覆盖。恢复后请再核对一次。")
+                    .setNegativeButton("取消",null)
+                    .setPositiveButton("恢复",(dialog,which)->{
+                        if(!app.sounds.restorePrevious(old))
+                            android.widget.Toast.makeText(this,"之前的示例已不可用",android.widget.Toast.LENGTH_SHORT).show();
+                        refresh();
+                    }).show();
+        });
         trySound = button(task, "保存前试认 · 4 秒", () -> trial(false));
         primary(trySound);
         tryAlarm = button(task, "试放闹钟 · 8 秒", () -> trial(true));
@@ -211,6 +225,9 @@ public final class SoundLearningActivity extends PhoneScreen {
         long now = SystemClock.elapsedRealtime();
         sound.finishIfDue(now);
         boolean busy = sound.selected() != null;
+        Kind old=sound.undoKind();
+        undo.setVisibility(!busy && old!=null ? View.VISIBLE : View.GONE);
+        if(old!=null)show(undo,"恢复上一次的"+old.title+"示例（仅限本页）");
         if (busy != wasBusy || wasCapturing != sound.capturing()) {
             wasBusy = busy;
             wasCapturing = sound.capturing();
@@ -287,6 +304,7 @@ public final class SoundLearningActivity extends PhoneScreen {
     }
 
     @Override protected void onPause() {
+        app.sounds.discardUndo();
         app.sounds.cancel();
         super.onPause();
     }

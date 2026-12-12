@@ -90,8 +90,8 @@ final class PlanPanel {
         editor.setImeOptions(EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING);
         editor.setSingleLine(true);
         editor.setTextSize(17);
-        editor.setTextColor(PhoneScreen.INK);
-        editor.setHintTextColor(PhoneScreen.MUTED);
+        editor.setTextColor(page.INK);
+        editor.setHintTextColor(page.muted);
         editor.setMinHeight(page.dp(54));
         panel.addView(editor,new LinearLayout.LayoutParams(-1,-2));
         return editor;

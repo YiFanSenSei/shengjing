@@ -2,6 +2,7 @@ package org.shengjing.phone;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.os.BatteryManager;
 
 /** Latest run only. Lifecycle and completed-window updates are delivered on the main thread. */
 final class ListeningSession {
@@ -22,12 +23,19 @@ final class ListeningSession {
     }
 
     private final SharedPreferences prefs;
+    private final BatteryManager battery;
+    final ListeningMeter meter = new ListeningMeter();
+    private String previousMetrics;
+    private int initialCharge;
+    private long initialCpu;
     State state;
     long windows, lastWindowMs, largestGapMs, elapsedMs;
     private long startedAt, savedAt;
 
     ListeningSession(Context context) {
         prefs = context.getSharedPreferences("listening_session", Context.MODE_PRIVATE);
+        battery = context.getSystemService(BatteryManager.class);
+        previousMetrics = prefs.getString("metrics", "");
         state = State.valueOf(prefs.getString("state", State.NONE.name()));
         windows = prefs.getLong("windows", 0);
         lastWindowMs = prefs.getLong("lastWindowMs", 0);
@@ -42,15 +50,32 @@ final class ListeningSession {
 
     void begin(long now) {
         startedAt = savedAt = now;
+        previousMetrics = "";
+        meter.reset();
+        initialCpu = cpuTime();
+        initialCharge = charge();
         elapsedMs = windows = lastWindowMs = largestGapMs = 0;
         state = State.RUNNING;
         save();
     }
 
+    void measured(long inferenceMs, long lagMs, long now) {
+        if (state != State.RUNNING) return;
+        meter.measure(inferenceMs, lagMs);
+        if (lagMs > ListeningMeter.EXPIRY_MS && now - savedAt >= 30000) {
+            elapsedMs = now - startedAt;
+            savedAt = now;
+            save();
+        }
+    }
+
     void completedWindow(long now) {
         if (state != State.RUNNING) return;
         long offset = now - startedAt;
-        if (windows > 0) largestGapMs = Math.max(largestGapMs, offset - lastWindowMs);
+        if (windows > 0) {
+            largestGapMs = Math.max(largestGapMs, offset - lastWindowMs);
+            if (offset - lastWindowMs > ListeningMeter.GAP_MS) meter.gaps++;
+        }
         windows++;
         lastWindowMs = elapsedMs = offset;
         if (windows == 1 || now - savedAt >= 30000) {
@@ -81,9 +106,35 @@ final class ListeningSession {
             + "\n相邻处理结果最长间隔：" + gap;
     }
 
+    String performance() {
+        return previousMetrics.isEmpty() ? meter.summary() : previousMetrics;
+    }
+
+    private static long cpuTime() {
+        try { return android.os.Process.getElapsedCpuTime(); }
+        catch (RuntimeException unavailable) { return -1; }
+    }
+
+    private int charge() {
+        if (battery == null) return -1;
+        try {
+            int level = battery.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY);
+            if (level < 0 || level > 100) return -1;
+            meter.charging |= battery.isCharging();
+            return level;
+        } catch (RuntimeException unavailable) { return -1; }
+    }
+
     private void save() {
+        if (meter.frames > 0) {
+            long cpu = cpuTime();
+            int level = charge();
+            if (initialCpu >= 0 && cpu >= initialCpu) meter.cpuMs = cpu - initialCpu;
+            meter.batteryKnown = level >= 0 && initialCharge >= 0;
+            if (meter.batteryKnown) meter.batteryChange = level - initialCharge;
+        }
         prefs.edit().putString("state", state.name()).putLong("windows", windows)
             .putLong("lastWindowMs", lastWindowMs).putLong("largestGapMs", largestGapMs)
-            .putLong("elapsedMs", elapsedMs).apply();
+            .putString("metrics", performance()).putLong("elapsedMs", elapsedMs).apply();
     }
 }
