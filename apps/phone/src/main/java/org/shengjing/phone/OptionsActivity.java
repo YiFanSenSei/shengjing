@@ -24,6 +24,16 @@ public final class OptionsActivity extends PhoneScreen {
         quiet=toggle(sounds,"暂停声音提醒",app.policy.isQuiet(),(view,on)->app.setQuiet(on));
         text(sounds,"若想关闭麦克风，请回到首页停止监听。",17);
 
+        LinearLayout display=card();
+        heading(display,"显示与动效",22);
+        toggle(display,"减少透明效果",app.store.visual("opaque"),(view,on)->{
+            app.store.visual("opaque",on);appearance();
+        });
+        toggle(display,"减少动态效果",app.store.visual("reduce_motion"),(view,on)->{
+            app.store.visual("reduce_motion",on);appearance();
+        });
+        text(display,"用纯色衬底看清文字，或让首页声波保持静止。这些设置不会改变声音识别和手表振动。",16);
+
         LinearLayout settings=card();
         heading(settings,"日常场景",22);
         RadioGroup scenes=new RadioGroup(this);

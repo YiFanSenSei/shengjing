@@ -14,6 +14,8 @@ import org.shengjing.core.Policy;
 final class LocalStore {
     private final SharedPreferences prefs;
     LocalStore(Context context) { prefs=context.getSharedPreferences("shengjing_local_v1",Context.MODE_PRIVATE); }
+    boolean visual(String key) { return prefs.getBoolean("display_"+key,false); }
+    void visual(String key,boolean on) { prefs.edit().putBoolean("display_"+key,on).apply(); }
     void restoreSettings(Policy policy) {
         policy.setTemporal(prefs.getBoolean("temporal",true));
         policy.setEnhanced(prefs.getBoolean("enhanced",true));

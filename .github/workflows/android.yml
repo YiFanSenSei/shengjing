@@ -16,10 +16,19 @@ jobs:
         run: python3 scripts/bootstrap.py --gradle --model
       - name: Build and test
         env:
+          SHENGJING_UI_DIR: ${{ runner.temp }}/shengjing-ui
           FIELD_EXPORT_FIXTURE: ${{ runner.temp }}/field-device-test.json
         run: |
           export JAVA_HOME="$JAVA_HOME_17_X64"
           tmp/tools/gradle-8.11.1/bin/gradle --no-daemon :engine:policyTest :engine:diagnosticsTest :engine:historyTest :phone:testDebugUnitTest :phone:assembleDebug :watchProbe:assembleDebug :phone:lintDebug :watchProbe:lintDebug
+      - name: Upload simulated interface previews
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: shengjing-ui-previews
+          retention-days: 7
+          path: ${{ runner.temp }}/shengjing-ui/
+          if-no-files-found: error
       - name: Join Android test output with a real browser observation form
         run: python3 -m evaluation.verify_field_handoff google-chrome "$RUNNER_TEMP/field-device-test.json"
       - name: Verify 16 KB native library alignment

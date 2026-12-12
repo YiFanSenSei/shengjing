@@ -25,6 +25,24 @@ import org.shengjing.core.Policy;
 public class DailyScreenTest {
     private final App app=(App) RuntimeEnvironment.getApplication();
 
+    @Test public void meterIsForegroundOnlyAndAppearanceDoesNotChangeListening() {
+        assertNull(app.levelListener);
+        try(var page=Robolectric.buildActivity(MainActivity.class).setup()) {
+            assertNotNull(app.levelListener);
+            page.pause();
+            assertNull(app.levelListener);
+            app.store.visual("reduce_motion",true);
+            app.store.visual("opaque",true);
+            page.resume();
+            assertNotNull(app.levelListener);
+            assertTrue(page.get().solid);
+            assertFalse(page.get().motionEnabled());
+            assertFalse(app.listening);
+            assertNull(shadowOf(app).getNextStartedService());
+        }
+        assertNull(app.levelListener);
+    }
+
     @Test public void waitingRequiresAnActiveVisitChannelAndCanBeCancelled() {
         shadowOf(app).grantPermissions(Manifest.permission.RECORD_AUDIO,Manifest.permission.POST_NOTIFICATIONS);
         try(var page=Robolectric.buildActivity(MainActivity.class).setup()){

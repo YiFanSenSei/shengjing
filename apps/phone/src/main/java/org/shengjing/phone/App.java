@@ -26,6 +26,8 @@ public final class App extends Application {
     public final DelayedTestReminder delayedTest=new DelayedTestReminder(this);
     public volatile long audioSession=java.util.UUID.randomUUID().getMostSignificantBits();
     public volatile long diagnosticsUpdatedAt;
+    // Main thread, only while the monitor is on screen. Never persist levels or audio.
+    java.util.function.DoubleConsumer levelListener;
     public volatile String diagnostics="尚无采集数据，请开始监听";
     @Override public void onCreate() {
         super.onCreate();store=new LocalStore(this);store.restoreSettings(policy);history=store.loadHistory();

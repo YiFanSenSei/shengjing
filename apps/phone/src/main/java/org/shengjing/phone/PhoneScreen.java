@@ -6,8 +6,6 @@ import android.content.ActivityNotFoundException;
 import android.content.pm.PackageManager;
 import android.Manifest;
 import android.graphics.Typeface;
-import android.graphics.drawable.GradientDrawable;
-import android.graphics.drawable.RippleDrawable;
 import android.content.res.ColorStateList;
 import android.os.Build;
 import android.os.Bundle;
@@ -20,8 +18,21 @@ import android.view.Gravity;
 import android.widget.*;
 
 abstract class PhoneScreen extends Activity {
-    static final int INK=0xff102f30, GREEN=0xff075b53, PAPER=0xfff1f5f3;
-    static final int MUTED=0xff415e5b, SOFT=0xffe0f2ed, WHITE=0xffffffff, WARNING=0xff8c410f;
+    static final int INK=0xff102846, BLUE=0xff154f9d;
+    static final int MUTED=0xff38516d, WHITE=0xffffffff, WARNING=0xff88370b;
+    ScrollView scroller;
+    boolean solid;
+    private boolean reduceMotion;
+    boolean largeType(){return getResources().getConfiguration().fontScale>1.24f;}
+    boolean motionEnabled(){return Glass.motion(reduceMotion);}
+    void appearance(){
+        reduceMotion=app.store.visual("reduce_motion");
+        boolean next=app.store.visual("opaque");
+        if(solid!=next){
+            solid=next;
+            Glass.applyMaterial(scroller,solid);
+        }
+    }
     App app;
     LinearLayout layout;
     final Handler handler=new Handler(Looper.getMainLooper());
@@ -30,9 +41,13 @@ abstract class PhoneScreen extends Activity {
     @Override protected void onCreate(Bundle state){
         super.onCreate(state);
         app=(App)getApplication();
-        ScrollView scroll=new ScrollView(this);
+        solid=app.store.visual("opaque");
+        reduceMotion=app.store.visual("reduce_motion");
+        ScrollView scroll=scroller=new ScrollView(this);
         scroll.setFillViewport(true);
-        scroll.setBackgroundColor(PAPER);
+        scroll.setBackground(new Glass.Surface(this,Glass.CANVAS,0));
+        scroll.setVerticalScrollBarEnabled(false);
+        scroll.setOverScrollMode(View.OVER_SCROLL_IF_CONTENT_SCROLLS);
         if(Build.VERSION.SDK_INT>=30){
             getWindow().setDecorFitsSystemWindows(false);
             scroll.setOnApplyWindowInsetsListener((v,insets)->{
@@ -46,23 +61,33 @@ abstract class PhoneScreen extends Activity {
         layout=new LinearLayout(this);
         layout.setOrientation(LinearLayout.VERTICAL);
         int side=dp(Math.max(16,(getResources().getConfiguration().screenWidthDp-600)/2));
-        layout.setPadding(side,dp(14),side,dp(28));
+        layout.setPadding(side,dp(8),side,dp(28));
         scroll.addView(layout);
         setContentView(scroll);
+        if(!(this instanceof MainActivity)) {
+            Button back=button(layout,"返回",this::finish);
+            back.setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.ic_back,0,0,0);
+            back.setCompoundDrawablePadding(dp(3));
+            back.setBackground(Glass.control(this,Glass.SHEET,28));
+            back.setTextSize(17);
+            back.setMinHeight(dp(48));
+            back.setLayoutParams(new LinearLayout.LayoutParams(-2,-2));
+        }
     }
     int dp(int n){return Math.round(n*getResources().getDisplayMetrics().density);}
-    GradientDrawable shape(int color,int radius){
-        GradientDrawable bg=new GradientDrawable();
-        bg.setColor(color);bg.setCornerRadius(dp(radius));return bg;
-    }
     LinearLayout card(){
         return card(layout);
     }
     LinearLayout card(LinearLayout parent){
         LinearLayout box=new LinearLayout(this);
         box.setOrientation(LinearLayout.VERTICAL);
-        box.setPadding(dp(16),dp(12),dp(16),dp(12));
-        box.setBackground(shape(WHITE,20));
+        box.setPadding(dp(18),dp(13),dp(18),dp(14));
+        box.setBackground(new Glass.Surface(this,Glass.SHEET,26));
+        box.setElevation(dp(2));
+        if(Build.VERSION.SDK_INT>=28){
+            box.setOutlineAmbientShadowColor(0xff87a6d2);
+            box.setOutlineSpotShadowColor(0xff6d8ebb);
+        }
         LinearLayout.LayoutParams params=new LinearLayout.LayoutParams(-1,-2);
         params.setMargins(0,dp(8),0,dp(6));
         parent.addView(box,params);
@@ -71,7 +96,8 @@ abstract class PhoneScreen extends Activity {
     TextView text(LinearLayout parent,String value,int size){
         TextView view=new TextView(this);
         view.setText(value);view.setTextSize(Math.max(16,size));view.setTextColor(size<19?MUTED:INK);
-        view.setLineSpacing(0,1.1f);
+        view.setLineSpacing(0,1.10f);
+        view.setTextDirection(View.TEXT_DIRECTION_LOCALE);
         view.setPadding(0,dp(5),0,dp(5));view.setTextIsSelectable(false);
         parent.addView(view);return view;
     }
@@ -82,27 +108,32 @@ abstract class PhoneScreen extends Activity {
         return view;
     }
     Button button(LinearLayout parent,String title,Runnable action){
-        Button b=new Button(this);b.setText(title);b.setAllCaps(false);b.setSingleLine(false);
-        b.setTextSize(19);b.setMinHeight(dp(54));b.setTextColor(GREEN);
+        Button b=new Glass.Action(this);b.setText(title);b.setAllCaps(false);b.setSingleLine(false);
+        b.setTextSize(18);b.setMinHeight(dp(52));
+        b.setTextColor(new ColorStateList(new int[][]{{-android.R.attr.state_enabled},{}},new int[]{MUTED,BLUE}));
+        b.setBackgroundTintList(null);
         b.setGravity(Gravity.CENTER);b.setPadding(dp(12),dp(10),dp(12),dp(10));
         b.setStateListAnimator(null);
-        b.setBackground(new RippleDrawable(ColorStateList.valueOf(0x3315584b),shape(SOFT,14),null));
+        b.setBackground(Glass.control(this,Glass.CONTROL,23));
         LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2);p.setMargins(0,dp(4),0,dp(4));
         parent.addView(b,p);b.setOnClickListener(v->action.run());return b;
     }
     void primary(Button b){
         b.setTypeface(Typeface.DEFAULT,Typeface.BOLD);
         b.setTextColor(WHITE);
-        b.setBackground(new RippleDrawable(ColorStateList.valueOf(0x44ffffff),shape(GREEN,14),null));
+        b.setBackground(Glass.control(this,Glass.PRIMARY,30));
+        b.setMinHeight(dp(56));
     }
     void navigation(LinearLayout parent,String title,int icon,Class<? extends Activity> target) {
-        Button row=button(parent,title,()->go(target));
+        linkStyle(button(parent,title,()->go(target)),icon);
+    }
+    void linkStyle(Button row,int icon){
         row.setGravity(Gravity.START|Gravity.CENTER_VERTICAL);
         row.setTextColor(INK);
         row.setPadding(dp(4),dp(10),dp(4),dp(10));
         row.setCompoundDrawablePadding(dp(12));
         row.setCompoundDrawablesRelativeWithIntrinsicBounds(icon,0,R.drawable.ic_next,0);
-        row.setBackground(new RippleDrawable(ColorStateList.valueOf(0x2215584b),shape(WHITE,12),null));
+        row.setBackground(Glass.control(this,Glass.ROW,18));
     }
     Switch toggle(LinearLayout parent,String label,boolean selected,CompoundButton.OnCheckedChangeListener action) {
         Switch view=new Switch(this);
@@ -111,8 +142,8 @@ abstract class PhoneScreen extends Activity {
         view.setTextSize(19);
         view.setTextColor(INK);
         int[][] states={new int[]{android.R.attr.state_checked},new int[]{}};
-        view.setThumbTintList(new ColorStateList(states,new int[]{GREEN,MUTED}));
-        view.setTrackTintList(new ColorStateList(states,new int[]{0xff87cdbb,0xffc6d5d3}));
+        view.setThumbTintList(new ColorStateList(states,new int[]{WHITE,WHITE}));
+        view.setTrackTintList(new ColorStateList(states,new int[]{0xff1557c4,0xff637692}));
         view.setSingleLine(false);
         view.setSwitchPadding(dp(12));
         view.setChecked(selected);
@@ -124,7 +155,7 @@ abstract class PhoneScreen extends Activity {
         RadioButton choice=new RadioButton(this);
         choice.setText(label);
         choice.setTextColor(INK);
-        choice.setButtonTintList(ColorStateList.valueOf(GREEN));
+        choice.setButtonTintList(ColorStateList.valueOf(BLUE));
         choice.setSingleLine(false);
         choice.setMinHeight(dp(52));
         choice.setTextSize(19);
@@ -169,6 +200,6 @@ abstract class PhoneScreen extends Activity {
         try{startActivity(intent);}catch(ActivityNotFoundException e){systemSettings(true);}
     }
     void refresh(){}
-    @Override protected void onResume(){super.onResume();tick.run();}
+    @Override protected void onResume(){super.onResume();appearance();tick.run();}
     @Override protected void onPause(){handler.removeCallbacks(tick);super.onPause();}
 }
