@@ -51,6 +51,73 @@ public class PersonalSoundsTest {
         sounds.save();
     }
 
+    @Test public void checkingUsesLiveMatchesAndNeverWritesExamplesOrProfiles() {
+        PersonalSounds sounds = app.sounds;
+        assertFalse(sounds.beginCheck(Kind.DOORBELL, 10));
+        enroll(sounds, Kind.DOORBELL, 1);
+        var prefs = app.getSharedPreferences("home_yamnet_v1", Context.MODE_PRIVATE);
+        var saved = prefs.getAll();
+        assertTrue(sounds.beginCheck(Kind.DOORBELL, 20_000));
+        assertTrue(sounds.checking());
+        assertTrue(sounds.capturing());
+        assertEquals(Kind.DOORBELL, sounds.selected());
+        assertEquals(4, sounds.secondsLeft(20_000));
+        assertFalse(sounds.begin(Kind.DOORBELL, 20_000));
+        assertFalse(sounds.beginCheck(Kind.DOORBELL, 20_000));
+        for (int t = 21_000; t <= 24_000; t += 250) {
+            boolean bell = t == 22_000;
+            assertEquals(bell ? Kind.DOORBELL : null,
+                    sounds.observe(t, evidence(Kind.DOORBELL), feature(bell ? 1 : 2)));
+        }
+        assertFalse(sounds.checking());
+        assertFalse(sounds.capturing());
+        assertNull(sounds.selected());
+        assertEquals(0, sounds.count());
+        assertTrue(sounds.message().contains("门铃匹配"));
+        sounds.save();
+        assertEquals(saved, prefs.getAll());
+        sample(sounds, Kind.DOORBELL, feature(2), 25_000);
+        assertFalse(sounds.beginCheck(Kind.DOORBELL, 30_000));
+        assertEquals(1, sounds.count());
+        sounds.cancel();
+        assertTrue(sounds.beginCheck(Kind.DOORBELL, 31_000));
+        sounds.cancel();
+        assertFalse(sounds.checking());
+        assertNull(sounds.selected());
+        assertEquals("", sounds.message());
+        assertEquals(saved, prefs.getAll());
+    }
+
+    @Test public void checksDistinguishNoDataMissingFramesNoMatchOtherAndMixedSounds() {
+        PersonalSounds sounds = app.sounds;
+        enroll(sounds, Kind.DOORBELL, 1);
+        enroll(sounds, Kind.ALARM, 2);
+        assertTrue(sounds.beginCheck(Kind.DOORBELL, 20_000));
+        sounds.observe(20_950, evidence(Kind.DOORBELL), feature(1));
+        sounds.observe(21_000, evidence(Kind.DOORBELL), new float[HomeSounds.SIZE]);
+        sounds.observe(24_000, evidence(Kind.DOORBELL), null);
+        assertTrue(sounds.message().contains("没有收到"));
+        assertTrue(sounds.beginCheck(Kind.DOORBELL, 25_000));
+        for (int i = 0; i < 12; i++) sounds.observe(27_000, evidence(Kind.DOORBELL), feature(1));
+        sounds.finishIfDue(29_000);
+        assertTrue(sounds.message().contains("不足"));
+        String[] expected = {"中断", "未匹配", "匹配到的是闹钟", "多种声音"};
+        for (int test = 0; test < expected.length; test++) {
+            long start = 30_000 + test * 5000L;
+            assertTrue(sounds.beginCheck(Kind.DOORBELL, start));
+            for (int t = 1000; t < 4000; t += 250) {
+                if (test == 0 && t >= 2000 && t < 3000) continue;
+                boolean alarm = test == 2 || (test == 3 && t >= 2500);
+                sounds.observe(start + t, evidence(alarm ? Kind.ALARM : Kind.DOORBELL),
+                        feature(test == 1 ? 3 : (alarm ? 2 : 1)));
+            }
+            sounds.finishIfDue(start + 4000);
+            assertTrue(sounds.message(), sounds.message().contains(expected[test]));
+            assertNull(sounds.selected());
+            assertFalse(sounds.checking());
+        }
+    }
+
     @Test public void threeCapturesRequireExplicitSaveThenSurviveRestartUntilConfirmedDeletion() {
         try (var page = Robolectric.buildActivity(SoundLearningActivity.class).setup()) {
             SoundLearningActivity screen = page.get();

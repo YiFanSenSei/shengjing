@@ -32,7 +32,56 @@ public final class RingAdvisorTest {
         raw[Arrays.asList(RingAdvisor.labels()).indexOf(label)] = value;
     }
 
+    private static void resonantStrikeTests() {
+        float[] hints = new float[RingAdvisor.labels().length];
+        set(hints,"Doorbell",.10f);
+        set(hints,"Ding-dong",.12f);
+        set(hints,"Ding",.6f);
+        set(hints,"Mallet percussion",.6f);
+        set(hints,"Bicycle bell",.55f);
+        float[] tone = signal(0,1800,1800), v = bellVector();
+        RingAdvisor baseline = new RingAdvisor(RingAdvisor.labels());
+        RingAdvisor advisor = new RingAdvisor(RingAdvisor.labels(), true);
+        for (int i=0; i<7; i++) {
+            check(baseline.observe(tone,hints,v,250L*i)==Advice.NONE,"replay the original contour path");
+            check(advisor.observe(tone,hints,v,250L*i)==(i==3 ? Advice.MECHANICAL : Advice.NONE),
+                    "four hints, then a single promotion");
+        }
+        for (String label : new String[]{"Alarm clock","Alarm","Telephone","Ringtone","Beep, bleep",
+                "Telephone bell ringing","Church bell","Wind chime","Clock","Speech"}) {
+            advisor.reset();
+            set(hints,label,.3f);
+            advisor.observe(tone,hints,v,0);
+            set(hints,label,0);
+            for (int i=1;i<9;i++)
+                check(!advisor.observe(tone,hints,v,250L*i).supportsBell(),"retain veto: "+label);
+        }
+        advisor.reset();
+        set(hints,"Alarm clock",.5f);
+        advisor.observe(tone,hints,v,0);
+        set(hints,"Alarm clock",0);
+        for (int i=1; i<=20; i++)
+            check(!advisor.observe(tone,hints,v,250L*i).supportsBell(),"respect pending clock conflict");
+        check(advisor.observe(tone,hints,v,5250)==Advice.MECHANICAL,"clock guard expires");
+        advisor.reset();
+        for (int i=0; i<3; i++) advisor.observe(tone,hints,v,250L*i);
+        check(advisor.observe(tone,hints,v,1500)==Advice.NONE,"do not bridge capture interruption");
+        set(hints,"Bicycle bell",0);
+        set(hints,"Clang",.6f);
+        set(hints,"Cowbell",.5f);
+        advisor.reset();
+        for (int i=0; i<5; i++)
+            check(advisor.observe(tone,hints,v,250L*i)==(i==4 ? Advice.MECHANICAL : Advice.NONE),
+                    "five hints for mixed metallic attacks");
+        advisor.reset();
+        set(hints,"Doorbell",0);
+        set(hints,"Ding-dong",0);
+        for (int i=0; i<12; i++)
+            check(advisor.observe(tone,hints,v,250L*i)==Advice.NONE,"metal alone cannot trigger a bell");
+    }
+
     public static void main(String[] args) {
+        resonantStrikeTests();
         RingAdvisor advisor = new RingAdvisor(RingAdvisor.labels());
         float[] cues = new float[RingAdvisor.labels().length];
         float[] v = bellVector();

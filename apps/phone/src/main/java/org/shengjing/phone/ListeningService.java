@@ -178,6 +178,7 @@ public final class ListeningService extends Service {
             return;
         }
         app.sessionReport.completedWindow(at);
+        if(app.levelListener!=null)app.levelListener.accept(dbfs);
         app.featuresAvailable = frame.embedding != null;
         float[] scores = Arrays.copyOf(frame.raw, 3);
         Basis[] basis = {Basis.LOCAL, Basis.LOCAL, Basis.LOCAL};

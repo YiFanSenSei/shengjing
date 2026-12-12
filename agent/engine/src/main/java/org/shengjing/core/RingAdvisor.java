@@ -9,6 +9,8 @@ public final class RingAdvisor {
     private static final int[] COMPETING = {7, 8, 9, 10, 11, 14, 17, 18, 22, 23};
     private final float[][] history = new float[HOPS][WIDTH];
     private final double[] heads = new double[HOPS];
+    private final double[] sequences = new double[HOPS];
+    private final boolean resonance;
     private final boolean[] highMetal = new boolean[HOPS];
     private final int[] indices = new int[WIDTH];
     private final float[] peak = new float[WIDTH], sum = new float[WIDTH];
@@ -17,6 +19,7 @@ public final class RingAdvisor {
     private long last = -1, windAt = -1, metalAt = -1;
     private int previousShape;
     private long corroboratedAt = -1;
+    private long lastClock = -1;
 
     public enum Advice { NONE, TWO_NOTES, LONG_CHIME, MECHANICAL, CONFLICT;
         public boolean supportsBell() { return this == TWO_NOTES || this == LONG_CHIME || this == MECHANICAL; }
@@ -28,6 +31,12 @@ public final class RingAdvisor {
     }
 
     public RingAdvisor(String[] labels) {
+        this(labels, false);
+    }
+
+    /** Research replay only. The default stays on Beta 2 until independent alarms pass. */
+    public RingAdvisor(String[] labels, boolean resonance) {
+        this.resonance = resonance;
         List<String> names = Arrays.asList(labels);
         for (int i=0; i<WIDTH; i++) indices[i] = names.indexOf(RingWeights.LABELS[i]);
     }
@@ -37,7 +46,7 @@ public final class RingAdvisor {
         count = next = 0;
         last = windAt = metalAt = -1;
         previousShape = 0;
-        corroboratedAt = -1;
+        corroboratedAt = lastClock = -1;
         contour.reset();
     }
 
@@ -96,6 +105,39 @@ public final class RingAdvisor {
         return Advice.NONE;
     }
 
+    /**
+     * Reverberant mechanical bells may alternate between several overtones, so a
+     * stable pitch contour is not always available. Look for repeated agreement
+     * over at most two seconds, rejecting competing events across the same span.
+     * Windows overlap: four hints do not mean four independent button presses.
+     */
+    private boolean resonantStrike() {
+        int hints = 0, metallic = 0, clangs = 0;
+        double support = 0, sequence = 0;
+        float bell = 0, tone = 0, cowbell = 0;
+        for (int age=0; age<Math.min(count, 9); age++) {
+            int at = (next+HOPS-1-age)%HOPS;
+            float[] r = history[at];
+            // Alarm clock, alarm, telephone, ringtone, beep, telephone bell.
+            if (r[7]>=.2f || r[8]>=.25f || r[9]>=.25f || r[11]>=.25f ||
+                    r[12]>=.25f || r[14]>=.25f) return false;
+            // Church bells, wind chimes, clocks and speech.
+            if (r[17]>=.15f || r[18]>=.15f || r[22]>=.15f || r[23]>=.15f) return false;
+            float hint = Math.max(r[0],r[1]);
+            if (hint >= .03f) hints++;
+            if (r[10] >= .25f) metallic++;
+            if (r[15] >= .15f) clangs++;
+            for (int j=2; j<=6; j++) tone = Math.max(tone,r[j]);
+            bell = Math.max(bell,hint);
+            cowbell = Math.max(cowbell,r[16]);
+            support = Math.max(support,heads[at]);
+            sequence = Math.max(sequence,sequences[at]);
+        }
+        if (hints<4 || bell<.04f || tone<.15f || support<.45) return false;
+        return (metallic>=2 && sequence>=.55) ||
+                (hints>=5 && clangs>=2 && cowbell>=.25f && sequence>=.50);
+    }
+
     private Advice evaluate(float[] current, int shape, boolean metallic, double head, long now) {
         boolean priorBell = count > 0 && history[(next+HOPS-1)%HOPS][0] >= .18f;
         // Do not turn an already recognized chime into a succession of artificial high scores.
@@ -110,6 +152,7 @@ public final class RingAdvisor {
         boolean stable = shape == previousShape;
         previousShape = shape;
         if (metallic) metalAt = now;
+        if (current[7] >= Policy.ENHANCED_THRESHOLD) lastClock = now;
         if (current[18] >= .50f) windAt = now;
         next = (next+1)%HOPS;
         count = Math.min(count+1,HOPS);
@@ -135,6 +178,7 @@ public final class RingAdvisor {
                 sum[i] += r[i];
             }
         }
+        if (resonance) sequences[(next+HOPS-1)%HOPS] = sequenceScore();
         // The clock label alone is unreliable for metallic door buzzers. Ask for clarification,
         // never assert a visitor from a bicycle bell. Sustained alarms can still resolve the ring.
         // A second burst during the same visit may be too short to reconstruct the whole strike.
@@ -152,6 +196,12 @@ public final class RingAdvisor {
         if (alternative != Advice.NONE) {
             corroboratedAt = now;
             return alternative;
+        }
+        // Do not convert a pending clock conflict into a new alert via the more
+        // permissive metallic path. Give clear clock evidence time to resolve it.
+        if (resonance && count>=4 && (lastClock<0 || now-lastClock>5000) && resonantStrike()) {
+            corroboratedAt = now;
+            return Advice.MECHANICAL;
         }
         // Require a stable pair, not the beginning of a multi-note melody.
         if (shape == 0 || !stable || hints < 2 || bestHead < .60 || recentVeto >= .4f) return Advice.NONE;

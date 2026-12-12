@@ -1,0 +1,206 @@
+package org.shengjing.phone;
+
+import static org.junit.Assert.*;
+import static org.robolectric.Shadows.shadowOf;
+
+import android.Manifest;
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
+import android.graphics.Paint;
+import android.graphics.Rect;
+import org.shengjing.core.HomeSounds;
+import android.os.Looper;
+import android.os.SystemClock;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.Button;
+import android.widget.ScrollView;
+import android.widget.TextView;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.PrintWriter;
+import java.util.concurrent.TimeUnit;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.robolectric.Robolectric;
+import org.robolectric.RobolectricTestRunner;
+import org.robolectric.RuntimeEnvironment;
+import org.robolectric.annotation.Config;
+import org.robolectric.annotation.GraphicsMode;
+import org.shengjing.core.Policy;
+
+/** Android activity snapshots with synthetic state. No microphone, paired device or test recording. */
+@RunWith(RobolectricTestRunner.class)
+@Config(sdk=35, qualifiers="zh-rCN-w390dp-h844dp-port-xhdpi")
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+public class ActivityRenderTest {
+    private static final String OUTPUT = System.getenv("SHENGJING_UI_DIR");
+    private final App app = (App) RuntimeEnvironment.getApplication();
+
+    private static void checkText(View view, int touch, PrintWriter out) {
+        if (view.getVisibility() != View.VISIBLE) return;
+        if (view instanceof TextView text && text.length() > 0) {
+            String label = text.getText().toString().replace('\n', ' ');
+            if (text.getLayout() == null) {
+                out.println("UNMEASURED " + label);
+            } else {
+                int height = view.getHeight() - text.getCompoundPaddingTop() - text.getCompoundPaddingBottom();
+                if (text.getLayout().getHeight() > height + 1) out.println("HEIGHT " + label);
+                for (int i = 0; i < text.getLineCount(); i++) {
+                    if (text.getLayout().getEllipsisCount(i) > 0) out.println("ELLIPSIS " + label);
+                    if (text.getLayout().getLineMax(i) > text.getLayout().getWidth() + 1)
+                        out.println("WIDTH " + label);
+                }
+            }
+            if (text instanceof Button && (view.getHeight() < touch || view.getWidth() < touch))
+                out.println("TOUCH " + label);
+        }
+        if (view instanceof ViewGroup group)
+            for (int i=0; i<group.getChildCount(); i++) checkText(group.getChildAt(i), touch, out);
+    }
+
+    private static ScrollView findScroller(View view) {
+        if (view instanceof ScrollView scroll) return scroll;
+        if (view instanceof ViewGroup group) {
+            for (int i=0; i<group.getChildCount(); i++) {
+                ScrollView found = findScroller(group.getChildAt(i));
+                if (found != null) return found;
+            }
+        }
+        return null;
+    }
+
+    private static void capture(View content, File file) throws IOException {
+        Bitmap image=Bitmap.createBitmap(content.getWidth(), content.getHeight(), Bitmap.Config.ARGB_8888);
+        try (FileOutputStream out = new FileOutputStream(file)) {
+            Canvas canvas = new Canvas(image);
+            canvas.drawColor(0xffffffff);
+            content.draw(canvas);
+            assertTrue(image.compress(Bitmap.CompressFormat.PNG, 100, out));
+        } finally {
+            image.recycle();
+        }
+    }
+
+    private <T extends PhoneScreen> void preview(Class<T> type, String name, int width, int height,
+                                                  float scale, boolean bottom) throws IOException {
+        try (var page=Robolectric.buildActivity(type).setup()) {
+            T activity=page.get();
+            activity.refresh();
+            // Settle one-off entrance effects without trying to drain periodic refresh timers.
+            shadowOf(Looper.getMainLooper()).idleFor(550, TimeUnit.MILLISECONDS);
+            assertEquals(scale, activity.getResources().getConfiguration().fontScale, .01f);
+            if ("listening".equals(name)) {
+                assertNotNull(app.levelListener);
+                app.levelListener.accept(-20);
+                shadowOf(Looper.getMainLooper()).idleFor(270, TimeUnit.MILLISECONDS);
+            }
+            View content=activity.findViewById(android.R.id.content);
+            assertNotNull(content);
+            content.measure(View.MeasureSpec.makeMeasureSpec(activity.dp(width), View.MeasureSpec.EXACTLY),
+                    View.MeasureSpec.makeMeasureSpec(activity.dp(height), View.MeasureSpec.EXACTLY));
+            content.layout(0, 0, content.getMeasuredWidth(), content.getMeasuredHeight());
+            File folder=new File(OUTPUT);
+            assertTrue(folder.isDirectory() || folder.mkdirs());
+            File report = new File(folder, name+".txt");
+            try (PrintWriter out = new PrintWriter(report, "UTF-8")) {
+                out.println("viewport="+width+"x"+height+"dp  fontScale="+scale+
+                            "  chineseGlyphs="+new Paint().hasGlyph("声"));
+                checkText(content, activity.dp(48), out);
+            }
+            ScrollView scroll = findScroller(content);
+            if (scroll != null) scroll.scrollTo(0,0);
+            capture(content,new File(folder, name+".png"));
+            if(name.endsWith("visitor")) {
+                Button ack=PreferenceFlowTest.findButton(content,"已看到");
+                assertNotNull(ack);
+                assertEquals(View.VISIBLE,ack.getVisibility());
+                Rect bounds=new Rect();
+                ack.getDrawingRect(bounds);
+                scroll.offsetDescendantRectToMyCoords(ack,bounds);
+                assertTrue("Acknowledgement must fit in the first viewport "+bounds,
+                        bounds.top>=0 && bounds.bottom<=scroll.getHeight()-scroll.getPaddingBottom());
+            }
+            var lines=java.nio.file.Files.readAllLines(report.toPath());
+            assertTrue("Android render check "+name+" "+lines,
+                    lines.size()==1 && lines.get(0).contains("chineseGlyphs=true"));
+            if (bottom && scroll != null && scroll.getChildCount()>0) {
+                scroll.scrollTo(0, scroll.getChildAt(0).getHeight());
+                if (scroll.getScrollY()>0) capture(content,new File(folder, name+"-bottom.png"));
+            }
+        }
+    }
+
+    private void listen() {
+        shadowOf(app).grantPermissions(Manifest.permission.RECORD_AUDIO, Manifest.permission.POST_NOTIFICATIONS);
+        app.listening=true;
+        app.status="正在本机监听";
+        app.featuresAvailable=true;
+        long now=SystemClock.elapsedRealtime();
+        app.sessionReport.begin(now);
+        app.sessionReport.completedWindow(now);
+    }
+
+    private void visit() {
+        listen();
+        long now=SystemClock.elapsedRealtime();
+        app.beginWait();
+        Alerts.show(app,app.policy.observe(Policy.Kind.DOORBELL, .96f, now).alert);
+    }
+
+    private void showCheck(String prefix, int width,int height,float scale) throws IOException {
+        // Synthetic features exercise the local recheck UI without storing a recording.
+        float[] features = new float[HomeSounds.SIZE];
+        features[3]=1f;
+        for(int i=0;i<HomeSounds.EXAMPLES;i++){
+            long at=5000L*i;
+            assertTrue(app.sounds.begin(Policy.Kind.DOORBELL,at));
+            app.sounds.observe(at+1500,new float[]{0,.2f,0,0,0,0},features);
+            app.sounds.finishIfDue(at+4000);
+        }
+        app.sounds.save();
+        assertTrue(app.sounds.beginCheck(Policy.Kind.DOORBELL,SystemClock.elapsedRealtime()));
+        preview(SoundLearningActivity.class,prefix+"verify",width,height,scale,false);
+    }
+
+    @Test public void ordinaryPhone() throws Exception {
+        org.junit.Assume.assumeTrue(OUTPUT != null && !OUTPUT.isEmpty());
+        preview(MainActivity.class, "home", 390,844,1f, true);
+        preview(SetupActivity.class, "setup", 390,844,1f, false);
+        app.store.visual("opaque",true);
+        app.store.visual("reduce_motion",true);
+        preview(MainActivity.class,"plain",390,844,1f,false);
+        app.store.visual("opaque",false);
+        app.store.visual("reduce_motion",false);
+        listen();
+        preview(MainActivity.class, "listening", 390,844,1f,true);
+        app.policy.setQuiet(true);
+        preview(MainActivity.class, "quiet", 390,844,1f,true);
+        app.policy.setQuiet(false);
+        visit();
+        preview(MainActivity.class, "visitor", 390,844,1f, true);
+        preview(HistoryActivity.class, "history", 390,844,1f, true);
+        preview(OptionsActivity.class, "preferences", 390,844,1f, true);
+        preview(SoundLearningActivity.class, "learning", 390,844,1f, true);
+        preview(CompanionActivity.class, "companion", 390,844,1f, false);
+        showCheck("",390,844,1f);
+        assertNull(shadowOf(app).getNextStartedService());
+    }
+
+    @Test @Config(sdk=35, qualifiers="zh-rCN-w320dp-h600dp-port-xhdpi")
+    public void compactPhoneDoubleFont() throws Exception {
+        org.junit.Assume.assumeTrue(OUTPUT != null && !OUTPUT.isEmpty());
+        RuntimeEnvironment.setFontScale(2f);
+        try {
+            visit();
+            preview(MainActivity.class, "large-visitor", 320,600,2f,true);
+            preview(HistoryActivity.class, "large-history", 320,600,2f,true);
+            preview(OptionsActivity.class, "large-preferences", 320,600,2f,true);
+            preview(SoundLearningActivity.class, "large-learning", 320,600,2f,true);
+            showCheck("large-",320,600,2f);
+        } finally {
+            RuntimeEnvironment.setFontScale(1f);
+        }
+    }
+}

@@ -25,6 +25,24 @@ import org.shengjing.core.Policy;
 public class DailyScreenTest {
     private final App app=(App) RuntimeEnvironment.getApplication();
 
+    @Test public void meterIsForegroundOnlyAndAppearanceDoesNotChangeListening() {
+        assertNull(app.levelListener);
+        try(var page=Robolectric.buildActivity(MainActivity.class).setup()) {
+            assertNotNull(app.levelListener);
+            page.pause();
+            assertNull(app.levelListener);
+            app.store.visual("reduce_motion",true);
+            app.store.visual("opaque",true);
+            page.resume();
+            assertNotNull(app.levelListener);
+            assertTrue(page.get().solid);
+            assertFalse(page.get().motionEnabled());
+            assertFalse(app.listening);
+            assertNull(shadowOf(app).getNextStartedService());
+        }
+        assertNull(app.levelListener);
+    }
+
     @Test public void waitingRequiresAnActiveVisitChannelAndCanBeCancelled() {
         shadowOf(app).grantPermissions(Manifest.permission.RECORD_AUDIO,Manifest.permission.POST_NOTIFICATIONS);
         try(var page=Robolectric.buildActivity(MainActivity.class).setup()){
@@ -63,7 +81,10 @@ public class DailyScreenTest {
             MainActivity home=page.get();
             Button ack=findButton(home.layout,"已看到");
             assertEquals(View.VISIBLE,ack.getVisibility());
+            ack.setPressed(true);
             Alerts.show(app,app.policy.observe(Policy.Kind.ALARM,.9f,2000).alert);
+            home.refresh();
+            ack.setPressed(false);
             long second=app.latestId;
             ack.performClick();
             shadowOf(Looper.getMainLooper()).idle();
@@ -75,6 +96,37 @@ public class DailyScreenTest {
             shadowOf(Looper.getMainLooper()).idle();
             home.refresh();
             assertEquals(View.GONE,ack.getVisibility());
+        }
+    }
+
+    @Test public void recheckSurfacesThePromptAndNeverStartsAnotherService() {
+        app.listening=true;
+        app.featuresAvailable=true;
+        float[] vector=new float[org.shengjing.core.HomeSounds.SIZE];
+        vector[0]=1;
+        for(int i=0;i<3;i++) {
+            long at=5000L*i;
+            assertTrue(app.sounds.begin(Policy.Kind.DOORBELL,at));
+            app.sounds.observe(at+1100,new float[]{0,.4f,0,0,0,0},vector);
+            app.sounds.finishIfDue(at+4000);
+        }
+        app.sounds.save();
+        try (var page=Robolectric.buildActivity(SoundLearningActivity.class).setup()) {
+            var screen=page.get();
+            Button check=findButton(screen.layout,"核对门铃 · 4 秒");
+            assertEquals(View.VISIBLE,check.getVisibility());
+            check.performClick();
+            assertTrue(app.sounds.checking());
+            assertEquals(View.GONE,findButton(screen.layout,"保存这三次示例").getVisibility());
+            findButton(screen.layout,"取消核对").performClick();
+            assertTrue(app.sounds.has(Policy.Kind.DOORBELL));
+            assertFalse(app.sounds.checking());
+            check.performClick();
+            page.pause();
+            assertFalse(app.sounds.checking());
+            assertTrue(app.listening);
+            assertTrue(app.history.snapshot().isEmpty());
+            assertNull(shadowOf(app).getNextStartedService());
         }
     }
 

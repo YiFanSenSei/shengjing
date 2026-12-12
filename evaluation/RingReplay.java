@@ -5,7 +5,7 @@ import java.util.Locale;
 import java.util.StringJoiner;
 import org.shengjing.core.*;
 
-/** Beta 1 and Beta 2 receive the exact same samples, scores, and timestamps. */
+/** Pair either the original release and Beta 2, or Beta 2 and the resonance path. */
 public final class RingReplay {
     static final class Run {
         final EventEngine engine;
@@ -39,13 +39,16 @@ public final class RingReplay {
         float[] window = new float[15600], raw = new float[6], embedding = new float[1024];
         float[] cues = new float[RingAdvisor.labels().length];
         KnockImpacts impacts = new KnockImpacts();
-        RingAdvisor advisor = new RingAdvisor(RingAdvisor.labels());
+        boolean resonance = args.length == 1 && args[0].equals("--resonance");
+        RingAdvisor baseline = new RingAdvisor(RingAdvisor.labels(),false);
+        RingAdvisor advisor = new RingAdvisor(RingAdvisor.labels(),resonance);
         while (true) {
             int count = in.readInt();
             if (count == -1) return;
             float[] pcm = new float[count];
             read(in, pcm);
             Run before = new Run(), after = new Run();
+            baseline.reset();
             advisor.reset();
             for (int end=16000; end<=count; end+=4000) {
                 System.arraycopy(pcm, end-window.length, window, 0, window.length);
@@ -58,7 +61,8 @@ public final class RingReplay {
                 float[] scores = Arrays.copyOf(raw, 3);
                 AcousticModel.enhance(scores, embedding);
                 int now = end/16;
-                before.step(now, scores, pair, raw[5], RingAdvisor.Advice.NONE);
+                before.step(now, scores.clone(), pair, raw[5], resonance ?
+                        baseline.observe(window,cues,embedding,now) : RingAdvisor.Advice.NONE);
                 after.step(now, scores, pair, raw[5], advisor.observe(window, cues, embedding, now));
             }
             System.out.println("[" + before.actions + "," + after.actions + "]");
