@@ -11,6 +11,7 @@ public final class RingAdvisor {
     private final double[] heads = new double[HOPS];
     private final double[] sequences = new double[HOPS];
     private final boolean resonance, wideband;
+    private final double[] specialist;
     private final boolean[] highMetal = new boolean[HOPS];
     private final int[] indices = new int[WIDTH];
     private final float[] peak = new float[WIDTH], sum = new float[WIDTH];
@@ -21,8 +22,8 @@ public final class RingAdvisor {
     private long corroboratedAt = -1;
     private long lastClock = -1;
 
-    public enum Advice { NONE, TWO_NOTES, LONG_CHIME, MECHANICAL, CONFLICT;
-        public boolean supportsBell() { return this == TWO_NOTES || this == LONG_CHIME || this == MECHANICAL; }
+    public enum Advice { NONE, TWO_NOTES, LONG_CHIME, MECHANICAL, CONFLICT, SPECIALIST;
+        public boolean supportsBell() { return this == TWO_NOTES || this == LONG_CHIME || this == MECHANICAL || this == SPECIALIST; }
         public boolean apply(float[] scores) {
             if (!supportsBell() || !(scores[1] < Policy.THRESHOLD)) return false;
             scores[1] = Policy.THRESHOLD;
@@ -36,14 +37,19 @@ public final class RingAdvisor {
 
     /** Research replay only. The default stays on Beta 2 until independent alarms pass. */
     public RingAdvisor(String[] labels, boolean resonance) {
-        this(labels, resonance, false);
+        this(labels, resonance, false, false);
     }
 
     public static RingAdvisor wideband(String[] labels) {
-        return new RingAdvisor(labels, false, true);
+        return new RingAdvisor(labels, false, true, false);
     }
 
-    private RingAdvisor(String[] labels, boolean resonance, boolean wideband) {
+    public static RingAdvisor specialist(String[] labels) {
+        return new RingAdvisor(labels, false, true, true);
+    }
+
+    private RingAdvisor(String[] labels, boolean resonance, boolean wideband, boolean learned) {
+        specialist = learned ? new double[HOPS] : null;
         this.resonance = resonance;
         this.wideband = wideband;
         List<String> names = Arrays.asList(labels);
@@ -71,8 +77,47 @@ public final class RingAdvisor {
         }
         double confidence = AcousticModel.bellConfidence(embedding);
         if (!Double.isFinite(confidence)) return invalid();
+        if (specialist != null) specialist[next] = projection(embedding);
         int shape = contour.observe(pcm, now);
         return evaluate(current, shape, contour.metallic(), confidence, now);
+    }
+
+    private static double projection(float[] embedding) {
+        // Already range-checked by bellConfidence. Only the projection is
+        // retained. Averaging projections equals projecting the rolling mean.
+        double dot = 0, energy = 0;
+        for (int i = 0; i < embedding.length; i++) {
+            double value = embedding[i];
+            energy += value * value;
+            dot += value * SpecialistWeights.VALUES[i];
+        }
+        return energy == 0 ? 0 : dot / Math.sqrt(energy);
+    }
+
+    /** Require two weak hints plus support from both transfer models.
+     * Check competing sounds over a longer span than the learned projection. */
+    private boolean corroborates(double bestHead, int hints) {
+        if (count < 3 || hints < 2 || bestHead < .50) return false;
+        float bell = Math.max(peak[0],peak[1]);
+        if (bell < .05f || peak[1] < .03f) return false;
+        double sum = 0;
+        float music = 0;
+        for (int age = 0; age < Math.min(count, 9); age++) {
+            int at = (next+HOPS-1-age)%HOPS;
+            if (age < 3) sum += specialist[at];
+            float[] r = history[at];
+            // Alarm clock, alarm, telephone, ringtone, beep and telephone bell.
+            if (r[7]>=.15f || r[8]>=.15f || r[9]>=.15f || r[11]>=.15f ||
+                    r[12]>=.10f || r[14]>=.15f) return false;
+            // Other bells, clock, speech, percussive instruments and glass.
+            if (r[17]>=.15f || r[18]>=.15f || r[20]>=.40f || r[22]>=.10f || r[23]>=.10f ||
+                    r[3]>=.25f || r[4]>=.25f || r[21]>=.25f || r[27]>=.25f ||
+                    r[15]>=.50f || r[25]>=.25f) return false;
+            music = Math.max(music, r[19]);
+        }
+        if (music >= .30f && music >= bell) return false;
+        double logit = (SpecialistWeights.BIAS + sum/3) / 10000;
+        return 1.0/(1.0 + Math.exp(-logit)) >= .72;
     }
 
     private Advice invalid() {
@@ -243,6 +288,10 @@ public final class RingAdvisor {
         if (resonance && count>=4 && (lastClock<0 || now-lastClock>5000) && resonantStrike()) {
             corroboratedAt = now;
             return Advice.MECHANICAL;
+        }
+        if (specialist != null && (lastClock < 0 || now-lastClock > 5000) && corroborates(bestHead, hints)) {
+            corroboratedAt = now;
+            return Advice.SPECIALIST;
         }
         // Require a stable pair, not the beginning of a multi-note melody.
         if (shape == 0 || !stable || hints < 2 || bestHead < .60 || recentVeto >= .4f) return Advice.NONE;

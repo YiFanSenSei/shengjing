@@ -51,7 +51,8 @@ public class PersonalSoundsTest {
         sounds.save();
     }
 
-    private void handleClock(boolean enabled) {
+    private void handleClock(boolean enabled, org.shengjing.core.RingAdvisor.Advice advice,
+                             org.shengjing.core.EventHistory.Basis expected) {
         shadowOf(app).grantPermissions(android.Manifest.permission.POST_NOTIFICATIONS);
         enroll(app.sounds, Kind.ALARM, 5);
         app.policy.setEnabled(Kind.ALARM, enabled);
@@ -70,7 +71,7 @@ public class PersonalSoundsTest {
                 frame.topScore=.2f;
                 if (i==1) {
                     frame.embedding=feature(5);
-                    frame.ring=org.shengjing.core.RingAdvisor.Advice.TWO_NOTES;
+                    frame.ring=advice;
                 }
                 service.get().handleFrame(frame,SystemClock.elapsedRealtime(),diagnostics,-27,12);
             }
@@ -79,16 +80,119 @@ public class PersonalSoundsTest {
             assertEquals(enabled?Kind.ALARM:Kind.DOORBELL,saved.kind);
             assertFalse(saved.uncertainRing);
             assertEquals(enabled?org.shengjing.core.EventHistory.Basis.PERSONAL:
-                    org.shengjing.core.EventHistory.Basis.TWO_NOTES,saved.basis);
+                    expected,saved.basis);
         } finally { service.destroy(); }
     }
 
     @Test public void personalAlarmOutweighsWeakDoorbellAcrossServiceAndHistory() {
-        handleClock(true);
+        handleClock(true, org.shengjing.core.RingAdvisor.Advice.TWO_NOTES,
+                org.shengjing.core.EventHistory.Basis.TWO_NOTES);
     }
 
     @Test public void disabledPersonalAlarmDoesNotBlockTheDoorbellAdvisor() {
-        handleClock(false);
+        handleClock(false, org.shengjing.core.RingAdvisor.Advice.TWO_NOTES,
+                org.shengjing.core.EventHistory.Basis.TWO_NOTES);
+    }
+
+    @Test public void specialistReasonSurvivesLocalHistorySerialization() {
+        handleClock(false, org.shengjing.core.RingAdvisor.Advice.SPECIALIST,
+                org.shengjing.core.EventHistory.Basis.SPECIALIST);
+    }
+
+    @Test public void specialistNeverOverridesEnrolledAlarm() {
+        handleClock(true, org.shengjing.core.RingAdvisor.Advice.SPECIALIST,
+                org.shengjing.core.EventHistory.Basis.SPECIALIST);
+    }
+
+    @Test public void alarmChallengeCountsLateMatchesWithoutChangingLiveDecisions() {
+        PersonalSounds sounds = app.sounds;
+        assertFalse(sounds.beginAlarmCheck(10));
+        enroll(sounds, Kind.DOORBELL, 1);
+        var prefs = app.getSharedPreferences("home_yamnet_v1", Context.MODE_PRIVATE);
+        var saved = prefs.getAll();
+        for (int i = 0; i < 4; i++) {
+            long at = 20_000 + i * 50_000L;
+            assertTrue(sounds.beginAlarmCheck(at));
+            assertEquals(40, sounds.secondsLeft(at));
+            assertFalse(sounds.beginCheck(Kind.DOORBELL,at));
+            sounds.setBellPaused(true);
+            assertFalse(sounds.bellPaused());
+            for (int t = 1000; t <= 40_000; t += 250) {
+                if (i == 2 && t >= 3000 && t < 5000) continue;
+                boolean late = i == 0 && t == 36_250;
+                float[] raw = new float[6];
+                if (late) raw[1]=.18f;
+                else if (i != 1) raw[2]=.65f;
+                assertEquals(late ? Kind.DOORBELL : null, sounds.observe(at+t,raw,feature(late ? 1 : 2)));
+            }
+            assertFalse(sounds.capturing());
+            assertFalse(sounds.testingAlarm());
+            String[] messages = {"匹配到了个人门铃", "无法判断", "中断", "没有匹配到个人门铃"};
+            assertTrue(sounds.message(), sounds.message().contains(messages[i]));
+            assertEquals(saved,prefs.getAll());
+        }
+    }
+
+    @Test public void pausedDoorbellCanBeCheckedAndRestoredWithoutRelearning() {
+        enroll(app.sounds, Kind.DOORBELL, 1);
+        app.sounds.setBellPaused(true);
+        PersonalSounds sounds = new PersonalSounds(app);
+        assertTrue(sounds.has(Kind.DOORBELL));
+        assertFalse(sounds.active());
+        assertTrue(sounds.beginAlarmCheck(20_000));
+        assertFalse(sounds.mayFinishAlarmCheck(27_999));
+        for (int i=1000;i<=8000;i+=250)
+            assertNull(sounds.observe(20_000+i,evidence(Kind.DOORBELL),feature(1)));
+        assertTrue(sounds.mayFinishAlarmCheck(28_000));
+        sounds.finishAlarmCheck(28_000);
+        assertTrue(sounds.message().contains("匹配到了个人门铃"));
+        assertTrue(sounds.message().contains("保持暂停"));
+        enroll(sounds, Kind.ALARM, 2);
+        assertTrue(sounds.active());
+        assertEquals(Kind.ALARM,sounds.observe(31_000,evidence(Kind.ALARM),feature(2)));
+        sounds.setBellPaused(false);
+        assertEquals(Kind.DOORBELL,new PersonalSounds(app).observe(32_000,evidence(Kind.DOORBELL),feature(1)));
+        sounds.setBellPaused(true);
+        sounds.forget(Kind.DOORBELL);
+        enroll(sounds,Kind.DOORBELL,1);
+        assertFalse(new PersonalSounds(app).bellPaused());
+    }
+
+    @Test public void pausedBellDoesNotCompeteWithClockOrSurviveBrokenProfile() {
+        enroll(app.sounds,Kind.DOORBELL,1);
+        enroll(app.sounds,Kind.ALARM,1);
+        assertNull(app.sounds.observe(25_000,evidence(Kind.ALARM),feature(1)));
+        app.sounds.setBellPaused(true);
+        assertEquals(Kind.ALARM,app.sounds.observe(26_000,evidence(Kind.ALARM),feature(1)));
+        app.getSharedPreferences("home_yamnet_v1",Context.MODE_PRIVATE)
+                .edit().putString(Kind.DOORBELL.name(),"").apply();
+        PersonalSounds reloaded = new PersonalSounds(app);
+        enroll(reloaded,Kind.DOORBELL,5);
+        assertFalse(reloaded.bellPaused());
+        assertEquals(Kind.DOORBELL,reloaded.observe(27_000,evidence(Kind.DOORBELL),feature(5)));
+    }
+
+    @Test public void alarmCheckControlsRespectEnrollmentAndLeavingPage() {
+        app.featuresAvailable = app.listening = true;
+        try (var page = Robolectric.buildActivity(SoundLearningActivity.class).setup()) {
+            var ui = page.get();
+            var test = findButton(ui.layout,"用闹钟排查误认");
+            assertEquals(View.GONE,test.getVisibility());
+            enroll(app.sounds,Kind.DOORBELL,1);
+            ui.refresh();
+            assertEquals(View.VISIBLE,test.getVisibility());
+            findButton(ui.layout,"暂停个人门铃").performClick();
+            assertTrue(app.sounds.bellPaused());
+            findButton(ui.layout,"恢复个人门铃").performClick();
+            test.performClick();
+            assertTrue(app.sounds.testingAlarm());
+            assertEquals(View.GONE,test.getVisibility());
+            page.pause();
+            assertNull(app.sounds.selected());
+            assertFalse(app.sounds.testingAlarm());
+            assertTrue(app.sounds.has(Kind.DOORBELL));
+            assertFalse(app.sounds.bellPaused());
+        }
     }
 
     @Test public void checkingUsesLiveMatchesAndNeverWritesExamplesOrProfiles() {
