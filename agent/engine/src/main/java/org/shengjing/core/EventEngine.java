@@ -27,6 +27,7 @@ public final class EventEngine {
         public final Policy.Alert alert;
         private final Track track;
         private boolean recorded;
+        public long onset() { return track.started; }
         public long waitId() { return track.waitingTask; }
         boolean recordedAs(EventHistory.Entry entry) {
             return recorded && track.historyId == entry.id && alert.kind == entry.kind;
@@ -115,6 +116,16 @@ public final class EventEngine {
         followUp = mode;
         corrected.clear();
         return ++task;
+    }
+
+    // A shared household wait may gain or lose individual goals. Keep the acoustic
+    // track and its one-repeat limit. Never take ownership of another wait.
+    synchronized boolean reviseWait(long token, long since, long until, FollowUp mode) {
+        if (!planned || token != task || since < waitingFrom || until <= since || mode == null) return false;
+        waitingFrom = since;
+        waitingUntil = until;
+        followUp = mode;
+        return true;
     }
 
     public synchronized long waitId() { return task; }
@@ -214,7 +225,7 @@ public final class EventEngine {
         if (followUp == FollowUp.NONE) return false;
         if (followUp == FollowUp.CORROBORATED && kind == visit.initialKind &&
                 (now-visit.started < 7000 || corrected.contains(kind))) return false;
-        return isWaiting(now) && visit.waitingTask == task && !visit.repeated &&
+        return isWaiting(now) && visit.waitingTask == task && visit.started >= waitingFrom && !visit.repeated &&
                 now - visit.started >= FOLLOW_UP_MS && policy.isEnabled(visit.initialKind) &&
                 !policy.isLessFrequent(policy.getScene(), visit.initialKind) &&
                 !policy.isLessFrequent(policy.getScene(), kind) && pending(visit);
@@ -273,7 +284,7 @@ public final class EventEngine {
                 // A failed first request must not consume the other channel. Keep its failure
                 // in history and try the other sound once, even for an ONCE plan. Never loop
                 // between two blocked channels or retry a failed follow-up.
-                if (planned && isWaiting(now) && visit.waitingTask == task &&
+                if (planned && isWaiting(now) && visit.waitingTask == task && visit.started >= waitingFrom &&
                         kind != visit.initialKind && !visit.repeated && !visit.alternateTried && undelivered(visit)) {
                     openVisit(frame,kind,score,now,true);
                 } else if (considerFollowUp(kind,score,gap,now)) {

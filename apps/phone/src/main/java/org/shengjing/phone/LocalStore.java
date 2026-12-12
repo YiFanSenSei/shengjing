@@ -25,6 +25,17 @@ final class LocalStore {
         if (agent.hasMemory()) prefs.edit().putString("visit_votes",agent.memory()).apply();
         else prefs.edit().remove("visit_votes").apply();
     }
+    org.shengjing.core.RoutineMemory routines() {
+        try { return org.shengjing.core.RoutineMemory.decode(prefs.getString("home_routines","")); }
+        catch (ClassCastException corrupt) {
+            prefs.edit().remove("home_routines").apply();
+            return new org.shengjing.core.RoutineMemory();
+        }
+    }
+    void saveRoutines(org.shengjing.core.RoutineMemory memory) {
+        if (memory.hasMemory()) prefs.edit().putString("home_routines",memory.encode()).apply();
+        else prefs.edit().remove("home_routines").apply();
+    }
     boolean visual(String key) { return prefs.getBoolean("display_"+key,false); }
     void visual(String key,boolean on) { prefs.edit().putBoolean("display_"+key,on).apply(); }
     void restoreSettings(Policy policy) {

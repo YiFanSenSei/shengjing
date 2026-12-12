@@ -163,6 +163,10 @@ public final class PolicyTest {
         VisitIntentTest.main(args);
         VisitPreferencesTest.main(args);
         VisitAgentTest.main(args);
+        HomeRequestTest.main(args);
+        RoutineMemoryTest.main(args);
+        HomeAgentTest.main(args);
+        SceneAdvisorTest.main(args);
         AcousticModelTest.main(args);
         ChimeContourTest.main(args);
         BellMelodyTest.main(args);

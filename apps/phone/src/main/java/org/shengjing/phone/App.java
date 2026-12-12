@@ -4,6 +4,12 @@ import android.app.Application;
 import android.os.SystemClock;
 import org.shengjing.core.EventEngine;
 import org.shengjing.core.VisitAgent;
+import org.shengjing.core.HomeAgent;
+import org.shengjing.core.HomeRequest;
+import org.shengjing.core.HomeRequest.Goal;
+import org.shengjing.core.RoutineMemory;
+import org.shengjing.core.SceneAdvisor;
+import org.shengjing.core.VisitIntent.Mode;
 import org.shengjing.core.Policy;
 import org.shengjing.core.EventHistory;
 
@@ -16,6 +22,9 @@ public final class App extends Application {
     EventHistory history;
     EventEngine events;
     VisitAgent assistant;
+    HomeAgent home;
+    RoutineMemory routines;
+    SceneAdvisor scenes;
     PersonalSounds sounds;
     final CompanionLink companion = new CompanionLink();
     boolean featuresAvailable;
@@ -35,6 +44,9 @@ public final class App extends Application {
         super.onCreate();store=new LocalStore(this);store.restoreSettings(policy);history=store.loadHistory();
         events = new EventEngine(policy, history);
         assistant = new VisitAgent(events,history,store.visitPreferences());
+        routines=store.routines();
+        home=new HomeAgent(events,history,routines);
+        scenes=new SceneAdvisor(history);
         sounds = new PersonalSounds(this);
         sessionReport=new ListeningSession(this);
         fieldRound=new FieldRound(this);
@@ -51,15 +63,83 @@ public final class App extends Application {
         return false;
     }
 
-    String waitIssue() {
+    boolean clockAvailable() {
+        return policy.isEnabled(Policy.Kind.ALARM) && Alerts.available(this,Alerts.channel(Policy.Kind.ALARM,policy.getScene()));
+    }
+    void tickAgents(long now) {
+        assistant.tick(now);
+        home.tick(now);
+    }
+    String waitIssue() { return listeningIssue(true,false); }
+    private String listeningIssue(boolean door,boolean alarm) {
         if (policy.isQuiet()) return "请先恢复真实提醒。";
         if (!listening) return "请先开启本机监听。";
         if (checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) != android.content.pm.PackageManager.PERMISSION_GRANTED)
             return "请先允许麦克风权限。";
-        if (!canDeliverVisit()) return "请开启敲门或门铃提醒，并允许对应的系统通知。";
+        if (alarm && !clockAvailable()) return "请先开启闹钟提醒，并允许对应的系统通知。";
+        if (door && !canDeliverVisit()) return "请开启敲门或门铃提醒，并允许对应的系统通知。";
         if (sessionReport.windows == 0) return "正在等第一段声音数据。";
         if (sessionReport.sinceLastWindow(SystemClock.elapsedRealtime()) >= 5000) return "声音处理已中断，请检查监听。";
         return "";
+    }
+
+    String homeIssue(HomeAgent.Plan plan) {
+        long now=SystemClock.elapsedRealtime();
+        tickAgents(now);
+        if (!home.valid(plan)) return "任务或偏好已变化，请重新核对。";
+        if (plan.needsDoor && home.doorCount()==0 && events.isWaiting(now))
+            return "原有等候仍在运行。请先结束原等候，或只加闹钟任务。";
+        return listeningIssue(plan.needsDoor,plan.needsClock);
+    }
+
+    String activeIssue() {
+        return home.count()==0 ? "" : listeningIssue(home.doorCount()>0,home.has(Goal.CLOCK));
+    }
+
+    boolean startHome(HomeAgent.Plan plan) {
+        if (!homeIssue(plan).isEmpty() || !home.start(plan,SystemClock.elapsedRealtime())) return false;
+        fieldRound.markChanged();
+        return true;
+    }
+
+    boolean answerHome(long task,long event,boolean yes) {
+        if (!home.answer(task,event,yes,SystemClock.elapsedRealtime())) return false;
+        saveHistory();
+        Alerts.cancel(this,event);
+        if (yes) fieldRound.markChanged();
+        return true;
+    }
+
+    void stopHome(long task) {
+        if (home.stop(task,SystemClock.elapsedRealtime())) fieldRound.markChanged();
+    }
+
+    SceneAdvisor.Tip tip(long now) {
+        if (!listening || policy.isQuiet() || sessionReport.windows==0 ||
+                sessionReport.sinceLastWindow(now)>=5000) return null;
+        SceneAdvisor.Tip tip=scenes.current(now);
+        if (tip==null || tip.type==SceneAdvisor.Type.UNCERTAIN) return tip;
+        if (home.count()>=HomeAgent.LIMIT) return null;
+        return canSuggestDoor(tip,now) || canSuggestClock(tip) ? tip : null;
+    }
+
+    private boolean canSuggestDoor(SceneAdvisor.Tip tip,long now) {
+        return (tip.type==SceneAdvisor.Type.BOTH || tip.type==SceneAdvisor.Type.DOOR)
+                && !events.isWaiting(now) && canDeliverVisit();
+    }
+    private boolean canSuggestClock(SceneAdvisor.Tip tip) {
+        return (tip.type==SceneAdvisor.Type.BOTH || tip.type==SceneAdvisor.Type.CLOCK)
+                && !home.has(Goal.CLOCK) && clockAvailable();
+    }
+
+    HomeAgent.Plan proposal(long id,long now) {
+        tickAgents(now);
+        SceneAdvisor.Tip tip=tip(now);
+        if (tip==null || tip.id!=id) return null;
+        java.util.List<HomeRequest.Item> items=new java.util.ArrayList<>();
+        if (canSuggestDoor(tip,now)) items.add(new HomeRequest.Item(Goal.VISIT,30,false,Mode.AUTO));
+        if (canSuggestClock(tip)) items.add(new HomeRequest.Item(Goal.CLOCK,30,false,Mode.AUTO));
+        return home.draft(items);
     }
 
     boolean startPlan(VisitAgent.Plan draft) {
@@ -86,6 +166,7 @@ public final class App extends Application {
 
     void endWait() {
         if (events.waitingUntil() == 0) return;
+        home.stopGroup(false,SystemClock.elapsedRealtime());
         assistant.stop(SystemClock.elapsedRealtime());
         events.setWaitingUntil(0);
         fieldRound.markChanged();
@@ -93,11 +174,14 @@ public final class App extends Application {
 
     long waitRemainingMs() {
         long now = SystemClock.elapsedRealtime();
-        assistant.tick(now);
+        tickAgents(now);
         return Math.max(0, events.waitingUntil() - now);
     }
 
     void saveSettings() {
+        scenes.reset();
+        if (policy.isQuiet() || !policy.isEnabled(Policy.Kind.ALARM))
+            home.stopGroup(true,SystemClock.elapsedRealtime());
         if (policy.isQuiet() || (!policy.isEnabled(Policy.Kind.KNOCK) && !policy.isEnabled(Policy.Kind.DOORBELL))) {
             endWait();
         }
@@ -129,6 +213,9 @@ public final class App extends Application {
     void clearHistory() {
         fieldRound.clear();
         assistant.clear(SystemClock.elapsedRealtime());
+        home.clear(SystemClock.elapsedRealtime());
+        scenes.reset();
+        store.saveRoutines(routines);
         store.saveVisitPreferences(assistant);
         for(EventHistory.Entry e:history.snapshot()) Alerts.cancel(this,e.id);
         history.clear();saveHistory();latestId=-1;lastEvent="暂无事件";lastFeedback="本机提醒记录已清空";
