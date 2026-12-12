@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 import unittest
 from urllib.parse import urlsplit
+from evaluation.ring_guard import compare_tracks, regression_free
 
 
 class RingSourcesTest(unittest.TestCase):
@@ -72,6 +73,45 @@ class RingSourcesTest(unittest.TestCase):
             if label == 'doorbell':
                 self.assertLessEqual(new['first_alarm'], old['first_alarm'], group)
                 self.assertGreaterEqual(new['first_correct'], old['first_correct'], group)
+
+    def test_resonance_comparison_preserves_baseline_and_guards(self):
+        previous = self.read('ring-results')
+        results = self.read('ring-resonance')
+        self.assertEqual(set(previous), set(results))
+        recovered = 0
+        new_cross_errors = 0
+        for key, pair in results.items():
+            old, new = pair['beta2'], pair['resonance']
+            self.assertEqual(previous[key]['beta2'], old, key)
+            self.assertEqual(old['clips'], new['clips'], key)
+            self.assertEqual(new['clips'], new['missed'] + sum(
+                new['first_'+k] for k in ('alarm', 'doorbell', 'uncertain', 'knock')), key)
+            if key.endswith('/doorbell'):
+                self.assertGreaterEqual(new['first_correct'], old['first_correct'], key)
+                self.assertLessEqual(new['alarm'], old['alarm'], key)
+                self.assertLessEqual(new['alarm_with_revision'], old['alarm_with_revision'], key)
+                recovered += old['missed'] - new['missed']
+            elif key.endswith('/alarm'):
+                self.assertGreaterEqual(new['first_correct'], old['first_correct'], key)
+                new_cross_errors += max(0, new['doorbell_with_revision'] - old['doorbell_with_revision'])
+            else:
+                self.assertEqual(new, old, key)
+        # Frozen experimental result. Its extra cross-error blocks use as default.
+        self.assertEqual((recovered, new_cross_errors), (11, 1))
+
+    def test_track_guard_rejects_cancelling_errors(self):
+        bell = [('doorbell', False, 1400)]
+        alarm = [('alarm', False, 1500)]
+        rows = [('test', 'a', 'alarm', 'clean', 0, (bell, alarm)),
+                ('test', 'b', 'alarm', 'clean', 0, (alarm, bell))]
+        change = compare_tracks(rows)
+        self.assertEqual(change, {'lost_first_correct':1, 'extra_alarm_as_doorbell':1})
+        self.assertFalse(regression_free(change))
+        self.assertTrue(regression_free(compare_tracks(rows[:1])))
+        self.assertEqual(compare_tracks([('paired', 'c', 'alarm', '2', 0,
+                                          ([], bell + [('alarm', False, 3000)]))]), {'recovered_alarm':1})
+        self.assertFalse(regression_free(compare_tracks([('test', 'd', 'control', 'clean', 0,
+                                                         ([], [('doorbell', True, 1200)]))])))
 
     def test_esc_exclusion_list(self):
         excluded = self.read('esc-ring-exclusions')

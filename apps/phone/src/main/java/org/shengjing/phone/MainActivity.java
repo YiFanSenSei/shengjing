@@ -28,7 +28,8 @@ public final class MainActivity extends PhoneScreen {
     private boolean showingWait;
     private SoundLens lens;
     private LinearLayout recent,arrival;
-    private TextView scene, deliveryHint, latestMeta;
+    private TextView scene, deliveryHint, latestMeta, recentTitle;
+    private int restingPosition;
     private final java.util.function.DoubleConsumer onLevel=dbfs->lens.level(dbfs);
     private Boolean wasListening, wasEnabled;
 
@@ -49,9 +50,11 @@ public final class MainActivity extends PhoneScreen {
         buildHeader();
         buildMonitor();
         recent=card();
-        titled(recent,"最近提醒",22,R.drawable.ic_history);
+        restingPosition=layout.indexOfChild(recent);
+        recentTitle=titled(recent,"最近提醒",22,R.drawable.ic_history);
         latest=text(recent,"",19);
         latestMeta=text(recent,"",16);
+        latest.setCompoundDrawablePadding(dp(10));
         latest.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
         acknowledge=button(recent,"已看到",()->sendBroadcast(new Intent(this,FeedbackReceiver.class)
             .setAction("ACK").putExtra("id",displayedId)));
@@ -60,7 +63,7 @@ public final class MainActivity extends PhoneScreen {
             .putExtra("eventId",displayedId)));
         history=button(recent,"查看提醒记录与反馈",()->go(HistoryActivity.class));
 
-        linkStyle(history,R.drawable.ic_history);
+        linkStyle(history,0);
         arrival=card();
         waitTitle=titled(arrival,"等人来访",22,R.drawable.ic_door);
         waitHint=text(arrival,"",17);
@@ -190,7 +193,7 @@ public final class MainActivity extends PhoneScreen {
         status.setTextColor(stalled || app.policy.isQuiet()?WARNING:INK);
         lens.state(running,app.policy.isQuiet());
         show(scene,app.policy.getScene().title);
-        String prefix=largeType()?app.policy.getScene().title+"  ":"";
+        String prefix=largeType()?app.policy.getScene().title+"\n":"";
         show(mode,prefix+(enabled>0?names.toString():"未选择关注声音")+link);
         show(deliveryHint,delivery);
         deliveryHint.setVisibility(delivery.isEmpty()?View.GONE:View.VISIBLE);
@@ -200,7 +203,9 @@ public final class MainActivity extends PhoneScreen {
         String lastTest=confirmed==0?"手表同步待测试":"上次确认手表收到提醒 "+date(confirmed);
         show(watch,(mic && notify?"手机权限已开启":"手机权限待设置")+"\n"+lastTest);
         show(setup,mic && notify && confirmed>0?"检查权限与手表":"设置权限与手表");
-        if(displayedRevision!=app.historyRevision)updateRecent();
+        // Keep a finger-down confirmation tied to the item the person actually saw.
+        if(displayedRevision!=app.historyRevision && !acknowledge.isPressed() && !detail.isPressed())
+            updateRecent();
     }
 
     private void updateWait(String sounds,boolean permissions,boolean stalled){
@@ -239,15 +244,25 @@ public final class MainActivity extends PhoneScreen {
         EventHistory.Entry e=app.history.find(displayedId);
         detail.setVisibility(e==null?View.GONE:View.VISIBLE);
         boolean pending=e!=null && !e.simulated && e.feedback==EventHistory.Feedback.PENDING;
+        // At 200% font scale the meter and monitoring controls can fill an entire screen.
+        // Keep the event, time and acknowledgement together above them until reviewed.
+        int index=pending?layout.indexOfChild(lens):restingPosition;
+        if(pending ? layout.indexOfChild(recent)>index : layout.indexOfChild(recent)!=index) {
+            layout.removeView(recent);
+            layout.addView(recent,index);
+        }
+        recentTitle.setVisibility(pending?View.GONE:View.VISIBLE);
+        latest.setCompoundDrawablesRelativeWithIntrinsicBounds(pending?R.drawable.ic_bell:0,0,0,0);
+        if(android.os.Build.VERSION.SDK_INT>=28)latest.setAccessibilityHeading(pending);
         acknowledge.setVisibility(pending?View.VISIBLE:View.GONE);
         recent.setBackground(new Glass.Surface(this,pending?Glass.ACCENT:Glass.SHEET,26));
-        latest.setTextSize(e==null?17:22);
+        latest.setTextSize(e==null?17:pending?27:22);
         latest.setTextColor(e==null?MUTED:e.uncertainRing?WARNING:INK);
         latest.setTypeface(Typeface.DEFAULT,pending?Typeface.BOLD:Typeface.NORMAL);
         show(latest,e==null?"还没有提醒记录":(e.simulated?"测试提醒 · ":"")+e.title());
         latestMeta.setVisibility(e==null?View.GONE:View.VISIBLE);
         show(latestMeta,e==null?"":date(e.time)+" · "+HistoryActivity.deliveryText(e.delivery)+
-                " · "+HistoryActivity.feedbackText(e.feedback));
+                (pending?"":" · "+HistoryActivity.feedbackText(e.feedback)));
         int count=0;
         for(Policy.Scene scene:Policy.Scene.values())for(Policy.Kind kind:Policy.Kind.values())
             if(kind!=Policy.Kind.ALARM && !app.policy.isLessFrequent(scene,kind) && app.frequentReports(scene,kind)>=App.REPORTS_NEEDED)count++;

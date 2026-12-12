@@ -1,4 +1,4 @@
-"""Compare shipped Beta 1 vs Beta 2 using the same graph output and aligned PCM."""
+"""Compare Beta 1 vs Beta 2 or a gated candidate using aligned model output and PCM."""
 import argparse
 from collections import Counter
 import csv
@@ -18,6 +18,7 @@ from continuous_background import ROOT, read_background
 from home_replay import bundle, tracks
 from impact_replay import LABELS, sources
 from noisy_recognition import source_file
+from ring_guard import compare_tracks, regression_free
 from doorbell_probe import load_ogg
 from train_ring import NAMES, training_sources
 from transfer_audio import expose_embedding, manifest
@@ -119,21 +120,25 @@ def prepare(model, streams, binary):
     return records
 
 
-def run(binary, records):
+def run(binary, records, resonance=False):
     with tempfile.TemporaryDirectory() as classes:
         engine = ROOT/'agent/engine/src/main/java/org/shengjing/core'
         subprocess.run(['javac','-encoding','UTF-8','-d',classes,*engine.glob('*.java'),
                         HERE/'RingReplay.java'],check=True)
         with binary.open('rb') as stream:
-            output = subprocess.check_output(['java','-cp',classes,'RingReplay'],stdin=stream,text=True)
+            command = ['java','-cp',classes,'RingReplay']
+            if resonance:
+                command.append('--resonance')
+            output = subprocess.check_output(command,stdin=stream,text=True)
     return [list(r)+[json.loads(line)] for r,line in zip(records,output.splitlines(),strict=True)]
 
 
-def summarize(records):
+def summarize(records, resonance=False):
+    versions = ('beta2','resonance') if resonance else ('beta1','beta2')
     groups = {}
     for group, key, label, condition, n, results in records:
         result = groups.setdefault('/'.join((group,condition,label)), {})
-        for version, actions in zip(('beta1','beta2'),results,strict=True):
+        for version, actions in zip(versions,results,strict=True):
             # For paired tracks the ground-truth alarm begins after the specified gap.
             start = 1000*(1+int(condition)) if group=='paired' else 0
             emitted = [k for k,update,t in actions if not update and t>=start]
@@ -159,6 +164,10 @@ if __name__=='__main__':
     parser.add_argument('--fetch',action='store_true')
     parser.add_argument('--development',action='store_true')
     parser.add_argument('--esc',action='store_true')
+    parser.add_argument('--resonance',action='store_true',
+                        help='compare frozen Beta 2 against the new mechanical resonance path')
+    parser.add_argument('--require-safe',action='store_true',
+                        help='exit nonzero if any tested clip loses a correct first alert or gains a cross-error')
     args = parser.parse_args()
     streams = [blind(args.downloads,args.fetch), blind(args.downloads,args.fetch,'holdout22')]
     if args.development:
@@ -168,5 +177,10 @@ if __name__=='__main__':
     with tempfile.TemporaryDirectory() as cache:
         binary = Path(cache)/'tracks.bin'
         records = prepare(args.model,streams,binary)
-        report = summarize(run(binary,records))
+        tracks_out = run(binary,records,args.resonance)
+        report = summarize(tracks_out,args.resonance)
     args.output.write_text(json.dumps(report,indent=2,sort_keys=True)+'\n',encoding='utf8')
+    changes = compare_tracks(tracks_out)
+    print(json.dumps(changes,sort_keys=True))
+    if args.require_safe and not regression_free(changes):
+        raise SystemExit('Additional errors on individual tracks. See counters above.')

@@ -7,6 +7,8 @@ import android.Manifest;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Paint;
+import android.graphics.Rect;
+import org.shengjing.core.HomeSounds;
 import android.os.Looper;
 import android.os.SystemClock;
 import android.view.View;
@@ -96,7 +98,8 @@ public class ActivityRenderTest {
             content.layout(0, 0, content.getMeasuredWidth(), content.getMeasuredHeight());
             File folder=new File(OUTPUT);
             assertTrue(folder.isDirectory() || folder.mkdirs());
-            try (PrintWriter out = new PrintWriter(new File(folder, name+".txt"), "UTF-8")) {
+            File report = new File(folder, name+".txt");
+            try (PrintWriter out = new PrintWriter(report, "UTF-8")) {
                 out.println("viewport="+width+"x"+height+"dp  fontScale="+scale+
                             "  chineseGlyphs="+new Paint().hasGlyph("声"));
                 checkText(content, activity.dp(48), out);
@@ -104,6 +107,19 @@ public class ActivityRenderTest {
             ScrollView scroll = findScroller(content);
             if (scroll != null) scroll.scrollTo(0,0);
             capture(content,new File(folder, name+".png"));
+            if(name.endsWith("visitor")) {
+                Button ack=PreferenceFlowTest.findButton(content,"已看到");
+                assertNotNull(ack);
+                assertEquals(View.VISIBLE,ack.getVisibility());
+                Rect bounds=new Rect();
+                ack.getDrawingRect(bounds);
+                scroll.offsetDescendantRectToMyCoords(ack,bounds);
+                assertTrue("Acknowledgement must fit in the first viewport "+bounds,
+                        bounds.top>=0 && bounds.bottom<=scroll.getHeight()-scroll.getPaddingBottom());
+            }
+            var lines=java.nio.file.Files.readAllLines(report.toPath());
+            assertTrue("Android render check "+name+" "+lines,
+                    lines.size()==1 && lines.get(0).contains("chineseGlyphs=true"));
             if (bottom && scroll != null && scroll.getChildCount()>0) {
                 scroll.scrollTo(0, scroll.getChildAt(0).getHeight());
                 if (scroll.getScrollY()>0) capture(content,new File(folder, name+"-bottom.png"));
@@ -123,6 +139,21 @@ public class ActivityRenderTest {
         Alerts.show(app,app.policy.observe(Policy.Kind.DOORBELL, .96f, now).alert);
     }
 
+    private void showCheck(String prefix, int width,int height,float scale) throws IOException {
+        // Synthetic features exercise the local recheck UI without storing a recording.
+        float[] features = new float[HomeSounds.SIZE];
+        features[3]=1f;
+        for(int i=0;i<HomeSounds.EXAMPLES;i++){
+            long at=5000L*i;
+            assertTrue(app.sounds.begin(Policy.Kind.DOORBELL,at));
+            app.sounds.observe(at+1500,new float[]{0,.2f,0,0,0,0},features);
+            app.sounds.finishIfDue(at+4000);
+        }
+        app.sounds.save();
+        assertTrue(app.sounds.beginCheck(Policy.Kind.DOORBELL,SystemClock.elapsedRealtime()));
+        preview(SoundLearningActivity.class,prefix+"verify",width,height,scale,false);
+    }
+
     @Test public void ordinaryPhone() throws Exception {
         org.junit.Assume.assumeTrue(OUTPUT != null && !OUTPUT.isEmpty());
         preview(MainActivity.class, "home", 390,844,1f, true);
@@ -138,6 +169,7 @@ public class ActivityRenderTest {
         preview(OptionsActivity.class, "preferences", 390,844,1f, true);
         preview(SoundLearningActivity.class, "learning", 390,844,1f, true);
         preview(CompanionActivity.class, "companion", 390,844,1f, false);
+        showCheck("",390,844,1f);
         assertNull(shadowOf(app).getNextStartedService());
     }
 
@@ -151,6 +183,7 @@ public class ActivityRenderTest {
             preview(HistoryActivity.class, "large-history", 320,600,2f,true);
             preview(OptionsActivity.class, "large-preferences", 320,600,2f,true);
             preview(SoundLearningActivity.class, "large-learning", 320,600,2f,true);
+            showCheck("large-",320,600,2f);
         } finally {
             RuntimeEnvironment.setFontScale(1f);
         }

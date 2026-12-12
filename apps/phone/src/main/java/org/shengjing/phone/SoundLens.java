@@ -16,12 +16,12 @@ final class SoundLens extends View {
     private final Paint paint=new Paint(Paint.ANTI_ALIAS_FLAG | Paint.DITHER_FLAG);
     private final Path band=new Path(), line=new Path(), aperture=new Path();
     private final RectF edge=new RectF(-70,-70,70,70);
-    private final Shader haze=new RadialGradient(-53,-8,106,0x96ffffff,0x00ffffff,CLAMP);
+    private final Shader haze=new RadialGradient(-53,-8,84,0x96ffffff,0x00ffffff,CLAMP);
     private final Shader shadow=new RadialGradient(0,12,86,
         new int[]{0x3a4384cf,0x4c4b93da,0x00407bbe},new float[]{0,.7f,1},CLAMP);
     private final Shader water=new LinearGradient(-162,0,165,18,
-        new int[]{0x0063d6ff,0xb64ccff1,0xb565aaff,0xb97c8bff,0x229f6cec},null,CLAMP);
-    private final Shader light=new LinearGradient(-200,0,200,0,
+        new int[]{0x0063d6ff,0xb64ccff1,0xb565aaff,0xb97c8bff,0x009f6cec},null,CLAMP);
+    private final Shader light=new LinearGradient(-166,0,166,0,
         new int[]{0x00ffffff,0x98ffffff,0xeeffffff,0x8cffffff,0x00ffffff},null,CLAMP);
     private final Shader glass=new RadialGradient(-12,-20,98,
         new int[]{0xc8ffffff,0xabf5fbff,0x7ae2f3ff,0xc68fc3ff,0xefffffff},
@@ -108,7 +108,7 @@ final class SoundLens extends View {
         c.save();c.translate(getWidth()/2f,getHeight()/2f);c.scale(scale,scale);
         if(!screen.solid){
             fill(haze);c.drawCircle(-53,-8,106,paint);
-            c.save();c.scale(Math.max(1,getWidth()/(395f*scale)),1);ribbons(c);c.restore();
+            c.save();c.scale(getWidth()/(340f*scale),1);ribbons(c);c.restore();
             fill(shadow);c.drawCircle(0,12,86,paint);
             c.save();c.clipPath(aperture);c.scale(1.35f,1.3f);c.rotate(-11);ribbons(c);c.restore();
             fill(glass);c.drawCircle(0,0,70,paint);

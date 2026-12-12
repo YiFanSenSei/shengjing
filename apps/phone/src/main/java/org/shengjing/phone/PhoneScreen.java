@@ -141,9 +141,23 @@ abstract class PhoneScreen extends Activity {
         view.setMinHeight(dp(56));
         view.setTextSize(19);
         view.setTextColor(INK);
-        int[][] states={new int[]{android.R.attr.state_checked},new int[]{}};
-        view.setThumbTintList(new ColorStateList(states,new int[]{WHITE,WHITE}));
-        view.setTrackTintList(new ColorStateList(states,new int[]{0xff1557c4,0xff637692}));
+        // Platform switch drawables can attenuate the tint twice. Give the moving
+        // thumb a solid high-contrast track, keeping Switch's checked semantics.
+        view.setThumbTintList(null);
+        view.setTrackTintList(null);
+        view.setSwitchMinWidth(dp(52));
+        view.setSplitTrack(false);
+        android.graphics.drawable.GradientDrawable thumb=new android.graphics.drawable.GradientDrawable();
+        thumb.setShape(android.graphics.drawable.GradientDrawable.OVAL);
+        thumb.setColor(WHITE);
+        thumb.setSize(dp(22),dp(22));
+        view.setThumbDrawable(new android.graphics.drawable.InsetDrawable(thumb,dp(3)));
+        android.graphics.drawable.GradientDrawable track=new android.graphics.drawable.GradientDrawable();
+        track.setCornerRadius(dp(16));
+        track.setSize(dp(52),dp(28));
+        track.setColor(new ColorStateList(new int[][]{{android.R.attr.state_checked},{}},
+                new int[]{0xff1557c4,0xff62738b}));
+        view.setTrackDrawable(track);
         view.setSingleLine(false);
         view.setSwitchPadding(dp(12));
         view.setChecked(selected);
