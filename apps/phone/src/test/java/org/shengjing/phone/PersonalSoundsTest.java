@@ -1,0 +1,155 @@
+package org.shengjing.phone;
+
+import static org.junit.Assert.*;
+import static org.robolectric.Shadows.shadowOf;
+import static org.shengjing.phone.PreferenceFlowTest.findButton;
+
+import android.content.Context;
+import android.content.DialogInterface;
+import android.os.Looper;
+import android.os.SystemClock;
+import android.util.Base64;
+import android.view.View;
+import java.nio.ByteBuffer;
+import java.util.concurrent.TimeUnit;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.robolectric.Robolectric;
+import org.robolectric.RobolectricTestRunner;
+import org.robolectric.RuntimeEnvironment;
+import org.robolectric.annotation.Config;
+import org.robolectric.shadows.ShadowAlertDialog;
+import org.shengjing.core.HomeSounds;
+import org.shengjing.core.Policy.Kind;
+
+@RunWith(RobolectricTestRunner.class)
+@Config(sdk=35)
+public class PersonalSoundsTest {
+    private final App app = (App) RuntimeEnvironment.getApplication();
+
+    private static float[] feature(int index) {
+        float[] values = new float[HomeSounds.SIZE];
+        values[index] = 10;
+        return values;
+    }
+
+    private static float[] evidence(Kind kind) {
+        float[] raw = new float[6];
+        raw[kind.ordinal()] = .18f;
+        return raw;
+    }
+
+    private static void sample(PersonalSounds sounds, Kind kind, float[] vector, long start) {
+        assertTrue(sounds.begin(kind, start));
+        sounds.observe(start + 1500, evidence(kind), vector);
+        sounds.finishIfDue(start + 4000);
+    }
+
+    private static void enroll(PersonalSounds sounds, Kind kind, int index) {
+        for (int i = 0; i < HomeSounds.EXAMPLES; i++) sample(sounds, kind, feature(index), i * 5000L);
+        assertTrue(sounds.ready());
+        sounds.save();
+    }
+
+    @Test public void threeCapturesRequireExplicitSaveThenSurviveRestartUntilConfirmedDeletion() {
+        try (var page = Robolectric.buildActivity(SoundLearningActivity.class).setup()) {
+            SoundLearningActivity screen = page.get();
+            assertFalse(findButton(screen.layout, "学习门铃").isEnabled());
+            app.listening = true;
+            app.featuresAvailable = true;
+            screen.refresh();
+            var learn = findButton(screen.layout, "学习门铃");
+            var save = findButton(screen.layout, "保存这三次示例");
+            for (int i = 0; i < HomeSounds.EXAMPLES; i++) {
+                assertTrue(learn.isEnabled());
+                assertEquals(View.GONE, save.getVisibility());
+                learn.performClick();
+                assertFalse(learn.isEnabled());
+                assertTrue(app.sounds.capturing());
+                shadowOf(Looper.getMainLooper()).idleFor(1200, TimeUnit.MILLISECONDS);
+                app.sounds.observe(SystemClock.elapsedRealtime(), evidence(Kind.DOORBELL), feature(7));
+                shadowOf(Looper.getMainLooper()).idleFor(2900, TimeUnit.MILLISECONDS);
+                screen.refresh();
+                assertEquals(i + 1, app.sounds.count());
+                assertFalse(new PersonalSounds(app).active());
+            }
+            assertEquals(View.VISIBLE, save.getVisibility());
+            save.performClick();
+            app.sounds = new PersonalSounds(app);
+            assertTrue(app.sounds.has(Kind.DOORBELL));
+            assertEquals(Kind.DOORBELL, app.sounds.observe(20_000, evidence(Kind.DOORBELL), feature(7)));
+            screen.refresh();
+            var forget = findButton(screen.layout, "删除已保存的门铃");
+            assertEquals(View.VISIBLE, forget.getVisibility());
+            forget.performClick();
+            assertTrue(new PersonalSounds(app).has(Kind.DOORBELL));
+            ShadowAlertDialog.getLatestAlertDialog().getButton(DialogInterface.BUTTON_POSITIVE).performClick();
+            shadowOf(Looper.getMainLooper()).idle();
+            assertFalse(new PersonalSounds(app).active());
+            assertTrue(app.listening);
+        }
+    }
+
+    @Test public void leavingEnrollmentDiscardsPartialReplacementAndKeepsSavedSound() {
+        enroll(app.sounds, Kind.KNOCK, 0);
+        app.listening = true;
+        app.featuresAvailable = true;
+        try (var page = Robolectric.buildActivity(SoundLearningActivity.class).setup()) {
+            findButton(page.get().layout, "重新学习敲门").performClick();
+            app.sounds.observe(SystemClock.elapsedRealtime() + 1100, evidence(Kind.KNOCK), feature(2));
+            assertTrue(app.sounds.capturing());
+            page.pause();
+            assertNull(app.sounds.selected());
+            assertFalse(app.sounds.capturing());
+            assertEquals(0, app.sounds.count());
+            assertEquals(Kind.KNOCK, app.sounds.observe(40_000, evidence(Kind.KNOCK), feature(0)));
+            assertNull(app.sounds.observe(41_000, evidence(Kind.KNOCK), feature(2)));
+            page.resume();
+        }
+    }
+
+    @Test public void preCaptureAudioNoiseAndInconsistentExamplesDoNotAdvanceEnrollment() {
+        PersonalSounds sounds = app.sounds;
+        assertTrue(sounds.begin(Kind.ALARM, 1000));
+        assertFalse(sounds.begin(Kind.DOORBELL, 1100));
+        sounds.observe(1100, evidence(Kind.ALARM), feature(0));
+        sounds.observe(3500, new float[6], feature(1));
+        sounds.finishIfDue(5000);
+        assertEquals(0, sounds.count());
+        sample(sounds, Kind.ALARM, feature(0), 6000);
+        sample(sounds, Kind.ALARM, feature(1), 11000);
+        sample(sounds, Kind.ALARM, new float[HomeSounds.SIZE], 16000);
+        assertEquals(1, sounds.count());
+        sounds.save();
+        assertFalse(new PersonalSounds(app).active());
+    }
+
+    @Test public void closeClassesWeakEvidenceAndConflictingScoresSuppressPersonalMatches() {
+        enroll(app.sounds, Kind.DOORBELL, 4);
+        float[] vector = feature(4);
+        assertNull(app.sounds.observe(20_000, new float[6], vector));
+        assertNull(app.sounds.observe(21_000, evidence(Kind.DOORBELL), feature(1)));
+        float[] conflict = evidence(Kind.DOORBELL);
+        conflict[Kind.ALARM.ordinal()] = .9f;
+        assertNull(app.sounds.observe(22_000, conflict, vector));
+        enroll(app.sounds, Kind.ALARM, 4);
+        assertNull(app.sounds.observe(23_000, evidence(Kind.DOORBELL), vector));
+        app.sounds.forget(Kind.ALARM);
+        assertEquals(Kind.DOORBELL, app.sounds.observe(24_000, evidence(Kind.DOORBELL), vector));
+    }
+
+    @Test public void corruptedProfilesCannotHideValidCategoriesOrPoisonMatching() {
+        enroll(app.sounds, Kind.KNOCK, 3);
+        var storage = app.getSharedPreferences("home_yamnet_v1", Context.MODE_PRIVATE);
+        ByteBuffer invalid = ByteBuffer.allocate(HomeSounds.SIZE * Float.BYTES);
+        invalid.putFloat(Float.NaN);
+        storage.edit().putString(Kind.DOORBELL.name(), Base64.encodeToString(invalid.array(), Base64.NO_WRAP))
+                .putInt(Kind.ALARM.name(), 7).apply();
+        PersonalSounds restored = new PersonalSounds(app);
+        assertFalse(restored.has(Kind.ALARM));
+        assertFalse(restored.has(Kind.DOORBELL));
+        assertEquals(Kind.KNOCK, restored.observe(20_000, evidence(Kind.KNOCK), feature(3)));
+        storage.edit().putString(Kind.DOORBELL.name(), "AQI=").apply();
+        assertFalse(new PersonalSounds(app).has(Kind.DOORBELL));
+    }
+}

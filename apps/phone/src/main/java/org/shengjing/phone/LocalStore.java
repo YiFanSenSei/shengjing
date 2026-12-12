@@ -15,8 +15,8 @@ final class LocalStore {
     private final SharedPreferences prefs;
     LocalStore(Context context) { prefs=context.getSharedPreferences("shengjing_local_v1",Context.MODE_PRIVATE); }
     void restoreSettings(Policy policy) {
-        policy.setTemporal(prefs.getBoolean("temporal",false));
-        policy.setEnhanced(prefs.getBoolean("enhanced",false));
+        policy.setTemporal(prefs.getBoolean("temporal",true));
+        policy.setEnhanced(prefs.getBoolean("enhanced",true));
         policy.setExpectingVisitors(prefs.getBoolean("expecting_visitors",false));
         policy.setQuiet(prefs.getBoolean("quiet",false));
         try { policy.setScene(Policy.Scene.valueOf(prefs.getString("scene","HOME"))); }

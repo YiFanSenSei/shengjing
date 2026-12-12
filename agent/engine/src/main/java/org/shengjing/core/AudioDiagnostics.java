@@ -57,7 +57,9 @@ public final class AudioDiagnostics {
         switch(reason) {
             case "impact_pair": return "捕捉到两次短促撞击，已请求提醒";
             case "uncertain_ring": return "铃声类别待确认，已请求提醒";
-            case "confirmed_alarm": return "闹钟特征持续，已请求确认提醒";
+            case "confirmed_alarm": return "闹钟特征持续，原提醒已更新";
+            case "confirmed_bell": return "门铃特征明确，原提醒已更新";
+            case "visit_repeat": return "等候中再次响起，已请求补提醒";
             case "temporal_event": return "多个识别窗口吻合，已请求提醒";
             case "new_event": return "已请求提醒";
             case "below_threshold": return "低于阈值";

@@ -47,6 +47,21 @@ public final class EventHistory {
         Entry entry=new Entry(id,wallTime,alert.kind,alert.scene,alert.score,alert.simulated,delivery,Feedback.PENDING,alert.uncertainRing);
         sequence=id;entries.add(entry);trim();return entry;
     }
+
+    /** An updated notification keeps the original time, scene and ID. Never revive dismissed records. */
+    synchronized Entry revise(long id, Policy.Alert alert, Delivery delivery) {
+        for (int i = 0; i < entries.size(); i++) {
+            Entry previous = entries.get(i);
+            if (previous.id != id) continue;
+            if (previous.simulated || previous.feedback != Feedback.PENDING ||
+                    previous.delivery != Delivery.REQUESTED) return null;
+            Entry updated = new Entry(id, previous.time, alert.kind, previous.scene, alert.score,
+                    false, delivery, previous.feedback, alert.uncertainRing);
+            entries.set(i, updated);
+            return updated;
+        }
+        return null;
+    }
     private void trim() { while(entries.size()>LIMIT) entries.remove(0); }
     public synchronized Entry find(long id) {
         for(Entry e:entries) if(e.id==id) return e;

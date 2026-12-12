@@ -1,0 +1,334 @@
+{
+  "seed": 704,
+  "tensorflow": "2.20.0",
+  "keras": "3.15.1",
+  "parameters": 10746,
+  "training_sources": {
+    "doorbell": 25,
+    "knock": 73,
+    "control": 55
+  },
+  "manifest_sha256": "bbf2beb47c2b7e2e3678b329f8dad76ef5d7d01da4bd7d47033dacc7260ba318",
+  "max_validation_false_rate": 0.02,
+  "validation_mean_recall": {
+    "6": 0.15789473684210525,
+    "12": 0.16537667698658412,
+    "18": 0.20562435500515996,
+    "24": 0.21697626418988647
+  },
+  "selected_epoch": 24,
+  "logit_thresholds": {
+    "knock": 4.297109127044678,
+    "doorbell": 6.391511917114258
+  },
+  "results": {
+    "independent": {
+      "clean": {
+        "knock": {
+          "positive": 11,
+          "hits": 1,
+          "negative": 52,
+          "false_clips": 0
+        },
+        "doorbell": {
+          "positive": 9,
+          "hits": 1,
+          "negative": 54,
+          "false_clips": 1
+        }
+      },
+      "10dB": {
+        "knock": {
+          "positive": 11,
+          "hits": 2,
+          "negative": 52,
+          "false_clips": 1
+        },
+        "doorbell": {
+          "positive": 9,
+          "hits": 0,
+          "negative": 54,
+          "false_clips": 1
+        }
+      },
+      "0dB": {
+        "knock": {
+          "positive": 11,
+          "hits": 2,
+          "negative": 52,
+          "false_clips": 1
+        },
+        "doorbell": {
+          "positive": 9,
+          "hits": 0,
+          "negative": 54,
+          "false_clips": 0
+        }
+      }
+    },
+    "val": {
+      "clean": {
+        "knock": {
+          "positive": 38,
+          "hits": 21,
+          "negative": 112,
+          "false_clips": 1
+        },
+        "doorbell": {
+          "positive": 17,
+          "hits": 1,
+          "negative": 133,
+          "false_clips": 2
+        }
+      },
+      "10dB": {
+        "knock": {
+          "positive": 38,
+          "hits": 14,
+          "negative": 112,
+          "false_clips": 2
+        },
+        "doorbell": {
+          "positive": 17,
+          "hits": 1,
+          "negative": 133,
+          "false_clips": 1
+        }
+      },
+      "0dB": {
+        "knock": {
+          "positive": 38,
+          "hits": 10,
+          "negative": 112,
+          "false_clips": 2
+        },
+        "doorbell": {
+          "positive": 17,
+          "hits": 0,
+          "negative": 133,
+          "false_clips": 1
+        }
+      }
+    },
+    "eval": {
+      "clean": {
+        "knock": {
+          "positive": 32,
+          "hits": 18,
+          "negative": 97,
+          "false_clips": 0
+        },
+        "doorbell": {
+          "positive": 37,
+          "hits": 3,
+          "negative": 92,
+          "false_clips": 0
+        }
+      },
+      "10dB": {
+        "knock": {
+          "positive": 32,
+          "hits": 14,
+          "negative": 97,
+          "false_clips": 0
+        },
+        "doorbell": {
+          "positive": 37,
+          "hits": 2,
+          "negative": 92,
+          "false_clips": 0
+        }
+      },
+      "0dB": {
+        "knock": {
+          "positive": 32,
+          "hits": 9,
+          "negative": 97,
+          "false_clips": 0
+        },
+        "doorbell": {
+          "positive": 37,
+          "hits": 1,
+          "negative": 92,
+          "false_clips": 0
+        }
+      }
+    },
+    "fresh": {
+      "clean": {
+        "knock": {
+          "positive": 14,
+          "hits": 7,
+          "negative": 42,
+          "false_clips": 0
+        },
+        "doorbell": {
+          "positive": 12,
+          "hits": 1,
+          "negative": 44,
+          "false_clips": 0
+        }
+      },
+      "10dB": {
+        "knock": {
+          "positive": 14,
+          "hits": 7,
+          "negative": 42,
+          "false_clips": 0
+        },
+        "doorbell": {
+          "positive": 12,
+          "hits": 0,
+          "negative": 44,
+          "false_clips": 0
+        }
+      },
+      "0dB": {
+        "knock": {
+          "positive": 14,
+          "hits": 6,
+          "negative": 42,
+          "false_clips": 0
+        },
+        "doorbell": {
+          "positive": 12,
+          "hits": 0,
+          "negative": 44,
+          "false_clips": 0
+        }
+      }
+    },
+    "additional": {
+      "clean": {
+        "knock": {
+          "positive": 5,
+          "hits": 3,
+          "negative": 10,
+          "false_clips": 0
+        },
+        "doorbell": {
+          "positive": 4,
+          "hits": 0,
+          "negative": 11,
+          "false_clips": 0
+        }
+      },
+      "10dB": {
+        "knock": {
+          "positive": 5,
+          "hits": 3,
+          "negative": 10,
+          "false_clips": 0
+        },
+        "doorbell": {
+          "positive": 4,
+          "hits": 0,
+          "negative": 11,
+          "false_clips": 0
+        }
+      },
+      "0dB": {
+        "knock": {
+          "positive": 5,
+          "hits": 3,
+          "negative": 10,
+          "false_clips": 0
+        },
+        "doorbell": {
+          "positive": 4,
+          "hits": 0,
+          "negative": 11,
+          "false_clips": 0
+        }
+      }
+    },
+    "frozen": {
+      "clean": {
+        "knock": {
+          "positive": 0,
+          "hits": 0,
+          "negative": 11,
+          "false_clips": 0
+        },
+        "doorbell": {
+          "positive": 8,
+          "hits": 2,
+          "negative": 3,
+          "false_clips": 0
+        }
+      },
+      "10dB": {
+        "knock": {
+          "positive": 0,
+          "hits": 0,
+          "negative": 11,
+          "false_clips": 0
+        },
+        "doorbell": {
+          "positive": 8,
+          "hits": 2,
+          "negative": 3,
+          "false_clips": 0
+        }
+      },
+      "0dB": {
+        "knock": {
+          "positive": 0,
+          "hits": 0,
+          "negative": 11,
+          "false_clips": 0
+        },
+        "doorbell": {
+          "positive": 8,
+          "hits": 3,
+          "negative": 3,
+          "false_clips": 0
+        }
+      }
+    },
+    "background": {
+      "DLIVING": {
+        "knock": {
+          "positive": 0,
+          "hits": 0,
+          "negative": 1,
+          "false_clips": 0
+        },
+        "doorbell": {
+          "positive": 0,
+          "hits": 0,
+          "negative": 1,
+          "false_clips": 0
+        }
+      },
+      "OOFFICE": {
+        "knock": {
+          "positive": 0,
+          "hits": 0,
+          "negative": 1,
+          "false_clips": 0
+        },
+        "doorbell": {
+          "positive": 0,
+          "hits": 0,
+          "negative": 1,
+          "false_clips": 0
+        }
+      },
+      "DKITCHEN": {
+        "knock": {
+          "positive": 0,
+          "hits": 0,
+          "negative": 1,
+          "false_clips": 1
+        },
+        "doorbell": {
+          "positive": 0,
+          "hits": 0,
+          "negative": 1,
+          "false_clips": 0
+        }
+      }
+    }
+  }
+}

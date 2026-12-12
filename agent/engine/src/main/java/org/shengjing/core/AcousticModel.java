@@ -1,0 +1,84 @@
+package org.shengjing.core;
+
+import java.nio.ByteBuffer;
+import java.nio.ByteOrder;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+
+/** Two independently calibrated transfer heads on pooled YAMNet activations. */
+public final class AcousticModel {
+    private AcousticModel() {}
+
+    public static final int DIMENSIONS = 1024;
+    private static final String MODEL_SHA = "10c95ea3eb9a7bb4cb8bddf6feb023250381008177ac162ce169694d05c317de";
+    private static final String FEATURE_SHA = "fe3165b659377dcf4f8fcf92d526118f259c89ed81f2f09af7572ee7dce98fdf";
+
+    /**
+     * Expose the existing pre-classification vector, without running a second interpreter.
+     * Tensor indices and the location of the output offset belong exclusively to the
+     * pinned FlatBuffer. Refuse any other graph before editing our private copy.
+     */
+    public static ByteBuffer exposeEmbedding(ByteBuffer mappedYamnet) {
+        checkDigest(mappedYamnet, MODEL_SHA);
+        final int outputPointer = 3836216;
+        int alignedSize = (mappedYamnet.remaining() + 3) & ~3;
+        ByteBuffer graph = ByteBuffer.allocateDirect(alignedSize + 12).order(ByteOrder.LITTLE_ENDIAN);
+        graph.put(mappedYamnet.duplicate());
+        graph.position(alignedSize);
+        graph.putInt(outputPointer, alignedSize - outputPointer);
+        graph.putInt(2).putInt(120).putInt(115);
+        graph.rewind();
+        checkDigest(graph, FEATURE_SHA);
+        return graph;
+    }
+
+    private static void checkDigest(ByteBuffer buffer, String expected) {
+        try {
+            MessageDigest digest = MessageDigest.getInstance("SHA-256");
+            digest.update(buffer.duplicate());
+            byte[] bytes = digest.digest();
+            for (int i = 0; i < bytes.length; i++) {
+                int value = Integer.parseInt(expected.substring(i * 2, i * 2 + 2), 16);
+                if ((bytes[i] & 255) != value) throw new IllegalArgumentException("Unexpected YAMNet graph");
+            }
+        } catch (NoSuchAlgorithmException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    /**
+     * Input scores are knock, doorbell, alarm. Features are the signed int8
+     * output plus 128. L2 normalization cancels the common quantization scale.
+     * Only a validated high-confidence decision can raise a base score.
+     */
+    public static void enhance(float[] scores, float[] embedding) {
+        if (scores.length != 3 || embedding.length != DIMENSIONS) {
+            throw new IllegalArgumentException("Expected three scores and 1024 features");
+        }
+        for (float score : scores) {
+            if (!Float.isFinite(score) || score < 0 || score > 1) return;
+        }
+        double energy = 0, knock = 0, bell = 0;
+        for (int i = 0; i < DIMENSIONS; i++) {
+            float value = embedding[i];
+            if (!Float.isFinite(value) || value < 0 || value > 255) return;
+            energy += value * value;
+            knock += value * AcousticWeights.KNOCK[i];
+            bell += value * AcousticWeights.DOORBELL[i];
+        }
+        if (energy == 0) return;
+        double norm = Math.sqrt(energy);
+        double knockScore = logistic(knock / norm + AcousticWeights.KNOCK_BIAS);
+        if (knockScore >= .97) scores[0] = Math.max(scores[0], (float) knockScore);
+        // Require complementary bell evidence before promoting a ring. This
+        // head never suppresses an independent alarm in the same frame.
+        if (scores[1] >= .03f && scores[1] > scores[2]) {
+            double bellScore = logistic(bell / norm + AcousticWeights.DOORBELL_BIAS);
+            if (bellScore >= .935) scores[1] = Math.max(scores[1], (float) bellScore);
+        }
+    }
+
+    private static double logistic(double milliLogit) {
+        return 1.0 / (1.0 + Math.exp(-milliLogit / 1000));
+    }
+}

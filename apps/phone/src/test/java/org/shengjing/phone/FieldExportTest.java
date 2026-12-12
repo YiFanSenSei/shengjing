@@ -57,7 +57,7 @@ public class FieldExportTest {
         String frozen=new FieldRound(app).exportJson();
         JSONObject doc=new JSONObject(frozen);
         assertFalse(doc.getBoolean("configuration_changed"));
-        assertFalse(doc.getJSONObject("configuration_at_start").getBoolean("temporal"));
+        assertTrue(doc.getJSONObject("configuration_at_start").getBoolean("temporal"));
         assertEquals(15,doc.getJSONObject("configuration_at_start").getJSONObject("cooldown_s").getInt("knock"));
         assertEquals(1,doc.getInt("simulated_excluded"));
         assertEquals(2,doc.getJSONArray("phone").length());

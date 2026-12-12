@@ -6,9 +6,28 @@ import android.widget.*;
 import org.shengjing.core.Policy;
 public final class DiagnosticsActivity extends PhoneScreen {
     private TextView diagnostics, delayed, access, sessionSummary;
+    private String version;
     @Override public void onCreate(Bundle state){
         super.onCreate(state);
         heading(layout,"诊断与测试工具",28);
+        try {
+            version=getPackageManager().getPackageInfo(getPackageName(),0).versionName;
+        } catch(android.content.pm.PackageManager.NameNotFoundException e) {
+            version="未知";
+        }
+        button(layout,"现场演示与锁屏核对",()->go(FieldDemoActivity.class));
+        LinearLayout recognition=card();
+        heading(recognition,"识别选项",22);
+        toggle(recognition,"敲门 / 闹钟增强模式（试验）",app.policy.isEnhanced(),(button,on)->{
+            app.policy.setEnhanced(on);
+            app.saveSettings();
+        });
+        text(recognition,"较轻的声音也可能触发提醒，误报可能增多。",17);
+        toggle(recognition,"门铃与敲门多窗口识别（试验）",app.policy.isTemporal(),(button,on)->{
+            app.policy.setTemporal(on);
+            app.saveSettings();
+        });
+        text(recognition,"综合连续声音判断轻敲和门铃。门铃与闹钟难区分时会显示“铃声待确认”。",17);
         LinearLayout session=card();
         heading(session,"最近一次监听",22);
         sessionSummary=text(session,"",18);
@@ -27,7 +46,18 @@ public final class DiagnosticsActivity extends PhoneScreen {
         text(layout,"锁屏测试：点击延迟按钮后手动锁屏，观察手表。测试会短暂保持处理器运行，最多 20 秒，不点亮屏幕；不代表长期后台监听已通过。",14);
         button(layout,"确认最近一次提醒",()->sendBroadcast(new Intent(this,FeedbackReceiver.class).setAction("ACK").putExtra("id",app.latestId)));
         button(layout,"最近一次是误报",()->sendBroadcast(new Intent(this,FeedbackReceiver.class).setAction("FALSE_ALARM").putExtra("id",app.latestId)));
+        button(layout,"声音模型与素材署名",this::credits);
         button(layout,"返回首页",this::finish);
+    }
+    private void credits() {
+        try (java.io.BufferedReader reader = new java.io.BufferedReader(new java.io.InputStreamReader(
+                getAssets().open("credits.txt"), java.nio.charset.StandardCharsets.UTF_8))) {
+            String text = reader.lines().collect(java.util.stream.Collectors.joining("\n"));
+            new android.app.AlertDialog.Builder(this).setTitle("声音模型与素材署名")
+                    .setMessage(text).setPositiveButton("关闭", null).show();
+        } catch (java.io.IOException missing) {
+            Toast.makeText(this, "无法读取素材署名，请重新安装完整版。", Toast.LENGTH_LONG).show();
+        }
     }
     private boolean notificationsOrSetup(){
         if(notifications())return true;
@@ -38,7 +68,7 @@ public final class DiagnosticsActivity extends PhoneScreen {
         long age=(SystemClock.elapsedRealtime()-app.diagnosticsUpdatedAt)/1000;
         show(diagnostics,app.status+"\n"+app.diagnostics+(app.listening && age>=3?"\n采集诊断已 "+age+" 秒未更新":""));
         show(delayed,app.delayedTest.status+"\n"+app.lastFeedback);
-        StringBuilder report=new StringBuilder("版本 0.10.0");
+        StringBuilder report=new StringBuilder("版本 ").append(version);
         for(Policy.Kind k:Policy.Kind.values()){
             String channel=Alerts.channel(k,app.policy.getScene());
             android.app.NotificationChannel config=getSystemService(android.app.NotificationManager.class).getNotificationChannel(channel);

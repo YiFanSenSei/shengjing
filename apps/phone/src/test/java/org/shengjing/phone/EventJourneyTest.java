@@ -1,0 +1,81 @@
+package org.shengjing.phone;
+
+import static org.junit.Assert.*;
+import static org.robolectric.Shadows.shadowOf;
+import android.Manifest;
+import android.app.Notification;
+import android.app.NotificationManager;
+import android.os.Looper;
+import android.os.SystemClock;
+import java.util.concurrent.TimeUnit;
+import org.json.JSONObject;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.robolectric.RobolectricTestRunner;
+import org.robolectric.RuntimeEnvironment;
+import org.robolectric.annotation.Config;
+import org.shengjing.core.EventHistory;
+import org.shengjing.core.Policy.Kind;
+
+@RunWith(RobolectricTestRunner.class)
+@Config(sdk=35)
+public class EventJourneyTest {
+    private final App app = (App) RuntimeEnvironment.getApplication();
+    private final NotificationManager manager = app.getSystemService(NotificationManager.class);
+
+    private void frame(int delay, float knock, float bell, float alarm) {
+        shadowOf(Looper.getMainLooper()).idleFor(delay, TimeUnit.MILLISECONDS);
+        float[] scores = {knock, bell, alarm};
+        long now = SystemClock.elapsedRealtime();
+        var result = app.events.observe(now, scores, false, bell);
+        for (var action : result.actions) Alerts.show(app, action);
+        app.fieldRound.recordWindow(now, scores, result.reasons, (byte) 0);
+    }
+
+    @Test public void pendingRingUpdatesOneRecordAndPreservesOriginalFieldObservation() throws Exception {
+        shadowOf(app).grantPermissions(Manifest.permission.POST_NOTIFICATIONS);
+        app.fieldRound.begin(app.history, app.policy);
+        frame(1000, 0, .10f, 0);
+        frame(250, 0, .10f, .7f);
+        long first = app.latestId;
+        assertTrue(app.history.find(first).uncertainRing);
+        frame(250, 0, .85f, 0);
+        assertEquals(first, app.latestId);
+        assertEquals(1, manager.getActiveNotifications().length);
+        assertEquals(Kind.DOORBELL, app.store.loadHistory().find(first).kind);
+        Notification posted = manager.getActiveNotifications()[0].getNotification();
+        assertTrue((posted.flags & Notification.FLAG_ONLY_ALERT_ONCE) != 0);
+        app.fieldRound.complete(app.history);
+        JSONObject export = new JSONObject(app.fieldRound.exportJson());
+        assertEquals(1, export.getInt("silent_updates"));
+        assertEquals(1, export.getJSONArray("phone").length());
+        assertEquals("uncertain_ring", export.getJSONArray("phone").getJSONObject(0).getString("label"));
+    }
+
+    @Test public void sameVisitCanVibrateAgainUntilAnsweredAndAlarmRemainsIndependent() throws Exception {
+        shadowOf(app).grantPermissions(Manifest.permission.POST_NOTIFICATIONS);
+        app.listening = true;
+        app.beginWait();
+        app.fieldRound.begin(app.history, app.policy);
+        frame(1000, .8f, 0, 0);
+        long first = app.latestId;
+        frame(5000, .8f, 0, 0);
+        assertEquals(first, app.latestId);
+        assertEquals(1, app.history.snapshot().size());
+        Notification reminder = manager.getActiveNotifications()[0].getNotification();
+        assertEquals(0, reminder.flags & Notification.FLAG_ONLY_ALERT_ONCE);
+        reminder.actions[0].actionIntent.send();
+        shadowOf(Looper.getMainLooper()).idle();
+        assertEquals(EventHistory.Feedback.ACK, app.history.find(first).feedback);
+        frame(5000, .8f, 0, 0);
+        assertEquals(0, manager.getActiveNotifications().length);
+        frame(250, 0, 0, .9f);
+        assertEquals(Kind.ALARM, app.history.find(app.latestId).kind);
+        app.fieldRound.complete(app.history);
+        JSONObject export = new JSONObject(app.fieldRound.exportJson());
+        assertEquals(3, export.getJSONArray("phone").length());
+        assertEquals(1, export.getInt("follow_ups"));
+        app.setQuiet(true);
+        assertEquals(0, app.waitRemainingMs());
+    }
+}

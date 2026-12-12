@@ -134,28 +134,50 @@ public final class Policy {
     public synchronized Decision observe(Kind kind, float score, long now) {
         return observeWindow(kind,score,now,false,Float.NaN);
     }
+
+    // Both the original per-label replay and the whole-frame engine use these acoustic tests.
+    enum Evidence {
+        INVALID("invalid_event"), BELOW("below_threshold"), DIRECT("new_event"),
+        TEMPORAL("temporal_event"), PAIR("impact_pair"), UNCERTAIN("uncertain_ring"),
+        CLEAR_ALARM("new_event");
+
+        final String reason;
+        Evidence(String reason) { this.reason = reason; }
+    }
+
+    synchronized Evidence classify(Kind kind, float score, long now, boolean pairedKnock, float bellHint) {
+        if (!Float.isFinite(score) || score < 0 || score > 1) return Evidence.INVALID;
+        boolean corroborated = temporal && states.get(kind).corroborated(kind, score, now);
+        boolean conflict = temporal && kind == Kind.ALARM && competingBell(score, bellHint, now);
+        if (score < threshold(kind)) {
+            if (corroborated) return Evidence.TEMPORAL;
+            if (temporal && kind == Kind.KNOCK && pairedKnock) return Evidence.PAIR;
+            return Evidence.BELOW;
+        }
+        if (conflict) return Evidence.UNCERTAIN;
+        if (kind == Kind.ALARM && temporal && clearAlarmWindows >= 4) return Evidence.CLEAR_ALARM;
+        return Evidence.DIRECT;
+    }
+
     public synchronized Decision observeWindow(Kind kind,float score,long now,boolean pairedKnock,float bellHint) {
-        if (kind==null || !Float.isFinite(score) || score<0 || score>1 || now<0 || now<clock)
-            return new Decision(null,"invalid_event");
+        if (kind==null || now<0 || now<clock) return new Decision(null,"invalid_event");
+        Evidence evidence = classify(kind,score,now,pairedKnock,bellHint);
+        if (evidence == Evidence.INVALID) return new Decision(null, evidence.reason);
         clock=now;
+        if (evidence == Evidence.BELOW) return new Decision(null, evidence.reason);
         State s=states.get(kind);
-        boolean corroborated=temporal && s.corroborated(kind,score,now);
-        boolean impact=temporal && kind==Kind.KNOCK && pairedKnock;
-        boolean bellConflict=temporal && kind==Kind.ALARM && competingBell(score,bellHint,now);
-        boolean weak=score<threshold(kind);
-        if (weak && !corroborated && !impact) return new Decision(null,"below_threshold");
         boolean continuing=s.lastSeen>=0 && now-s.lastSeen<=SILENCE_GAP_MS;
         s.lastSeen=now;
         if (!enabled.get(kind)) return new Decision(null,"disabled");
         if (quiet) return new Decision(null,"quiet_mode");
-        boolean confirmed=kind==Kind.ALARM && temporal && !bellConflict && clearAlarmWindows>=4
+        boolean confirmed=evidence==Evidence.CLEAR_ALARM
                 && pendingRingAt>=0 && now-pendingRingAt<=5000 && continuing;
         if (!confirmed && continuing) return new Decision(null,"same_event");
         if (!confirmed && s.lastAlert>=0 && now-s.lastAlert<cooldown(kind)) return new Decision(null,"cooldown");
         s.lastAlert=now;
+        boolean bellConflict=evidence==Evidence.UNCERTAIN;
         if (kind==Kind.ALARM) pendingRingAt=bellConflict ? now : -1;
-        String reason=bellConflict ? "uncertain_ring" : confirmed ? "confirmed_alarm" : "new_event";
-        if (weak) reason=corroborated ? "temporal_event" : "impact_pair";
+        String reason=confirmed ? "confirmed_alarm" : evidence.reason;
         return new Decision(add(kind,score,now,false,bellConflict),reason);
     }
     public synchronized Alert simulate(Kind kind, long now) {

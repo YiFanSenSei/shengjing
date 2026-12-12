@@ -15,6 +15,8 @@ import org.shengjing.core.Policy;
 final class FieldRound {
     private final SharedPreferences prefs;
     private final String appVersion;
+    private final App app;
+    private int revisions, repeats;
     private JSONArray events=new JSONArray();
     private long start=-1;
     private int simulated;
@@ -23,6 +25,7 @@ final class FieldRound {
     private boolean configChanged;
     private volatile FieldWindows windows;
     FieldRound(Context context) {
+        app = (App) context.getApplicationContext();
         prefs=context.getSharedPreferences("field_round",Context.MODE_PRIVATE);
         try { appVersion=context.getPackageManager().getPackageInfo(context.getPackageName(),0).versionName; }
         catch(android.content.pm.PackageManager.NameNotFoundException e){throw new IllegalStateException(e);}
@@ -32,13 +35,14 @@ final class FieldRound {
     void begin(EventHistory history, Policy policy){
         if(active())return;
         events=new JSONArray();start=SystemClock.elapsedRealtime();simulated=0;overflow=false;
+        revisions = repeats = 0;
         startConfig=configuration(policy);configChanged=false;
         windows=new FieldWindows();
         prefs.edit().clear().putBoolean("active",true).putLong("after",history.sequence())
             .putString("round",UUID.randomUUID().toString().substring(0,8))
             .putString("scene",policy.getScene().title).putBoolean("enhanced",policy.isEnhanced()).apply();
     }
-    private static JSONObject configuration(Policy policy){
+    private JSONObject configuration(Policy policy){
         JSONObject enabled=new JSONObject(), intervals=new JSONObject();
         try{
             for(Policy.Kind kind:Policy.Kind.values()){
@@ -48,8 +52,15 @@ final class FieldRound {
             }
             return new JSONObject().put("scene",policy.getScene().name().toLowerCase(Locale.ROOT))
                 .put("temporal",policy.isTemporal()).put("enhanced",policy.isEnhanced()).put("paused",policy.isQuiet())
+                .put("waiting", app.waitRemainingMs() > 0)
+                .put("companion", app.companion.active())
+                .put("personal", app.sounds.active())
+                .put("features", app.featuresAvailable)
                 .put("enabled",enabled).put("cooldown_s",intervals);
         }catch(JSONException impossible){throw new IllegalStateException(impossible);}
+    }
+    void markChanged() {
+        if (start >= 0) configChanged = true;
     }
     void settingsUpdated(Policy policy){
         if(start>=0 && !configChanged && !startConfig.toString().equals(configuration(policy).toString())){
@@ -85,6 +96,16 @@ final class FieldRound {
             +"\n腕上观察："+prefs.getString("wrist","尚未填写")
             +(entries.size()==EventHistory.LIMIT && entries.get(0).id>after?"\n仅统计仍保留的最近 100 条记录。":"");
     }
+    void record(EventHistory.Entry e, long at, org.shengjing.core.EventEngine.Type type) {
+        if (start < 0) return;
+        if (type == org.shengjing.core.EventEngine.Type.UPDATE) {
+            // A silent correction must not retroactively turn the first alert into a hit.
+            revisions++;
+            return;
+        }
+        if (type == org.shengjing.core.EventEngine.Type.REPEAT) repeats++;
+        record(e, at);
+    }
     void record(EventHistory.Entry e,long at){
         if(start<0 || !active())return;
         if(e.simulated){simulated++;return;}
@@ -99,7 +120,11 @@ final class FieldRound {
     String roundCode(){return prefs.getString("round","");}
     boolean collectingWindows(){return windows!=null;}
     void recordWindow(long at,float[] scores,String[] reasons,byte probe){
-        if(windows!=null)windows.add(at-start,scores,reasons,probe);
+        if (windows == null) return;
+        if (startConfig.optBoolean("waiting") != (app.waitRemainingMs() > 0)
+                || startConfig.optBoolean("companion") != app.companion.active()
+                || startConfig.optBoolean("features") != app.featuresAvailable) markChanged();
+        windows.add(at-start,scores,reasons,probe);
     }
     String progress(){
         return active() && start>=0?"场次 "+roundCode()+" · 已开始 "+(SystemClock.elapsedRealtime()-start)/1000+" 秒":"";
@@ -116,6 +141,7 @@ final class FieldRound {
                     .put("scene_at_start",prefs.getString("scene","")).put("simulated_excluded",simulated)
                     .put("enhanced_at_start",prefs.getBoolean("enhanced",false))
                     .put("configuration_at_start",startConfig).put("configuration_changed",configChanged)
+                    .put("silent_updates", revisions).put("follow_ups", repeats)
                     .put("windows",windows.export())
                     .put("app_version",appVersion)
                     .put("phone",events);

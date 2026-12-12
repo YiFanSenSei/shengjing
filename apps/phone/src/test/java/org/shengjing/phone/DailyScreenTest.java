@@ -6,6 +6,8 @@ import static org.shengjing.phone.PreferenceFlowTest.findButton;
 
 import android.Manifest;
 import android.content.res.Configuration;
+import android.os.Looper;
+import android.os.SystemClock;
 import android.view.View;
 import android.widget.Button;
 import android.widget.ScrollView;
@@ -15,11 +17,89 @@ import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
+import org.shengjing.core.EventHistory;
+import org.shengjing.core.Policy;
 
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk=35)
 public class DailyScreenTest {
     private final App app=(App) RuntimeEnvironment.getApplication();
+
+    @Test public void waitingRequiresAnActiveVisitChannelAndCanBeCancelled() {
+        shadowOf(app).grantPermissions(Manifest.permission.RECORD_AUDIO,Manifest.permission.POST_NOTIFICATIONS);
+        try(var page=Robolectric.buildActivity(MainActivity.class).setup()){
+            MainActivity home=page.get();
+            Button wait=findButton(home.layout,"等候 30 分钟");
+            assertFalse(wait.isEnabled());
+            app.listening=true;
+            app.sessionReport.begin(SystemClock.elapsedRealtime());
+            app.policy.setEnabled(Policy.Kind.KNOCK,false);
+            app.policy.setEnabled(Policy.Kind.DOORBELL,false);
+            home.refresh();
+            assertFalse(wait.isEnabled());
+            app.policy.setEnabled(Policy.Kind.DOORBELL,true);
+            app.policy.setQuiet(true);
+            home.refresh();
+            assertFalse(wait.isEnabled());
+            app.policy.setQuiet(false);
+            home.refresh();
+            assertTrue(wait.isEnabled());
+            wait.performClick();
+            assertTrue(app.waitRemainingMs()>29*60_000L);
+            assertTrue(app.waitRemainingMs()<=30*60_000L);
+            findButton(home.layout,"结束等候").performClick();
+            assertEquals(0,app.waitRemainingMs());
+            assertTrue(app.listening);
+            assertFalse(app.policy.isEnabled(Policy.Kind.KNOCK));
+            assertNull(shadowOf(app).getNextStartedService());
+        }
+    }
+
+    @Test public void oneTapConfirmsDisplayedReminderEvenWhenNextEventHasArrived() {
+        shadowOf(app).grantPermissions(Manifest.permission.POST_NOTIFICATIONS);
+        Alerts.show(app,app.policy.observe(Policy.Kind.KNOCK,.9f,1000).alert);
+        long first=app.latestId;
+        try(var page=Robolectric.buildActivity(MainActivity.class).setup()){
+            MainActivity home=page.get();
+            Button ack=findButton(home.layout,"已看到");
+            assertEquals(View.VISIBLE,ack.getVisibility());
+            Alerts.show(app,app.policy.observe(Policy.Kind.ALARM,.9f,2000).alert);
+            long second=app.latestId;
+            ack.performClick();
+            shadowOf(Looper.getMainLooper()).idle();
+            assertEquals(EventHistory.Feedback.ACK,app.history.find(first).feedback);
+            assertEquals(EventHistory.Feedback.PENDING,app.history.find(second).feedback);
+            home.refresh();
+            assertEquals(View.VISIBLE,ack.getVisibility());
+            ack.performClick();
+            shadowOf(Looper.getMainLooper()).idle();
+            home.refresh();
+            assertEquals(View.GONE,ack.getVisibility());
+        }
+    }
+
+    @Test public void dailyControlsLeadToToolsWithoutOpeningTheMicrophone(){
+        try(var page=Robolectric.buildActivity(MainActivity.class).setup()){
+            MainActivity home=page.get();
+            assertNull(findButton(home.layout,"现场演示与锁屏核对"));
+            findButton(home.layout,"学习家里的声音").performClick();
+            assertEquals(SoundLearningActivity.class.getName(),shadowOf(home).getNextStartedActivity().getComponent().getClassName());
+            findButton(home.layout,"连接辅助设备").performClick();
+            assertEquals(CompanionActivity.class.getName(),shadowOf(home).getNextStartedActivity().getComponent().getClassName());
+            assertNull(shadowOf(app).getNextStartedService());
+        }
+        try(var page=Robolectric.buildActivity(DiagnosticsActivity.class).setup()){
+            DiagnosticsActivity diagnostics=page.get();
+            findButton(diagnostics.layout,"现场演示与锁屏核对").performClick();
+            assertEquals(FieldDemoActivity.class.getName(),shadowOf(diagnostics).getNextStartedActivity().getComponent().getClassName());
+        }
+    }
+
+    @Test public void vibrationDescriptionShowsPulsesButNeverCountsPauses() {
+        assertEquals("短振、短振",SetupActivity.vibrationDescription(new long[]{0,180,100,180}));
+        assertEquals("长振、短振",SetupActivity.vibrationDescription(new long[]{0,400,150,200}));
+        assertEquals("系统设定的振动",SetupActivity.vibrationDescription(null));
+    }
 
     @Test public void firstStartDirectsToSetupBeforeStartingTheMicrophone() {
         shadowOf(app).denyPermissions(Manifest.permission.RECORD_AUDIO);

@@ -40,6 +40,8 @@ final class FieldWindows {
             case "impact_pair":return 8;
             case "uncertain_ring":return 9;
             case "confirmed_alarm":return 10;
+            case "confirmed_bell":return 11;
+            case "visit_repeat":return 12;
             default:return 0;
         }
     }

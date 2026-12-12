@@ -159,5 +159,7 @@ public final class PolicyTest {
         check(detector.matches(waveform,.2f,0,0),"two separate transients");
         check(!detector.matches(waveform,0,0,0),"acoustic pair alone is insufficient");
         System.out.println("Policy tests passed: "+checks);
+        EventEngineTest.main(args);
+        AcousticModelTest.main(args);
     }
 }
