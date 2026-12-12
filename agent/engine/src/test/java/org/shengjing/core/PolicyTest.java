@@ -167,6 +167,7 @@ public final class PolicyTest {
         RoutineMemoryTest.main(args);
         HomeAgentTest.main(args);
         SceneAdvisorTest.main(args);
+        PlanReviewTest.main(args);
         AcousticModelTest.main(args);
         ChimeContourTest.main(args);
         BellMelodyTest.main(args);

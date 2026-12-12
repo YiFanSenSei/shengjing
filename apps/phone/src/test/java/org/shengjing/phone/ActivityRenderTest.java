@@ -88,6 +88,14 @@ public class ActivityRenderTest {
         try (var page=Robolectric.buildActivity(type).setup()) {
             T activity=page.get();
             activity.refresh();
+            if (name.endsWith("house-consent")) {
+                HomeActivityTest.input(activity.layout).setText(org.shengjing.core.PlanReview.EXAMPLE);
+                HomeActivityTest.click(activity,"试试云端规划");
+            }
+            if (name.endsWith("house-example")) {
+                HomeActivityTest.click(activity,"不接设备，先演练");
+                HomeActivityTest.click(activity,"体验长句规划示例");
+            }
             if (name.endsWith("house-plan")) {
                 HomeActivityTest.input(activity.layout).setText("等快递20分钟，等家人半小时，留意闹钟15分钟");
                 HomeActivityTest.click(activity,"生成家庭计划");
@@ -236,6 +244,7 @@ public class ActivityRenderTest {
     private void houseScreens(String prefix,int w,int h,float scale) throws Exception {
         org.junit.Assume.assumeTrue(OUTPUT!=null && !OUTPUT.isEmpty());
         preview(HomeActivity.class,prefix+"house",w,h,scale,true);
+        preview(HomeActivity.class,prefix+"house-example",w,h,scale,true);
         preview(HomeActivity.class,prefix+"house-practice",w,h,scale,true);
         listen();
         preview(HomeActivity.class,prefix+"house-plan",w,h,scale,true);
@@ -254,6 +263,18 @@ public class ActivityRenderTest {
             assertTrue(app.home.remember(clock.id,false));
             preview(HomeActivity.class,prefix+"house-after",w,h,scale,true);
         } finally { service.destroy(); }
+    }
+
+    @Test public void assistedConsent() throws Exception {
+        org.junit.Assume.assumeTrue(BuildConfig.CLOUD_PLANS && OUTPUT!=null && !OUTPUT.isEmpty());
+        preview(HomeActivity.class,"house-consent",390,844,1f,true);
+    }
+    @Test @Config(sdk=35, qualifiers="zh-rCN-w320dp-h600dp-port-xhdpi")
+    public void assistedConsentLarge() throws Exception {
+        org.junit.Assume.assumeTrue(BuildConfig.CLOUD_PLANS && OUTPUT!=null && !OUTPUT.isEmpty());
+        RuntimeEnvironment.setFontScale(2f);
+        try { preview(HomeActivity.class,"large-house-consent",320,600,2f,true); }
+        finally { RuntimeEnvironment.setFontScale(1f); }
     }
 
     @Test public void familyDashboard() throws Exception { houseScreens("",390,844,1f); }

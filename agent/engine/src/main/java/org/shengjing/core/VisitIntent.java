@@ -64,6 +64,19 @@ public final class VisitIntent {
             + "孩子|小孩|儿子|女儿|闺女|孙[子女]|哥哥|姐姐|弟弟|妹妹|(?:我|咱|等|接)[哥姐弟妹]");
     private static final Pattern GUEST = Pattern.compile("客人|访客|朋友|好友|同学|同事|邻居|亲戚|做客|师傅|维修工|客来");
     private static final Pattern VISIT = Pattern.compile("敲门|叩门|门响|门铃|门口|门外|按铃|来访|上门|到访|拜访|有人来|等(?:一?个)?人|来人|有人敲");
+    // Vocabulary only. A match does not authorize a household action.
+    static boolean mentions(HomeRequest.Goal goal, String text) {
+        return switch (goal) {
+            case FAMILY -> FAMILY.matcher(text).find();
+            case DELIVERY -> DELIVERY.matcher(text).find();
+            case GUEST -> GUEST.matcher(text).find();
+            case VISIT -> VISIT.matcher(text).find();
+            case CLOCK -> text.matches(".*(?:闹钟|闹铃|定时器|计时器).*");
+        };
+    }
+    static boolean explicitOnce(String text) { return ONCE.matcher(text).find(); }
+    static boolean explicitRepeat(String text) { return RECHECK.matcher(text).find(); }
+
     private static final Pattern WAIT = Pattern.compile(
             "等|来|到|回|送|通知|提醒|提示|喊我|叫我|关注|注意|留意|留神|留心|盯|听|守|看|敲|门响|门铃响|收快递|按门铃|有人敲|有人按|有客人");
 
