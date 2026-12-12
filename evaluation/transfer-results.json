@@ -1,0 +1,719 @@
+{
+ "graph_sha256": "fe3165b659377dcf4f8fcf92d526118f259c89ed81f2f09af7572ee7dce98fdf",
+ "results": {
+  "additional/0dB/alarm": {
+   "baseline": {
+    "hits": 5,
+    "negative": 9,
+    "positive": 6,
+    "wrong_clips": 1
+   },
+   "transfer": {
+    "hits": 5,
+    "negative": 9,
+    "positive": 6,
+    "wrong_clips": 1
+   }
+  },
+  "additional/0dB/doorbell": {
+   "baseline": {
+    "hits": 2,
+    "negative": 11,
+    "positive": 4,
+    "wrong_clips": 0
+   },
+   "transfer": {
+    "hits": 2,
+    "negative": 11,
+    "positive": 4,
+    "wrong_clips": 0
+   }
+  },
+  "additional/0dB/knock": {
+   "baseline": {
+    "hits": 2,
+    "negative": 10,
+    "positive": 5,
+    "wrong_clips": 0
+   },
+   "transfer": {
+    "hits": 2,
+    "negative": 10,
+    "positive": 5,
+    "wrong_clips": 0
+   }
+  },
+  "additional/10dB/alarm": {
+   "baseline": {
+    "hits": 5,
+    "negative": 9,
+    "positive": 6,
+    "wrong_clips": 2
+   },
+   "transfer": {
+    "hits": 5,
+    "negative": 9,
+    "positive": 6,
+    "wrong_clips": 2
+   }
+  },
+  "additional/10dB/doorbell": {
+   "baseline": {
+    "hits": 2,
+    "negative": 11,
+    "positive": 4,
+    "wrong_clips": 0
+   },
+   "transfer": {
+    "hits": 2,
+    "negative": 11,
+    "positive": 4,
+    "wrong_clips": 0
+   }
+  },
+  "additional/10dB/knock": {
+   "baseline": {
+    "hits": 3,
+    "negative": 10,
+    "positive": 5,
+    "wrong_clips": 0
+   },
+   "transfer": {
+    "hits": 3,
+    "negative": 10,
+    "positive": 5,
+    "wrong_clips": 0
+   }
+  },
+  "additional/clean/alarm": {
+   "baseline": {
+    "hits": 4,
+    "negative": 9,
+    "positive": 6,
+    "wrong_clips": 2
+   },
+   "transfer": {
+    "hits": 4,
+    "negative": 9,
+    "positive": 6,
+    "wrong_clips": 2
+   }
+  },
+  "additional/clean/doorbell": {
+   "baseline": {
+    "hits": 1,
+    "negative": 11,
+    "positive": 4,
+    "wrong_clips": 0
+   },
+   "transfer": {
+    "hits": 1,
+    "negative": 11,
+    "positive": 4,
+    "wrong_clips": 0
+   }
+  },
+  "additional/clean/knock": {
+   "baseline": {
+    "hits": 4,
+    "negative": 10,
+    "positive": 5,
+    "wrong_clips": 0
+   },
+   "transfer": {
+    "hits": 4,
+    "negative": 10,
+    "positive": 5,
+    "wrong_clips": 0
+   }
+  },
+  "background/clean/alarm": {
+   "baseline": {
+    "hits": 0,
+    "negative": 3,
+    "positive": 0,
+    "wrong_clips": 0
+   },
+   "transfer": {
+    "hits": 0,
+    "negative": 3,
+    "positive": 0,
+    "wrong_clips": 0
+   }
+  },
+  "background/clean/doorbell": {
+   "baseline": {
+    "hits": 0,
+    "negative": 3,
+    "positive": 0,
+    "wrong_clips": 0
+   },
+   "transfer": {
+    "hits": 0,
+    "negative": 3,
+    "positive": 0,
+    "wrong_clips": 0
+   }
+  },
+  "background/clean/knock": {
+   "baseline": {
+    "hits": 0,
+    "negative": 3,
+    "positive": 0,
+    "wrong_clips": 0
+   },
+   "transfer": {
+    "hits": 0,
+    "negative": 3,
+    "positive": 0,
+    "wrong_clips": 0
+   }
+  },
+  "eval/0dB/doorbell": {
+   "baseline": {
+    "hits": 14,
+    "negative": 92,
+    "positive": 37,
+    "wrong_clips": 1
+   },
+   "transfer": {
+    "hits": 14,
+    "negative": 92,
+    "positive": 37,
+    "wrong_clips": 1
+   }
+  },
+  "eval/0dB/knock": {
+   "baseline": {
+    "hits": 16,
+    "negative": 97,
+    "positive": 32,
+    "wrong_clips": 0
+   },
+   "transfer": {
+    "hits": 17,
+    "negative": 97,
+    "positive": 32,
+    "wrong_clips": 0
+   }
+  },
+  "eval/10dB/doorbell": {
+   "baseline": {
+    "hits": 16,
+    "negative": 92,
+    "positive": 37,
+    "wrong_clips": 0
+   },
+   "transfer": {
+    "hits": 18,
+    "negative": 92,
+    "positive": 37,
+    "wrong_clips": 2
+   }
+  },
+  "eval/10dB/knock": {
+   "baseline": {
+    "hits": 23,
+    "negative": 97,
+    "positive": 32,
+    "wrong_clips": 0
+   },
+   "transfer": {
+    "hits": 25,
+    "negative": 97,
+    "positive": 32,
+    "wrong_clips": 0
+   }
+  },
+  "eval/clean/doorbell": {
+   "baseline": {
+    "hits": 15,
+    "negative": 92,
+    "positive": 37,
+    "wrong_clips": 1
+   },
+   "transfer": {
+    "hits": 15,
+    "negative": 92,
+    "positive": 37,
+    "wrong_clips": 1
+   }
+  },
+  "eval/clean/knock": {
+   "baseline": {
+    "hits": 30,
+    "negative": 97,
+    "positive": 32,
+    "wrong_clips": 1
+   },
+   "transfer": {
+    "hits": 30,
+    "negative": 97,
+    "positive": 32,
+    "wrong_clips": 1
+   }
+  },
+  "fresh/0dB/alarm": {
+   "baseline": {
+    "hits": 5,
+    "negative": 50,
+    "positive": 6,
+    "wrong_clips": 0
+   },
+   "transfer": {
+    "hits": 5,
+    "negative": 50,
+    "positive": 6,
+    "wrong_clips": 0
+   }
+  },
+  "fresh/0dB/doorbell": {
+   "baseline": {
+    "hits": 1,
+    "negative": 44,
+    "positive": 12,
+    "wrong_clips": 0
+   },
+   "transfer": {
+    "hits": 2,
+    "negative": 44,
+    "positive": 12,
+    "wrong_clips": 0
+   }
+  },
+  "fresh/0dB/knock": {
+   "baseline": {
+    "hits": 7,
+    "negative": 42,
+    "positive": 14,
+    "wrong_clips": 1
+   },
+   "transfer": {
+    "hits": 8,
+    "negative": 42,
+    "positive": 14,
+    "wrong_clips": 1
+   }
+  },
+  "fresh/10dB/alarm": {
+   "baseline": {
+    "hits": 6,
+    "negative": 50,
+    "positive": 6,
+    "wrong_clips": 0
+   },
+   "transfer": {
+    "hits": 6,
+    "negative": 50,
+    "positive": 6,
+    "wrong_clips": 0
+   }
+  },
+  "fresh/10dB/doorbell": {
+   "baseline": {
+    "hits": 4,
+    "negative": 44,
+    "positive": 12,
+    "wrong_clips": 0
+   },
+   "transfer": {
+    "hits": 5,
+    "negative": 44,
+    "positive": 12,
+    "wrong_clips": 0
+   }
+  },
+  "fresh/10dB/knock": {
+   "baseline": {
+    "hits": 10,
+    "negative": 42,
+    "positive": 14,
+    "wrong_clips": 1
+   },
+   "transfer": {
+    "hits": 12,
+    "negative": 42,
+    "positive": 14,
+    "wrong_clips": 1
+   }
+  },
+  "fresh/clean/alarm": {
+   "baseline": {
+    "hits": 6,
+    "negative": 50,
+    "positive": 6,
+    "wrong_clips": 1
+   },
+   "transfer": {
+    "hits": 6,
+    "negative": 50,
+    "positive": 6,
+    "wrong_clips": 1
+   }
+  },
+  "fresh/clean/doorbell": {
+   "baseline": {
+    "hits": 4,
+    "negative": 44,
+    "positive": 12,
+    "wrong_clips": 0
+   },
+   "transfer": {
+    "hits": 5,
+    "negative": 44,
+    "positive": 12,
+    "wrong_clips": 0
+   }
+  },
+  "fresh/clean/knock": {
+   "baseline": {
+    "hits": 13,
+    "negative": 42,
+    "positive": 14,
+    "wrong_clips": 3
+   },
+   "transfer": {
+    "hits": 13,
+    "negative": 42,
+    "positive": 14,
+    "wrong_clips": 3
+   }
+  },
+  "frozen/0dB/alarm": {
+   "baseline": {
+    "hits": 2,
+    "negative": 8,
+    "positive": 3,
+    "wrong_clips": 0
+   },
+   "transfer": {
+    "hits": 2,
+    "negative": 8,
+    "positive": 3,
+    "wrong_clips": 0
+   }
+  },
+  "frozen/0dB/doorbell": {
+   "baseline": {
+    "hits": 5,
+    "negative": 3,
+    "positive": 8,
+    "wrong_clips": 0
+   },
+   "transfer": {
+    "hits": 6,
+    "negative": 3,
+    "positive": 8,
+    "wrong_clips": 0
+   }
+  },
+  "frozen/0dB/knock": {
+   "baseline": {
+    "hits": 0,
+    "negative": 11,
+    "positive": 0,
+    "wrong_clips": 0
+   },
+   "transfer": {
+    "hits": 0,
+    "negative": 11,
+    "positive": 0,
+    "wrong_clips": 0
+   }
+  },
+  "frozen/10dB/alarm": {
+   "baseline": {
+    "hits": 3,
+    "negative": 8,
+    "positive": 3,
+    "wrong_clips": 0
+   },
+   "transfer": {
+    "hits": 3,
+    "negative": 8,
+    "positive": 3,
+    "wrong_clips": 0
+   }
+  },
+  "frozen/10dB/doorbell": {
+   "baseline": {
+    "hits": 6,
+    "negative": 3,
+    "positive": 8,
+    "wrong_clips": 0
+   },
+   "transfer": {
+    "hits": 6,
+    "negative": 3,
+    "positive": 8,
+    "wrong_clips": 0
+   }
+  },
+  "frozen/10dB/knock": {
+   "baseline": {
+    "hits": 0,
+    "negative": 11,
+    "positive": 0,
+    "wrong_clips": 0
+   },
+   "transfer": {
+    "hits": 0,
+    "negative": 11,
+    "positive": 0,
+    "wrong_clips": 0
+   }
+  },
+  "frozen/clean/alarm": {
+   "baseline": {
+    "hits": 2,
+    "negative": 8,
+    "positive": 3,
+    "wrong_clips": 0
+   },
+   "transfer": {
+    "hits": 2,
+    "negative": 8,
+    "positive": 3,
+    "wrong_clips": 0
+   }
+  },
+  "frozen/clean/doorbell": {
+   "baseline": {
+    "hits": 4,
+    "negative": 3,
+    "positive": 8,
+    "wrong_clips": 0
+   },
+   "transfer": {
+    "hits": 5,
+    "negative": 3,
+    "positive": 8,
+    "wrong_clips": 0
+   }
+  },
+  "frozen/clean/knock": {
+   "baseline": {
+    "hits": 0,
+    "negative": 11,
+    "positive": 0,
+    "wrong_clips": 0
+   },
+   "transfer": {
+    "hits": 0,
+    "negative": 11,
+    "positive": 0,
+    "wrong_clips": 0
+   }
+  },
+  "independent/0dB/alarm": {
+   "baseline": {
+    "hits": 15,
+    "negative": 43,
+    "positive": 20,
+    "wrong_clips": 4
+   },
+   "transfer": {
+    "hits": 15,
+    "negative": 43,
+    "positive": 20,
+    "wrong_clips": 4
+   }
+  },
+  "independent/0dB/doorbell": {
+   "baseline": {
+    "hits": 1,
+    "negative": 54,
+    "positive": 9,
+    "wrong_clips": 0
+   },
+   "transfer": {
+    "hits": 3,
+    "negative": 54,
+    "positive": 9,
+    "wrong_clips": 0
+   }
+  },
+  "independent/0dB/knock": {
+   "baseline": {
+    "hits": 6,
+    "negative": 52,
+    "positive": 11,
+    "wrong_clips": 0
+   },
+   "transfer": {
+    "hits": 6,
+    "negative": 52,
+    "positive": 11,
+    "wrong_clips": 0
+   }
+  },
+  "independent/10dB/alarm": {
+   "baseline": {
+    "hits": 17,
+    "negative": 43,
+    "positive": 20,
+    "wrong_clips": 5
+   },
+   "transfer": {
+    "hits": 17,
+    "negative": 43,
+    "positive": 20,
+    "wrong_clips": 5
+   }
+  },
+  "independent/10dB/doorbell": {
+   "baseline": {
+    "hits": 5,
+    "negative": 54,
+    "positive": 9,
+    "wrong_clips": 1
+   },
+   "transfer": {
+    "hits": 8,
+    "negative": 54,
+    "positive": 9,
+    "wrong_clips": 1
+   }
+  },
+  "independent/10dB/knock": {
+   "baseline": {
+    "hits": 7,
+    "negative": 52,
+    "positive": 11,
+    "wrong_clips": 1
+   },
+   "transfer": {
+    "hits": 7,
+    "negative": 52,
+    "positive": 11,
+    "wrong_clips": 2
+   }
+  },
+  "independent/clean/alarm": {
+   "baseline": {
+    "hits": 15,
+    "negative": 43,
+    "positive": 20,
+    "wrong_clips": 4
+   },
+   "transfer": {
+    "hits": 15,
+    "negative": 43,
+    "positive": 20,
+    "wrong_clips": 4
+   }
+  },
+  "independent/clean/doorbell": {
+   "baseline": {
+    "hits": 5,
+    "negative": 54,
+    "positive": 9,
+    "wrong_clips": 0
+   },
+   "transfer": {
+    "hits": 7,
+    "negative": 54,
+    "positive": 9,
+    "wrong_clips": 0
+   }
+  },
+  "independent/clean/knock": {
+   "baseline": {
+    "hits": 5,
+    "negative": 52,
+    "positive": 11,
+    "wrong_clips": 2
+   },
+   "transfer": {
+    "hits": 5,
+    "negative": 52,
+    "positive": 11,
+    "wrong_clips": 2
+   }
+  },
+  "val/0dB/doorbell": {
+   "baseline": {
+    "hits": 5,
+    "negative": 133,
+    "positive": 17,
+    "wrong_clips": 1
+   },
+   "transfer": {
+    "hits": 5,
+    "negative": 133,
+    "positive": 17,
+    "wrong_clips": 1
+   }
+  },
+  "val/0dB/knock": {
+   "baseline": {
+    "hits": 16,
+    "negative": 112,
+    "positive": 38,
+    "wrong_clips": 5
+   },
+   "transfer": {
+    "hits": 19,
+    "negative": 112,
+    "positive": 38,
+    "wrong_clips": 5
+   }
+  },
+  "val/10dB/doorbell": {
+   "baseline": {
+    "hits": 4,
+    "negative": 133,
+    "positive": 17,
+    "wrong_clips": 1
+   },
+   "transfer": {
+    "hits": 4,
+    "negative": 133,
+    "positive": 17,
+    "wrong_clips": 1
+   }
+  },
+  "val/10dB/knock": {
+   "baseline": {
+    "hits": 30,
+    "negative": 112,
+    "positive": 38,
+    "wrong_clips": 5
+   },
+   "transfer": {
+    "hits": 32,
+    "negative": 112,
+    "positive": 38,
+    "wrong_clips": 5
+   }
+  },
+  "val/clean/doorbell": {
+   "baseline": {
+    "hits": 5,
+    "negative": 133,
+    "positive": 17,
+    "wrong_clips": 2
+   },
+   "transfer": {
+    "hits": 5,
+    "negative": 133,
+    "positive": 17,
+    "wrong_clips": 2
+   }
+  },
+  "val/clean/knock": {
+   "baseline": {
+    "hits": 32,
+    "negative": 112,
+    "positive": 38,
+    "wrong_clips": 8
+   },
+   "transfer": {
+    "hits": 32,
+    "negative": 112,
+    "positive": 38,
+    "wrong_clips": 8
+   }
+  }
+ }
+}

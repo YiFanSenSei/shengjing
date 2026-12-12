@@ -1,6 +1,7 @@
 """Download pinned development assets outside version control; stdlib only."""
 import argparse
 import hashlib
+import json
 from pathlib import Path
 import urllib.request
 import zipfile
@@ -30,6 +31,13 @@ if __name__=='__main__':
         assets=ROOT/'apps/phone/src/main/assets'
         with zipfile.ZipFile(assets/'yamnet.tflite') as model:
             (assets/'yamnet_label_list.txt').write_bytes(model.read('yamnet_label_list.txt'))
+        credits = json.loads((ROOT / 'evaluation/transfer-credits.json').read_text(encoding='utf8'))
+        lines = ['端侧特征来自 Google YAMNet（Apache 2.0）。',
+                 '声境使用 FSD50K 中的 CC0 和以下 CC BY 3.0 素材训练分类器。原音经过重采样和混音，应用内只包含模型。',
+                 'https://creativecommons.org/licenses/by/3.0/']
+        for item in credits:
+            lines.append(f"{item['title']} · {item['author']}\n{item['source']}")
+        (assets / 'credits.txt').write_text('\n\n'.join(lines), encoding='utf8')
     if args.gradle:
         archive=ROOT/'tmp/tools/gradle-8.11.1-bin.zip'
         download('https://services.gradle.org/distributions/gradle-8.11.1-bin.zip',archive,GRADLE_SHA)

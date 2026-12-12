@@ -1,0 +1,506 @@
+[
+ {
+  "id": "fs-351144",
+  "label": "knock",
+  "subgroup": "other_knock",
+  "split": "fresh",
+  "file": "recognition-015/351144.wav",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/eval/351144.wav",
+  "sha256": "b1e539cb87bcdeac6d8430090fec6a1c47a8f0bcd230f4cfe9ed55cbf13393b0"
+ },
+ {
+  "id": "fs-41862",
+  "label": "knock",
+  "subgroup": "soft",
+  "split": "fresh",
+  "file": "recognition-015/41862.wav",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/eval/41862.wav",
+  "sha256": "3b16dcd0520335fd023dd2d1c627825c97de06321647b74b9c2b641fbf9312da"
+ },
+ {
+  "id": "fs-402452",
+  "label": "knock",
+  "subgroup": "soft",
+  "split": "fresh",
+  "file": "recognition-015/402452.wav",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/eval/402452.wav",
+  "sha256": "5f504c7a29e19b1abe907f8cb1059a39ac6e29905c2cd20b733c7dded3609ae0"
+ },
+ {
+  "id": "fs-408590",
+  "label": "knock",
+  "subgroup": "double",
+  "split": "fresh",
+  "file": "recognition-015/408590.wav",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/eval/408590.wav",
+  "sha256": "f33d2024d3e3d692b13acbd5983d666b9054921d3f8f5b2e3cba81fae3ff52a2"
+ },
+ {
+  "id": "fs-406242",
+  "label": "control",
+  "subgroup": "Typing",
+  "split": "fresh",
+  "file": "recognition-015/406242.wav",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/eval/406242.wav",
+  "sha256": "d95330aea03f8b0dc66ee8932b9615f9761429bb5e6cb54eb11b55d185d42fec"
+ },
+ {
+  "id": "fs-395239",
+  "label": "control",
+  "subgroup": "Typing",
+  "split": "fresh",
+  "file": "recognition-015/395239.wav",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/eval/395239.wav",
+  "sha256": "eedd3444c1943ee3df061b00f0f6b7dae547958937586f5c8f6952a570d64029"
+ },
+ {
+  "id": "fs-62458",
+  "label": "control",
+  "subgroup": "Typing",
+  "split": "fresh",
+  "file": "recognition-015/62458.wav",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/eval/62458.wav",
+  "sha256": "89c9162010f90f7e0efb0b8b795b90baea232d52ce6f95c4a6fcd7ebb763eab7"
+ },
+ {
+  "id": "fs-221398",
+  "label": "control",
+  "subgroup": "Typing",
+  "split": "fresh",
+  "file": "recognition-015/221398.wav",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/eval/221398.wav",
+  "sha256": "307c719863475d454c0b8ceaf8b4a9ddb61c7ba89aa944a18b0fb863eeb93723"
+ },
+ {
+  "id": "fs-432642",
+  "label": "control",
+  "subgroup": "Tap",
+  "split": "fresh",
+  "file": "recognition-015/432642.wav",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/eval/432642.wav",
+  "sha256": "6cbf851a81cce04e4316c590421071af6b3e8380717a533b2c0d836486a77525"
+ },
+ {
+  "id": "fs-201278",
+  "label": "control",
+  "subgroup": "Tap",
+  "split": "fresh",
+  "file": "recognition-015/201278.wav",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/eval/201278.wav",
+  "sha256": "319ff8de70fcf5517ccbf380e5f352c8977050d417292297d501d595fdc967f0"
+ },
+ {
+  "id": "fs-85770",
+  "label": "control",
+  "subgroup": "Tap",
+  "split": "fresh",
+  "file": "recognition-015/85770.wav",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/eval/85770.wav",
+  "sha256": "0b02f8ce8c927a65c646a1c87d6a96e99ff9f8ef6288d2feadfb4b2b9878fb42"
+ },
+ {
+  "id": "fs-365563",
+  "label": "control",
+  "subgroup": "Tap",
+  "split": "fresh",
+  "file": "recognition-015/365563.wav",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/eval/365563.wav",
+  "sha256": "4400cf7b2f82dc6d7e35763ebd87dea1e885fab649e4cc0b27599b3ec3b3c274"
+ },
+ {
+  "id": "fs-55824",
+  "label": "control",
+  "subgroup": "Slam",
+  "split": "fresh",
+  "file": "recognition-015/55824.wav",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/eval/55824.wav",
+  "sha256": "58b3dd20026708fd18c01beda42a9626f197a21cd0e5f159648d6ea6c9c03317"
+ },
+ {
+  "id": "fs-201263",
+  "label": "control",
+  "subgroup": "Slam",
+  "split": "fresh",
+  "file": "recognition-015/201263.wav",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/eval/201263.wav",
+  "sha256": "1626950fe3c0bb3bd0e5f5a9b0b4b283449576a34957a7ac5440e62286256c10"
+ },
+ {
+  "id": "fs-271660",
+  "label": "control",
+  "subgroup": "Slam",
+  "split": "fresh",
+  "file": "recognition-015/271660.wav",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/eval/271660.wav",
+  "sha256": "e9790b06d0123069259cc821e0f0cb30ebc33e62e0c8271eedbbebecb6a9f47d"
+ },
+ {
+  "id": "fs-35115",
+  "label": "control",
+  "subgroup": "Slam",
+  "split": "fresh",
+  "file": "recognition-015/35115.wav",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/eval/35115.wav",
+  "sha256": "8d79d19d2215f54ae507c1ef63a82251a896ca12810478869f76747a6427416d"
+ },
+ {
+  "id": "fs-96138",
+  "label": "control",
+  "subgroup": "Hammer",
+  "split": "fresh",
+  "file": "recognition-015/96138.wav",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/eval/96138.wav",
+  "sha256": "19b2dc672a4c494e11e94b7b27a8112a8dff3aa52ff66d4434931ad940f6b70d"
+ },
+ {
+  "id": "fs-410243",
+  "label": "control",
+  "subgroup": "Hammer",
+  "split": "fresh",
+  "file": "recognition-015/410243.wav",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/eval/410243.wav",
+  "sha256": "8a07955bed25c549e45b340ef3feef0848637fc622123bf9e6fda85345da7862"
+ },
+ {
+  "id": "fs-326122",
+  "label": "control",
+  "subgroup": "Hammer",
+  "split": "fresh",
+  "file": "recognition-015/326122.wav",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/eval/326122.wav",
+  "sha256": "6e555407b445a3c0ce39083c7713c6e487afef7681c05fa15ca12873fd129221"
+ },
+ {
+  "id": "fs-127995",
+  "label": "control",
+  "subgroup": "Hammer",
+  "split": "fresh",
+  "file": "recognition-015/127995.wav",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/eval/127995.wav",
+  "sha256": "fd2da59ce46531a423fadfef6bd6454d481efc57adf5617ca72e4777a2d6b5df"
+ },
+ {
+  "id": "fs-256316",
+  "label": "control",
+  "subgroup": "Walk_and_footsteps",
+  "split": "fresh",
+  "file": "recognition-015/256316.wav",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/eval/256316.wav",
+  "sha256": "bafe6897c0e3afe6a2ec9beef668fd2aac8999609763aba7687dea001672f72c"
+ },
+ {
+  "id": "fs-32575",
+  "label": "control",
+  "subgroup": "Walk_and_footsteps",
+  "split": "fresh",
+  "file": "recognition-015/32575.wav",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/eval/32575.wav",
+  "sha256": "e235dfd8ddd875326ccc633b5ffcadf6180b5909794f9b154d944ed503899a57"
+ },
+ {
+  "id": "fs-410241",
+  "label": "control",
+  "subgroup": "Walk_and_footsteps",
+  "split": "fresh",
+  "file": "recognition-015/410241.wav",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/eval/410241.wav",
+  "sha256": "5356918ba3d1d0466ac1d3fea308312480f45a8aba23e61f6f052a74facf4103"
+ },
+ {
+  "id": "fs-317680",
+  "label": "control",
+  "subgroup": "Walk_and_footsteps",
+  "split": "fresh",
+  "file": "recognition-015/317680.wav",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/eval/317680.wav",
+  "sha256": "fd5b2cbadfffeff604eadf621d3d1af79906a00afd19dbbae4e54b5c059f8998"
+ },
+ {
+  "id": "fs-121300",
+  "label": "control",
+  "subgroup": "Church_bell",
+  "split": "fresh",
+  "file": "recognition-015/121300.wav",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/eval/121300.wav",
+  "sha256": "a78264183dda4345a2dcf04a6047e0751aa331168426b804dad17a1caf772901"
+ },
+ {
+  "id": "fs-179371",
+  "label": "control",
+  "subgroup": "Church_bell",
+  "split": "fresh",
+  "file": "recognition-015/179371.wav",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/eval/179371.wav",
+  "sha256": "99b713614beccac0ff7b7d20777241b09881646def8beaf5a98d57c46894b3fd"
+ },
+ {
+  "id": "fs-18375",
+  "label": "control",
+  "subgroup": "Church_bell",
+  "split": "fresh",
+  "file": "recognition-015/18375.wav",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/eval/18375.wav",
+  "sha256": "c37f6bbf9b2100dfe1fdb8ab621e7c6a6ddee9ae11c0a5838dc664deca4beadd"
+ },
+ {
+  "id": "fs-156946",
+  "label": "control",
+  "subgroup": "Church_bell",
+  "split": "fresh",
+  "file": "recognition-015/156946.wav",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/eval/156946.wav",
+  "sha256": "9efc0f8e3ed832deaf5c2a42f39d7b01ca7a8816696ddcbc592329cbf50d40a3"
+ },
+ {
+  "id": "fs-219244",
+  "label": "alarm",
+  "subgroup": "alarm",
+  "split": "fresh",
+  "file": "recognition-015/219244.wav",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/219244.wav",
+  "sha256": "88a604c4305793311c256934eeae7e18e2c8e31d337c8c1dacd8836cd87d3548"
+ },
+ {
+  "id": "fs-329895",
+  "label": "alarm",
+  "subgroup": "alarm",
+  "split": "fresh",
+  "file": "recognition-015/329895.wav",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/329895.wav",
+  "sha256": "dbbd4c9e17c44609d5464fb5bd05baef99f2906a16322d3aad96b2727e2d4093"
+ },
+ {
+  "id": "fs-418898",
+  "label": "alarm",
+  "subgroup": "alarm",
+  "split": "fresh",
+  "file": "recognition-015/418898.wav",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/418898.wav",
+  "sha256": "085b483fea6d0c0ebb46f7f4f1a02b077a51a7abd7218bc94b70a952ba0c54ea"
+ },
+ {
+  "id": "fs-369879",
+  "label": "alarm",
+  "subgroup": "alarm",
+  "split": "fresh",
+  "file": "recognition-015/369879.wav",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/369879.wav",
+  "sha256": "5ceb6366b1b7ef03cfed39cad210ce67a33c36e8f0bc83a220d5282cdbd2b0bb"
+ },
+ {
+  "id": "fs-434055",
+  "label": "alarm",
+  "subgroup": "alarm",
+  "split": "fresh",
+  "file": "recognition-015/434055.wav",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/434055.wav",
+  "sha256": "5ff4ee75d3f1a6c84b03550e4ab7364f3949a186b333b03ecb63810b907d2554"
+ },
+ {
+  "id": "fs-432063",
+  "label": "alarm",
+  "subgroup": "alarm",
+  "split": "fresh",
+  "file": "recognition-015/432063.wav",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/432063.wav",
+  "sha256": "ec21625f0bee3fc2ae00348c4606278a168db632614c5f6fd9eb052f27f57666"
+ },
+ {
+  "id": "fs-412375",
+  "label": "knock",
+  "subgroup": "soft",
+  "split": "fresh",
+  "file": "recognition-015/412375.wav",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/412375.wav",
+  "sha256": "5fc4ba935465318a8c02fc519096a1127e923196dfabbb78360851b624d76843"
+ },
+ {
+  "id": "fs-370920",
+  "label": "knock",
+  "subgroup": "soft",
+  "split": "fresh",
+  "file": "recognition-015/370920.wav",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/370920.wav",
+  "sha256": "f96f16651248800a35c976f0104cfd08cae905dfc9a0820eb43f49d1ca14f7e8"
+ },
+ {
+  "id": "fs-182024",
+  "label": "knock",
+  "subgroup": "soft",
+  "split": "fresh",
+  "file": "recognition-015/182024.wav",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/182024.wav",
+  "sha256": "19f207c611f25c7e355f83f8865902cde615b33d192d0c2b5b28168d0aac9ce4"
+ },
+ {
+  "id": "fs-193827",
+  "label": "knock",
+  "subgroup": "other_knock",
+  "split": "fresh",
+  "file": "recognition-015/193827.wav",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/193827.wav",
+  "sha256": "90841a05acdb62290173ff79ee7f5231f07d668dc092c76c8c68bfd82aa082dd"
+ },
+ {
+  "id": "fs-427111",
+  "label": "knock",
+  "subgroup": "soft",
+  "split": "fresh",
+  "file": "recognition-015/427111.wav",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/427111.wav",
+  "sha256": "5ed4caf15e99ef8c16984c087797e9868195d36fadcf319f066875dff3a4bdeb"
+ },
+ {
+  "id": "fs-318614",
+  "label": "knock",
+  "subgroup": "other_knock",
+  "split": "fresh",
+  "file": "recognition-015/318614.wav",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/318614.wav",
+  "sha256": "75544f9270e5c29514e4c766e90a23ae9e54cd1a1aecdf6816bce59b3541934d"
+ },
+ {
+  "id": "fs-414942",
+  "label": "knock",
+  "subgroup": "other_knock",
+  "split": "fresh",
+  "file": "recognition-015/414942.wav",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/414942.wav",
+  "sha256": "ccb89670e02a57fb5c87e67bd158e45d7bb77506a86897e40260ece60101a549"
+ },
+ {
+  "id": "bbc-07011083",
+  "url": "https://sound-effects-media.bbcrewind.co.uk/mp3/07011083.mp3",
+  "label": "knock",
+  "subgroup": "tapping",
+  "split": "fresh",
+  "file": "recognition-015/bbc-07011083.mp3",
+  "sha256": "b67067853b6cd408b77908a1c843c31a9cb2ce721c3efa74de54520d38c4fc68"
+ },
+ {
+  "id": "bbc-07011084",
+  "url": "https://sound-effects-media.bbcrewind.co.uk/mp3/07011084.mp3",
+  "label": "knock",
+  "subgroup": "other_knock",
+  "split": "fresh",
+  "file": "recognition-015/bbc-07011084.mp3",
+  "sha256": "2202ea30573d4afd5e303936d42c5869881d5b1162aafaca8e5ba2a62866ed3f"
+ },
+ {
+  "id": "fs-349244",
+  "label": "knock",
+  "subgroup": "double",
+  "split": "fresh",
+  "file": "recognition-015/349244.wav",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/349244.wav",
+  "sha256": "a9f6f375c07437297c99acb584a0edbc0dda0bb35e0817c9b994edd0166a19ad"
+ },
+ {
+  "id": "fs-24102",
+  "label": "doorbell",
+  "subgroup": "doorbell",
+  "split": "fresh",
+  "file": "recognition-015/24102.wav",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/24102.wav",
+  "sha256": "afb39edc6df90b2a2a0a14db92041024938975e19d7ad23c5af90e90af7a1eaf"
+ },
+ {
+  "id": "fs-182879",
+  "label": "doorbell",
+  "subgroup": "doorbell",
+  "split": "fresh",
+  "file": "recognition-015/182879.wav",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/182879.wav",
+  "sha256": "f0f962cce787e1121893606f174edaadf94288d25837b50603d039ea5f823190"
+ },
+ {
+  "id": "fs-75704",
+  "label": "doorbell",
+  "subgroup": "doorbell",
+  "split": "fresh",
+  "file": "recognition-015/75704.wav",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b/clips/dev/75704.wav",
+  "sha256": "5403b776b1a5cf422abf7d4b2fc8eecef6d5c62f37c221f3f760178db74c6a7c"
+ },
+ {
+  "id": "mixkit-2864",
+  "label": "doorbell",
+  "subgroup": "doorbell",
+  "split": "fresh",
+  "file": "recognition-015/mixkit-2864.mp3",
+  "url": "https://assets.mixkit.co/active_storage/sfx/2864/2864-preview.mp3",
+  "sha256": "861088700cbc98030c7011aa73302b6d85040cdd6e9cbfedfb5a381487a8868d"
+ },
+ {
+  "id": "mixkit-333",
+  "label": "doorbell",
+  "subgroup": "doorbell",
+  "split": "fresh",
+  "file": "recognition-015/mixkit-333.mp3",
+  "url": "https://assets.mixkit.co/active_storage/sfx/333/333-preview.mp3",
+  "sha256": "41a66188311009b38aad63e4f7ea73e61d166387960ab093c15561f1b3d3be50"
+ },
+ {
+  "id": "mixkit-111",
+  "label": "doorbell",
+  "subgroup": "doorbell",
+  "split": "fresh",
+  "file": "recognition-015/mixkit-111.mp3",
+  "url": "https://assets.mixkit.co/active_storage/sfx/111/111-preview.mp3",
+  "sha256": "521dbd61c859b6475d82ebd0d35e8aff2806432cbe209f2bc4a56e53836395d4"
+ },
+ {
+  "id": "mixkit-109",
+  "label": "doorbell",
+  "subgroup": "doorbell",
+  "split": "fresh",
+  "file": "recognition-015/mixkit-109.mp3",
+  "url": "https://assets.mixkit.co/active_storage/sfx/109/109-preview.mp3",
+  "sha256": "d3b686486a429d9649f47641b90c939879db262c721df85e4ae59e85eff381a8"
+ },
+ {
+  "id": "mixkit-113",
+  "label": "doorbell",
+  "subgroup": "doorbell",
+  "split": "fresh",
+  "file": "recognition-015/mixkit-113.mp3",
+  "url": "https://assets.mixkit.co/active_storage/sfx/113/113-preview.mp3",
+  "sha256": "1716a8a8ffd389fa8b3e7edb9c94bda68d718b4dbbf4a08fb2928fd20f885915"
+ },
+ {
+  "id": "mixkit-225",
+  "label": "doorbell",
+  "subgroup": "doorbell",
+  "split": "fresh",
+  "file": "recognition-015/mixkit-225.mp3",
+  "url": "https://assets.mixkit.co/active_storage/sfx/225/225-preview.mp3",
+  "sha256": "fcea39d330ad5295d857a549ff8a7ac2d68b5949518b3bc87216a74d29a03b05"
+ },
+ {
+  "id": "mixkit-932",
+  "label": "doorbell",
+  "subgroup": "doorbell",
+  "split": "fresh",
+  "file": "recognition-015/mixkit-932.mp3",
+  "url": "https://assets.mixkit.co/active_storage/sfx/932/932-preview.mp3",
+  "sha256": "b8a147e5942f9bfe330b332bb4f1db2ed5af3cc1541d26eb1e99275d319144c6"
+ },
+ {
+  "id": "mixkit-335",
+  "label": "doorbell",
+  "subgroup": "doorbell",
+  "split": "fresh",
+  "file": "recognition-015/mixkit-335.mp3",
+  "url": "https://assets.mixkit.co/active_storage/sfx/335/335-preview.mp3",
+  "sha256": "e55570e839a237be46e70e0b23db6191a8d965011b0f1fa9243e4b754aaa8f5b"
+ },
+ {
+  "id": "mixkit-334",
+  "label": "doorbell",
+  "subgroup": "doorbell",
+  "split": "fresh",
+  "file": "recognition-015/mixkit-334.mp3",
+  "url": "https://assets.mixkit.co/active_storage/sfx/334/334-preview.mp3",
+  "sha256": "a4e41a73c16f5e027b2795d491016049dd301da115ab1ee68cafd8e6664b4d56"
+ }
+]

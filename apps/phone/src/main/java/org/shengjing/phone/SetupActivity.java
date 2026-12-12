@@ -39,15 +39,14 @@ public final class SetupActivity extends PhoneScreen {
             primary(continueListening);
         }
         LinearLayout watch=card();
-        heading(watch,"测试手表提醒",22);
-        text(watch,"在 OPPO 健康的手表通知管理中，允许同步「声境·测试版」。戴好手表后，发送一条测试提醒。",18);
+        TextView watchTitle=heading(watch,"振动与手表",22);
+        watchTitle.setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.ic_watch,0,0,0);
+        watchTitle.setCompoundDrawablePadding(dp(10));
+        text(watch,"选择一种声音，按需在系统通知里调节手机振动。手表的振动节奏由手表设置决定。",18);
         RadioGroup sounds=new RadioGroup(this);
         watch.addView(sounds);
         for(Policy.Kind kind:Policy.Kind.values()){
-            RadioButton choice=new RadioButton(this);
-            choice.setText(kind.title);choice.setTextSize(18);choice.setMinHeight(dp(48));
-            choice.setId(android.view.View.generateViewId());sounds.addView(choice);
-            choice.setChecked(selected==kind);
+            RadioButton choice=option(sounds,kind.title,selected==kind);
             choice.setOnCheckedChangeListener((v,checked)->{
                 if(checked && selected!=kind){
                     selected=kind;testId=-1;cancelOwnTimer();refresh();
@@ -56,14 +55,16 @@ public final class SetupActivity extends PhoneScreen {
         }
         channelStatus=text(watch,"",17);
         button(watch,"调整这类声音的系统通知",()->channelSettings(Alerts.channel(selected,app.policy.getScene())));
-        button(watch,"发送手表测试提醒",this::sendTest);
+        text(watch,"在 OPPO 健康的手表通知管理中允许同步「"+getApplicationInfo().loadLabel(getPackageManager())+"」，再戴上手表测试。",17);
+        primary(button(watch,"发送手表测试提醒",this::sendTest));
         button(watch,"10 秒后发送，可先锁屏",()->{
             if(!notifications()){requestOrSettings(false);return;}
             app.delayedTest.schedule(selected);
             delayedGeneration=app.delayedTest.generation;testId=-1;refresh();
         });
         cancelDelayed=button(watch,"取消待发送的测试",()->{cancelOwnTimer();refresh();});
-        watchStatus=text(watch,"",17);
+        watchStatus=text(watch,"",18);
+        watchStatus.setAccessibilityLiveRegion(android.view.View.ACCESSIBILITY_LIVE_REGION_POLITE);
         confirm=button(watch,"我在手表上看到了",()->{
             if(validTest()){
                 app.store.confirmWatch(selected,System.currentTimeMillis());
@@ -104,6 +105,15 @@ public final class SetupActivity extends PhoneScreen {
         return entry!=null && entry.simulated && entry.kind==selected &&
             entry.delivery==EventHistory.Delivery.REQUESTED;
     }
+    static String vibrationDescription(long[] pattern){
+        if(pattern==null || pattern.length<2 || pattern.length>12)return "系统设定的振动";
+        java.util.StringJoiner rhythm=new java.util.StringJoiner("、");
+        // Even indexes are pauses in Android's notification vibration pattern.
+        for(int i=1;i<pattern.length;i+=2){
+            if(pattern[i]>0)rhythm.add(pattern[i]<300?"短振":"长振");
+        }
+        return rhythm.length()==0?"系统设定的振动":rhythm.toString();
+    }
     @Override void refresh(){
         boolean mic=microphone(),notify=notifications();
         show(permissionStatus,"麦克风："+(mic?"已允许":"待开启")+"\n手机通知："+(notify?"已允许":"待开启"));
@@ -120,7 +130,8 @@ public final class SetupActivity extends PhoneScreen {
         confirm.setVisibility(test?Button.VISIBLE:Button.GONE);
         String channel=Alerts.channel(selected,app.policy.getScene());
         android.app.NotificationChannel config=getSystemService(android.app.NotificationManager.class).getNotificationChannel(channel);
-        String settings=config==null || !Alerts.available(this,channel)?"通知被阻止":config.shouldVibrate()?"通知和振动已开启":"通知已开启，振动已关闭";
+        String settings=config==null || !Alerts.available(this,channel)?"通知被阻止"
+            :config.shouldVibrate()?"手机"+vibrationDescription(config.getVibrationPattern()):"通知已开启，振动已关闭";
         show(channelStatus,app.policy.getScene().title+" · "+selected.title+"："+settings);
         if(ownTimer)show(watchStatus,app.delayedTest.status);
         else if(test)show(watchStatus,"请在手表通知列表中核对刚发出的「测试提醒："+selected.title+"」。");

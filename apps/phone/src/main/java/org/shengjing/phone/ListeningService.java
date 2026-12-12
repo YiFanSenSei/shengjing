@@ -8,17 +8,17 @@ import android.media.AudioManager;
 import android.media.AudioRecordingConfiguration;
 import android.media.AudioFormat;
 import android.media.MediaRecorder;
-import android.content.res.AssetFileDescriptor;
-import java.io.BufferedReader;
-import java.io.InputStreamReader;
-import java.io.FileInputStream;
-import java.nio.channels.FileChannel;
-import java.nio.charset.StandardCharsets;
-import android.os.*;
+import android.os.Build;
+import android.os.Handler;
+import android.os.IBinder;
+import android.os.Looper;
+import android.os.SystemClock;
 import java.util.Arrays;
+import org.shengjing.core.AcousticModel;
+import org.shengjing.core.EventEngine;
+import org.shengjing.core.EventHistory.Basis;
 import org.shengjing.core.AudioDiagnostics;
 import org.shengjing.core.Policy;
-import org.tensorflow.lite.Interpreter;
 import org.shengjing.phone.ListeningSession.State;
 
 public final class ListeningService extends Service {
@@ -48,7 +48,7 @@ public final class ListeningService extends Service {
         try {
             if(Build.VERSION.SDK_INT>=30) startForeground(Alerts.SERVICE_ID,Alerts.listening(this),ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE);
             else startForeground(Alerts.SERVICE_ID,Alerts.listening(this));
-            running=true;app.listening=true;app.policy.resetListeningSession();app.status="正在加载离线模型…";
+            running=true;app.listening=true;app.events.reset();app.status="正在加载离线模型…";
             app.diagnostics="正在准备模型和音频输入…";app.diagnosticsUpdatedAt=SystemClock.elapsedRealtime();
             long token=session;
             worker=new Thread(()->listen(token),"shengjing-audio");worker.start();
@@ -75,32 +75,13 @@ public final class ListeningService extends Service {
         });
     }
     private void listen(long token) {
-        Interpreter classifier=null;AudioRecord recorder=null;
+        SoundDetector detector=null;AudioRecord recorder=null;
         State stage=State.PERMISSION;
         try {
             if(checkSelfPermission(android.Manifest.permission.RECORD_AUDIO)!=android.content.pm.PackageManager.PERMISSION_GRANTED) throw new SecurityException();
             stage=State.MODEL;
-            try (AssetFileDescriptor asset=getAssets().openFd("yamnet.tflite");
-                 FileInputStream stream=asset.createInputStream()) {
-                classifier=new Interpreter(stream.getChannel().map(FileChannel.MapMode.READ_ONLY,
-                    asset.getStartOffset(),asset.getLength()),new Interpreter.Options().setNumThreads(2));
-            }
-            String[] labels;
-            try (BufferedReader reader=new BufferedReader(new InputStreamReader(
-                    getAssets().open("yamnet_label_list.txt"),StandardCharsets.UTF_8))) {
-                labels=reader.lines().toArray(String[]::new);
-            }
-            if (!Arrays.equals(classifier.getInputTensor(0).shape(),new int[]{15600}) ||
-                !Arrays.equals(classifier.getOutputTensor(0).shape(),new int[]{1,labels.length}))
-                throw new IllegalStateException("Model shape mismatch");
-            int[] targetIndices=new int[Policy.Kind.values().length];
-            var doorbellProbe=new org.shengjing.core.DoorbellProbe(labels);
-            for (Policy.Kind kind:Policy.Kind.values()) {
-                int index=Arrays.asList(labels).indexOf(kind.modelLabel);
-                if(index<0) throw new IllegalStateException("Missing label");
-                targetIndices[kind.ordinal()]=index;
-            }
-            if(!active(token)) return;
+            detector = new SoundDetector(getAssets());
+            if (!active(token)) return;
             stage=State.MICROPHONE;
             int minimum=AudioRecord.getMinBufferSize(16000,AudioFormat.CHANNEL_IN_MONO,AudioFormat.ENCODING_PCM_16BIT);
             if(minimum<=0) throw new IllegalStateException("Unsupported microphone format");
@@ -112,7 +93,7 @@ public final class ListeningService extends Service {
             AudioDiagnostics diagnostics=new AudioDiagnostics();
             int filled=0;
             float[] samples=new float[15600];
-            float[][] output=new float[1][labels.length];
+            long sampleAt = 0;
             short[] chunk=new short[4000];
             int pending=0;
             long lastAudio=SystemClock.elapsedRealtime();
@@ -126,6 +107,11 @@ public final class ListeningService extends Service {
                         throw new IllegalStateException();
                     }
                     nextInputCheck=now+1000;
+                }
+                // Discard even a partial hop before appending audio after a dropout.
+                if (now - lastAudio > 650) {
+                    pending = filled = 0;
+                    sampleAt = 0;
                 }
                 int captured=recorder.read(chunk,pending,chunk.length-pending,AudioRecord.READ_NON_BLOCKING);
                 if(!active(token)) break;
@@ -144,6 +130,13 @@ public final class ListeningService extends Service {
                 pending+=captured;
                 if(pending<chunk.length) continue;
                 pending=0;
+                // Anchor the hop to the capture clock. A gap must not combine pre-gap and new audio.
+                if (sampleAt == 0 || lastAudio - sampleAt > 650) {
+                    sampleAt = lastAudio;
+                    filled = 0;
+                } else {
+                    sampleAt = Math.min(lastAudio, sampleAt + 250);
+                }
                 System.arraycopy(samples,chunk.length,samples,0,samples.length-chunk.length);
                 for(int i=0;i<chunk.length;i++) samples[samples.length-chunk.length+i]=chunk[i]/32768f;
                 filled=Math.min(samples.length,filled+chunk.length);
@@ -154,36 +147,11 @@ public final class ListeningService extends Service {
                 final double dbfs=AudioDiagnostics.rmsDbfs(samples);
                 stage=State.INFERENCE;
                 long started=SystemClock.elapsedRealtime();
-                classifier.run(samples,output);
-                long at=SystemClock.elapsedRealtime(),inferenceMs=at-started;
-                if(!active(token)) break;
-                float[] scores=new float[Policy.Kind.values().length];Arrays.fill(scores,Float.NaN);
-                String highestLabel=null;float highestScore=-1;
-                for(int i=0;i<labels.length;i++) {
-                    float score=output[0][i];
-                    if(!Float.isFinite(score) || score<0 || score>1) continue;
-                    if(score>highestScore) { highestScore=score;highestLabel=labels[i]; }
-                }
-                for(Policy.Kind kind:Policy.Kind.values()) {
-                    float value=output[0][targetIndices[kind.ordinal()]];
-                    if(Float.isFinite(value) && value>=0 && value<=1) scores[kind.ordinal()]=value;
-                }
-                final String topLabel=highestLabel;final float topScore=highestScore;
-                final byte probe=app.fieldRound.collectingWindows()?doorbellProbe.compare(output[0]):0;
-                // Only diagnostics cross to the UI; audio remains on this worker.
-                main.post(()-> {
-                    if(!active(token)) return;
-                    app.sessionReport.completedWindow(at);
-                    String[] reasons=new String[scores.length];
-                    for(Policy.Kind kind:Policy.Kind.values()) {
-                        int i=kind.ordinal();
-                        if(!Float.isFinite(scores[i])) continue;
-                        Policy.Decision decision=app.policy.observe(kind,scores[i],at);reasons[i]=decision.reason;
-                        if(decision.alert!=null) Alerts.show(this,decision.alert);
-                    }
-                    app.fieldRound.recordWindow(at,scores,reasons,probe);
-                    app.diagnostics=diagnostics.updateLevel(dbfs,scores,reasons,topLabel,topScore,inferenceMs,app.policy.isEnhanced());
-                    app.diagnosticsUpdatedAt=at;
+                SoundDetector.Result frame = detector.infer(samples, app.fieldRound.collectingWindows());
+                long inferenceMs = SystemClock.elapsedRealtime() - started;
+                final long at = sampleAt;
+                main.post(() -> {
+                    if (active(token)) handleFrame(frame, at, diagnostics, dbfs, inferenceMs);
                 });
             }
         } catch(InterruptedException e) { Thread.currentThread().interrupt(); }
@@ -193,18 +161,84 @@ public final class ListeningService extends Service {
         }
         finally {
             if(recorder!=null){try{recorder.stop();}catch(RuntimeException ignored){}try{recorder.release();}catch(RuntimeException ignored){}}
-            if(classifier!=null){try{classifier.close();}catch(RuntimeException ignored){}}
+            if(detector!=null){try{detector.close();}catch(RuntimeException ignored){}}
             main.post(()-> {
                 if(app.audioSession==token) { running=false;app.listening=false;stopSelf(); }
             });
         }
     }
+    private void handleFrame(SoundDetector.Result frame, long at, AudioDiagnostics diagnostics,
+                             double dbfs, long inferenceMs) {
+        long lag = SystemClock.elapsedRealtime() - at;
+        if (lag > 1000) {
+            app.fieldRound.markChanged();
+            app.diagnostics = "处理积压，已跳过过期声音。";
+            return;
+        }
+        app.sessionReport.completedWindow(at);
+        app.featuresAvailable = frame.embedding != null;
+        float[] scores = Arrays.copyOf(frame.raw, 3);
+        Basis[] basis = {Basis.LOCAL, Basis.LOCAL, Basis.LOCAL};
+        if (app.policy.isEnhanced() && app.featuresAvailable) {
+            AcousticModel.enhance(scores, frame.embedding);
+            for (int i = 0; i < scores.length; i++) {
+                if (scores[i] > frame.raw[i]) basis[i] = Basis.TRANSFER;
+            }
+        }
+        Policy.Kind personal = app.sounds.observe(at, frame.raw, frame.embedding);
+        if (personal != null && app.policy.isEnabled(personal)) {
+            int index = personal.ordinal();
+            if (scores[index] < Policy.THRESHOLD) {
+                scores[index] = Policy.THRESHOLD;
+                basis[index] = Basis.PERSONAL;
+            }
+        }
+        if (!app.policy.isQuiet() && app.companion.active()) {
+            float[] shared = scores.clone();
+            for (Policy.Kind kind : Policy.Kind.values()) {
+                if (!app.policy.isEnabled(kind)) shared[kind.ordinal()] = 0;
+            }
+            boolean received = app.companion.exchange(at, shared);
+            boolean reinforced = false;
+            for (Policy.Kind kind : Policy.Kind.values()) {
+                int i = kind.ordinal();
+                if (app.policy.isEnabled(kind) && shared[i] > scores[i]) {
+                    scores[i] = shared[i];
+                    basis[i] = Basis.AUXILIARY;
+                    reinforced = true;
+                }
+            }
+            if (received) app.fieldRound.recordCompanion(reinforced);
+        }
+        EventEngine.Frame result = app.events.observe(at, scores, frame.pair, Math.max(scores[1], frame.raw[5]));
+        for (EventEngine.Action action : result.actions) {
+            int index = action.alert.kind.ordinal();
+            Basis explanation = switch (result.reasons[index]) {
+                case "impact_pair" -> Basis.TWO_IMPACTS;
+                case "temporal_event" -> Basis.ACROSS_WINDOWS;
+                default -> basis[index];
+            };
+            Alerts.show(this, action, explanation);
+        }
+        app.fieldRound.recordWindow(at, scores, result.reasons, frame.probe);
+        app.diagnostics = diagnostics.updateLevel(dbfs, scores, result.reasons, frame.topLabel, frame.topScore,
+                inferenceMs, app.policy.isEnhanced()) + "\n采集至判定 " + lag + " ms"
+                + (app.featuresAvailable ? "" : "\n正在使用基础识别，声音学习暂不可用")
+                + (personal == null ? "" : "\n匹配本机示例 · " + personal.title)
+                + (app.policy.isTemporal() ? "\n门铃与敲门多窗口识别已开启" : "");
+        app.diagnosticsUpdatedAt = SystemClock.elapsedRealtime();
+    }
+
     @Override public void onDestroy() {
         running=false;
         if(worker!=null)worker.interrupt();
         if(app.audioSession==session) {
             app.fieldRound.finish(app.history,"监听已结束");
             app.sessionReport.finish(stopRequested?State.STOPPED:State.INTERRUPTED,SystemClock.elapsedRealtime());
+            app.endWait();
+            app.sounds.cancel();
+            app.companion.stop();
+            app.featuresAvailable = false;
             ++app.audioSession;app.listening=false;
             if(app.sessionReport.state.needsAttention()) app.status=app.sessionReport.state.title;
             else if(app.status.startsWith("正在"))app.status="已停止监听";

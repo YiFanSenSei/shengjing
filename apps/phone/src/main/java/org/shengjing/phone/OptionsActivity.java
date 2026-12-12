@@ -11,50 +11,47 @@ public final class OptionsActivity extends PhoneScreen {
     @Override public void onCreate(Bundle state){
         super.onCreate(state);
         heading(layout,"场景与提醒设置",28);
-        text(layout,"使用场景（手动选择，自动执行对应规则）",20);
-        RadioGroup scenes=new RadioGroup(this);layout.addView(scenes);
-        for(Policy.Scene scene:Policy.Scene.values()) {
-            RadioButton choice=new RadioButton(this);choice.setText(scene.title);choice.setId(android.view.View.generateViewId());scenes.addView(choice);
-            choice.setChecked(app.policy.getScene()==scene);
-            choice.setOnCheckedChangeListener((view,checked)-> {
-                if(checked) { app.policy.setScene(scene);app.saveSettings();updateSceneRules(); }
+        LinearLayout sounds=card();
+        TextView soundTitle=heading(sounds,"关注的声音",22);
+        soundTitle.setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.ic_bell,0,0,0);
+        soundTitle.setCompoundDrawablePadding(dp(10));
+        for(Policy.Kind kind:Policy.Kind.values()){
+            toggle(sounds,kind.title,app.policy.isEnabled(kind),(view,on)->{
+                app.policy.setEnabled(kind,on);
+                app.saveSettings();
             });
         }
-        sceneRules=text(layout,"",16);updateSceneRules();
-        Switch visitors=new Switch(this);
-        visitors.setText("学习时等人来访（敲门间隔 30 秒）");
-        visitors.setChecked(app.policy.isExpectingVisitors());
-        layout.addView(visitors);
-        visitors.setOnCheckedChangeListener((view,on)->{
-            app.policy.setExpectingVisitors(on);app.saveSettings();updateSceneRules();
+        quiet=toggle(sounds,"暂停声音提醒",app.policy.isQuiet(),(view,on)->app.setQuiet(on));
+        text(sounds,"若想关闭麦克风，请回到首页停止监听。",17);
+
+        LinearLayout settings=card();
+        heading(settings,"日常场景",22);
+        RadioGroup scenes=new RadioGroup(this);
+        settings.addView(scenes);
+        for(Policy.Scene scene:Policy.Scene.values()) {
+            RadioButton choice=option(scenes,scene.title,app.policy.getScene()==scene);
+            choice.setOnCheckedChangeListener((view,checked)-> {
+                if(checked) {
+                    app.policy.setScene(scene);
+                    app.saveSettings();
+                    updateSceneRules();
+                }
+            });
+        }
+        sceneRules=text(settings,"",18);
+        updateSceneRules();
+        toggle(settings,"学习时缩短敲门间隔",app.policy.isExpectingVisitors(),(view,on)->{
+            app.policy.setExpectingVisitors(on);
+            app.saveSettings();
+            updateSceneRules();
         });
-        text(layout,"开启后，学习时更容易收到下一次敲门，也可能再次提示同一位来客。已采纳的少提醒偏好优先生效。",16);
-        button(layout,"比较两次来访会怎样提醒",this::previewKnocks);
-        Switch enhanced=new Switch(this); enhanced.setText("敲门 / 闹钟增强模式（试验）");layout.addView(enhanced);
-        enhanced.setChecked(app.policy.isEnhanced());
-        enhanced.setOnCheckedChangeListener((button,on)->{app.policy.setEnhanced(on);app.saveSettings();});
-        text(layout,"增强模式更容易触发提醒，也可能增加误报。场景、增强模式、关注类别和暂停状态会保存在本机。门铃保持原阈值。",14);
-        quiet=new Switch(this); quiet.setText("暂停真实声音提醒（监听仍继续）"); layout.addView(quiet);
-        quiet.setChecked(app.policy.isQuiet());
-        quiet.setOnCheckedChangeListener((b,on)->app.setQuiet(on));
-        for(Policy.Kind k:Policy.Kind.values()) {
-            Switch enabled=new Switch(this); enabled.setText("关注："+k.title); enabled.setChecked(app.policy.isEnabled(k)); layout.addView(enabled);
-            enabled.setOnCheckedChangeListener((b,on)->{app.policy.setEnabled(k,on);app.saveSettings();});
-        }
+        text(settings,"开启后，学习场景的敲门间隔从 60 秒缩短到 30 秒。已采纳的少提醒偏好优先生效。",17);
+        button(settings,"比较两次来访会怎样提醒",this::previewKnocks);
         button(layout,"返回首页",this::finish);
-        for(int i=0;i<layout.getChildCount();i++){
-            if(layout.getChildAt(i) instanceof Switch toggle){
-                toggle.setMinHeight(dp(52));toggle.setTextSize(18);toggle.setSingleLine(false);
-            }
-        }
-        for(int i=0;i<scenes.getChildCount();i++){
-            RadioButton choice=(RadioButton)scenes.getChildAt(i);
-            choice.setMinHeight(dp(48));choice.setTextSize(18);
-        }
     }
     private void updateSceneRules() {
         if(sceneRules==null) return;
-        StringBuilder rules = new StringBuilder("两次同类提醒的最短间隔");
+        StringBuilder rules = new StringBuilder("常规提醒间隔");
         for (Policy.Kind kind : Policy.Kind.values()) {
             rules.append("\n").append(kind.title).append("  ").append(app.policy.cooldown(kind)/1000).append(" 秒");
             if (app.policy.isLessFrequent(app.policy.getScene(), kind)) rules.append("（个人偏好）");
@@ -65,7 +62,7 @@ public final class OptionsActivity extends PhoneScreen {
         LinearLayout body=new LinearLayout(this);
         body.setOrientation(LinearLayout.VERTICAL);
         body.setPadding(dp(16),0,dp(16),0);
-        text(body,"从第一次敲门起计时。以下演练假设每次敲门的模型分数都是 0.80，来客身份由演练指定。",16);
+        text(body,"演练只比较常规提醒间隔，按每次敲门均被识别来计算。等候任务中的补提醒另计。",16);
         Spinner repeat=spacing(body,"同一个人又敲一次",new int[]{1,8,20},1);
         Spinner arrival=spacing(body,"另一位来客敲门",new int[]{25,40,70,125},1);
         TextView results=text(body,"",18);

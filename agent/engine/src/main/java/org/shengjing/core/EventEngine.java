@@ -1,0 +1,252 @@
+package org.shengjing.core;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+
+import org.shengjing.core.Policy.Evidence;
+import org.shengjing.core.Policy.Kind;
+
+/**
+ * Processes a complete acoustic window before deciding what to notify. A visit can contain
+ * knocks and doorbells. An alarm has an independent lifetime even while a visit is active.
+ * Input timestamps, task deadlines and session resets all use the same monotonic clock.
+ */
+public final class EventEngine {
+    private static final long RING_RESOLUTION_MS = 5000;
+    private static final long FOLLOW_UP_MS = 4000;
+    private static final long VISIT_BREAK_MS = 10000;
+    private static final Kind[] KINDS = Kind.values();
+
+    public enum Type { NEW, UPDATE, REPEAT }
+
+    public static final class Action {
+        public final Type type;
+        public final Policy.Alert alert;
+        private final Track track;
+        private boolean recorded;
+
+        private Action(Type type, Track track, Kind kind, float score, long now) {
+            this.type = type;
+            this.track = track;
+            this.alert = new Policy.Alert(track.sequence, kind, score, now, false,
+                    track.uncertain, track.scene);
+        }
+    }
+
+    public static final class Frame {
+        public final String[] reasons = new String[KINDS.length];
+        public final List<Action> actions = new ArrayList<>(2);
+    }
+
+    private static final class Track {
+        final long sequence;
+        final long started;
+        final long waitingTask;
+        Kind initialKind;
+        final Policy.Scene scene;
+        long historyId;
+        long lastSeen;
+        boolean repeated;
+        boolean uncertain;
+
+        Track(long sequence, long now, long waitingTask, Kind kind, Policy.Scene scene, boolean uncertain) {
+            this.sequence = sequence;
+            this.started = now;
+            this.lastSeen = now;
+            this.waitingTask = waitingTask;
+            this.initialKind = kind;
+            this.scene = scene;
+            this.uncertain = uncertain;
+        }
+    }
+
+    private final Policy policy;
+    private final EventHistory history;
+    private Track visit;
+    private Track alarm;
+    private long lastBell = -1;
+    private long lastFrame = -1;
+    private long sequence;
+    private long waitingUntil;
+    private long task;
+
+    public EventEngine(Policy policy, EventHistory history) {
+        this.policy = policy;
+        this.history = history;
+    }
+
+    public synchronized void reset() {
+        policy.resetListeningSession();
+        visit = null;
+        alarm = null;
+        lastBell = -1;
+        lastFrame = -1;
+    }
+
+    public synchronized void setWaitingUntil(long deadlineMs) {
+        if (deadlineMs < 0) throw new IllegalArgumentException("Negative deadline");
+        if (waitingUntil != deadlineMs) task++;
+        waitingUntil = deadlineMs;
+    }
+
+    public synchronized long waitingUntil() { return waitingUntil; }
+
+    public synchronized boolean isWaiting(long now) {
+        return now >= 0 && now < waitingUntil;
+    }
+
+    /** Scores are in Policy.Kind order. Ignore stale windows before examining their scores. */
+    public synchronized Frame observe(long now, float[] scores, boolean pairedKnock, float bellHint) {
+        if (scores.length != KINDS.length) throw new IllegalArgumentException("Wrong class count");
+        Frame frame = new Frame();
+        if (now < 0 || now <= lastFrame) {
+            Arrays.fill(frame.reasons, "invalid_event");
+            return frame;
+        }
+        lastFrame = now;
+        Evidence knock = eligible(frame, Kind.KNOCK, now, scores, pairedKnock, bellHint);
+        Evidence bell = eligible(frame, Kind.DOORBELL, now, scores, pairedKnock, bellHint);
+        Evidence ringing = eligible(frame, Kind.ALARM, now, scores, pairedKnock, bellHint);
+        if (bell != null) {
+            lastBell = now;
+            if (knock != null) frame.reasons[Kind.KNOCK.ordinal()] = "same_event";
+            observeVisit(frame, Kind.DOORBELL, scores[Kind.DOORBELL.ordinal()], now);
+        } else if (knock != null) {
+            observeVisit(frame, Kind.KNOCK, scores[Kind.KNOCK.ordinal()], now);
+        }
+        if (ringing != null) observeAlarm(frame, ringing, scores[Kind.ALARM.ordinal()], now);
+        return frame;
+    }
+
+    private Evidence eligible(Frame frame, Kind kind, long now, float[] scores,
+                              boolean pairedKnock, float bellHint) {
+        int i = kind.ordinal();
+        Evidence result = policy.classify(kind, scores[i], now, pairedKnock, bellHint);
+        frame.reasons[i] = result.reason;
+        if (result == Evidence.INVALID || result == Evidence.BELOW) return null;
+        if (!policy.isEnabled(kind)) frame.reasons[i] = "disabled";
+        else if (policy.isQuiet()) frame.reasons[i] = "quiet_mode";
+        else return result;
+        return null;
+    }
+
+    private boolean pending(Track track) {
+        EventHistory.Entry entry = history.find(track.historyId);
+        return entry != null && entry.feedback == EventHistory.Feedback.PENDING &&
+                entry.delivery == EventHistory.Delivery.REQUESTED;
+    }
+
+    // A blocked ambiguous channel cannot consume evidence on a different, enabled channel.
+    // Entries that the user acknowledged or removed must never be resurrected.
+    private boolean undeliveredRing(Track track) {
+        if (track == null || !track.uncertain) return false;
+        EventHistory.Entry entry = history.find(track.historyId);
+        return entry != null && entry.feedback == EventHistory.Feedback.PENDING &&
+                (entry.delivery == EventHistory.Delivery.BLOCKED || entry.delivery == EventHistory.Delivery.FAILED);
+    }
+
+    private boolean canFollowUp(Kind kind, long now) {
+        return isWaiting(now) && visit.waitingTask == task && !visit.repeated &&
+                now - visit.started >= FOLLOW_UP_MS && policy.isEnabled(visit.initialKind) &&
+                !policy.isLessFrequent(policy.getScene(), visit.initialKind) &&
+                !policy.isLessFrequent(policy.getScene(), kind) && pending(visit);
+    }
+
+    private void observeVisit(Frame frame, Kind kind, float score, long now) {
+        int i = kind.ordinal();
+        if (kind == Kind.DOORBELL && undeliveredRing(alarm) && now - alarm.started <= RING_RESOLUTION_MS) {
+            alarm = null; // Apply normal visit deduplication before making a new request.
+        }
+        if (kind == Kind.DOORBELL && alarm != null && alarm.uncertain &&
+                now - alarm.started <= RING_RESOLUTION_MS) {
+            visit = alarm;
+            alarm = null;
+            visit.uncertain = false;
+            visit.initialKind = Kind.DOORBELL;
+            visit.lastSeen = now;
+            frame.reasons[i] = "same_event";
+            if (pending(visit)) {
+                frame.actions.add(new Action(Type.UPDATE, visit, kind, score, now));
+                frame.reasons[i] = "confirmed_bell";
+            }
+            return;
+        }
+        if (visit != null) {
+            long gap = now - visit.lastSeen;
+            long age = now - visit.started;
+            visit.lastSeen = now;
+            long cooldown = policy.cooldown(kind);
+            if (isWaiting(now) && !policy.isLessFrequent(policy.getScene(), kind)) {
+                cooldown = Policy.COOLDOWN_MS;
+            }
+            if (gap < VISIT_BREAK_MS || age < cooldown) {
+                if (gap > Policy.SILENCE_GAP_MS && canFollowUp(kind, now)) {
+                    visit.repeated = true;
+                    frame.actions.add(new Action(Type.REPEAT, visit, kind, score, now));
+                    frame.reasons[i] = "visit_repeat";
+                } else {
+                    frame.reasons[i] = gap < VISIT_BREAK_MS ? "same_event" : "cooldown";
+                }
+                return;
+            }
+        }
+        visit = new Track(++sequence, now, isWaiting(now) ? task : -1, kind, policy.getScene(), false);
+        frame.actions.add(new Action(Type.NEW, visit, kind, score, now));
+    }
+
+    private void observeAlarm(Frame frame, Evidence evidence, float score, long now) {
+        int i = Kind.ALARM.ordinal();
+        // A simultaneous ambiguous ring belongs to the doorbell. Sustained, unambiguous
+        // alarm evidence can still open its own event on the following windows.
+        if (lastBell == now || (lastBell >= 0 && now - lastBell <= RING_RESOLUTION_MS &&
+                evidence == Evidence.UNCERTAIN)) {
+            frame.reasons[i] = "same_event";
+            return;
+        }
+        if (evidence == Evidence.CLEAR_ALARM && undeliveredRing(alarm)) alarm = null;
+        if (alarm != null) {
+            boolean continuous = now - alarm.lastSeen <= Policy.SILENCE_GAP_MS;
+            alarm.lastSeen = now;
+            if (alarm.uncertain && evidence == Evidence.CLEAR_ALARM &&
+                    (continuous || now - alarm.started <= RING_RESOLUTION_MS)) {
+                alarm.uncertain = false;
+                frame.reasons[i] = "same_event";
+                if (pending(alarm)) {
+                    frame.actions.add(new Action(Type.UPDATE, alarm, Kind.ALARM, score, now));
+                    frame.reasons[i] = "confirmed_alarm";
+                }
+                return;
+            }
+            if (continuous || now - alarm.started < policy.cooldown(Kind.ALARM)) {
+                frame.reasons[i] = continuous ? "same_event" : "cooldown";
+                return;
+            }
+        }
+        alarm = new Track(++sequence, now, isWaiting(now) ? task : -1, Kind.ALARM,
+                policy.getScene(), evidence == Evidence.UNCERTAIN);
+        frame.actions.add(new Action(Type.NEW, alarm, Kind.ALARM, score, now));
+    }
+
+    /** Commit each action before the next frame. A cleared, answered or stale event cannot reappear. */
+    public synchronized EventHistory.Entry record(Action action, long wallTime, EventHistory.Delivery delivery) {
+        return record(action, wallTime, delivery, EventHistory.Basis.LOCAL);
+    }
+
+    public synchronized EventHistory.Entry record(Action action, long wallTime, EventHistory.Delivery delivery,
+                                                  EventHistory.Basis basis) {
+        Track track = action.track;
+        if (action.recorded || action.alert.detectedAt != lastFrame || (track != visit && track != alarm)) {
+            return null;
+        }
+        action.recorded = true;
+        if (action.type != Type.NEW) {
+            EventHistory.Basis change = action.type == Type.REPEAT ? EventHistory.Basis.REPEATED : EventHistory.Basis.REVISED;
+            return history.revise(track.historyId, action.alert, delivery, change);
+        }
+        EventHistory.Entry entry = history.add(action.alert, wallTime, delivery,
+                action.alert.uncertainRing ? EventHistory.Basis.AMBIGUOUS : basis);
+        track.historyId = entry.id;
+        return entry;
+    }
+}

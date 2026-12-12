@@ -74,7 +74,7 @@ def visit_decisions(bouts, trace):
         visit['reasons'][reason] += 1
     for visit in visits:
         reasons = set(visit['reasons'])
-        if 'new_event' in reasons:
+        if reasons & {'new_event', 'temporal_event', 'impact_pair'}:
             outcome = 'hit'
         elif reasons == {'below_threshold'}:
             outcome = 'below_threshold'

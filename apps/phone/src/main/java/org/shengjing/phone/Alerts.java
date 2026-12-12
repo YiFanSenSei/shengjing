@@ -4,6 +4,7 @@ import android.app.*;
 import android.content.*;
 import org.shengjing.core.Policy;
 import org.shengjing.core.EventHistory;
+import org.shengjing.core.EventEngine;
 
 final class Alerts {
     static final int SERVICE_ID=1;
@@ -18,6 +19,9 @@ final class Alerts {
                 k==Policy.Kind.DOORBELL ? new long[]{0,400,150,200} : new long[]{0,500,200,500});
             nm.createNotificationChannel(channel);
         }
+        NotificationChannel ring=new NotificationChannel("uncertain_ring",Policy.UNCERTAIN_TITLE,NotificationManager.IMPORTANCE_HIGH);
+        ring.setSound(null,null);ring.enableVibration(true);ring.setVibrationPattern(new long[]{0,300});
+        nm.createNotificationChannel(ring);
         NotificationChannel study=new NotificationChannel("study_knock","学习场景敲门提醒",NotificationManager.IMPORTANCE_HIGH);
         study.setSound(null,null);study.enableVibration(true);study.setVibrationPattern(new long[]{0,180});
         nm.createNotificationChannel(study);
@@ -54,15 +58,32 @@ final class Alerts {
                 PendingIntent.FLAG_IMMUTABLE|PendingIntent.FLAG_UPDATE_CURRENT)).build())
             .addAction(new Notification.Action.Builder(null,"停止",PendingIntent.getService(c,0,stop,PendingIntent.FLAG_IMMUTABLE)).build()).build();
     }
-    static void show(Context c,Policy.Alert alert) {
+    static void show(Context c, Policy.Alert alert) {
+        show(c, alert, null, EventHistory.Basis.UNKNOWN);
+    }
+    static void show(Context c, EventEngine.Action action) {
+        show(c, action, EventHistory.Basis.LOCAL);
+    }
+    static void show(Context c, EventEngine.Action action, EventHistory.Basis basis) {
+        show(c, action.alert, action, basis);
+    }
+    private static void show(Context c, Policy.Alert alert, EventEngine.Action action, EventHistory.Basis basis) {
+        EventEngine.Type type = action == null ? EventEngine.Type.NEW : action.type;
         App app=(App)c.getApplicationContext();
         long at=android.os.SystemClock.elapsedRealtime();
         String channel=channel(alert.kind,alert.scene);
         boolean allowed=available(c,channel);
-        EventHistory.Entry entry=app.history.add(alert,System.currentTimeMillis(),allowed?EventHistory.Delivery.REQUESTED:EventHistory.Delivery.BLOCKED);
-        app.policy.feedback(alert.id);
+        if (alert.uncertainRing) {
+            channel="uncertain_ring";
+            allowed=allowed && available(c,channel);
+        }
+        EventHistory.Delivery delivery = allowed ? EventHistory.Delivery.REQUESTED : EventHistory.Delivery.BLOCKED;
+        EventHistory.Entry entry = action == null ? app.history.add(alert, System.currentTimeMillis(), delivery)
+                : app.events.record(action, System.currentTimeMillis(), delivery, basis);
+        if (entry == null) return;
+        if (action == null) app.policy.feedback(alert.id);
         app.latestId=entry.id;
-        app.lastEvent=(alert.simulated?"[模拟] ":"[识别] ")+alert.kind.title+" · 分数 "+String.format(java.util.Locale.ROOT,"%.2f",alert.score);
+        app.lastEvent=(alert.simulated?"[模拟] ":"[识别] ")+alert.title()+" · 分数 "+String.format(java.util.Locale.ROOT,"%.2f",alert.score);
         // Remove notifications whose records have been evicted; feedback must always address retained metadata.
         NotificationManager manager=c.getSystemService(NotificationManager.class);
         for(android.service.notification.StatusBarNotification active:manager.getActiveNotifications()) {
@@ -72,23 +93,41 @@ final class Alerts {
                 catch(NumberFormatException ignored) { /* Ignore unrelated tags. */ }
             }
         }
-        if(!allowed) { app.lastEvent+=" · 通知被系统设置阻止，请检查权限和类别通知";app.saveHistory();app.fieldRound.record(entry,at);return; }
+        if (!allowed) {
+            app.lastEvent += " · 通知被系统设置阻止，请检查权限和类别通知";
+            app.saveHistory();
+            app.fieldRound.record(entry, at, type);
+            return;
+        }
+        if (type == EventEngine.Type.UPDATE) {
+            boolean visible = false;
+            for (android.service.notification.StatusBarNotification item : manager.getActiveNotifications()) {
+                if (("event:" + entry.id).equals(item.getTag())) visible = true;
+            }
+            if (!visible) {
+                app.saveHistory();
+                app.fieldRound.record(entry, at, type);
+                return;
+            }
+        }
         Intent detail=new Intent(c,HistoryActivity.class).putExtra("eventId",entry.id)
             .setData(android.net.Uri.parse("shengjing://event/"+entry.id));
         Notification.Builder b=new Notification.Builder(c,channel)
-            .setSmallIcon(android.R.drawable.ic_dialog_info).setContentTitle((alert.simulated?"测试提醒：":"检测到可能的")+alert.kind.title)
-            .setContentText(alert.scene.title+"场景 · 点此查看这条提醒")
+            .setSmallIcon(android.R.drawable.ic_dialog_info).setContentTitle(alert.uncertainRing ? alert.title() : (alert.simulated?"测试提醒：":"检测到可能的")+alert.title())
+            .setContentText(type == EventEngine.Type.REPEAT ? "再次听到来访声，请查看"
+                    : type == EventEngine.Type.UPDATE ? "已根据后续声音更新判断"
+                    : alert.scene.title+"场景 · 点此查看这条提醒")
             .setContentIntent(PendingIntent.getActivity(c,0,detail,PendingIntent.FLAG_IMMUTABLE)).setAutoCancel(true)
-            .setVisibility(Notification.VISIBILITY_PRIVATE).setOnlyAlertOnce(true);
-        for(String action:new String[]{"ACK","FALSE_ALARM"}) {
-            Intent intent=new Intent(c,FeedbackReceiver.class).setAction(action).putExtra("id",entry.id)
-                .setData(android.net.Uri.parse("shengjing://feedback/"+entry.id+"/"+action));
-            b.addAction(new Notification.Action.Builder(null,action.equals("ACK")?"已看到":"声音认错了",
+            .setVisibility(Notification.VISIBILITY_PRIVATE).setOnlyAlertOnce(type != EventEngine.Type.REPEAT);
+        for(String feedbackAction:new String[]{"ACK","FALSE_ALARM"}) {
+            Intent intent=new Intent(c,FeedbackReceiver.class).setAction(feedbackAction).putExtra("id",entry.id)
+                .setData(android.net.Uri.parse("shengjing://feedback/"+entry.id+"/"+feedbackAction));
+            b.addAction(new Notification.Action.Builder(null,feedbackAction.equals("ACK")?"已看到":"声音认错了",
                 PendingIntent.getBroadcast(c,0,intent,PendingIntent.FLAG_IMMUTABLE|PendingIntent.FLAG_UPDATE_CURRENT)).build());
         }
         app.saveHistory();
         try { manager.notify("event:"+entry.id,100,b.build()); }
         catch(RuntimeException e) { app.history.delivery(entry.id,EventHistory.Delivery.FAILED);app.lastEvent+=" · 通知发送失败";app.saveHistory(); }
-        app.fieldRound.record(app.history.find(entry.id),at);
+        app.fieldRound.record(app.history.find(entry.id),at,type);
     }
 }

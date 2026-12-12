@@ -59,10 +59,20 @@ def configuration(device):
             raise ValueError('声音开关或间隔无效')
         rows.append((name, '开启' if enabled else '关闭', f'{interval} 秒'))
     mode = '增强' if settings['enhanced'] else '标准'
+    if 'temporal' in settings:
+        if type(settings['temporal']) is not bool:
+            raise ValueError('多窗口识别设置格式无效')
+        mode += '，多窗口识别' + ('开启' if settings['temporal'] else '关闭')
+    for key, label in [('waiting', '等候来访'), ('companion', '辅助连接会话'),
+                       ('personal', '本机声音示例'), ('features', '特征提取')]:
+        if key in settings:
+            if type(settings[key]) is not bool:
+                raise ValueError('扩展配置格式无效')
+            mode += '，' + label + ('已启用' if settings[key] else '未启用')
     pause = '已暂停' if settings['paused'] else '正常开启'
     changed = ('中途改动过提醒设置，本轮包含多种配置。' if device['configuration_changed']
                else '本轮未记录到应用内提醒设置变更。')
-    return f'<p>{scene}场景，{mode}档，开场真实提醒{pause}。{changed}</p>' + table(['开场声音', '关注状态', '最短提醒间隔'], rows)
+    return f'<p>{scene}场景，识别模式为{mode}，开场真实提醒{pause}。{changed}</p>' + table(['开场声音', '关注状态', '最短提醒间隔'], rows)
 
 
 def render(device, observer, *, practice=False):
@@ -83,6 +93,19 @@ def render(device, observer, *, practice=False):
     cards = ''.join(f'<div>{label}<strong>{value}</strong><small>{detail}</small></div>' for label,value,detail in metrics)
     section('本轮结果', f'<div class="metrics">{cards}</div>')
     section('手机开场配置', configuration(device))
+    if 'silent_updates' in device:
+        updates, repeats = device['silent_updates'], device.get('follow_ups')
+        if any(type(n) is not int or n < 0 for n in (updates, repeats)):
+            raise ValueError('事件更新计数无效')
+        section('事件跟进', f'静默修正 {updates} 次，另有补提醒 {repeats} 次。静默修正不追溯改写首次提醒，补提醒按实际请求单独计数。')
+    if 'companion_received' in device or 'companion_reinforced' in device:
+        received, reinforced = device.get('companion_received'), device.get('companion_reinforced')
+        if type(received) is not int or type(reinforced) is not int or not 0 <= reinforced <= received:
+            raise ValueError('辅助窗口计数无效')
+        section('本机接收辅助', f'收到有效分数 {received} 个窗口，其中提高声音分数 {reinforced} 个窗口。'
+                '发送端不计接收次数。提高分数并不保证触发提醒或判断正确。')
+    if result.get('uncertain_rings'):
+        section('铃声待确认',f"有 {result['uncertain_rings']} 条待确认提醒，单独统计，不计入门铃或闹钟识别命中。")
     if 'windows' in device:
         evidence = window_evidence(device, observer['truth'])
         rows = []
@@ -90,7 +113,7 @@ def render(device, observer, *, practice=False):
             reasons = '、'.join(f'{label} {n}' for label,n in item['reasons'].items())
             peak = '未知' if item['peak'] is None else f"{item['peak']:.3f}"
             rows.append((f"{item['start']:.1f} 秒", SOUNDS[item['label']], item['windows'], peak, reasons or '无窗口'))
-        body = '<p>按每次真实声音的起点至结束后两秒查看同类判定。相邻声音的观察区间可能重叠，分数为模型输出。</p>'
+        body = '<p>按每次真实声音的起点至结束后两秒查看同类判定。相邻区间可能重叠，分数为判定前的综合证据，不能当作正确率。</p>'
         if device['windows']['truncated']:
             body += '<p>本轮达到诊断容量，只显示开头保留的窗口。</p>'
         if rows:
@@ -98,10 +121,10 @@ def render(device, observer, *, practice=False):
         section('逐声核对模型与策略', body)
         if 'doorbell_probe' in device['windows']:
             checks=doorbell_comparison(device,observer['truth'])
-            body='<p>按同一段声音对照两个门铃判定。候选独有的窗口只进入验收记录，不发通知。相邻窗口可能来自同一次响铃。</p>'
+            body='<p>按同一段声音对照单窗口门铃分数与候选模型。候选模型只用于验收对照。多窗口提醒可在上方逐声核对，相邻窗口可能来自同一次响铃。</p>'
             if device['windows']['truncated']:
                 body+='<p>仅统计达到容量前保留的窗口。</p>'
-            body+=table(['观察区间','现行门铃过线','仅候选过线','均未过线','缺少对照'],
+            body+=table(['观察区间','门铃单窗口过线','仅候选过线','均未过线','缺少对照'],
                         [(label,c[2],c[3],c[1],c[0]) for label,c in checks])
             section('门铃候选对照',body)
     rows = []

@@ -8,22 +8,53 @@ public final class EventHistory {
     public static final int LIMIT=100;
     public enum Feedback { PENDING, ACK, FALSE_ALARM, TOO_FREQUENT, ACK_TOO_FREQUENT }
     public enum Delivery { REQUESTED, BLOCKED, FAILED }
+    public enum Basis {
+        UNKNOWN(""), LOCAL("本机听到了与它相似的声音。"),
+        ACROSS_WINDOWS("相邻一段时间里，几次识别结果相互印证。"),
+        TWO_IMPACTS("短时间内听到了两次相似的敲击。"),
+        TRANSFER("本机的居家声音模型识别到了这类声音。"),
+        PERSONAL("这次声音与您保存的示例相似。"),
+        AUXILIARY("两台设备在相近时间都听到了相似的声音。"),
+        REPEATED("等候期间再次听到来访声，上次还未确认，因此补提醒一次。"),
+        REVISED("先前的铃声难以区分，后续声音让判断更明确。"),
+        AMBIGUOUS("听到了相似的铃声，可能是门铃或闹钟。");
+
+        public final String explanation;
+        Basis(String explanation) { this.explanation = explanation; }
+
+        public static Basis restore(String saved) {
+            try { return valueOf(saved); }
+            catch (IllegalArgumentException unknown) { return UNKNOWN; }
+        }
+    }
     public static final class Entry {
         public final long id, time;
         public final Policy.Kind kind;
         public final Policy.Scene scene;
         public final float score;
-        public final boolean simulated;
+        public final boolean simulated, uncertainRing;
+        public String title() { return uncertainRing ? Policy.UNCERTAIN_TITLE : kind.title; }
         public final Delivery delivery;
         public final Feedback feedback;
+        public final Basis basis;
         public Entry(long id,long time,Policy.Kind kind,Policy.Scene scene,float score,boolean simulated,Delivery delivery,Feedback feedback) {
+            this(id,time,kind,scene,score,simulated,delivery,feedback,false);
+        }
+        public Entry(long id,long time,Policy.Kind kind,Policy.Scene scene,float score,boolean simulated,Delivery delivery,Feedback feedback,boolean uncertainRing) {
+            this(id, time, kind, scene, score, simulated, delivery, feedback, uncertainRing, Basis.UNKNOWN);
+        }
+        public Entry(long id, long time, Policy.Kind kind, Policy.Scene scene, float score,
+                     boolean simulated, Delivery delivery, Feedback feedback, boolean uncertainRing, Basis basis) {
+            this.basis = basis;
+            if (uncertainRing && (kind!=Policy.Kind.ALARM || simulated)) throw new IllegalArgumentException("Invalid ring");
+            this.uncertainRing=uncertainRing;
             if(id<=0 || time<0 || kind==null || scene==null || delivery==null || feedback==null || !Float.isFinite(score) || score<0 || score>1)
                 throw new IllegalArgumentException("Invalid history entry");
             this.id=id;this.time=time;this.kind=kind;this.scene=scene;this.score=score;
             this.simulated=simulated;this.delivery=delivery;this.feedback=feedback;
         }
-        Entry withFeedback(Feedback value) { return new Entry(id,time,kind,scene,score,simulated,delivery,value); }
-        Entry withDelivery(Delivery value) { return new Entry(id,time,kind,scene,score,simulated,value,feedback); }
+        Entry withFeedback(Feedback value) { return new Entry(id,time,kind,scene,score,simulated,delivery,value,uncertainRing,basis); }
+        Entry withDelivery(Delivery value) { return new Entry(id,time,kind,scene,score,simulated,value,feedback,uncertainRing,basis); }
     }
     private final List<Entry> entries=new ArrayList<>();
     private long sequence;
@@ -37,9 +68,27 @@ public final class EventHistory {
     }
     public EventHistory() { this(0,new ArrayList<>()); }
     public synchronized Entry add(Policy.Alert alert,long wallTime,Delivery delivery) {
+        return add(alert, wallTime, delivery, Basis.UNKNOWN);
+    }
+    synchronized Entry add(Policy.Alert alert, long wallTime, Delivery delivery, Basis basis) {
         long id=Math.max(Math.addExact(sequence,1),wallTime);
-        Entry entry=new Entry(id,wallTime,alert.kind,alert.scene,alert.score,alert.simulated,delivery,Feedback.PENDING);
+        Entry entry=new Entry(id,wallTime,alert.kind,alert.scene,alert.score,alert.simulated,delivery,Feedback.PENDING,alert.uncertainRing,basis);
         sequence=id;entries.add(entry);trim();return entry;
+    }
+
+    /** An updated notification keeps the original time, scene and ID. Never revive dismissed records. */
+    synchronized Entry revise(long id, Policy.Alert alert, Delivery delivery, Basis basis) {
+        for (int i = 0; i < entries.size(); i++) {
+            Entry previous = entries.get(i);
+            if (previous.id != id) continue;
+            if (previous.simulated || previous.feedback != Feedback.PENDING ||
+                    previous.delivery != Delivery.REQUESTED) return null;
+            Entry updated = new Entry(id, previous.time, alert.kind, previous.scene, alert.score,
+                    false, delivery, previous.feedback, alert.uncertainRing, basis);
+            entries.set(i, updated);
+            return updated;
+        }
+        return null;
     }
     private void trim() { while(entries.size()>LIMIT) entries.remove(0); }
     public synchronized Entry find(long id) {

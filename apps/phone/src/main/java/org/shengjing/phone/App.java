@@ -1,6 +1,8 @@
 package org.shengjing.phone;
 
 import android.app.Application;
+import android.os.SystemClock;
+import org.shengjing.core.EventEngine;
 import org.shengjing.core.Policy;
 import org.shengjing.core.EventHistory;
 
@@ -11,6 +13,10 @@ public final class App extends Application {
     ListeningSession sessionReport;
     FieldRound fieldRound;
     EventHistory history;
+    EventEngine events;
+    PersonalSounds sounds;
+    final CompanionLink companion = new CompanionLink();
+    boolean featuresAvailable;
     long historyRevision;
     public volatile boolean listening=false;
     public volatile String status="尚未开始监听";
@@ -23,6 +29,8 @@ public final class App extends Application {
     public volatile String diagnostics="尚无采集数据，请开始监听";
     @Override public void onCreate() {
         super.onCreate();store=new LocalStore(this);store.restoreSettings(policy);history=store.loadHistory();
+        events = new EventEngine(policy, history);
+        sounds = new PersonalSounds(this);
         sessionReport=new ListeningSession(this);
         fieldRound=new FieldRound(this);
         fieldRound.finish(history,"应用重新打开，上一轮中断");
@@ -31,7 +39,28 @@ public final class App extends Application {
         if(!entries.isEmpty()) latestId=entries.get(entries.size()-1).id;
         Alerts.channels(this);
     }
+    void beginWait() {
+        if (!listening || policy.isQuiet() ||
+                (!policy.isEnabled(Policy.Kind.KNOCK) && !policy.isEnabled(Policy.Kind.DOORBELL))) return;
+        events.setWaitingUntil(SystemClock.elapsedRealtime() + 30 * 60_000L);
+        fieldRound.markChanged();
+    }
+
+    void endWait() {
+        if (events.waitingUntil() == 0) return;
+        events.setWaitingUntil(0);
+        fieldRound.markChanged();
+    }
+
+    long waitRemainingMs() {
+        return Math.max(0, events.waitingUntil() - SystemClock.elapsedRealtime());
+    }
+
     void saveSettings() {
+        if (policy.isQuiet() || (!policy.isEnabled(Policy.Kind.KNOCK) && !policy.isEnabled(Policy.Kind.DOORBELL))) {
+            endWait();
+        }
+        if (companion.active()) companion.stop();
         store.saveSettings(policy);
         fieldRound.settingsUpdated(policy);
     }
