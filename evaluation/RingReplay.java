@@ -5,7 +5,7 @@ import java.util.Locale;
 import java.util.StringJoiner;
 import org.shengjing.core.*;
 
-/** Pair either the original release and Beta 2, or Beta 2 and the resonance path. */
+/** Replay two versions against the identical PCM, scores and time axis. */
 public final class RingReplay {
     static final class Run {
         final EventEngine engine;
@@ -39,10 +39,12 @@ public final class RingReplay {
         float[] window = new float[15600], raw = new float[6], embedding = new float[1024];
         float[] cues = new float[RingAdvisor.labels().length];
         KnockImpacts impacts = new KnockImpacts();
+        boolean specialist = args.length == 1 && args[0].equals("--specialist");
         boolean wideband = args.length == 1 && args[0].equals("--wideband");
         boolean resonance = args.length == 1 && args[0].equals("--resonance");
-        RingAdvisor baseline = new RingAdvisor(RingAdvisor.labels(),false);
-        RingAdvisor advisor = wideband ? RingAdvisor.wideband(RingAdvisor.labels()) : new RingAdvisor(RingAdvisor.labels(),resonance);
+        RingAdvisor baseline = specialist ? RingAdvisor.wideband(RingAdvisor.labels()) : new RingAdvisor(RingAdvisor.labels());
+        RingAdvisor advisor = specialist ? RingAdvisor.specialist(RingAdvisor.labels()) :
+                wideband ? RingAdvisor.wideband(RingAdvisor.labels()) : new RingAdvisor(RingAdvisor.labels(),resonance);
         while (true) {
             int count = in.readInt();
             if (count == -1) return;
@@ -62,7 +64,7 @@ public final class RingReplay {
                 float[] scores = Arrays.copyOf(raw, 3);
                 AcousticModel.enhance(scores, embedding);
                 int now = end/16;
-                before.step(now, scores.clone(), pair, raw[5], (resonance || wideband) ?
+                before.step(now, scores.clone(), pair, raw[5], (resonance || wideband || specialist) ?
                         baseline.observe(window,cues,embedding,now) : RingAdvisor.Advice.NONE);
                 after.step(now, scores, pair, raw[5], advisor.observe(window, cues, embedding, now));
             }

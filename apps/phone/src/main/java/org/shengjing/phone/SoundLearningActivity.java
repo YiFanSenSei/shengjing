@@ -16,7 +16,8 @@ public final class SoundLearningActivity extends PhoneScreen {
     private final Button[] check = new Button[Kind.values().length];
     private TextView progress, intro, checkNote, heading;
     private boolean wasBusy, wasCapturing;
-    private Button listen, cancel, save;
+    private Button listen, cancel, save, alarmCheck, pauseBell, finishAlarm;
+    private TextView alarmNote;
 
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
@@ -31,6 +32,11 @@ public final class SoundLearningActivity extends PhoneScreen {
             refresh();
         });
         primary(save);
+        finishAlarm = button(task, "闹钟响完了，查看结果", () -> {
+            app.sounds.finishAlarmCheck(SystemClock.elapsedRealtime());
+            refresh();
+        });
+        primary(finishAlarm);
         cancel = button(task, "放弃本次学习", () -> { app.sounds.cancel(); refresh(); });
         listen = button(task, "开始监听", this::toggleListening);
         checkNote = text(task, "核对只比较这一次与已存声音的相似性，不会改动示例。日常提醒仍按设置发送，手表是否收到请在腕上确认。", 16);
@@ -44,6 +50,20 @@ public final class SoundLearningActivity extends PhoneScreen {
                 refresh();
             });
             primary(check[index]);
+            if (kind == Kind.DOORBELL) {
+                alarmNote = text(group, "", 17);
+                alarmCheck = button(group, "用闹钟排查误认", () -> {
+                    if (app.listening && app.featuresAvailable) {
+                        app.sounds.beginAlarmCheck(SystemClock.elapsedRealtime());
+                    }
+                    refresh();
+                });
+                pauseBell = button(group, "暂停个人门铃", () -> {
+                    app.sounds.setBellPaused(!app.sounds.bellPaused());
+                    app.fieldRound.markChanged();
+                    refresh();
+                });
+            }
             learn[index] = button(group, kind.title, () -> {
                 if (app.listening && app.featuresAvailable) {
                     app.sounds.begin(kind, SystemClock.elapsedRealtime());
@@ -81,14 +101,27 @@ public final class SoundLearningActivity extends PhoneScreen {
             scroller.scrollTo(0, 0);
         }
         intro.setVisibility(busy ? View.GONE : View.VISIBLE);
-        show(heading, sound.checking() ? "核对家里的声音" : "学习家里的声音");
+        show(heading, sound.testingAlarm() ? "闹钟会被认成门铃吗？"
+                : sound.checking() ? "核对家里的声音" : "学习家里的声音");
+        int tools = !busy && sound.has(Kind.DOORBELL) ? View.VISIBLE : View.GONE;
+        alarmNote.setVisibility(tools);
+        alarmCheck.setVisibility(tools);
+        alarmCheck.setEnabled(app.listening && app.featuresAvailable && !busy);
+        alarmCheck.setAlpha(alarmCheck.isEnabled() ? 1f : .60f);
+        pauseBell.setVisibility(tools);
+        finishAlarm.setVisibility(sound.mayFinishAlarmCheck(now) ? View.VISIBLE : View.GONE);
+        show(pauseBell, sound.bellPaused() ? "恢复个人门铃" : "暂停个人门铃");
+        show(alarmNote, (sound.bellPaused() ? "个人门铃已暂停，仍可核对。" : "")
+                + "可用另一台设备的闹钟试试是否会匹配个人门铃。暂停会保留示例，通用识别不变。");
         checkNote.setVisibility(sound.checking() || (!busy && sound.active()) ? View.VISIBLE : View.GONE);
         show(cancel, sound.checking() ? "取消核对" : "放弃本次学习");
         String prompt = sound.message();
         if (!app.listening) prompt = "请先开启本机监听。";
         else if (!app.featuresAvailable) prompt = app.sessionReport.windows == 0
                 ? "正在准备声音学习…" : "当前只能使用基础识别。请停止监听后重新开启。";
-        else if (sound.checking()) {
+        else if (sound.testingAlarm()) {
+            prompt = "请只让另一台设备的闹钟响起。等铃声完全停下，8 秒后可查看结果。\n剩余 " + sound.secondsLeft(now) + " 秒";
+        } else if (sound.checking()) {
             prompt = "请让" + sound.selected().title + "响起一次\n剩余 " + sound.secondsLeft(now) + " 秒";
         } else if (sound.selected() != null) {
             prompt = sound.selected().title + " · 已完成 " + sound.count() + " / " + HomeSounds.EXAMPLES + "\n" + prompt;

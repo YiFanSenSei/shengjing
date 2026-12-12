@@ -123,7 +123,51 @@ public final class RingAdvisorTest {
         check(advisor.observe(second,cues,v,250)==Advice.NONE,"pitch without bell evidence");
     }
 
+    private static void specialistTests() {
+        RingAdvisor model = RingAdvisor.specialist(RingAdvisor.labels());
+        RingAdvisor previous = RingAdvisor.wideband(RingAdvisor.labels());
+        float[] pcm = new float[15600], v = bellVector();
+        float[] raw = new float[RingAdvisor.labels().length];
+        set(raw,"Doorbell",.10f);
+        set(raw,"Ding-dong",.06f);
+        for (int i = 0; i < 6; i++) {
+            check(previous.observe(pcm,raw,v,i*250L)==Advice.NONE,"unchanged reference");
+            check(model.observe(pcm,raw,v,i*250L)==(i==2 ? Advice.SPECIALIST : Advice.NONE),
+                    "projection needs three frames and a cooldown");
+        }
+        float[] scores = {.2f,.1f,.02f};
+        check(Advice.SPECIALIST.apply(scores) && scores[0]==.2f && scores[1]==Policy.THRESHOLD &&
+                scores[2]==.02f, "only raise the doorbell score");
+        check(!Advice.SPECIALIST.apply(scores),"leave a strong score alone");
+
+        for (String competing : new String[]{"Alarm clock", "Telephone", "Music", "Glass",
+                "Clock","Beep, bleep","Wind chime","Speech","Ringtone","Glockenspiel"}) {
+            model.reset();
+            float[] other = raw.clone();
+            set(other,competing,.75f);
+            for (int i = 0; i < 8; i++) {
+                check(!model.observe(pcm,i==0 ? other : raw,v,250L*i).supportsBell(),
+                        "ignore a weak bell near " + competing);
+            }
+        }
+        model.reset();
+        for (int i = 0; i < 5; i++) {
+            check(model.observe(pcm,raw,new float[1024],250L*i)==Advice.NONE,"zero features");
+        }
+        model.reset();
+        model.observe(pcm,raw,v,0);
+        model.observe(pcm,raw,v,250);
+        check(model.observe(pcm,raw,v,1000)==Advice.NONE,"gap clears projection");
+        float[] bad = v.clone();
+        bad[50] = Float.NaN;
+        check(model.observe(pcm,raw,bad,1250)==Advice.NONE,"invalid embedding resets history");
+        check(model.observe(pcm,raw,v,1500)==Advice.NONE,"first frame after invalid embedding");
+        check(model.observe(pcm,raw,v,1750)==Advice.NONE,"second frame after invalid embedding");
+        check(model.observe(pcm,raw,v,2000)==Advice.SPECIALIST,"fresh evidence recovers");
+    }
+
     public static void main(String[] args) {
+        specialistTests();
         widebandTests();
         resonantStrikeTests();
         RingAdvisor advisor = new RingAdvisor(RingAdvisor.labels());

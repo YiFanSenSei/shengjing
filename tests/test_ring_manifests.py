@@ -143,6 +143,63 @@ class RingSourcesTest(unittest.TestCase):
                 self.assertEqual(pair[version]['first_correct'],sum(r[key]==label for r in selected))
                 self.assertEqual(pair[version]['missed'],sum(r[key]=='missed' for r in selected))
 
+    def test_specialist_sources_and_blind_batch(self):
+        training = self.read('specialist-training')
+        blind = self.read('holdout25')
+        old = [r for name in ('recognition-corpus','recognition-015-corpus',
+               'recognition-015-extra','recognition-015-frozen','knock-training-cc0',
+               'transfer-credits','ring-training','holdout2','holdout21','holdout22','holdout24')
+               for r in self.read(name)]
+        self.assertEqual(Counter(doorbell=9,alarm=2,control=5),Counter(r['label'] for r in training))
+        self.assertEqual(Counter(doorbell=2,alarm=5,control=6),Counter(r['label'] for r in blind))
+        for field in ('id','sha256'):
+            def normalized(row):
+                return row[field].removeprefix('fs-').casefold()
+            new = {normalized(r) for r in training + blind}
+            self.assertEqual(len(new),len(training+blind))
+            self.assertFalse(new.intersection(normalized(r) for r in old))
+        authors = {r['author'].casefold() for r in blind}
+        self.assertEqual(len(authors),len(blind))
+        self.assertFalse(authors.intersection(r.get('author','').casefold() for r in old+training))
+        evaluation = {r.get('author','').casefold() for r in old if r.get('split') != 'train'}
+        self.assertFalse(evaluation.intersection(r['author'].casefold() for r in training))
+        for r in training + blind:
+            self.assertRegex(r['sha256'],r'^[0-9a-f]{64}$')
+            self.assertTrue(all(r[k] for k in ('title','author','source')))
+            self.assertEqual(urlsplit(r['url']).scheme,'https')
+            if r in training:
+                self.assertEqual(r['split'],'train')
+                self.assertIn(r['license'],('CC0-1.0','CC-BY-3.0','CC-BY-4.0'))
+                self.assertIn(urlsplit(r['url']).hostname,('cdn.freesound.org','huggingface.co'))
+                self.assertRegex(r['file'],r'^ringtrain25/[0-9]+\.(wav|ogg|mp3)$')
+            else:
+                self.assertNotEqual(r.get('split'),'train')
+                self.assertIn(r['license'],('CC0-1.0','CC-BY-SA-3.0','CC-BY-SA-4.0'))
+                self.assertEqual(urlsplit(r['url']).hostname,'upload.wikimedia.org')
+                self.assertRegex(r['file'],r'^holdout25/[A-Za-z0-9_-]+\.ogg$')
+
+    def test_specialist_matches_previous_counts_and_preserves_alarms(self):
+        for suffix, previous, count, expected in [('', 'ring-wideband',4567,6),
+                                                  ('-24','ring-fresh24',51,1),('-25',None,39,0)]:
+            report = self.read('ring-specialist'+suffix)
+            reference = self.read(previous) if previous else report
+            self.assertEqual(set(report),set(reference))
+            self.assertEqual(sum(pair['specialist']['clips'] for pair in report.values()),count)
+            gain = 0
+            for key, pair in report.items():
+                old, new = pair['wideband'], pair['specialist']
+                self.assertEqual(old,reference[key]['wideband'],key)
+                if not key.endswith('/doorbell') or suffix == '-25':
+                    self.assertEqual(old,new,key)
+                    continue
+                for metric in ('clips','first_alarm','alarm','alarm_with_revision'):
+                    self.assertEqual(old[metric],new[metric],key)
+                delta = new['first_correct'] - old['first_correct']
+                self.assertGreaterEqual(delta,0)
+                self.assertEqual(delta,old['missed']-new['missed'])
+                gain += delta
+            self.assertEqual(gain,expected)
+
     def test_track_guard_rejects_cancelling_errors(self):
         bell = [('doorbell', False, 1400)]
         alarm = [('alarm', False, 1500)]

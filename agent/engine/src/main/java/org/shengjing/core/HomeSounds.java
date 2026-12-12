@@ -25,6 +25,24 @@ public final class HomeSounds {
         return dot;
     }
 
+    // A few strong chime activations can dominate the cosine for both a clock and a bell.
+    // Check the rest of the pattern without storing examples or changing old centroids.
+    // For a unit vector, the root mean square across its channels is 1/sqrt(SIZE).
+    private static final float ACTIVE = (float) (1.0 / Math.sqrt(SIZE));
+
+    private static boolean sameBellPattern(float[] sample, float[] saved) {
+        int active = 0, shared = 0;
+        for (int i = 0; i < SIZE; i++) {
+            boolean a = sample[i] >= ACTIVE;
+            boolean b = saved[i] >= ACTIVE;
+            if (a) active++;
+            if (b) active++;
+            if (a && b) shared++;
+        }
+        // Sørensen–Dice coefficient of the two sets of active channels.
+        return active > 0 && 2 * shared >= .60 * active;
+    }
+
     public static final class Examples {
         private final float[][] examples = new float[EXAMPLES][];
         private int count;
@@ -72,12 +90,18 @@ public final class HomeSounds {
     }
 
     public Policy.Kind match(float[] features, float[] raw) {
+        return match(features, raw, false);
+    }
+
+    /** A paused profile must also stop competing with the other personal sounds. */
+    public Policy.Kind match(float[] features, float[] raw, boolean skipDoorbell) {
         if (empty()) return null;
         float[] unit = normalized(features);
         if (unit == null) return null;
         double best = 0, next = 0;
         Policy.Kind winner = null;
         for (var entry : profiles.entrySet()) {
+            if (skipDoorbell && entry.getKey() == Policy.Kind.DOORBELL) continue;
             double score = similarity(entry.getValue(), unit);
             if (score > best) {
                 next = best;
@@ -91,6 +115,7 @@ public final class HomeSounds {
         for (Policy.Kind other : Policy.Kind.values()) {
             if (other != winner && support(other, raw) >= .40f) return null;
         }
+        if (winner == Policy.Kind.DOORBELL && !sameBellPattern(unit, profiles.get(winner))) return null;
         return winner;
     }
 }

@@ -10,6 +10,9 @@ import org.shengjing.core.Policy.Kind;
 /** Enrollment and inference run on the main thread. No audio leaves the capture worker. */
 final class PersonalSounds {
     private static final long SAMPLE_MS = 4000;
+    private static final long ALARM_CHECK_MS = 40_000;
+    private static final String PAUSED = "pause_doorbell";
+    private boolean bellPaused;
     private final SharedPreferences storage;
     private final HomeSounds profiles = new HomeSounds();
     private HomeSounds.Examples examples = new HomeSounds.Examples();
@@ -25,22 +28,35 @@ final class PersonalSounds {
         private int windows;
         private long last = -1;
         private Kind matched;
-        private boolean interrupted, mixed;
+        private boolean interrupted, mixed, bellMatch, alarmEvidence;
+        private final boolean alarmCheck;
 
-        void accept(long elapsed, Kind kind) {
+        Check(boolean alarmCheck) { this.alarmCheck = alarmCheck; }
+
+        void accept(long elapsed, Kind kind, float alarm) {
             if (elapsed <= last) return;
             // Windows end every 250 ms. Ignore the pre-start portion and tolerate two lost hops.
             if (elapsed - (last < 0 ? 975 : last) > 750) interrupted = true;
             last = elapsed;
             windows++;
+            bellMatch |= kind == Kind.DOORBELL;
+            alarmEvidence |= alarm >= .40f || kind == Kind.ALARM;
             if (kind != null) {
                 if (matched != null && matched != kind) mixed = true;
                 matched = kind;
             }
         }
 
-        String result(Kind target) {
+        String result(Kind target, long elapsed, boolean paused) {
             if (windows == 0) return "没有收到有效的声音数据，请检查监听后再试。";
+            if (alarmCheck) {
+                if (bellMatch) return "这次声音匹配到了个人门铃。如果只响了闹钟，"
+                        + (paused ? "可保持暂停或重新学习。" : "建议暂停个人门铃或重新学习。");
+                if (windows < elapsed/400 || interrupted || elapsed - last > 750)
+                    return "声音数据不足或有中断，请再试一次。";
+                if (!alarmEvidence) return "没有辨认出闹钟，无法判断。请把另一台设备靠近手机再试。";
+                return "这次听到了闹钟，没有匹配到个人门铃。其他铃声和环境下仍可能误认。";
+            }
             if (windows < 6 || interrupted || SAMPLE_MS - last > 750)
                 return "声音数据不足或有中断，请再试一次。";
             if (mixed) return "这次匹配到多种声音，请只让" + target.title + "响一次。";
@@ -52,6 +68,8 @@ final class PersonalSounds {
 
     PersonalSounds(Context context) {
         storage = context.getSharedPreferences("home_yamnet_v1", Context.MODE_PRIVATE);
+        try { bellPaused = storage.getBoolean(PAUSED, false); }
+        catch (ClassCastException invalid) { storage.edit().remove(PAUSED).apply(); }
         for (Kind kind : Kind.values()) {
             try {
                 String value = storage.getString(kind.name(), "");
@@ -63,13 +81,23 @@ final class PersonalSounds {
                 profiles.remember(kind, vector);
             } catch (IllegalArgumentException | ClassCastException invalid) {
                 // A damaged entry must not prevent other categories or monitoring from working.
-                storage.edit().remove(kind.name()).apply();
+                removeProfile(kind);
             }
         }
+        if (bellPaused && !has(Kind.DOORBELL)) removeProfile(Kind.DOORBELL);
     }
 
     boolean has(Kind kind) { return profiles.has(kind); }
-    boolean active() { return !profiles.empty(); }
+    boolean active() { return has(Kind.ALARM) || has(Kind.KNOCK) || (has(Kind.DOORBELL) && !bellPaused); }
+    boolean bellPaused() { return has(Kind.DOORBELL) && bellPaused; }
+    void setBellPaused(boolean pause) {
+        if (selected != null || !has(Kind.DOORBELL)) return;
+        bellPaused = pause;
+        storage.edit().putBoolean(PAUSED, pause).apply();
+        message = pause ? "已暂停个人门铃，示例已保留。通用识别和其他声音设置不变。" : "已恢复个人门铃。";
+    }
+    boolean testingAlarm() { return check != null && check.alarmCheck; }
+    private long duration() { return testingAlarm() ? ALARM_CHECK_MS : SAMPLE_MS; }
     boolean capturing() { return start >= 0; }
     boolean checking() { return check != null; }
     boolean ready() { return examples.count() == HomeSounds.EXAMPLES; }
@@ -81,8 +109,17 @@ final class PersonalSounds {
         if (kind == null || now < 0 || selected != null || !has(kind)) return false;
         selected = kind;
         start = now;
-        check = new Check();
+        check = new Check(false);
         message = "请让" + kind.title + "再响一次。";
+        return true;
+    }
+
+    boolean beginAlarmCheck(long now) {
+        if (now < 0 || selected != null || !has(Kind.DOORBELL)) return false;
+        selected = Kind.DOORBELL;
+        start = now;
+        check = new Check(true);
+        message = "只让另一台设备的闹钟响起。";
         return true;
     }
 
@@ -106,18 +143,31 @@ final class PersonalSounds {
     }
 
     long secondsLeft(long now) {
-        return capturing() ? Math.max(0, (start + SAMPLE_MS - now + 999) / 1000) : 0;
+        return capturing() ? Math.max(0, (start + duration() - now + 999) / 1000) : 0;
+    }
+
+    boolean mayFinishAlarmCheck(long now) {
+        return testingAlarm() && now - start >= 8000;
+    }
+
+    void finishAlarmCheck(long now) {
+        if (mayFinishAlarmCheck(now)) finishCheck(now);
+    }
+
+    private void finishCheck(long now) {
+        message = check.result(selected, Math.min(duration(), now - start), bellPaused());
+        start = -1;
+        check = null;
+        selected = null;
     }
 
     void finishIfDue(long now) {
-        if (!capturing() || now < start + SAMPLE_MS) return;
-        start = -1;
+        if (!capturing() || now < start + duration()) return;
         if (checking()) {
-            message = check.result(selected);
-            check = null;
-            selected = null;
+            finishCheck(now);
             return;
         }
+        start = -1;
         if (best == null) message = "声音不够清楚。请把手机靠近声源后再试。";
         else if (!examples.add(best)) message = "这次与之前的声音差异较大，请再试一次。";
         else message = ready() ? "三次示例已收齐，请确认保存。" : "已学到一次。等声音停下后再继续。";
@@ -129,11 +179,15 @@ final class PersonalSounds {
             finishIfDue(at);
             return null;
         }
-        Kind matched = profiles.match(embedding, raw);
-        if (capturing() && at >= start + 975 && at <= start + SAMPLE_MS) {
+        Kind matched = profiles.match(embedding, raw, bellPaused);
+        if (capturing() && at >= start + 975 && at <= start + duration()) {
             if (checking()) {
-                if (HomeSounds.normalized(embedding) != null && validScores(raw))
-                    check.accept(at - start, matched);
+                if (HomeSounds.normalized(embedding) != null && validScores(raw)) {
+                    // Inspect the saved bell even while paused, without changing live decisions.
+                    Kind compared = bellPaused && selected == Kind.DOORBELL
+                            ? profiles.match(embedding, raw) : matched;
+                    check.accept(at - start, compared, raw[2]);
+                }
             } else {
                 float evidence = HomeSounds.support(selected, raw);
                 if (evidence > peak) {
@@ -147,7 +201,7 @@ final class PersonalSounds {
     }
 
     private static boolean validScores(float[] raw) {
-        for (float score : raw) if (!Float.isFinite(score)) return false;
+        for (float score : raw) if (!(score >= 0 && score <= 1)) return false;
         return true;
     }
 
@@ -158,15 +212,25 @@ final class PersonalSounds {
         ByteBuffer data = ByteBuffer.allocate(HomeSounds.SIZE * Float.BYTES);
         data.asFloatBuffer().put(vector);
         storage.edit().putString(selected.name(), Base64.encodeToString(data.array(), Base64.NO_WRAP)).apply();
-        String title = selected.title;
+        Kind saved = selected;
         cancel();
-        message = "已保存本机的" + title + "特征。";
+        message = "已保存本机的" + saved.title + "特征。"
+                + (bellPaused() && saved == Kind.DOORBELL ? "个人门铃仍暂停，可手动恢复。" : "");
+    }
+
+    private void removeProfile(Kind kind) {
+        profiles.forget(kind);
+        SharedPreferences.Editor edit = storage.edit().remove(kind.name());
+        if (kind == Kind.DOORBELL) {
+            bellPaused = false;
+            edit.remove(PAUSED);
+        }
+        edit.apply();
     }
 
     void forget(Kind kind) {
         cancel();
-        profiles.forget(kind);
-        storage.edit().remove(kind.name()).apply();
+        removeProfile(kind);
         message = "已删除" + kind.title + "特征。";
     }
 }

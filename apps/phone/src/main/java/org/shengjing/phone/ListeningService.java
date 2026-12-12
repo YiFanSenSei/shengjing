@@ -202,6 +202,7 @@ public final class ListeningService extends Service {
             basis[1] = switch (frame.ring) {
                 case TWO_NOTES -> Basis.TWO_NOTES;
                 case MECHANICAL -> Basis.MECHANICAL;
+                case SPECIALIST -> Basis.SPECIALIST;
                 default -> Basis.LONG_CHIME;
             };
         }
