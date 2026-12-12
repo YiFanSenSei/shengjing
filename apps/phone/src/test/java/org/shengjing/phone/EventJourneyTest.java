@@ -14,6 +14,9 @@ import org.junit.runner.RunWith;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
+import org.robolectric.annotation.Implementation;
+import org.robolectric.annotation.Implements;
+import org.robolectric.shadows.ShadowNotificationManager;
 import org.shengjing.core.EventHistory;
 import org.shengjing.core.Policy.Kind;
 
@@ -51,6 +54,85 @@ public class EventJourneyTest {
         assertEquals(1, export.getInt("silent_updates"));
         assertEquals(1, export.getJSONArray("phone").length());
         assertEquals("uncertain_ring", export.getJSONArray("phone").getJSONObject(0).getString("label"));
+    }
+
+    @Implements(NotificationManager.class)
+    public static class RejectDoorbell extends ShadowNotificationManager {
+        @Override @Implementation
+        protected void notify(String tag, int id, Notification notification) {
+            if ("DOORBELL".equals(notification.getChannelId())) throw new SecurityException("Rejected update");
+            super.notify(tag, id, notification);
+        }
+    }
+
+    private void failedCorrection(EventHistory.Delivery expected) throws Exception {
+        shadowOf(app).grantPermissions(Manifest.permission.POST_NOTIFICATIONS);
+        Alerts.show(app, app.policy.simulate(Kind.KNOCK, 1));
+        long unrelated = app.latestId;
+        app.fieldRound.begin(app.history, app.policy);
+        frame(1000, 0, .10f, 0);
+        frame(250, 0, .10f, .7f);
+        long ring = app.latestId;
+        assertTrue(app.history.find(ring).uncertainRing);
+        assertEquals(2, manager.getActiveNotifications().length);
+        if (expected == EventHistory.Delivery.BLOCKED) manager.deleteNotificationChannel("DOORBELL");
+        frame(250, 0, .85f, 0);
+        assertEquals(ring, app.latestId);
+        var revised = app.store.loadHistory().find(ring);
+        assertEquals(Kind.DOORBELL, revised.kind);
+        assertEquals(EventHistory.Basis.REVISED, revised.basis);
+        assertEquals(expected, revised.delivery);
+        assertEquals(EventHistory.Feedback.PENDING, revised.feedback);
+        assertEquals(1, manager.getActiveNotifications().length);
+        assertEquals("event:" + unrelated, manager.getActiveNotifications()[0].getTag());
+        app.fieldRound.complete(app.history);
+        JSONObject export = new JSONObject(app.fieldRound.exportJson());
+        assertEquals(1, export.getInt("silent_updates"));
+        assertEquals(1, export.getJSONArray("phone").length());
+        assertEquals("uncertain_ring", export.getJSONArray("phone").getJSONObject(0).getString("label"));
+    }
+
+    @Test public void blockedCorrectionWithdrawsOnlyTheObsoleteRing() throws Exception {
+        failedCorrection(EventHistory.Delivery.BLOCKED);
+    }
+
+    @Test @Config(shadows=RejectDoorbell.class)
+    public void rejectedCorrectionWithdrawsOnlyTheObsoleteRing() throws Exception {
+        failedCorrection(EventHistory.Delivery.FAILED);
+    }
+
+    @Test public void acknowledgedRingCannotBeReplacedByALateCorrection() throws Exception {
+        shadowOf(app).grantPermissions(Manifest.permission.POST_NOTIFICATIONS);
+        frame(1000, 0, .10f, 0);
+        frame(250, 0, .10f, .7f);
+        long ring = app.latestId;
+        var action = app.events.observe(SystemClock.elapsedRealtime() + 250,
+                new float[]{0, .85f, 0}, false, .85f).actions.get(0);
+        manager.getActiveNotifications()[0].getNotification().actions[0].actionIntent.send();
+        shadowOf(Looper.getMainLooper()).idle();
+        manager.deleteNotificationChannel("DOORBELL");
+        Alerts.show(app, action);
+        var saved = app.store.loadHistory().find(ring);
+        assertEquals(EventHistory.Feedback.ACK, saved.feedback);
+        assertTrue(saved.uncertainRing);
+        assertEquals(EventHistory.Delivery.REQUESTED, saved.delivery);
+        assertEquals(0, manager.getActiveNotifications().length);
+    }
+
+    @Test public void blockedFollowUpDoesNotWithdrawTheOriginalKnock() {
+        shadowOf(app).grantPermissions(Manifest.permission.POST_NOTIFICATIONS);
+        app.listening = true;
+        app.beginWait();
+        frame(1000, .8f, 0, 0);
+        long id = app.latestId;
+        manager.deleteNotificationChannel("DOORBELL");
+        frame(5000, 0, .85f, 0);
+        assertEquals(id, app.latestId);
+        assertEquals(EventHistory.Basis.REPEATED, app.history.find(id).basis);
+        assertEquals(EventHistory.Delivery.BLOCKED, app.history.find(id).delivery);
+        assertEquals(1, manager.getActiveNotifications().length);
+        assertEquals("event:" + id, manager.getActiveNotifications()[0].getTag());
+        assertEquals("KNOCK", manager.getActiveNotifications()[0].getNotification().getChannelId());
     }
 
     @Test public void companionEvidenceCountsReceivedAndReinforcedWindowsSeparately() throws Exception {

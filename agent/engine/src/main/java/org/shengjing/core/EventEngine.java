@@ -103,6 +103,12 @@ public final class EventEngine {
 
     public synchronized Frame observe(long now, float[] scores, boolean pairedKnock, float bellHint,
                                       boolean mechanicalConflict) {
+        return observe(now, scores, pairedKnock, bellHint, mechanicalConflict, null);
+    }
+
+    /** personal is the verified, enabled household match for this frame, never a prior prediction. */
+    public synchronized Frame observe(long now, float[] scores, boolean pairedKnock, float bellHint,
+                                      boolean mechanicalConflict, Kind personal) {
         if (scores.length != KINDS.length) throw new IllegalArgumentException("Wrong class count");
         Frame frame = new Frame();
         if (now < 0 || now <= lastFrame) {
@@ -111,8 +117,24 @@ public final class EventEngine {
         }
         lastFrame = now;
         Evidence knock = eligible(frame, Kind.KNOCK, now, scores, pairedKnock, bellHint);
-        Evidence bell = eligible(frame, Kind.DOORBELL, now, scores, pairedKnock, bellHint);
-        Evidence ringing = eligible(frame, Kind.ALARM, now, scores, pairedKnock, bellHint);
+        float alarmScore = scores[Kind.ALARM.ordinal()];
+        boolean knownClock = personal == Kind.ALARM && policy.isEnabled(Kind.ALARM) &&
+                !policy.isQuiet() && alarmScore >= Policy.THRESHOLD && alarmScore <= 1;
+        Evidence bell;
+        Evidence ringing;
+        if (knownClock) {
+            // HomeSounds rejects strong competing raw classes. A weak two-hop bell or
+            // transfer score for this same sound must not claim the personal alarm.
+            policy.clearRingEvidence();
+            frame.reasons[Kind.DOORBELL.ordinal()] = policy.isEnabled(Kind.DOORBELL) ?
+                    "same_event" : "disabled";
+            bell = null;
+            ringing = Evidence.CLEAR_ALARM;
+            frame.reasons[Kind.ALARM.ordinal()] = ringing.reason;
+        } else {
+            bell = eligible(frame, Kind.DOORBELL, now, scores, pairedKnock, bellHint);
+            ringing = eligible(frame, Kind.ALARM, now, scores, pairedKnock, bellHint);
+        }
         if (mechanicalConflict && policy.isTemporal() && policy.isEnhanced() && ringing == Evidence.DIRECT) {
             ringing = Evidence.UNCERTAIN;
             frame.reasons[Kind.ALARM.ordinal()] = ringing.reason;
@@ -133,11 +155,7 @@ public final class EventEngine {
         int i = kind.ordinal();
         Evidence result = policy.classify(kind, scores[i], now, pairedKnock, bellHint);
         frame.reasons[i] = result.reason;
-        if (result == Evidence.INVALID || result == Evidence.BELOW) return null;
-        if (!policy.isEnabled(kind)) frame.reasons[i] = "disabled";
-        else if (policy.isQuiet()) frame.reasons[i] = "quiet_mode";
-        else return result;
-        return null;
+        return result.actionable() ? result : null;
     }
 
     private boolean pending(Track track) {

@@ -24,11 +24,15 @@ class RingSourcesTest(unittest.TestCase):
         self.assertEqual(Counter(doorbell=16, alarm=11),Counter(x['label'] for x in second))
         self.assertEqual(Counter({'CC0-1.0':19,'CC-BY-4.0':5,'CC-BY-3.0':3}),
                          Counter(x['license'] for x in second))
+        fresh = self.read('holdout24')
+        self.assertEqual(Counter(doorbell=10,alarm=7), Counter(x['label'] for x in fresh))
+        self.assertEqual(Counter({'CC0-1.0':14,'CC-BY-3.0':2,'CC-BY-4.0':1}),
+                         Counter(x['license'] for x in fresh))
         for key in ('id', 'author', 'sha256'):
             def normalized(row):
                 return row.get(key, '').removeprefix('fs-').casefold()
-            values = {normalized(r) for r in test+second}
-            self.assertEqual(len(values),len(test+second))
+            values = {normalized(r) for r in test+second+fresh}
+            self.assertEqual(len(values),len(test+second+fresh))
             self.assertFalse(values & {normalized(r) for r in other})
         self.assertTrue(all(r['license']=='CC0-1.0' for r in test))
         self.assertEqual(Counter(alarm=19, doorbell=22, control=99), Counter(x['label'] for x in training))
@@ -37,11 +41,11 @@ class RingSourcesTest(unittest.TestCase):
             self.assertIn(x['license'], ('CC0-1.0','CC-BY-3.0','CC-BY-4.0'))
             self.assertEqual(x['split'], 'train')
             self.assertTrue(x['author'] and x['title'] and x['source'])
-        for x in test + second + training:
+        for x in test + second + fresh + training:
             self.assertRegex(x['sha256'],r'^[a-f0-9]{64}$')
             self.assertIn(urlsplit(x['url']).hostname, ('cdn.freesound.org','huggingface.co'))
             self.assertEqual(urlsplit(x['url']).scheme, 'https')
-            self.assertRegex(x['file'],r'^(holdout21|holdout22|ringtrain21)/[A-Za-z0-9_-]+\.(wav|ogg|mp3)$')
+            self.assertRegex(x['file'],r'^(holdout21|holdout22|holdout24|ringtrain21)/[A-Za-z0-9_-]+\.(wav|ogg|mp3)$')
 
     def test_replay_accounting_and_alarm_guard(self):
         report = self.read('ring-results')
@@ -98,6 +102,46 @@ class RingSourcesTest(unittest.TestCase):
                 self.assertEqual(new, old, key)
         # Frozen experimental result. Its extra cross-error blocks use as default.
         self.assertEqual((recovered, new_cross_errors), (11, 1))
+
+    def test_wideband_keeps_the_reference_and_does_not_trade_categories(self):
+        previous = self.read('ring-results')
+        results = self.read('ring-wideband')
+        self.assertEqual(set(previous), set(results))
+        gain = 0
+        for key, pair in results.items():
+            a,b = pair['beta2'],pair['wideband']
+            self.assertEqual(a, previous[key]['beta2'], key)
+            self.assertEqual(a['clips'], b['clips'])
+            if not key.endswith('/doorbell'):
+                self.assertEqual(a,b,key)
+                continue
+            delta = b['first_correct']-a['first_correct']
+            self.assertGreaterEqual(delta, 0)
+            self.assertEqual(delta, a['missed']-b['missed'])
+            self.assertEqual(a['first_alarm'], b['first_alarm'])
+            self.assertLessEqual(b['alarm_with_revision'],a['alarm_with_revision'])
+            gain += delta
+        self.assertEqual(gain, 14)
+
+    def test_fresh_tracks_explain_every_first_alert(self):
+        manifest = self.read('holdout24')
+        rows = self.read('ring-cues24')
+        groups = self.read('ring-fresh24')
+        self.assertEqual(len(rows), len(manifest)*3)
+        self.assertEqual({(r['id'],r['label'],noise) for r in manifest
+                          for noise in ('clean','10dB','0dB')},
+                         {(r['id'],r['label'],r['condition']) for r in rows})
+        for r in rows:
+            for peak in ('doorbell_peak','alarm_clock_peak','strongest_peak'):
+                self.assertTrue(0 <= r[peak] <= 1)
+        for name,pair in groups.items():
+            group,condition,label = name.split('/')
+            self.assertEqual('fresh24',group)
+            selected = [r for r in rows if r['condition']==condition and r['label']==label]
+            for version,key in [('beta2','before'),('wideband','after')]:
+                self.assertEqual(pair[version]['clips'],len(selected))
+                self.assertEqual(pair[version]['first_correct'],sum(r[key]==label for r in selected))
+                self.assertEqual(pair[version]['missed'],sum(r[key]=='missed' for r in selected))
 
     def test_track_guard_rejects_cancelling_errors(self):
         bell = [('doorbell', False, 1400)]

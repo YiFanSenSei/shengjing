@@ -43,7 +43,7 @@ final class SoundDetector implements AutoCloseable {
             labels = reader.lines().toArray(String[]::new);
         }
         probe = new DoorbellProbe(labels);
-        rings = new RingAdvisor(labels);
+        rings = RingAdvisor.wideband(labels);
         String[] names = {"Knock", "Doorbell", "Alarm clock", "Door", "Wood", "Ding-dong"};
         selected = new int[names.length];
         for (int i = 0; i < names.length; i++) {
@@ -89,6 +89,8 @@ final class SoundDetector implements AutoCloseable {
         byte probe;
         RingAdvisor.Advice ring = RingAdvisor.Advice.NONE;
     }
+
+    void restartEvidence() { rings.reset(); }
 
     Result infer(float[] samples, boolean collectProbe, long at, boolean analyzeRings) {
         Result frame = new Result();

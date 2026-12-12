@@ -152,6 +152,73 @@ public final class EventEngineTest {
         }
     }
 
+    private void personalClock() {
+        sample(0,0,.20f,0);
+        Frame match=engine.observe(250,new float[]{0,.20f,.60f},false,.20f,true,Kind.ALARM);
+        Entry clock=record(only(match,Type.NEW,Kind.ALARM));
+        check(!clock.uncertainRing, "known alarm wins over consecutive weak bell hints");
+        check(sample(500,0,.20f,0).actions.isEmpty(),"personal alarm cannot seed next weak bell");
+        record(only(sample(750,0,.20f,0),Type.NEW,Kind.DOORBELL));
+        engine.reset();
+        Entry unresolved=unknownRing();
+        Frame known=engine.observe(500,new float[]{0,.96f,.6f},false,.96f,false,Kind.ALARM);
+        Entry resolved=record(only(known,Type.UPDATE,Kind.ALARM));
+        check(resolved.id==unresolved.id && !resolved.uncertainRing,"resolved in place, no visitor");
+        engine.reset();
+        Entry handled=unknownRing();
+        history.feedback(handled.id,Feedback.ACK);
+        check(engine.observe(500,new float[]{0,.25f,.6f},false,.25f,false,Kind.ALARM).actions.isEmpty(),
+                "a personal match cannot reopen a confirmed ring");
+        engine.reset();
+        Frame separate=engine.observe(0,new float[]{.82f,.2f,.6f},false,.2f,false,Kind.ALARM);
+        check(separate.actions.size()==2 && separate.actions.get(0).alert.kind==Kind.KNOCK &&
+                separate.actions.get(1).alert.kind==Kind.ALARM,"an independent knock still alerts");
+        engine.reset();
+        policy.setEnabled(Kind.ALARM,false);
+        sample(0,0,.20f,0);
+        record(only(engine.observe(250,new float[]{0,.20f,.60f},false,.2f,false,Kind.ALARM),
+                Type.NEW,Kind.DOORBELL));
+        engine.reset();
+        policy.setEnabled(Kind.ALARM,true);
+        check(engine.observe(0,new float[]{0,0,Float.NaN},false,0,false,Kind.ALARM).actions.isEmpty(),
+                "invalid personal score ignored");
+    }
+
+    private void evidenceBoundaries() {
+        long prior=policy.evidenceRevision();
+        policy.setQuiet(false);
+        check(prior==policy.evidenceRevision(),"idempotent settings do not restart input");
+        policy.setQuiet(true);
+        sample(0,0,.2f,0);
+        policy.setQuiet(false);
+        check(prior!=policy.evidenceRevision(),"brief pause invalidates in-flight windows");
+        check(sample(250,0,.2f,0).actions.isEmpty(),"paused evidence cannot complete a bell");
+        Entry bell=record(only(sample(500,0,.2f,0),Type.NEW,Kind.DOORBELL));
+        policy.setQuiet(true);
+        policy.setQuiet(false);
+        check(sample(750,0,.90f,0).actions.isEmpty() && history.find(bell.id)!=null,
+                "pause preserves an existing visit and its feedback entry");
+        engine.reset();
+        policy.setQuiet(true);
+        sample(0,0,.12f,0);
+        sample(250,0,.12f,0);
+        policy.setQuiet(false);
+        check(!only(sample(500,0,0,.81f),Type.NEW,Kind.ALARM).alert.uncertainRing,
+                "discard competing hints accumulated during pause");
+        engine.reset();
+        sample(0,0,.20f,0);
+        policy.setEnabled(Kind.DOORBELL,false);
+        sample(250,0,.20f,0);
+        policy.setEnabled(Kind.DOORBELL,true);
+        check(sample(500,0,.2f,0).actions.isEmpty(),"re-enabled bell needs fresh evidence");
+        only(sample(750,0,.2f,0),Type.NEW,Kind.DOORBELL);
+        engine.reset();
+        sample(0,0,.20f,0);
+        policy.setEnhanced(false);
+        policy.setEnhanced(true);
+        check(sample(250,0,.2f,0).actions.isEmpty(),"no bridging a feature change");
+    }
+
     private void controls() {
         Frame both = sample(0, .8f, 0, .8f);
         check(both.actions.size() == 2, "alarm and knock coexist");
@@ -187,6 +254,8 @@ public final class EventEngineTest {
         new EventEngineTest().ringResolution();
         new EventEngineTest().undeliveredRings();
         new EventEngineTest().controls();
+        new EventEngineTest().personalClock();
+        new EventEngineTest().evidenceBoundaries();
         System.out.println("Event engine tests passed: " + checks);
     }
 }
