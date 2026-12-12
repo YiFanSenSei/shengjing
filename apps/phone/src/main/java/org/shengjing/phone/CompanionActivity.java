@@ -14,6 +14,7 @@ import android.provider.Settings;
 import android.view.View;
 import android.widget.Button;
 import android.widget.LinearLayout;
+import android.widget.Switch;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -24,7 +25,8 @@ import java.util.List;
 public final class CompanionActivity extends PhoneScreen {
     private static final int RECEIVE_PERMISSION = 41;
     private static final int SEND_PERMISSION = 42;
-    private TextView state;
+    private TextView state, detail;
+    private Switch receipts;
     private Button receive, send, disconnect;
 
     @Override public void onCreate(Bundle savedInstanceState) {
@@ -34,6 +36,10 @@ public final class CompanionActivity extends PhoneScreen {
         LinearLayout controls = card();
         state = text(controls, "", 20);
         state.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
+        detail = text(controls, "", 18);
+        receipts = toggle(controls, "本次接收时，将「已看到」回执发给辅助设备", false, (button, on) -> {});
+        receipts.setSaveEnabled(false);
+        text(controls, "回执默认关闭。开启后，双方同时识别到的真实提醒，在 30 秒内手动点「已看到」时，会发送声音类别和本次连接中的窗口序号。对方仅展示回执。", 16);
         receive = button(controls, "在本机接收辅助", () -> choose(false));
         primary(receive);
         send = button(controls, "从本机发送分数", () -> choose(true));
@@ -44,10 +50,11 @@ public final class CompanionActivity extends PhoneScreen {
         });
         LinearLayout help = card();
         heading(help, "首次连接", 21);
-        text(help, "先在系统蓝牙设置里配对两台设备。两端都打开声境，开始监听并开启需要关注的声音。", 17);
+        text(help, "两台设备使用同一版本的声境，先在系统蓝牙设置里配对。两端都开始监听并开启需要关注的声音。", 17);
         button(help, "打开蓝牙设置", this::openBluetooth);
         text(help, "先在随身手机上点接收，选择门边设备。再于一分钟内在门边设备上点发送，选择随身手机。", 17);
         text(help, "本次连接通过加密蓝牙传递敲门、门铃和闹钟的分数及数据新鲜度。禁用类别发送零分。原始录音留在各自设备的临时内存中。", 17);
+        text(help, "识别分数表示声音与模型类别的相似程度。分数高低会受麦克风和附近噪声影响，无法据此判断方向、远近或具体房间。", 17);
         text(help, "两台设备各自执行本地提醒。任一端断开、停止监听或暂停提醒后，辅助连接会结束。", 17);
         button(layout, "返回首页", this::finish);
     }
@@ -58,6 +65,12 @@ public final class CompanionActivity extends PhoneScreen {
         String message = app.companion.status();
         if (!ready) message = "请先回到首页，开始监听并恢复声音提醒。";
         show(state, message);
+        String evidence = active && ready ? app.companion.detail() : "";
+        show(detail, evidence);
+        detail.setVisibility(evidence.isEmpty() ? View.GONE : View.VISIBLE);
+        receipts.setVisibility(active ? View.GONE : View.VISIBLE);
+        if (active || !ready) receipts.setChecked(false);
+        receipts.setEnabled(ready);
         receive.setVisibility(active ? View.GONE : View.VISIBLE);
         send.setVisibility(active ? View.GONE : View.VISIBLE);
         disconnect.setVisibility(active ? View.VISIBLE : View.GONE);
@@ -108,7 +121,8 @@ public final class CompanionActivity extends PhoneScreen {
             new AlertDialog.Builder(this)
                     .setTitle(sending ? "选择要发送到的手机" : "选择提供分数的辅助设备")
                     .setItems(labels, (dialog, index) -> {
-                        app.companion.start(app, adapter, peers.get(index), sending);
+                        app.companion.start(app, adapter, peers.get(index), sending, receipts.isChecked());
+                        receipts.setChecked(false);
                         if (app.companion.active()) app.fieldRound.markChanged();
                         refresh();
                     })

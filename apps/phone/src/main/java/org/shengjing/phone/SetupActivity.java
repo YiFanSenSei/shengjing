@@ -54,7 +54,7 @@ public final class SetupActivity extends PhoneScreen {
             });
         }
         channelStatus=text(watch,"",17);
-        button(watch,"调整这类声音的系统通知",()->channelSettings(Alerts.channel(selected,app.policy.getScene())));
+        button(watch,"调整这类声音的系统通知",()->channelSettings(TouchSignals.resolve(this,Alerts.channel(selected,app.policy.getScene()))));
         text(watch,"在 OPPO 健康的手表通知管理中允许同步「"+getApplicationInfo().loadLabel(getPackageManager())+"」，再戴上手表测试。",17);
         primary(button(watch,"发送手表测试提醒",this::sendTest));
         button(watch,"10 秒后发送，可先锁屏",()->{
@@ -72,6 +72,7 @@ public final class SetupActivity extends PhoneScreen {
                 refresh();
             }
         });
+        button(layout,"节奏练习与家人协助",()->go(AccessActivity.class));
         button(layout,"打开系统通知设置",()->systemSettings(true));
         button(layout,"打开应用权限与电池设置",()->systemSettings(false));
         button(layout,"返回首页",this::finish);
@@ -128,7 +129,7 @@ public final class SetupActivity extends PhoneScreen {
         cancelDelayed.setVisibility(ownTimer && app.delayedTest.isPending()?Button.VISIBLE:Button.GONE);
         boolean test=validTest();
         confirm.setVisibility(test?Button.VISIBLE:Button.GONE);
-        String channel=Alerts.channel(selected,app.policy.getScene());
+        String channel=TouchSignals.resolve(this, Alerts.channel(selected,app.policy.getScene()));
         android.app.NotificationChannel config=getSystemService(android.app.NotificationManager.class).getNotificationChannel(channel);
         String settings=config==null || !Alerts.available(this,channel)?"通知被阻止"
             :config.shouldVibrate()?"手机"+vibrationDescription(config.getVibrationPattern()):"通知已开启，振动已关闭";

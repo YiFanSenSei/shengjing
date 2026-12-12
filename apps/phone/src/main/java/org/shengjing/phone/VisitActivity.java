@@ -123,7 +123,7 @@ public final class VisitActivity extends PhoneScreen {
         input.setHint("等家人半小时");
         input.setTextSize(19);
         input.setTextColor(INK);
-        input.setHintTextColor(MUTED);
+        input.setHintTextColor(muted);
         input.setPadding(dp(12),dp(12),dp(12),dp(12));
         input.setMinHeight(dp(60));
         input.setBackground(new Glass.Surface(this,Glass.ROW,18));

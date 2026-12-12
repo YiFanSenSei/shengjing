@@ -30,6 +30,7 @@ public final class App extends Application {
     long quietHabitsUntil;
     SceneAdvisor scenes;
     final ListeningConditions conditions=new ListeningConditions();
+    final org.shengjing.core.MissedCues clues=new org.shengjing.core.MissedCues();
     PersonalSounds sounds;
     final CompanionLink companion = new CompanionLink();
     boolean featuresAvailable;
@@ -210,6 +211,7 @@ public final class App extends Application {
     }
 
     void saveSettings() {
+        clues.clear();
         scenes.reset();
         conditions.reset();
         if (policy.isQuiet() || !policy.isEnabled(Policy.Kind.ALARM))
@@ -243,6 +245,7 @@ public final class App extends Application {
         return true;
     }
     void clearHistory() {
+        clues.clear();
         fieldRound.clear();
         assistant.clear(SystemClock.elapsedRealtime());
         home.clear(SystemClock.elapsedRealtime());

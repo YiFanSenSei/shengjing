@@ -20,6 +20,9 @@ final class PersonalSounds {
     final PersonalMelody melody;
     private boolean melodyHit;
     private final SharedPreferences storage;
+    // Only the last replaced example, only until leaving this screen. No backup file.
+    private record Previous(Kind kind,String vector,String floor,String ignored) {}
+    private Previous previous;
     private final HomeSounds profiles = new HomeSounds();
     private static final String STRICT_KNOCK = "strict_knock";
     private boolean strictKnock;
@@ -254,6 +257,7 @@ final class PersonalSounds {
 
     void saveIgnore() {
         if (!ignoreReady() || !profiles.rememberIgnoredBell(pendingIgnore)) return;
+        discardUndo();
         storage.edit().putString(IGNORED, encode(pendingIgnore)).apply();
         cancel();
         message = "已保存干扰声。请再按一次真门铃核对。通用识别仍可能发出提醒。";
@@ -261,6 +265,7 @@ final class PersonalSounds {
 
     void forgetIgnore() {
         if (selected != null) return;
+        discardUndo();
         profiles.clearIgnoredBell();
         storage.edit().remove(IGNORED).apply();
         message = "已删除干扰声，个人门铃仍保留。";
@@ -454,8 +459,47 @@ final class PersonalSounds {
         return true;
     }
 
+    private Previous snapshot(){
+        if(!has(selected))return null;
+        try{
+            return new Previous(selected,storage.getString(selected.name(),""),
+                    selected==Kind.DOORBELL?storage.getString(FLOOR,"840"):"840",
+                    selected==Kind.DOORBELL?storage.getString(IGNORED,null):null);
+        }catch(ClassCastException invalid){return null;}
+    }
+    void discardUndo(){previous=null;}
+    Kind undoKind(){return previous==null?null:previous.kind;}
+    boolean restorePrevious(Kind expected){
+        if(expected==null || expected!=undoKind() || selected!=null || melody.busy() || !has(expected))return false;
+        Previous old=previous;
+        discardUndo();
+        try{
+            int floor=Integer.parseInt(old.floor);
+            float[] vector=decode(old.vector);
+            float[] ignored=old.ignored==null?null:decode(old.ignored);
+            HomeSounds validation=new HomeSounds();
+            if(!validation.remember(expected,vector,floor)
+                    || (old.ignored!=null && !validation.rememberIgnoredBell(ignored)))return false;
+            profiles.remember(expected,vector,floor);
+            SharedPreferences.Editor edit=storage.edit().putString(expected.name(),old.vector);
+            if(expected==Kind.DOORBELL){
+                edit.putString(FLOOR,old.floor).remove(IGNORED);
+                if(ignored!=null){
+                    profiles.rememberIgnoredBell(ignored);
+                    edit.putString(IGNORED,old.ignored);
+                }
+            }
+            edit.apply();
+            message="已恢复上一次的"+expected.title+"示例，请再核对一次。";
+            return true;
+        }catch(IllegalArgumentException invalid){return false;}
+    }
+
     void save() {
-        if (!canSave() || !lesson.install(profiles)) return;
+        if (!canSave())return;
+        Previous old=snapshot();
+        if(!lesson.install(profiles))return;
+        previous=old;
         float[] vector = lesson.centroid();
         SharedPreferences.Editor edit = storage.edit().putString(selected.name(), encode(vector));
         if (selected == Kind.DOORBELL) edit.remove(IGNORED).putString(FLOOR,Integer.toString(lesson.floor()));
@@ -467,6 +511,7 @@ final class PersonalSounds {
     }
 
     private void removeProfile(Kind kind) {
+        discardUndo();
         profiles.forget(kind);
         SharedPreferences.Editor edit = storage.edit().remove(kind.name());
         if (kind == Kind.KNOCK) {

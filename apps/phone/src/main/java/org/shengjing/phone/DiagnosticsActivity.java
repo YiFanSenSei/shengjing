@@ -5,7 +5,7 @@ import android.os.*;
 import android.widget.*;
 import org.shengjing.core.Policy;
 public final class DiagnosticsActivity extends PhoneScreen {
-    private TextView diagnostics, delayed, access, sessionSummary;
+    private TextView diagnostics, delayed, access, sessionSummary, performance;
     private String version;
     @Override public void onCreate(Bundle state){
         super.onCreate(state);
@@ -31,6 +31,9 @@ public final class DiagnosticsActivity extends PhoneScreen {
         LinearLayout session=card();
         heading(session,"最近一次监听",22);
         sessionSummary=text(session,"",18);
+        heading(session,"连续监听表现",20);
+        performance=text(session,"",17);
+        text(session,"P95 表示 95% 的窗口在该时间内进入处理，含过期窗口，不含手表和通知耗时。CPU 时间覆盖整个应用，电量变化包含其他应用及亮屏，约每 30 秒更新。",15);
         diagnostics=text(layout,"",16);
         access=text(layout,"",16);
         delayed=text(layout,"",16);
@@ -65,12 +68,13 @@ public final class DiagnosticsActivity extends PhoneScreen {
     }
     @Override void refresh(){
         show(sessionSummary,app.sessionReport.summary(SystemClock.elapsedRealtime()));
+        show(performance, app.sessionReport.performance());
         long age=(SystemClock.elapsedRealtime()-app.diagnosticsUpdatedAt)/1000;
         show(diagnostics,app.status+"\n"+app.diagnostics+(app.listening && age>=3?"\n采集诊断已 "+age+" 秒未更新":""));
         show(delayed,app.delayedTest.status+"\n"+app.lastFeedback);
         StringBuilder report=new StringBuilder("版本 ").append(version);
         for(Policy.Kind k:Policy.Kind.values()){
-            String channel=Alerts.channel(k,app.policy.getScene());
+            String channel=TouchSignals.resolve(this,Alerts.channel(k,app.policy.getScene()));
             android.app.NotificationChannel config=getSystemService(android.app.NotificationManager.class).getNotificationChannel(channel);
             report.append("\n").append(k.title).append("：").append(!Alerts.available(this,channel)?"系统通知被阻止":
                 config!=null && config.shouldVibrate()?"允许振动":"振动关闭");
@@ -80,6 +84,7 @@ public final class DiagnosticsActivity extends PhoneScreen {
         }
         PowerManager power=getSystemService(PowerManager.class);
         report.append("\n电池优化：").append(power.isIgnoringBatteryOptimizations(getPackageName())?"已豁免":"受系统优化");
+        report.append("\n系统省电模式").append(power.isPowerSaveMode() ? "已开启" : "已关闭");
         show(access,report.toString());
     }
 }

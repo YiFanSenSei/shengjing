@@ -45,6 +45,7 @@ public final class ListeningService extends Service {
         }
         if(worker!=null) return START_NOT_STICKY;
         session=++app.audioSession;
+        app.clues.clear();
         app.sounds.melody.restart(SystemClock.elapsedRealtime());
         app.sessionReport.begin(SystemClock.elapsedRealtime());
         app.conditions.reset();
@@ -114,7 +115,7 @@ public final class ListeningService extends Service {
                 }
                 // Do not reuse partial PCM or ring contours across a pause, re-enable or mode switch.
                 long activeRevision=app.policy.evidenceRevision();
-                if (activeRevision != revision || now - lastAudio > 650) {
+                if (activeRevision != revision || now - lastAudio > ListeningMeter.GAP_MS) {
                     if (activeRevision != revision) detector.restartEvidence();
                     revision=activeRevision;
                     pending = filled = 0;
@@ -130,7 +131,7 @@ public final class ListeningService extends Service {
                         publish(token,"连续 "+emptyMs/1000+" 秒没有新音频；请检查系统麦克风开关及其他应用占用");
                         nextEmptyWarning=now+1000;
                     }
-                    Thread.sleep(25);continue;
+                    Thread.sleep(ListeningMeter.idleDelayMs(chunk.length - pending));continue;
                 }
                 lastAudio=SystemClock.elapsedRealtime();
                 nextEmptyWarning=lastAudio+3000;
@@ -138,11 +139,11 @@ public final class ListeningService extends Service {
                 if(pending<chunk.length) continue;
                 pending=0;
                 // Anchor the hop to the capture clock. A gap must not combine pre-gap and new audio.
-                if (sampleAt == 0 || lastAudio - sampleAt > 650) {
+                if (sampleAt == 0 || lastAudio - sampleAt > ListeningMeter.GAP_MS) {
                     sampleAt = lastAudio;
                     filled = 0;
                 } else {
-                    sampleAt = Math.min(lastAudio, sampleAt + 250);
+                    sampleAt = Math.min(lastAudio, sampleAt + ListeningMeter.HOP_MS);
                 }
                 System.arraycopy(samples,chunk.length,samples,0,samples.length-chunk.length);
                 for(int i=0;i<chunk.length;i++) samples[samples.length-chunk.length+i]=chunk[i]/32768f;
@@ -179,10 +180,14 @@ public final class ListeningService extends Service {
     }
     void handleFrame(SoundDetector.Result frame, long at, AudioDiagnostics diagnostics,
                              double dbfs, long inferenceMs) {
-        long lag = SystemClock.elapsedRealtime() - at;
-        if (lag > 1000) {
+        long now = SystemClock.elapsedRealtime();
+        long lag = now - at;
+        app.sessionReport.measured(inferenceMs, lag, now);
+        if (lag > ListeningMeter.EXPIRY_MS) {
+            if (!app.policy.isQuiet()) app.clues.expired(now);
             app.fieldRound.markChanged();
             app.diagnostics = "处理积压，已跳过过期声音。";
+            app.diagnosticsUpdatedAt = now;
             return;
         }
         app.sessionReport.completedWindow(at);
@@ -280,6 +285,7 @@ public final class ListeningService extends Service {
             }
         }
         app.fieldRound.recordWindow(at, scores, result.reasons, frame.probe);
+        if (!app.policy.isQuiet()) app.clues.observe(at, scores, result.reasons, dbfs, lag);
         app.diagnostics = diagnostics.updateLevel(dbfs, scores, result.reasons, frame.topLabel, frame.topScore,
                 inferenceMs, app.policy.isEnhanced()) + "\n采集至判定 " + lag + " ms"
                 + (app.featuresAvailable ? "" : "\n正在使用基础识别，声音学习暂不可用")
@@ -292,6 +298,7 @@ public final class ListeningService extends Service {
         running=false;
         if(worker!=null)worker.interrupt();
         if(app.audioSession==session) {
+            app.clues.clear();
             app.fieldRound.finish(app.history,"监听已结束");
             app.sessionReport.finish(stopRequested?State.STOPPED:State.INTERRUPTED,SystemClock.elapsedRealtime());
             app.endWait();

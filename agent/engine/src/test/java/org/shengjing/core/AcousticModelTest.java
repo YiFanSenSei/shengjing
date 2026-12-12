@@ -114,7 +114,44 @@ public final class AcousticModelTest {
             throw new AssertionError("Single, unbalanced or sharp impacts");
     }
 
+    private static void bellTailReview() {
+        var advisor = RingAdvisor.room(RingAdvisor.labels());
+        float[] pcm = new float[15600], cue = new float[RingAdvisor.labels().length];
+        float[] bell = activations(98), weak = activations(8);
+        var none = RingAdvisor.Advice.NONE;
+        var conflict = RingAdvisor.Advice.CONFLICT;
+        long now = 1000;
+        // The three preceding bell projections and the current weak frame
+        // must belong to the same uninterrupted stream.
+        for (int condition = 0; condition < 6; condition++) {
+            advisor.reset();
+            Arrays.fill(cue, 0);
+            for (int i = 0; i < 3; i++, now += 250) {
+                advisor.observe(pcm, cue, condition == 4 ? weak : bell, now);
+                if (advisor.review(none) != none) throw new AssertionError("Premature review");
+            }
+            cue[7] = condition == 1 ? .60f : condition == 2 ? .39f : .45f;
+            cue[12] = condition == 3 ? .10f : 0;
+            if (condition == 5) now += 1000;
+            var original = advisor.observe(pcm, cue, condition == 4 ? bell : weak, now);
+            if (original != none || advisor.review(original) != (condition == 0 ? conflict : none))
+                throw new AssertionError("Tail review condition " + condition);
+            if (advisor.review(RingAdvisor.Advice.ROOM_CLOCK) != RingAdvisor.Advice.ROOM_CLOCK ||
+                    advisor.review(RingAdvisor.Advice.ROOM_BELL) != RingAdvisor.Advice.ROOM_BELL)
+                throw new AssertionError("Must preserve prior evidence");
+            float[] scores = {0, 0, cue[7]};
+            if (advisor.review(original).apply(scores) || scores[1] != 0 || scores[2] != cue[7])
+                throw new AssertionError("Uncertain advice must not create an alert or alter scores");
+            now += 250;
+            cue[7] = Float.NaN;
+            if (advisor.review(advisor.observe(pcm, cue, weak, now)) != none)
+                throw new AssertionError("Invalid input must clear context");
+            now += 250;
+        }
+    }
+
     public static void main(String[] args) {
+        bellTailReview();
         supportedImpacts();
         ignorePersonalDoorbellOnly();
         householdDoorbell();

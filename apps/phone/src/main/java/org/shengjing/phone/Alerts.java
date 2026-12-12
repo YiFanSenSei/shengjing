@@ -15,8 +15,7 @@ final class Alerts {
         for(Policy.Kind k:Policy.Kind.values()) {
             NotificationChannel channel=new NotificationChannel(k.name(),k.title+"提醒",NotificationManager.IMPORTANCE_HIGH);
             channel.setSound(null,null); channel.enableVibration(true);
-            channel.setVibrationPattern(k==Policy.Kind.KNOCK ? new long[]{0,180,100,180} :
-                k==Policy.Kind.DOORBELL ? new long[]{0,400,150,200} : new long[]{0,500,200,500});
+            channel.setVibrationPattern(TouchSignals.Signal.valueOf(k.name()).pattern(false));
             nm.createNotificationChannel(channel);
         }
         NotificationChannel ring=new NotificationChannel("uncertain_ring",Policy.UNCERTAIN_TITLE,NotificationManager.IMPORTANCE_HIGH);
@@ -32,7 +31,7 @@ final class Alerts {
     static boolean available(Context c,String channel) {
         NotificationManager manager=c.getSystemService(NotificationManager.class);
         if(android.os.Build.VERSION.SDK_INT>=33 && c.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS)!=android.content.pm.PackageManager.PERMISSION_GRANTED) return false;
-        NotificationChannel settings=manager.getNotificationChannel(channel);
+        NotificationChannel settings=manager.getNotificationChannel(TouchSignals.resolve(c,channel));
         return manager.areNotificationsEnabled() && settings!=null && settings.getImportance()!=NotificationManager.IMPORTANCE_NONE;
     }
     static void cancel(Context c,long id) { c.getSystemService(NotificationManager.class).cancel("event:"+id,100); }
@@ -85,6 +84,8 @@ final class Alerts {
             app.home.recorded(action,entry,at);
             if (app.listening && !app.policy.isQuiet()) app.scenes.recorded(action,entry,at);
         }
+        app.companion.alert(entry,at);
+        app.clues.delivery(at,entry);
         app.fieldRound.record(entry,at,type);
     }
     private static void show(Context c, Policy.Alert alert, EventEngine.Action action, EventHistory.Basis basis) {
@@ -96,7 +97,7 @@ final class Alerts {
         if (alert.uncertainRing) {
             channel="uncertain_ring";
             allowed=allowed && available(c,channel);
-        }
+        } else channel=TouchSignals.resolve(c,channel);
         EventHistory.Delivery delivery = allowed ? EventHistory.Delivery.REQUESTED : EventHistory.Delivery.BLOCKED;
         EventHistory.Entry entry = action == null ? app.history.add(alert, System.currentTimeMillis(), delivery)
                 : app.events.record(action, System.currentTimeMillis(), delivery, basis);
@@ -106,10 +107,17 @@ final class Alerts {
         app.lastEvent=(alert.simulated?"[模拟] ":"[识别] ")+alert.title()+" · 分数 "+String.format(java.util.Locale.ROOT,"%.2f",alert.score);
         // Remove notifications whose records have been evicted; feedback must always address retained metadata.
         NotificationManager manager=c.getSystemService(NotificationManager.class);
+        EventHistory.Entry related=null;
         for(android.service.notification.StatusBarNotification active:manager.getActiveNotifications()) {
             String tag=active.getTag();
             if(tag!=null && tag.startsWith("event:")) {
-                try { if(app.history.find(Long.parseLong(tag.substring(6)))==null) manager.cancel(tag,active.getId()); }
+                try {
+                    EventHistory.Entry prior=app.history.find(Long.parseLong(tag.substring(6)));
+                    if(prior==null)manager.cancel(tag,active.getId());
+                    else if(type==EventEngine.Type.NEW && prior.id!=entry.id
+                            && TouchSignals.pair(alert,prior,entry.time)
+                            && (related==null || prior.id>related.id))related=prior;
+                }
                 catch(NumberFormatException ignored) { /* Ignore unrelated tags. */ }
             }
         }
@@ -133,6 +141,8 @@ final class Alerts {
         }
         Intent detail=new Intent(c,HistoryActivity.class).putExtra("eventId",entry.id)
             .setData(android.net.Uri.parse("shengjing://event/"+entry.id));
+        // Pair only two live, unanswered household reminders. Each keeps its own feedback ID.
+        if(related!=null && TouchSignals.canCombine(app,channel,related))channel=TouchSignals.Signal.BOTH.channel();
         Notification.Builder b=new Notification.Builder(c,channel)
             .setSmallIcon(android.R.drawable.ic_dialog_info).setContentTitle(alert.uncertainRing ? alert.title() : (alert.simulated?"测试提醒：":"检测到可能的")+alert.title())
             .setContentText(type == EventEngine.Type.REPEAT ? "再次听到来访声，请查看"
@@ -165,6 +175,7 @@ final class Alerts {
             b.addAction(new Notification.Action.Builder(null,"查看等候",PendingIntent.getActivity(c,0,visit,
                     PendingIntent.FLAG_IMMUTABLE|PendingIntent.FLAG_UPDATE_CURRENT)).build());
         }
+        if(related!=null)b.setSubText("门口和闹钟 · 两类提醒待核对");
         app.saveHistory();
         try { manager.notify("event:"+entry.id,100,b.build()); }
         catch(RuntimeException e) {

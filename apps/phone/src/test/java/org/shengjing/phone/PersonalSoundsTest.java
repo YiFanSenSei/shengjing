@@ -51,6 +51,24 @@ public class PersonalSoundsTest {
         sounds.save();
     }
 
+    @Test public void replacementCanBeRestoredOnceWithoutCreatingAPersistentBackup(){
+        PersonalSounds sound=app.sounds;
+        enroll(sound,Kind.DOORBELL,1);
+        assertNull(sound.undoKind());
+        enroll(sound,Kind.DOORBELL,2);
+        assertEquals(Kind.DOORBELL,sound.undoKind());
+        assertNull(new PersonalSounds(app).undoKind());
+        assertFalse(sound.restorePrevious(Kind.KNOCK));
+        assertTrue(sound.restorePrevious(Kind.DOORBELL));
+        assertFalse(sound.restorePrevious(Kind.DOORBELL));
+        assertEquals(Kind.DOORBELL,new PersonalSounds(app).observe(80_000,evidence(Kind.DOORBELL),feature(1)));
+        enroll(sound,Kind.DOORBELL,3);
+        sound.forget(Kind.DOORBELL);
+        assertNull(sound.undoKind());
+        assertFalse(sound.restorePrevious(Kind.DOORBELL));
+        assertFalse(new PersonalSounds(app).hasBell());
+    }
+
     private void handleClock(boolean enabled, org.shengjing.core.RingAdvisor.Advice advice,
                              org.shengjing.core.EventHistory.Basis expected) {
         shadowOf(app).grantPermissions(android.Manifest.permission.POST_NOTIFICATIONS);

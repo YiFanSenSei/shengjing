@@ -85,6 +85,14 @@ public final class RingAdvisor {
 
     public int[] pitches() { return contour.pitches(); }
 
+    /** Recheck the just-observed advice without consuming a second window.
+     * Never creates a bell or clock, or overrides evidence from another stage. */
+    public Advice review(Advice observed) {
+        if (room == null || count < 4 || observed != Advice.NONE) return observed;
+        float[] current = history[(next+HOPS-1)%HOPS];
+        return room.disputedTail(current[7], current[12]) ? Advice.CONFLICT : observed;
+    }
+
     public void reset() {
         count = next = 0;
         last = windAt = metalAt = -1;

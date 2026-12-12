@@ -59,7 +59,7 @@ public final class FieldDemoActivity extends PhoneScreen {
         for(Policy.Kind kind:Policy.Kind.values()){
             if(!app.policy.isEnabled(kind))continue;
             enabled++;
-            String id=Alerts.channel(kind,app.policy.getScene());
+            String id=TouchSignals.resolve(this,Alerts.channel(kind,app.policy.getScene()));
             if(permissions && !Alerts.available(this,id)){
                 check.append("\n").append(kind.title).append("的系统通知已关闭。");
                 if(blockedChannel==null)blockedChannel=id;

@@ -21,6 +21,31 @@ import org.robolectric.annotation.Config;
 public class ListeningRecoveryTest {
     private final App app = (App) RuntimeEnvironment.getApplication();
 
+    @Test public void expiredFramesAndInterruptionsPersistAsSummaryOnlyAndNewRunResetsThem() {
+        ListeningSession session = app.sessionReport;
+        session.begin(1000);
+        session.measured(5, 10, 2010);
+        session.completedWindow(2000);
+        session.measured(12, 1150, 3400);
+        session.measured(8, 10, 3510);
+        session.completedWindow(3500);
+        assertEquals(2, session.windows);
+        assertEquals(1, session.meter.gaps);
+        assertEquals(1, session.meter.expired);
+        session.finish(STOPPED, 4000);
+        ListeningSession restored = new ListeningSession(app);
+        assertEquals(session.performance(), restored.performance());
+        assertTrue(restored.performance().contains("过期跳过 1 次"));
+        restored.begin(5000);
+        assertFalse(restored.performance().contains("过期跳过"));
+        restored.measured(7, 8, 6008);
+        restored.completedWindow(6000);
+        ListeningSession interrupted = new ListeningSession(app);
+        assertEquals(INTERRUPTED, interrupted.state);
+        assertTrue(interrupted.performance().contains("过期跳过 0 次"));
+        assertEquals(1, interrupted.windows);
+    }
+
     @Test public void processLossRestoresOnlyLastSavedProgressAndDoesNotListen() {
         ListeningSession session = app.sessionReport;
         assertEquals(NONE, session.state);

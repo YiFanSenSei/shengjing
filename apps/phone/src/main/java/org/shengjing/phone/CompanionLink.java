@@ -21,12 +21,16 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
+import org.shengjing.core.EventHistory;
+import org.shengjing.phone.CompanionEvidence.Receipt;
 
 /** Explicit, single-session RFCOMM connection. The receiver polls so neither side queues audio frames. */
 final class CompanionLink {
     private static final UUID SERVICE = UUID.fromString("b050aa72-b94e-4ad9-a95e-ca56846bdc66");
     private static final int REQUEST = 0x534a3201;
     private static final int REPLY = 0x534a3202;
+    private static final int RECEIPTS_ENABLED = 0x534a3203;
+    private static final int WITH_RECEIPT = 0x534a3204;
     private static final int NO_SAMPLE = 0xffff;
     private static final int MAX_AGE_MS = 500;
     private static final int CONNECT_MS = 60000;
@@ -46,9 +50,27 @@ final class CompanionLink {
         return session == null ? idleStatus : session.status;
     }
 
-    synchronized void start(App app, BluetoothAdapter adapter, BluetoothDevice peer, boolean sending) {
+    String detail() {
+        Session session = current;
+        if (session == null) return "";
+        String result = session.evidence.summary(SystemClock.elapsedRealtime(), session.sending);
+        if (!session.sending) result += session.receipts ? "\n本次已开启「已看到」回执。" : "\n本次不发送回执。";
+        return result;
+    }
+
+    void alert(EventHistory.Entry event, long now) {
+        Session session = current;
+        if (session != null && session.receipts) session.evidence.alert(event, now);
+    }
+
+    void feedback(EventHistory.Entry event, long now) {
+        Session session = current;
+        if (session != null && session.receipts) session.evidence.feedback(event, now);
+    }
+
+    synchronized void start(App app, BluetoothAdapter adapter, BluetoothDevice peer, boolean sending, boolean receipts) {
         if (current != null || !app.listening || app.policy.isQuiet() || !permitted(app)) return;
-        Session session = new Session(app, adapter, peer, sending);
+        Session session = new Session(app, adapter, peer, sending, receipts && !sending);
         current = session;
         session.start();
     }
@@ -62,14 +84,16 @@ final class CompanionLink {
     boolean exchange(long sampleAtMs, float[] scores) {
         Session session = current;
         if (session == null || scores.length != 3) return false;
+        if (session.receipts) session.evidence.beginFrame();
         long now = SystemClock.elapsedRealtime();
-        if (sampleAtMs < 0 || sampleAtMs > now || now - sampleAtMs > MAX_AGE_MS) return false;
+        if (sampleAtMs < 0 || sampleAtMs > now || now - sampleAtMs > MAX_AGE_MS || now >= session.deadline) return false;
         session.lastLocal = now;
         if (session.sending) {
             session.latest.set(new Sample(sampleAtMs, scores.clone()));
         } else {
             Sample remote = session.latest.getAndSet(null);
-            if (remote != null && remote.fresh(now)) {
+            if (remote != null && remote.fresh(now) && current == session &&
+                    session.evidence.pair(remote.serial, now, scores, remote.scores)) {
                 remote.reinforce(scores);
                 return true;
             }
@@ -80,10 +104,16 @@ final class CompanionLink {
     static final class Sample {
         final long at;
         final float[] scores;
+        final int serial;
 
         Sample(long at, float[] scores) {
+            this(at, scores, 0);
+        }
+
+        Sample(long at, float[] scores, int serial) {
             this.at = at;
             this.scores = scores;
+            this.serial = serial;
         }
 
         boolean fresh(long now) { return at >= 0 && now >= at && now - at <= MAX_AGE_MS; }
@@ -96,6 +126,26 @@ final class CompanionLink {
                 }
             }
         }
+    }
+
+    // Default wire format stays identical. Negotiate optional receipts before sharing
+    // any scores, so a mismatched peer disconnects at setup rather than on an alert.
+    static void writeRequest(DataOutputStream out, boolean enable, Receipt receipt) throws IOException {
+        if (receipt == null) out.writeInt(enable ? RECEIPTS_ENABLED : REQUEST);
+        else {
+            out.writeInt(WITH_RECEIPT);
+            out.writeInt(receipt.serial);
+            out.writeByte(receipt.kind);
+        }
+        out.flush();
+    }
+
+    static Receipt readReceipt(DataInputStream in, int marker, boolean negotiated) throws IOException {
+        if (marker == REQUEST) return null;
+        if (marker != WITH_RECEIPT || !negotiated) throw new IOException("Incompatible request");
+        int serial = in.readInt(), kind = in.readUnsignedByte();
+        if (serial <= 0 || kind >= 3) throw new IOException("Invalid receipt");
+        return new Receipt(serial, kind);
     }
 
     static void writeReply(DataOutputStream out, Sample sample, long now) throws IOException {
@@ -137,7 +187,8 @@ final class CompanionLink {
         final App app;
         final BluetoothAdapter adapter;
         final BluetoothDevice peer;
-        final boolean sending;
+        final boolean sending, receipts;
+        final CompanionEvidence evidence;
         final AtomicReference<Sample> latest = new AtomicReference<>();
         final ScheduledExecutorService watchdog = Executors.newSingleThreadScheduledExecutor();
         volatile String status;
@@ -146,11 +197,13 @@ final class CompanionLink {
         volatile BluetoothServerSocket server;
         volatile BluetoothSocket socket;
 
-        Session(App app, BluetoothAdapter adapter, BluetoothDevice peer, boolean sending) {
+        Session(App app, BluetoothAdapter adapter, BluetoothDevice peer, boolean sending, boolean receipts) {
             this.app = app;
             this.adapter = adapter;
             this.peer = peer;
             this.sending = sending;
+            this.receipts = receipts;
+            evidence = new CompanionEvidence(receipts);
             status = sending ? "正在连接接收设备…" : "等待辅助设备连接，请在另一台设备上选择发送。";
         }
 
@@ -207,33 +260,44 @@ final class CompanionLink {
                 DataOutputStream out = new DataOutputStream(new BufferedOutputStream(socket.getOutputStream(), 12));
                 deadline = SystemClock.elapsedRealtime() + IDLE_MS;
                 status = "已连接，正在核对两端的监听状态。";
+                boolean negotiated = false;
+                int serial = 0;
                 while (current == this) {
+                    // Both peers advance once per request, including empty replies.
+                    if (++serial <= 0) throw new IOException("Session expired");
                     if (sending) {
-                        if (in.readInt() != REQUEST) throw new IOException("Incompatible request");
+                        int marker = in.readInt();
+                        boolean hello = serial == 1 && marker == RECEIPTS_ENABLED;
+                        if (hello) negotiated = true;
+                        Receipt ack = hello ? null : readReceipt(in, marker, negotiated);
                         if (current != this || !app.listening || app.policy.isQuiet() || !permitted(app)) break;
                         Sample local = latest.getAndSet(null);
                         long now = SystemClock.elapsedRealtime();
+                        if (now >= deadline) break;
+                        if (ack != null) evidence.receive(ack, now);
                         writeReply(out, local, now);
                         if (local != null && local.fresh(now)) {
+                            if (negotiated) evidence.sent(serial, now, local.scores);
                             status = "已连接，正在发送三类声音分数。";
                             deadline = now + IDLE_MS;
                         }
                     } else {
                         long requestAt = SystemClock.elapsedRealtime();
-                        out.writeInt(REQUEST);
-                        out.flush();
+                        if (requestAt >= deadline || !app.listening || app.policy.isQuiet() || !permitted(app)) break;
+                        writeRequest(out, receipts && serial == 1, receipts ? evidence.poll(requestAt) : null);
                         Sample remote = readReply(in, requestAt);
                         long now = SystemClock.elapsedRealtime();
+                        if (now >= deadline) break;
                         if (remote != null && remote.fresh(now) && lastLocal >= 0 && now - lastLocal <= MAX_AGE_MS) {
-                            latest.set(remote);
-                            status = "已连接，正在结合两台设备的声音分数。";
+                            latest.set(new Sample(remote.at, remote.scores, serial));
+                            status = "已连接，正在接收辅助设备的声音分数。";
                             deadline = now + IDLE_MS;
                         }
                         Thread.sleep(180);
                     }
                 }
             } catch (IOException | RuntimeException unavailable) {
-                end("辅助连接中断，请检查配对和另一台设备的监听状态。本机仍可独立判断。");
+                end("辅助连接中断，本机仍可独立判断。请检查两端版本、配对和监听状态，再重新连接。");
             } catch (InterruptedException interrupted) {
                 Thread.currentThread().interrupt();
             } finally {
