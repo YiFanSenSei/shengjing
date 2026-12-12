@@ -1,0 +1,63 @@
+{
+  "clips": 1288,
+  "enrollments_per_type": 3,
+  "full_pruned_decision_mismatches": 0,
+  "mean_kept": 1.4837,
+  "methods": {
+    "beta8": {
+      "accepted_correct": 747,
+      "median_ms": 0.0793,
+      "p95_ms": 0.26412,
+      "unknown_accepted": 0,
+      "wrong": 25
+    },
+    "calibrated_pool": {
+      "accepted_correct": 825,
+      "median_ms": 0.07985,
+      "p95_ms": 0.29714,
+      "unknown_accepted": 0,
+      "wrong": 21
+    },
+    "change_blend": {
+      "accepted_correct": 826,
+      "median_ms": 1.0326,
+      "p95_ms": 2.49703,
+      "unknown_accepted": 0,
+      "wrong": 20
+    },
+    "dtw_blend": {
+      "accepted_correct": 823,
+      "median_ms": 1.14505,
+      "p95_ms": 2.63011,
+      "unknown_accepted": 0,
+      "wrong": 25
+    },
+    "lag_blend": {
+      "accepted_correct": 824,
+      "median_ms": 0.2425,
+      "p95_ms": 0.81427,
+      "unknown_accepted": 0,
+      "wrong": 16
+    },
+    "pruned": {
+      "accepted_correct": 823,
+      "median_ms": 0.5472,
+      "p95_ms": 1.42326,
+      "unknown_accepted": 0,
+      "wrong": 25
+    },
+    "set_blend": {
+      "accepted_correct": 824,
+      "median_ms": 0.7641,
+      "p95_ms": 1.75247,
+      "unknown_accepted": 0,
+      "wrong": 25
+    }
+  },
+  "numpy_version": "2.2.6",
+  "platform": "desktop CPU",
+  "requested_blas_threads": 1,
+  "skipped_entirely": 386,
+  "types": 24,
+  "warmup_clips": 12
+}

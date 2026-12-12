@@ -1,0 +1,951 @@
+{
+  "batches": [
+    "h29/repeat",
+    "h29/all",
+    "t30/train",
+    "t30/test"
+  ],
+  "by_condition": {
+    "0dB": {
+      "always": 7,
+      "hits": [
+        10,
+        9,
+        11,
+        10,
+        9
+      ],
+      "never": 17,
+      "sensitive": 4,
+      "trials": 28
+    },
+    "10dB": {
+      "always": 11,
+      "hits": [
+        12,
+        11,
+        12,
+        11,
+        12
+      ],
+      "never": 16,
+      "sensitive": 1,
+      "trials": 28
+    },
+    "clean": {
+      "always": 12,
+      "hits": [
+        14,
+        12,
+        13,
+        12,
+        13
+      ],
+      "never": 16,
+      "sensitive": 2,
+      "trials": 30
+    },
+    "test": {
+      "always": 2,
+      "hits": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "never": 2,
+      "sensitive": 0,
+      "trials": 4
+    },
+    "train": {
+      "always": 6,
+      "hits": [
+        7,
+        8,
+        7,
+        7,
+        7
+      ],
+      "never": 5,
+      "sensitive": 2,
+      "trials": 13
+    }
+  },
+  "input_sha256": "d8600a05625494806ca8f928a8b0c9ca280641a7589516beb4564f5f34665c76",
+  "learned": 13,
+  "offsets_ms": [
+    0,
+    10,
+    20,
+    30,
+    40
+  ],
+  "profiles": {
+    "cross-002854": {
+      "always": 0,
+      "events": [
+        {
+          "condition": "test",
+          "event": "3",
+          "hits": "00000"
+        }
+      ],
+      "hits": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "model": "none",
+      "never": 1,
+      "sensitive": 0,
+      "trials": 1
+    },
+    "cross-004178": {
+      "always": 0,
+      "events": [
+        {
+          "condition": "test",
+          "event": "3",
+          "hits": "00000"
+        }
+      ],
+      "hits": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "model": "none",
+      "never": 1,
+      "sensitive": 0,
+      "trials": 1
+    },
+    "fs-376945": {
+      "always": 0,
+      "events": [
+        {
+          "condition": "clean",
+          "event": "27000",
+          "hits": "00000"
+        },
+        {
+          "condition": "10dB",
+          "event": "27000",
+          "hits": "00000"
+        },
+        {
+          "condition": "0dB",
+          "event": "27000",
+          "hits": "00000"
+        },
+        {
+          "condition": "clean",
+          "event": "35800",
+          "hits": "00000"
+        },
+        {
+          "condition": "10dB",
+          "event": "35800",
+          "hits": "00000"
+        },
+        {
+          "condition": "0dB",
+          "event": "35800",
+          "hits": "00000"
+        }
+      ],
+      "hits": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "model": "none",
+      "never": 6,
+      "sensitive": 0,
+      "trials": 6
+    },
+    "fs-491404": {
+      "always": 0,
+      "events": [
+        {
+          "condition": "clean",
+          "event": "23900",
+          "hits": "00000"
+        },
+        {
+          "condition": "10dB",
+          "event": "23900",
+          "hits": "00000"
+        },
+        {
+          "condition": "0dB",
+          "event": "23900",
+          "hits": "00000"
+        }
+      ],
+      "hits": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "model": "none",
+      "never": 3,
+      "sensitive": 0,
+      "trials": 3
+    },
+    "fs-577280": {
+      "always": 0,
+      "events": [
+        {
+          "condition": "clean",
+          "event": "27800",
+          "hits": "00000"
+        },
+        {
+          "condition": "10dB",
+          "event": "27800",
+          "hits": "00000"
+        },
+        {
+          "condition": "0dB",
+          "event": "27800",
+          "hits": "00000"
+        },
+        {
+          "condition": "clean",
+          "event": "33600",
+          "hits": "00000"
+        },
+        {
+          "condition": "10dB",
+          "event": "33600",
+          "hits": "00000"
+        },
+        {
+          "condition": "0dB",
+          "event": "33600",
+          "hits": "00000"
+        }
+      ],
+      "hits": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "model": "none",
+      "never": 6,
+      "sensitive": 0,
+      "trials": 6
+    },
+    "fs-586409": {
+      "always": 29,
+      "events": [
+        {
+          "condition": "clean",
+          "event": "11850",
+          "hits": "11111"
+        },
+        {
+          "condition": "10dB",
+          "event": "11850",
+          "hits": "11111"
+        },
+        {
+          "condition": "0dB",
+          "event": "11850",
+          "hits": "11111"
+        },
+        {
+          "condition": "clean",
+          "event": "14100",
+          "hits": "11111"
+        },
+        {
+          "condition": "10dB",
+          "event": "14100",
+          "hits": "11111"
+        },
+        {
+          "condition": "0dB",
+          "event": "14100",
+          "hits": "11111"
+        },
+        {
+          "condition": "clean",
+          "event": "16300",
+          "hits": "11111"
+        },
+        {
+          "condition": "10dB",
+          "event": "16300",
+          "hits": "11111"
+        },
+        {
+          "condition": "0dB",
+          "event": "16300",
+          "hits": "11111"
+        },
+        {
+          "condition": "clean",
+          "event": "18450",
+          "hits": "11111"
+        },
+        {
+          "condition": "10dB",
+          "event": "18450",
+          "hits": "11111"
+        },
+        {
+          "condition": "0dB",
+          "event": "18450",
+          "hits": "11111"
+        },
+        {
+          "condition": "clean",
+          "event": "20650",
+          "hits": "11111"
+        },
+        {
+          "condition": "10dB",
+          "event": "20650",
+          "hits": "11111"
+        },
+        {
+          "condition": "0dB",
+          "event": "20650",
+          "hits": "01110"
+        },
+        {
+          "condition": "clean",
+          "event": "23000",
+          "hits": "10101"
+        },
+        {
+          "condition": "10dB",
+          "event": "23000",
+          "hits": "10101"
+        },
+        {
+          "condition": "0dB",
+          "event": "23000",
+          "hits": "10111"
+        },
+        {
+          "condition": "clean",
+          "event": "25350",
+          "hits": "11111"
+        },
+        {
+          "condition": "10dB",
+          "event": "25350",
+          "hits": "11111"
+        },
+        {
+          "condition": "0dB",
+          "event": "25350",
+          "hits": "10111"
+        },
+        {
+          "condition": "clean",
+          "event": "27650",
+          "hits": "11111"
+        },
+        {
+          "condition": "10dB",
+          "event": "27650",
+          "hits": "11111"
+        },
+        {
+          "condition": "0dB",
+          "event": "27650",
+          "hits": "11100"
+        },
+        {
+          "condition": "clean",
+          "event": "29800",
+          "hits": "00000"
+        },
+        {
+          "condition": "10dB",
+          "event": "29800",
+          "hits": "00000"
+        },
+        {
+          "condition": "0dB",
+          "event": "29800",
+          "hits": "00000"
+        },
+        {
+          "condition": "clean",
+          "event": "32250",
+          "hits": "00000"
+        },
+        {
+          "condition": "10dB",
+          "event": "32250",
+          "hits": "00000"
+        },
+        {
+          "condition": "0dB",
+          "event": "32250",
+          "hits": "00000"
+        },
+        {
+          "condition": "clean",
+          "event": "34600",
+          "hits": "11111"
+        },
+        {
+          "condition": "10dB",
+          "event": "34600",
+          "hits": "11111"
+        },
+        {
+          "condition": "0dB",
+          "event": "34600",
+          "hits": "11111"
+        },
+        {
+          "condition": "clean",
+          "event": "36950",
+          "hits": "11111"
+        },
+        {
+          "condition": "10dB",
+          "event": "36950",
+          "hits": "11111"
+        },
+        {
+          "condition": "0dB",
+          "event": "36950",
+          "hits": "11111"
+        },
+        {
+          "condition": "clean",
+          "event": "39050",
+          "hits": "11111"
+        },
+        {
+          "condition": "10dB",
+          "event": "39050",
+          "hits": "11111"
+        },
+        {
+          "condition": "0dB",
+          "event": "39050",
+          "hits": "00000"
+        },
+        {
+          "condition": "clean",
+          "event": "41300",
+          "hits": "11111"
+        },
+        {
+          "condition": "10dB",
+          "event": "41300",
+          "hits": "11111"
+        },
+        {
+          "condition": "0dB",
+          "event": "41300",
+          "hits": "11111"
+        }
+      ],
+      "hits": [
+        34,
+        31,
+        35,
+        32,
+        33
+      ],
+      "model": "v1",
+      "never": 7,
+      "sensitive": 6,
+      "trials": 42
+    },
+    "fs-733560": {
+      "always": 0,
+      "events": [
+        {
+          "condition": "clean",
+          "event": "27000",
+          "hits": "00000"
+        },
+        {
+          "condition": "10dB",
+          "event": "27000",
+          "hits": "00000"
+        },
+        {
+          "condition": "0dB",
+          "event": "27000",
+          "hits": "00000"
+        },
+        {
+          "condition": "clean",
+          "event": "37500",
+          "hits": "00000"
+        },
+        {
+          "condition": "10dB",
+          "event": "37500",
+          "hits": "00000"
+        },
+        {
+          "condition": "0dB",
+          "event": "37500",
+          "hits": "00000"
+        },
+        {
+          "condition": "clean",
+          "event": "44700",
+          "hits": "00000"
+        },
+        {
+          "condition": "10dB",
+          "event": "44700",
+          "hits": "00000"
+        },
+        {
+          "condition": "0dB",
+          "event": "44700",
+          "hits": "00000"
+        },
+        {
+          "condition": "clean",
+          "event": "50000",
+          "hits": "00000"
+        },
+        {
+          "condition": "10dB",
+          "event": "50000",
+          "hits": "00000"
+        },
+        {
+          "condition": "0dB",
+          "event": "50000",
+          "hits": "00000"
+        },
+        {
+          "condition": "clean",
+          "event": "56300",
+          "hits": "00000"
+        },
+        {
+          "condition": "10dB",
+          "event": "56300",
+          "hits": "00000"
+        },
+        {
+          "condition": "0dB",
+          "event": "56300",
+          "hits": "00000"
+        },
+        {
+          "condition": "clean",
+          "event": "63400",
+          "hits": "00000"
+        },
+        {
+          "condition": "10dB",
+          "event": "63400",
+          "hits": "00000"
+        },
+        {
+          "condition": "0dB",
+          "event": "63400",
+          "hits": "00000"
+        },
+        {
+          "condition": "clean",
+          "event": "82300",
+          "hits": "00000"
+        },
+        {
+          "condition": "10dB",
+          "event": "82300",
+          "hits": "00000"
+        },
+        {
+          "condition": "0dB",
+          "event": "82300",
+          "hits": "00000"
+        },
+        {
+          "condition": "clean",
+          "event": "112100",
+          "hits": "00000"
+        },
+        {
+          "condition": "10dB",
+          "event": "112100",
+          "hits": "00000"
+        },
+        {
+          "condition": "0dB",
+          "event": "112100",
+          "hits": "00000"
+        },
+        {
+          "condition": "clean",
+          "event": "118400",
+          "hits": "00000"
+        },
+        {
+          "condition": "10dB",
+          "event": "118400",
+          "hits": "00000"
+        },
+        {
+          "condition": "0dB",
+          "event": "118400",
+          "hits": "00000"
+        }
+      ],
+      "hits": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "model": "none",
+      "never": 27,
+      "sensitive": 0,
+      "trials": 27
+    },
+    "realdesed-000521": {
+      "always": 0,
+      "events": [
+        {
+          "condition": "train",
+          "event": "3",
+          "hits": "01111"
+        }
+      ],
+      "hits": [
+        0,
+        1,
+        1,
+        1,
+        1
+      ],
+      "model": "pulse1",
+      "never": 0,
+      "sensitive": 1,
+      "trials": 1
+    },
+    "realdesed-001308": {
+      "always": 0,
+      "events": [
+        {
+          "condition": "train",
+          "event": "3",
+          "hits": "00000"
+        }
+      ],
+      "hits": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "model": "short1",
+      "never": 1,
+      "sensitive": 0,
+      "trials": 1
+    },
+    "realdesed-001902": {
+      "always": 0,
+      "events": [
+        {
+          "condition": "train",
+          "event": "3",
+          "hits": "00000"
+        }
+      ],
+      "hits": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "model": "none",
+      "never": 1,
+      "sensitive": 0,
+      "trials": 1
+    },
+    "realdesed-002234": {
+      "always": 1,
+      "events": [
+        {
+          "condition": "train",
+          "event": "3",
+          "hits": "11111"
+        }
+      ],
+      "hits": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "model": "join1",
+      "never": 0,
+      "sensitive": 0,
+      "trials": 1
+    },
+    "realdesed-002309": {
+      "always": 0,
+      "events": [
+        {
+          "condition": "clean",
+          "event": "14688",
+          "hits": "10000"
+        }
+      ],
+      "hits": [
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "model": "v1",
+      "never": 0,
+      "sensitive": 1,
+      "trials": 1
+    },
+    "realdesed-002600": {
+      "always": 1,
+      "events": [
+        {
+          "condition": "test",
+          "event": "3",
+          "hits": "11111"
+        }
+      ],
+      "hits": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "model": "short1",
+      "never": 0,
+      "sensitive": 0,
+      "trials": 1
+    },
+    "realdesed-002818": {
+      "always": 1,
+      "events": [
+        {
+          "condition": "test",
+          "event": "3",
+          "hits": "11111"
+        }
+      ],
+      "hits": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "model": "short1",
+      "never": 0,
+      "sensitive": 0,
+      "trials": 1
+    },
+    "realdesed-003233": {
+      "always": 1,
+      "events": [
+        {
+          "condition": "train",
+          "event": "3",
+          "hits": "11111"
+        }
+      ],
+      "hits": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "model": "pulse1",
+      "never": 0,
+      "sensitive": 0,
+      "trials": 1
+    },
+    "realdesed-003569": {
+      "always": 0,
+      "events": [
+        {
+          "condition": "train",
+          "event": "3",
+          "hits": "11000"
+        }
+      ],
+      "hits": [
+        1,
+        1,
+        0,
+        0,
+        0
+      ],
+      "model": "v1",
+      "never": 0,
+      "sensitive": 1,
+      "trials": 1
+    },
+    "realdesed-003574": {
+      "always": 0,
+      "events": [
+        {
+          "condition": "train",
+          "event": "3",
+          "hits": "00000"
+        },
+        {
+          "condition": "train",
+          "event": "4",
+          "hits": "00000"
+        }
+      ],
+      "hits": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "model": "none",
+      "never": 2,
+      "sensitive": 0,
+      "trials": 2
+    },
+    "realdesed-004124": {
+      "always": 1,
+      "events": [
+        {
+          "condition": "train",
+          "event": "3",
+          "hits": "11111"
+        }
+      ],
+      "hits": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "model": "short1",
+      "never": 0,
+      "sensitive": 0,
+      "trials": 1
+    },
+    "realdesed-004826": {
+      "always": 2,
+      "events": [
+        {
+          "condition": "train",
+          "event": "3",
+          "hits": "00000"
+        },
+        {
+          "condition": "train",
+          "event": "4",
+          "hits": "11111"
+        },
+        {
+          "condition": "train",
+          "event": "5",
+          "hits": "11111"
+        }
+      ],
+      "hits": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "model": "join1",
+      "never": 1,
+      "sensitive": 0,
+      "trials": 3
+    },
+    "realdesed-005384": {
+      "always": 1,
+      "events": [
+        {
+          "condition": "clean",
+          "event": "15491",
+          "hits": "11111"
+        }
+      ],
+      "hits": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "model": "v1",
+      "never": 0,
+      "sensitive": 0,
+      "trials": 1
+    },
+    "realdesed-005641": {
+      "always": 1,
+      "events": [
+        {
+          "condition": "train",
+          "event": "3",
+          "hits": "11111"
+        }
+      ],
+      "hits": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "model": "pulse1",
+      "never": 0,
+      "sensitive": 0,
+      "trials": 1
+    }
+  },
+  "scope": "Raw positive-only melody matches. Missing templates count as misses. Each bit corresponds to one offset. No YAMNet, gate or reminder policy.",
+  "total": {
+    "always": 38,
+    "hits": [
+      45,
+      42,
+      45,
+      42,
+      43
+    ],
+    "never": 56,
+    "sensitive": 9,
+    "trials": 103
+  }
+}

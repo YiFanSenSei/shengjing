@@ -8,6 +8,7 @@ import org.shengjing.core.AcousticModel;
 import org.shengjing.core.EventEngine;
 import org.shengjing.core.EventHistory;
 import org.shengjing.core.HomeSounds;
+import org.shengjing.core.BellMelody;
 import org.shengjing.core.SoundLesson;
 import org.shengjing.core.KnockImpacts;
 import org.shengjing.core.Policy;
@@ -21,9 +22,10 @@ public final class HouseholdReplay {
     private final KnockImpacts impacts = new KnockImpacts();
     private final RingAdvisor advisor;
 
-    private final boolean lessons;
+    private final boolean lessons, melody;
 
-    private HouseholdReplay(boolean beta4, boolean lessons) {
+    private HouseholdReplay(boolean beta4, boolean lessons, boolean melody) {
+        this.melody = melody;
         this.lessons = lessons;
         advisor = lessons ? RingAdvisor.room(RingAdvisor.labels()) : beta4 ? RingAdvisor.wideband(RingAdvisor.labels()) :
                 RingAdvisor.specialist(RingAdvisor.labels());
@@ -45,6 +47,9 @@ public final class HouseholdReplay {
         final HomeSounds current = new HomeSounds();
         final HomeSounds calibrated = new HomeSounds();
         float[] centroid;
+        BellMelody motif;
+        final BellMelody.Track stream = new BellMelody.Track();
+        int firstHit;
 
         // Frozen Beta 4 single-doorbell matcher. No other household profile is enrolled.
         Policy.Kind legacy(float[] embedding, float[] raw) {
@@ -62,15 +67,26 @@ public final class HouseholdReplay {
         Profile profile = new Profile();
         SoundLesson lesson = new SoundLesson(Policy.Kind.DOORBELL);
         HomeSounds.Examples examples = new HomeSounds.Examples();
+        BellMelody.Track[] captures = new BellMelody.Track[3];
         StringJoiner attempts = new StringJoiner(",", "[", "]");
         for (int i=0; i<HomeSounds.EXAMPLES; i++) {
             int count = input.readInt();
             if (count != 64000) throw new IllegalArgumentException("Expected 4s per example");
-            input.skipNBytes((long)count * Float.BYTES);
+            float[] pcm = melody ? new float[count] : null;
+            if (melody) {
+                read(pcm);
+                advisor.reset();
+                captures[i] = new BellMelody.Track();
+            } else input.skipNBytes((long)count * Float.BYTES);
             float peak = 0;
             float[] best = null;
             for (int end=16000; end<=count; end+=4000) {
                 readFrame();
+                if (melody) {
+                    System.arraycopy(pcm,end-window.length,window,0,window.length);
+                    advisor.observe(window,cues,embedding,end/16);
+                    captures[i].add(end/16,advisor.pitches(),null);
+                }
                 if (lessons) lesson.observe(embedding,raw);
                 float support = HomeSounds.support(Policy.Kind.DOORBELL, raw);
                 if (support > peak) {
@@ -87,9 +103,14 @@ public final class HouseholdReplay {
         if (lessons) {
             HomeSounds draft = profile.calibrated.preview(lesson);
             boolean installed = lesson.selfMatches(draft) > 0 && lesson.install(profile.calibrated);
+            if (melody) {
+                profile.motif = BellMelody.learn(captures[0],captures[1],captures[2],
+                        !Boolean.getBoolean("shengjing.sustainedOnly"));
+                System.out.print("{\"melody\":" + (profile.motif == null ? "null" : "\"" + profile.motif.encode() + "\"") + ",\"base\":");
+            }
             System.out.println("{\"beta7\":" + saved + ",\"saved\":" + installed +
                     ",\"floor\":" + lesson.floor() + ",\"matched_examples\":" +
-                    lesson.selfMatches(profile.calibrated) + "}");
+                    lesson.selfMatches(profile.calibrated) + (melody ? "}}" : "}"));
         } else System.out.println("{\"attempts\":" + attempts + ",\"saved\":" + saved + "}");
         return profile;
     }
@@ -136,6 +157,10 @@ public final class HouseholdReplay {
             Run[] runs = new Run[2*phones.length+1];
             Arrays.setAll(runs, i -> new Run());
             advisor.reset();
+            for (Profile p : phones) {
+                p.stream.reset();
+                p.firstHit = 0;
+            }
             for (int end=16000; end<=count; end+=4000) {
                 System.arraycopy(pcm, end-window.length, window, 0, window.length);
                 readFrame();
@@ -146,7 +171,17 @@ public final class HouseholdReplay {
                 RingAdvisor.Advice advice = advisor.observe(window,cues,embedding,now);
                 // Doorbells only. A saved alarm would require ListeningService's alarm override.
                 runs[0].step(now, scores, pair, raw[5], advice, null);
+                int[] pitches = melody ? advisor.pitches() : null;
                 for (int i=0; i<phones.length; i++) {
+                    if (melody) {
+                        Profile p = phones[i];
+                        Policy.Kind base = p.calibrated.match(embedding,raw);
+                        boolean hit = p.stream.add(now,pitches,p.motif) && BellMelody.eligible(scores,advice);
+                        if (hit && p.firstHit == 0) p.firstHit = now;
+                        runs[2*i+1].step(now,scores,pair,raw[5],advice,base);
+                        runs[2*i+2].step(now,scores,pair,raw[5],advice,hit ? Policy.Kind.DOORBELL : base);
+                        continue;
+                    }
                     if (lessons) {
                         runs[2*i+1].step(now,scores,pair,raw[5],advice,phones[i].current.match(embedding,raw));
                         runs[2*i+2].step(now,scores,pair,raw[5],advice,phones[i].calibrated.match(embedding,raw));
@@ -160,6 +195,10 @@ public final class HouseholdReplay {
             row.add(runs[0].actions.toString());
             for (int i=1; i<runs.length; i+=2) {
                 Run old = runs[i], current = runs[i+1];
+                if (melody) {
+                    row.add("[" + phones[(i-1)/2].firstHit + "," + old.actions + "," + current.actions + "]");
+                    continue;
+                }
                 row.add("[" + old.matched + "," + old.actions + "," + current.matched + "," + current.actions + "]");
             }
             System.out.println(row);
@@ -167,7 +206,8 @@ public final class HouseholdReplay {
     }
 
     public static void main(String[] args) throws IOException {
+        boolean melody = args.length > 1 && args[1].equals("--melody");
         new HouseholdReplay(args.length > 1 && args[1].equals("--beta4"),
-                args.length > 1 && args[1].equals("--lessons")).compare(Integer.parseInt(args[0]));
+                args.length > 1 && args[1].equals("--lessons") || melody, melody).compare(Integer.parseInt(args[0]));
     }
 }

@@ -45,6 +45,7 @@ public final class ListeningService extends Service {
         }
         if(worker!=null) return START_NOT_STICKY;
         session=++app.audioSession;
+        app.sounds.melody.restart(SystemClock.elapsedRealtime());
         app.sessionReport.begin(SystemClock.elapsedRealtime());
         try {
             if(Build.VERSION.SDK_INT>=30) startForeground(Alerts.SERVICE_ID,Alerts.listening(this),ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE);
@@ -195,7 +196,8 @@ public final class ListeningService extends Service {
             }
         }
         boolean ringMode = app.policy.isTemporal() && app.policy.isEnhanced() && !app.policy.isQuiet();
-        Policy.Kind personal = app.sounds.observe(at, frame.raw, frame.embedding);
+        Policy.Kind personal = app.sounds.observe(at, frame.raw, frame.embedding,
+                ringMode && app.policy.isEnabled(Policy.Kind.DOORBELL) ? frame.pitches : null, scores, frame.ring);
         if (personal != null && !app.policy.isEnabled(personal)) personal=null;
         if (ringMode && frame.ring == RingAdvisor.Advice.ROOM_CLOCK && personal == null &&
                 app.policy.isEnabled(Policy.Kind.ALARM) && frame.ring.apply(scores)) {
@@ -216,7 +218,7 @@ public final class ListeningService extends Service {
             int index = personal.ordinal();
             if (scores[index] < Policy.THRESHOLD || personal == Policy.Kind.ALARM) {
                 scores[index] = Math.max(scores[index], Policy.THRESHOLD);
-                basis[index] = Basis.PERSONAL;
+                basis[index] = app.sounds.melodyHit() ? Basis.MELODY : Basis.PERSONAL;
             }
         }
         if (!app.policy.isQuiet() && app.companion.active()) {
@@ -253,7 +255,7 @@ public final class ListeningService extends Service {
         app.diagnostics = diagnostics.updateLevel(dbfs, scores, result.reasons, frame.topLabel, frame.topScore,
                 inferenceMs, app.policy.isEnhanced()) + "\n采集至判定 " + lag + " ms"
                 + (app.featuresAvailable ? "" : "\n正在使用基础识别，声音学习暂不可用")
-                + (personal == null ? "" : "\n匹配本机示例 · " + personal.title)
+                + (personal == null ? "" : app.sounds.melodyHit() ? "\n匹配本机门铃旋律" : "\n匹配本机示例 · " + personal.title)
                 + (app.policy.isTemporal() ? "\n门铃与敲门多窗口识别已开启" : "");
         app.diagnosticsUpdatedAt = SystemClock.elapsedRealtime();
     }

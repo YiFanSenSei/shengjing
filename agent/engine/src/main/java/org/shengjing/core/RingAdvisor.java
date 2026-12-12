@@ -83,6 +83,8 @@ public final class RingAdvisor {
     }
     public static String[] labels() { return RingWeights.LABELS.clone(); }
 
+    public int[] pitches() { return contour.pitches(); }
+
     public void reset() {
         count = next = 0;
         last = windAt = metalAt = -1;

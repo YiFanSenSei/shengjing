@@ -84,6 +84,7 @@ final class SoundDetector implements AutoCloseable {
         final float[] raw = new float[6];
         float[] embedding;
         boolean pair;
+        int[] pitches;
         String topLabel;
         float topScore = -1;
         byte probe;
@@ -113,8 +114,10 @@ final class SoundDetector implements AutoCloseable {
                 frame.topScore = value;
             }
         }
-        if (analyzeRings && dual) frame.ring = rings.observe(samples, output[0], frame.embedding, at);
-        else rings.reset();
+        if (analyzeRings && dual) {
+            frame.ring = rings.observe(samples, output[0], frame.embedding, at);
+            frame.pitches = rings.pitches();
+        } else rings.reset();
         if (collectProbe) frame.probe = probe.compare(output[0]);
         return frame;
     }

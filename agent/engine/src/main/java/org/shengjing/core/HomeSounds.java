@@ -125,6 +125,12 @@ public final class HomeSounds {
         return distractor >= .90 && distractor - bell >= .04 && sameBellPattern(sample, candidate);
     }
 
+    public boolean ignoredBellMatches(float[] features) {
+        if (ignoredBell == null || !has(Policy.Kind.DOORBELL)) return false;
+        float[] unit = normalized(features);
+        return unit != null && closerToIgnored(unit,ignoredBell);
+    }
+
     public boolean rememberIgnoredBell(float[] example) {
         if (!distinctBellExample(example)) return false;
         ignoredBell = normalized(example);
