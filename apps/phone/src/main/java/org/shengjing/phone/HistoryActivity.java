@@ -86,11 +86,22 @@ public final class HistoryActivity extends PhoneScreen {
         heading(item,(e.simulated?"测试提醒 · ":"")+e.title()+" · "+e.scene.title,22);
         text(item,dates.format(new Date(e.time))+"\n"+
             deliveryText(e.delivery)+" · "+feedbackText(e.feedback),18);
+        if(e.review!=EventHistory.RingReview.NONE) text(item,"本人核对 · "+e.review.title,19);
+        if(!getIntent().hasExtra("eventId") && (e.canReviewRing() || app.home.linked(e.id))) {
+            button(item,e.canReviewRing() ? "核对这条铃声" : "查看这次任务提醒",()->
+                    startActivity(new Intent(this,HistoryActivity.class).putExtra("eventId",e.id)));
+        }
         if(!e.simulated && getIntent().hasExtra("eventId")){
             if(e.basis != EventHistory.Basis.UNKNOWN) text(item,e.basis.explanation,18);
             else if(e.uncertainRing)text(item,"听到了相似的铃声，可能是门铃或闹钟。",18);
             if(e.delivery==EventHistory.Delivery.REQUESTED)
                 text(item,"已向手机系统请求通知，手表是否收到请在腕上核对。",17);
+            if(e.canReviewRing()) RingReviewPanel.show(this,item,e,false,choice->{
+                if(!app.reviewRing(e,choice))
+                    android.widget.Toast.makeText(this,"提醒已变化，请重新核对。",android.widget.Toast.LENGTH_SHORT).show();
+                render();
+                scroller.scrollTo(0,0);
+            });
             if (app.home.linked(e.id)) button(item,"核对家庭任务",() ->
                     startActivity(new Intent(this,HomeActivity.class).putExtra("homeEvent",e.id)));
             if (app.assistant.linkedId() == e.id) {
@@ -107,7 +118,7 @@ public final class HistoryActivity extends PhoneScreen {
             primary(button(item,"已看到",()->feedback(e.id,"ACK")));
             button(item,"声音认错了",()->feedback(e.id,"FALSE_ALARM"));
         }
-        if (!e.simulated && e.delivery == EventHistory.Delivery.REQUESTED &&
+        if (!e.simulated && !e.uncertainRing && e.delivery == EventHistory.Delivery.REQUESTED &&
             (e.feedback == EventHistory.Feedback.PENDING || e.feedback == EventHistory.Feedback.ACK)) {
             button(item,"声音认对了，但提醒太频繁",()->feedback(e.id,"TOO_FREQUENT"));
         }

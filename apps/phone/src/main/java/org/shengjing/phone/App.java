@@ -35,6 +35,9 @@ public final class App extends Application {
     final CompanionLink companion = new CompanionLink();
     boolean featuresAvailable;
     long historyRevision;
+    private long quietUntil;
+    private final android.os.Handler timers=new android.os.Handler(android.os.Looper.getMainLooper());
+    private final Runnable resumeIfDue=()->checkPause(SystemClock.elapsedRealtime());
     public volatile boolean listening=false;
     public volatile String status="尚未开始监听";
     public volatile String lastEvent="暂无事件";
@@ -62,6 +65,7 @@ public final class App extends Application {
         java.util.List<EventHistory.Entry> entries=history.snapshot();
         if(!entries.isEmpty()) latestId=entries.get(entries.size()-1).id;
         Alerts.channels(this);
+        AppointmentReceiver.restore(this);
     }
     boolean canDeliverVisit() {
         for (Policy.Kind kind : new Policy.Kind[]{Policy.Kind.KNOCK,Policy.Kind.DOORBELL}) {
@@ -133,6 +137,15 @@ public final class App extends Application {
         saveHistory();
         Alerts.cancel(this,event);
         if (yes) fieldRound.markChanged();
+        return true;
+    }
+
+    boolean reviewRing(EventHistory.Entry expected,EventHistory.RingReview answer) {
+        long now=SystemClock.elapsedRealtime();
+        tickAgents(now);
+        if(!home.reviewRing(expected,answer,now))return false;
+        saveHistory();
+        Alerts.cancel(this,expected.id);
         return true;
     }
 
@@ -220,16 +233,41 @@ public final class App extends Application {
             endWait();
         }
         if (companion.active()) companion.stop();
-        store.saveSettings(policy);
+        store.saveSettings(policy,quietUntil>0);
         fieldRound.settingsUpdated(policy);
+    }
+    boolean pauseFor(int minutes){
+        if(!listening || policy.isQuiet() || (minutes!=10 && minutes!=30))return false;
+        quietUntil=SystemClock.elapsedRealtime()+minutes*60_000L;
+        changeQuiet(true);
+        timers.postDelayed(resumeIfDue,minutes*60_000L);
+        return true;
+    }
+    String pauseLabel(){
+        if(quietUntil==0)return "";
+        long remaining=Math.max(0,quietUntil-SystemClock.elapsedRealtime());
+        return android.text.format.DateFormat.getTimeFormat(this).format(
+                new java.util.Date(System.currentTimeMillis()+remaining))+" 恢复普通提醒";
+    }
+    void checkPause(long now){
+        if(quietUntil>0 && now>=quietUntil)setQuiet(false);
+    }
+    void endSessionPause(){
+        if(quietUntil>0)setQuiet(false);
     }
     void setQuiet(boolean value) {
         if(policy.isQuiet()==value)return;
+        timers.removeCallbacks(resumeIfDue);
+        quietUntil=0;
+        changeQuiet(value);
+    }
+    private void changeQuiet(boolean value){
         policy.setQuiet(value);
         saveSettings();
         if(listening && (android.os.Build.VERSION.SDK_INT<33 ||
             checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS)==android.content.pm.PackageManager.PERMISSION_GRANTED)){
-            getSystemService(android.app.NotificationManager.class).notify(Alerts.SERVICE_ID,Alerts.listening(this));
+            try{getSystemService(android.app.NotificationManager.class).notify(Alerts.SERVICE_ID,Alerts.listening(this));}
+            catch(RuntimeException unavailable){ /* Permission may change during a session. */ }
         }
     }
     void saveHistory() { store.saveHistory(history);historyRevision++; }

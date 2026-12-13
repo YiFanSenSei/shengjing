@@ -1,4 +1,4 @@
-"""Paired replay of the tail review. No household profiles, network access or audio export."""
+"""Paired replay of tail review or generic bell recovery, without household profiles or network."""
 import argparse
 from collections import Counter
 import json
@@ -72,11 +72,45 @@ def summarize(rows):
                 passed=bool(rows) and not safeguards and regression_free(changes))
 
 
+def summarize_recovery(rows):
+    """Accept one new bell on a silent bell clip or an earlier correct first bell.
+
+    Compare entire action traces, not just totals. A second vibration, a
+    removed update or a changed paired alarm prefix is a regression.
+    """
+    report = summarize(rows)
+    safeguards, recovered, earlier, sources = Counter(), Counter(), Counter(), set()
+    strata = {}
+    for group, key, label, condition, _, (before, after) in rows:
+        if label == 'doorbell':
+            stats = strata.setdefault(condition, Counter())
+            stats.update(clips=1, silent_before=int(not before), silent_after=int(not after))
+        if before == after:
+            continue
+        if label != 'doorbell':
+            safeguards['changed_non_doorbell'] += 1
+        elif not before and len(after) == 1 and tuple(after[0][:2]) == ('doorbell', False):
+            recovered[condition] += 1
+            sources.add((group, key))
+        elif (before and after and before[1:] == after[1:] and
+              tuple(before[0][:2]) == tuple(after[0][:2]) == ('doorbell', False) and
+              after[0][2] < before[0][2]):
+            earlier[condition] += 1
+        else:
+            safeguards['unexpected_doorbell_trace'] += 1
+    report.update(doorbell_conditions=strata, recovered_conditions=dict(recovered), recovered_sources=len(sources),
+                  earlier_conditions=dict(earlier), regressions=dict(safeguards),
+                  passed=bool(rows) and not safeguards and regression_free(report['changes']))
+    return report
+
+
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     for arg in ('downloads', 'model', 'output'):
         parser.add_argument(arg, type=Path)
     parser.add_argument('--set', choices=('history', 'independent', 'both'), default='both')
+    parser.add_argument('--recovery', action='store_true',
+                        help='compare RC6 tail review to RC7 generic bell recovery')
     args = parser.parse_args()
     report = {}
     for name, streams, expected in [('history', history, 4879), ('independent', independent, 160)]:
@@ -87,7 +121,10 @@ if __name__ == '__main__':
             tracks = replay.prepare(args.model, [streams(args.downloads)], path)
             if len(tracks) != expected:
                 raise ValueError(f'Expected {expected} tracks for {name}, found {len(tracks)}')
-            report[name] = summarize(replay.run(path, tracks, contrast=True))
+            if args.recovery:
+                report[name] = summarize_recovery(replay.run(path, tracks, recovery=True))
+            else:
+                report[name] = summarize(replay.run(path, tracks, contrast=True))
     args.output.write_text(json.dumps(report, indent=2, sort_keys=True) + '\n', encoding='utf8')
     if not all(r['passed'] for r in report.values()):
         raise SystemExit('Unexpected notification change. Inspect the report.')

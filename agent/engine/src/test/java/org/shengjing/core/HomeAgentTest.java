@@ -597,6 +597,7 @@ public final class HomeAgentTest {
             new HomeAgentTest().blocked(failure);
         strategies();
         new HomeAgentTest().invalidAndStalePlans();
+        HomeReviewTest.main(args);
         new HomeAgentTest().deadlines();
         new HomeAgentTest().addAndRemove();
         new HomeAgentTest().feedback();

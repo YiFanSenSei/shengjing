@@ -48,6 +48,29 @@ public final class HomePractice {
         EventEngine.Frame frame=events.observe(time,scores,false,scores[1]);
         scenes.evidence(time,kind,scores[kind.ordinal()]);
         last="第 "+time/1000+" 秒 · "+kind.title;
+        record(frame);
+    }
+
+    /** Two independent door events, or one conflicting sound. Reuse real policy and history. */
+    public boolean practiceReview(boolean visits) {
+        if (time!=0 || !home.tasks().isEmpty()) return false;
+        var plan=HomeRequest.parse("等快递20分钟，等家人半小时，留意闹钟15分钟");
+        if (!plan.understood || !start(plan.items)) return false;
+        if (visits) {
+            hear(Kind.DOORBELL);
+            advanceMinute();
+            hear(Kind.KNOCK);
+            last="门铃后一分钟又有人敲门。试着分别核对两条来访。";
+        } else {
+            time=1000;
+            home.tick(time);
+            last="第 1 秒 · 铃声待确认";
+            record(events.observe(time,new float[]{0,.21f,.62f},false,.21f,true,null));
+        }
+        return true;
+    }
+
+    private void record(EventEngine.Frame frame) {
         if (frame.actions.isEmpty()) last+="，没有新提醒。";
         for (EventEngine.Action a:frame.actions) {
             EventHistory.Entry e=events.record(a,time,EventHistory.Delivery.REQUESTED);

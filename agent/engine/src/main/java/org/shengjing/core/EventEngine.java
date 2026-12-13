@@ -172,7 +172,7 @@ public final class EventEngine {
             // transfer score for this same sound must not claim the personal alarm.
             policy.clearRingEvidence();
             frame.reasons[Kind.DOORBELL.ordinal()] = policy.isEnabled(Kind.DOORBELL) ?
-                    "same_event" : "disabled";
+                    "personal_alarm" : "disabled";
             bell = null;
             ringing = Evidence.CLEAR_ALARM;
             frame.reasons[Kind.ALARM.ordinal()] = ringing.reason;

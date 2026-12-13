@@ -51,6 +51,74 @@ public class PersonalSoundsTest {
         sounds.save();
     }
 
+    private float[] positionDraft() {
+        var sound=app.sounds;
+        enroll(sound,Kind.DOORBELL,1);
+        float[] alt=new float[HomeSounds.SIZE];
+        alt[1]=.65f;alt[2]=.76f;
+        assertTrue(sound.beginPosition(20_000));
+        sound.observe(21_500,evidence(Kind.DOORBELL),alt);
+        sound.finishIfDue(24_000);
+        sample(sound,Kind.DOORBELL,alt,25_000);
+        sample(sound,Kind.DOORBELL,alt,30_000);
+        assertTrue(sound.canTrial());
+        assertFalse(sound.canSave());
+        return alt;
+    }
+
+    private void verifyPosition(long at,boolean alarm,float[] vector) {
+        var sound=app.sounds;
+        assertTrue(sound.beginTrial(at,alarm));
+        float[] scores=evidence(Kind.DOORBELL);
+        if(alarm){scores[1]=0;scores[2]=.85f;}
+        for(int elapsed=1000;elapsed<=(alarm?8000:4000);elapsed+=250)
+            sound.observe(at+elapsed,scores,vector);
+        assertFalse(sound.trying());
+    }
+
+    @Test public void secondPositionNeedsBothTrialsAndSupportsPauseRestoreAndErasure(){
+        float[] alt=positionDraft();
+        var sound=app.sounds;
+        verifyPosition(35_000,false,feature(1));
+        verifyPosition(40_000,true,feature(3));
+        assertFalse("The original location cannot validate the new one",sound.canSave());
+        sound.save();
+        assertFalse(sound.hasAlternate());
+        verifyPosition(50_000,false,alt);
+        assertTrue(sound.trialReport(),sound.canSave());
+        sound.save();
+        var restored=new PersonalSounds(app);
+        assertTrue(restored.hasAlternate());
+        float[] weak=evidence(Kind.DOORBELL);
+        weak[1]=.015f;
+        assertEquals(Kind.DOORBELL,restored.observe(61_000,weak,alt));
+        assertEquals(Kind.DOORBELL,restored.observe(62_000,evidence(Kind.DOORBELL),feature(1)));
+        weak[2]=.60f;
+        assertNull(restored.observe(63_000,weak,alt));
+        sound.setBellPaused(true);
+        assertNull(sound.observe(64_000,evidence(Kind.DOORBELL),alt));
+        sound.setBellPaused(false);
+        assertTrue(sound.restorePrevious(Kind.DOORBELL));
+        assertFalse(new PersonalSounds(app).hasAlternate());
+        assertTrue(sound.hasBell());
+        sound.forget(Kind.DOORBELL);
+        assertFalse(new PersonalSounds(app).hasBell());
+    }
+
+    @Test public void redoingOneExampleInvalidatesTheIndependentChecks(){
+        float[] alt=positionDraft();
+        var sound=app.sounds;
+        verifyPosition(35_000,false,alt);
+        assertFalse(sound.canSave());
+        verifyPosition(40_000,true,feature(3));
+        assertTrue(sound.canSave());
+        assertTrue(sound.redo(1));
+        sample(sound,Kind.DOORBELL,alt,51_000);
+        assertFalse(sound.canSave());
+        sound.cancel();
+        assertFalse(new PersonalSounds(app).hasAlternate());
+    }
+
     @Test public void replacementCanBeRestoredOnceWithoutCreatingAPersistentBackup(){
         PersonalSounds sound=app.sounds;
         enroll(sound,Kind.DOORBELL,1);

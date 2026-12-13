@@ -64,6 +64,7 @@ public final class AudioDiagnostics {
             case "new_event": return "已请求提醒";
             case "below_threshold": return "低于阈值";
             case "same_event": return "连续事件，避免重复";
+            case "personal_alarm": return "本次匹配个人闹钟，不作门铃判断";
             case "cooldown": return "提醒冷却中";
             case "disabled": return "类别已关闭";
             case "quiet_mode": return "真实提醒已暂停";

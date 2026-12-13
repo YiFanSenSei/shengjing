@@ -322,9 +322,10 @@ public final class HomeActivity extends PhoneScreen {
         boolean stale=fromEvent>0 && !agent.linked(fromEvent);
         Guidance guide=agent.guidance();
         // Crossing the last-minute boundary can change the decision without any new sound.
-        String key=(demo==null?"live/"+app.habits.revision()+"/"+(at<app.quietHabitsUntil):"demo")+
+        String key=(demo==null?"live/"+app.habits.revision()+"/"+(at<app.quietHabitsUntil)+"/"+
+                (agent.needsReview() || agent.unclassified()>0 ? app.historyRevision : 0):"demo")+
                 "/"+agent.revision()+"/"+stale+"/"+guide.step+"/"+guide.reason;
-        boolean reviewFirst=guide.step==Step.REVIEW || guide.step==Step.BLOCKED || guide.optional();
+        boolean reviewFirst=guide.step==Step.REVIEW || guide.step==Step.BLOCKED || guide.optional() || agent.unclassified()>0;
         if (reviewFirst!=(layout.indexOfChild(suggestions)>layout.indexOfChild(content))) {
             // Keep the option to add an uncovered sound, but don't put it ahead of an existing task.
             layout.removeView(suggestions);
@@ -351,10 +352,12 @@ public final class HomeActivity extends PhoneScreen {
             else if (draft!=null) preview();
             else if (adding) compose(true);
             else {
-                if (demo!=null) practiceControls();
+                boolean showReview=agent.needsReview() || agent.unclassified()>0;
+                if (demo!=null && !showReview) practiceControls();
                 if (agent.tasks().isEmpty()) compose(false);
                 else {
                     board(guide);
+                    if (demo!=null && showReview) practiceControls();
                     if (demo==null) { if (assisted) pairControls(content); practiceButton(content); }
                 }
                 memory();
@@ -785,17 +788,31 @@ public final class HomeActivity extends PhoneScreen {
             guidance(header,guide);
             prompt(header);
             if (guide.step==Step.REVIEW) {
-                boolean first=guide.task.clock();
+                boolean first=agent.candidates(fromEvent)>0 ?
+                        agent.reviewEvents(true).contains(fromEvent) : guide.task.clock();
                 check(first);
                 if (agent.pending(!first)!=null) check(!first);
+            }
+            EventHistory.Entry ring=history().find(agent.unclassified());
+            if (ring!=null) {
+                HomeAgent owner=agent;
+                LinearLayout box=card(content);
+                text(box,heardAt(ring)+" · "+ring.title(),18);
+                RingReviewPanel.show(this,box,ring,demo!=null,choice->{
+                    if (owner!=agent) return;
+                    boolean ok=demo==null ? app.reviewRing(ring,choice) : agent.reviewRing(ring,choice,now());
+                    if (!ok) android.widget.Toast.makeText(this,"提醒已变化，请重新核对。",android.widget.Toast.LENGTH_SHORT).show();
+                    if (ok && agent.linked(ring.id)) { fromEvent=ring.id; rebuild(); }
+                    else dashboard();
+                });
             }
             if (agent.count()<HomeAgent.LIMIT) button(content,"再加一项任务",()->{adding=true;fromEvent=-1;rebuild();});
             for (Task t:agent.tasks()) if (t.active()) {
                 LinearLayout tile=card(content);
                 times.add(heading(tile,"",20));clocks.add(t);
-                if (t.state()==State.BLOCKED) {
+                if (t.blockedEvent()>0) {
                     text(tile,"听到了可能的声音，但通知未发出。",17).setTextColor(WARNING);
-                    EventHistory.Entry e=history().find(t.event());
+                    EventHistory.Entry e=history().find(t.blockedEvent());
                     if (e!=null && demo==null) button(tile,"检查此类通知",()->channelSettings(Alerts.channel(e.kind,e.scene)));
                 } else if (t.state()==State.CHECK) {
                     text(tile,t.seen() ? "已看到，等你核对。" : "等待核对。",17);
@@ -836,22 +853,36 @@ public final class HomeActivity extends PhoneScreen {
         text(log,"声音只能提供线索。提醒已请求也不能证明手表已收到。",16);
     }
 
+    private String heardAt(EventHistory.Entry event) {
+        if (demo!=null) return "演练第 "+(event.time/1000)+" 秒";
+        return java.text.DateFormat.getTimeInstance(java.text.DateFormat.MEDIUM).format(new java.util.Date(event.time));
+    }
     private void check(boolean alarm) {
-        Task candidate=agent.pending(alarm);
-        long id=candidate.event();
+        List<Long> events=agent.reviewEvents(alarm);
+        if (events.isEmpty()) return;
+        int index=Math.max(0,events.indexOf(fromEvent));
+        long id=events.get(index);
         EventHistory.Entry event=history().find(id);
         if (event==null) return;
         LinearLayout box=card(content);
         box.setBackground(new Glass.Surface(this,Glass.ACCENT,26));
         heading(box,alarm ? "是要等的闹钟吗？" : "是哪一项来访？",22);
-        text(box,"可能听到"+event.title()+"。"+event.basis.explanation,17);
+        text(box,heardAt(event)+(events.size()>1 ? " · 第 "+(events.size()-index)+" 条，共 "+events.size()+" 条" : ""),18);
+        if (event.uncertainRing) text(box,"最初判断为"+event.title()+"，本人核对为"+event.review.title+"。",17);
+        else text(box,"可能听到"+event.title()+"。"+event.basis.explanation,17);
+        String kind=alarm?"闹钟":"门口";
+        if (index+1<events.size()) button(box,"较早的"+kind+"提醒",()->{fromEvent=events.get(index+1);rebuild();});
+        if (index>0) button(box,"较新的"+kind+"提醒",()->{fromEvent=events.get(index-1);rebuild();});
         if (event.delivery!=EventHistory.Delivery.REQUESTED) text(box,"补提醒失败，仍可回应首次提醒。",17);
-        for (Task t:agent.tasks()) if (t.event()==id && t.state()==State.CHECK) {
+        long first=-1;
+        for (Task t:agent.tasks()) if (t.accepts(id)) {
+            if (first<0) first=t.id;
             String answer=alarm ? "是的，已处理" : t.goal()==Goal.VISIT ? "已确认来访" : name(t).substring(1)+"到了";
             button(box,answer,()->answer(t.id,id,true));
         }
-        button(box,"都不符合，继续留意",()->answer(candidate.id,id,false));
-        if (!candidate.seen()) {
+        long candidate=first;
+        button(box,"都不符合，继续留意",()->answer(candidate,id,false));
+        if (event.feedback==EventHistory.Feedback.PENDING) {
             button(box,"已看到，稍后确认",()->feedback(id,EventHistory.Feedback.ACK));
             button(box,"声音认错了",()->feedback(id,EventHistory.Feedback.FALSE_ALARM));
         }
@@ -890,12 +921,20 @@ public final class HomeActivity extends PhoneScreen {
         }
     }
 
+    private void practiceReview(boolean visits) {
+        if (input!=null && input.length()!=0) return;
+        if (demo.practiceReview(visits)) dashboard();
+    }
     private void practiceControls() {
         LinearLayout box=card(content);
         TextView count=heading(box,"模拟声音 · "+demo.notices()+" 次提醒",20);
         text(box,app.listening ? "真实监听仍在后台运行，系统提醒来自真实声音。练习只改变这里的模拟任务。" :
                 "只用模拟事件。练习不会启动监听或发通知。离开练习后丢弃模拟习惯。",16);
         TextView status=text(box,demo.last(),18);
+        if (demo.now()==0 && agent.tasks().isEmpty()) {
+            button(box,"演练先后两次来访",()->practiceReview(true));
+            button(box,"模拟待确认铃声",()->practiceReview(false));
+        }
         if (agent.count()==0 && !demo.habits.enabled()) button(box,"演练常用组合建议",()->{
             if (input!=null && input.length()!=0) return;
             if (demo.practiceRoutine()) dashboard();

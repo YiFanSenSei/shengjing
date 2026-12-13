@@ -8,10 +8,34 @@ import org.shengjing.core.EventEngine;
 
 final class Alerts {
     static final int SERVICE_ID=1;
+    private static final int INTERRUPTED_ID=4;
+    private static final String INTERRUPTED="listening_interrupted";
+    static void clearInterruption(Context c){
+        try{c.getSystemService(NotificationManager.class).cancel(INTERRUPTED_ID);}
+        catch(RuntimeException unavailable){ /* Best effort on restart. */ }
+    }
+    static void interruption(Context c,ListeningSession.State state){
+        if(!state.needsAttention())return;
+        try{
+            if(!available(c,INTERRUPTED))return;
+            Notification note=new Notification.Builder(c,INTERRUPTED)
+                .setSmallIcon(android.R.drawable.stat_notify_error)
+                .setVisibility(Notification.VISIBILITY_PRIVATE).setOnlyAlertOnce(true)
+                .setContentTitle("声境已停止监听").setContentText(state.title)
+                .setStyle(new Notification.BigTextStyle().bigText(state.title))
+                .setContentIntent(open(c)).setAutoCancel(true).build();
+            c.getSystemService(NotificationManager.class).notify(INTERRUPTED_ID,note);
+        }catch(RuntimeException unavailable){ /* Retain the existing local failure state. */ }
+    }
     static void channels(Context c) {
         NotificationManager nm=c.getSystemService(NotificationManager.class);
         NotificationChannel service=new NotificationChannel("listening","监听状态",NotificationManager.IMPORTANCE_LOW);
         service.setSound(null,null); service.enableVibration(false); nm.createNotificationChannel(service);
+        NotificationChannel outage=new NotificationChannel(INTERRUPTED,"监听意外停止",NotificationManager.IMPORTANCE_DEFAULT);
+        outage.setSound(null,null);
+        outage.enableVibration(true);
+        outage.setVibrationPattern(new long[]{0,120,200,120,200,440});
+        nm.createNotificationChannel(outage);
         for(Policy.Kind k:Policy.Kind.values()) {
             NotificationChannel channel=new NotificationChannel(k.name(),k.title+"提醒",NotificationManager.IMPORTANCE_HIGH);
             channel.setSound(null,null); channel.enableVibration(true);
@@ -60,7 +84,9 @@ final class Alerts {
         PendingIntent target=suggest ? PendingIntent.getActivity(c,0,new Intent(c,HomeActivity.class),
                 PendingIntent.FLAG_IMMUTABLE) : open(c);
         return new Notification.Builder(c,"listening").setSmallIcon(android.R.drawable.ic_btn_speak_now)
-            .setContentTitle(quiet?"声境正在监听 · 提醒已暂停":"声境正在本机监听").setContentText(suggest ? "有一条家庭场景建议，点此查看" : "停止监听可释放麦克风")
+            .setContentTitle(quiet?"声境正在监听 · 提醒已暂停":"声境正在本机监听")
+            .setContentText(quiet && !app.pauseLabel().isEmpty()?app.pauseLabel()+"（暂停时仍在收音）":
+                    suggest ? "有一条家庭场景建议，点此查看" : "停止监听可释放麦克风")
             .setVisibility(Notification.VISIBILITY_PRIVATE)
             .setContentIntent(target).setOngoing(true).setLocalOnly(true)
             .setOnlyAlertOnce(true)

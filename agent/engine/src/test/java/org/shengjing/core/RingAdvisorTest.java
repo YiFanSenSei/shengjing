@@ -264,7 +264,60 @@ public final class RingAdvisorTest {
         check(!Advice.ROOM_CLOCK.apply(new float[]{0,.6f,0}), "do not override a bell");
     }
 
+    private static void genericBellTests() {
+        RingAdvisor advisor = RingAdvisor.room(RingAdvisor.labels());
+        float[] pcm = new float[15600], e = new float[AcousticModel.DIMENSIONS];
+        // Synthetic basis combination supporting both room views and the
+        // contrast model. No training audio or recorded profile is needed.
+        e[337] = e[924] = 40;
+        float[] cues = new float[RingAdvisor.labels().length];
+        set(cues, "Bell", .32f);
+        set(cues, "Chime", .12f);
+        for (int i = 0; i < 5; i++) {
+            Advice reviewed = advisor.review(advisor.observe(pcm, cues, e, i * 250L));
+            check(reviewed == Advice.NONE, "ordinary detectors still abstain");
+            if (i < 4) check(advisor.recover(reviewed, false) == Advice.NONE, "wait for five windows");
+        }
+        check(advisor.recover(Advice.CONFLICT, false) == Advice.CONFLICT, "preserve conflict");
+        check(advisor.recover(Advice.ROOM_CLOCK, false) == Advice.ROOM_CLOCK, "preserve clock");
+        check(advisor.recover(Advice.NONE, true) == Advice.NONE, "preserve knock");
+        check(advisor.recover(Advice.NONE, false) == Advice.ROOM_BELL, "recover generic bell");
+        for (int i = 5; i < 124; i++) {
+            Advice reviewed = advisor.review(advisor.observe(pcm, cues, e, i * 250L));
+            check(advisor.recover(reviewed, false) == Advice.NONE, "one recovery per cooldown");
+        }
+        advisor.observe(pcm, cues, e, 31000);
+        check(advisor.recover(Advice.NONE, false) == Advice.ROOM_BELL, "cooldown expires");
+        advisor.observe(pcm, cues, e, 33000);
+        check(advisor.recover(Advice.NONE, false) == Advice.NONE, "do not bridge a capture gap");
+        for (String label : new String[]{"Alarm clock", "Alarm", "Telephone", "Bicycle bell",
+                "Ringtone", "Beep, bleep", "Telephone bell ringing", "Clang", "Cowbell",
+                "Church bell", "Wind chime", "Music", "Clock", "Speech", "Doorbell", "Ding-dong"}) {
+            advisor.reset();
+            set(cues, label, .80f);
+            advisor.observe(pcm, cues, e, 0);
+            set(cues, label, 0);
+            for (int i = 1; i <= 4; i++) advisor.observe(pcm, cues, e, i * 250L);
+            check(advisor.recover(Advice.NONE, false) == Advice.NONE, "remember competing cue " + label);
+        }
+        advisor.reset();
+        for (int i = 0; i < 5; i++) advisor.observe(pcm, cues, new float[e.length], i * 250L);
+        check(advisor.recover(Advice.NONE, false) == Advice.NONE, "generic label alone is insufficient");
+        advisor.reset();
+        set(cues, "Chime", 0);
+        for (int i = 0; i < 5; i++) advisor.observe(pcm, cues, e, i * 250L);
+        check(advisor.recover(Advice.NONE, false) == Advice.NONE, "also require chime or jingle");
+        set(cues, "Jingle, tinkle", .12f);
+        advisor.observe(pcm, cues, e, 1250);
+        check(advisor.recover(Advice.NONE, false) == Advice.ROOM_BELL, "jingle corroborates a generic bell");
+        advisor.reset();
+        set(cues, "Bell", 0);
+        for (int i = 0; i < 5; i++) advisor.observe(pcm, cues, e, i * 250L);
+        check(advisor.recover(Advice.NONE, false) == Advice.NONE, "room scores alone are insufficient");
+    }
+
     public static void main(String[] args) {
+        genericBellTests();
         roomTests();
         spectralTests();
         specialistTests();

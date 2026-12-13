@@ -6,6 +6,8 @@ import java.util.List;
 /** Causal, per-stream corroboration. Supplemental decisions never lower existing scores. */
 public final class RingAdvisor {
     private static final int HOPS = 17, WIDTH = RingWeights.LABELS.length;
+    // Do not let repeated fallback hits join separate visits into one.
+    private static final long RECOVERY_GAP_MS = 2 * Policy.COOLDOWN_MS;
     private static final int[] COMPETING = {7, 8, 9, 10, 11, 14, 17, 18, 22, 23};
     private final float[][] history = new float[HOPS][WIDTH];
     private final double[] heads = new double[HOPS];
@@ -23,7 +25,7 @@ public final class RingAdvisor {
     private int next, count;
     private long last = -1, windAt = -1, metalAt = -1;
     private int previousShape;
-    private long corroboratedAt = -1;
+    private long corroboratedAt = -1, recoveredAt = -1;
     private long lastClock = -1;
 
     public enum Advice { NONE, TWO_NOTES, LONG_CHIME, MECHANICAL, CONFLICT, SPECIALIST, SPECTRUM, ROOM_BELL, ROOM_CLOCK;
@@ -93,11 +95,28 @@ public final class RingAdvisor {
         return room.disputedTail(current[7], current[12]) ? Advice.CONFLICT : observed;
     }
 
+    /** Last resort after review. Never extend an existing bell, compete with
+     * a knock or change the history used by the primary detectors. */
+    public Advice recover(Advice reviewed, boolean knock) {
+        if (reviewed != Advice.NONE || knock || room == null || count < 5 ||
+                (lastClock >= 0 && last - lastClock <= 5000) ||
+                (windAt >= 0 && last - windAt < 10000) ||
+                (corroboratedAt >= 0 && last - corroboratedAt < RECOVERY_GAP_MS) ||
+                (recoveredAt >= 0 && last - recoveredAt < RECOVERY_GAP_MS)) return reviewed;
+        double support = 0;
+        for (int age = 0; age < 5; age++) {
+            support = Math.max(support, heads[(next + HOPS - 1 - age) % HOPS]);
+        }
+        if (!room.genericBell(peak, support)) return reviewed;
+        recoveredAt = last;
+        return Advice.ROOM_BELL;
+    }
+
     public void reset() {
         count = next = 0;
         last = windAt = metalAt = -1;
         previousShape = 0;
-        corroboratedAt = lastClock = -1;
+        corroboratedAt = recoveredAt = lastClock = -1;
         contour.reset();
         if (room != null) room.reset();
     }
