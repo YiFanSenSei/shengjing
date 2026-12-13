@@ -46,6 +46,8 @@ public final class AppointmentActivity extends PhoneScreen {
     @Override public void onCreate(Bundle state){
         super.onCreate(state);
         book=new AppointmentBook(this);
+        // A shared, unambiguous appointment can reach propose() before the first page().
+        zone=ZoneId.systemDefault();
         body=new LinearLayout(this);
         body.setOrientation(LinearLayout.VERTICAL);
         layout.addView(body);

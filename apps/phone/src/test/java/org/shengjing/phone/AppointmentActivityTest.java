@@ -55,6 +55,7 @@ public final class AppointmentActivityTest {
                 assertFalse(shows(page.layout,"测试文本"));
                 assertTrue(book.read().isEmpty());
                 var save=findButton(page.layout,"确认保存预约");
+                assertNotNull("First launch via system sharing must resolve the local time",save);
                 click(page,"放弃草稿，回到预约");
                 save.performClick();
                 assertTrue(book.read().isEmpty());
