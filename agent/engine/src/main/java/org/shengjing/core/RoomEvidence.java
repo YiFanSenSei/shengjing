@@ -76,6 +76,22 @@ final class RoomEvidence {
         return strike || jingle;
     }
 
+    // Five-window peak. Only consider generic bells that the two specific
+    // labels missed. Ordinary chimes still go through the existing detectors.
+    boolean genericBell(float[] p, double head) {
+        if (p[20] < .10f || Math.max(p[0], p[1]) >= .03f || head < .50) return false;
+        // An isolated generic Bell is too broad. Require a chime or jingle.
+        if (Math.max(p[5], p[26]) < .10f) return false;
+        if (Math.min(shortBell, longBell) < .25 || Math.max(shortClock, longClock) >= -2 ||
+                score(4, 4, ContrastWeights.BIAS) < 2) return false;
+        // Veto clock, bicycle, clanging/cow/church bells, wind chimes,
+        // dominant music and competing speech, telephone or alarm sounds.
+        return p[7] < .10f && p[10] < .50f && p[15] < .10f && p[16] < .10f &&
+                p[17] < .10f && p[18] < .20f && p[19] < .70f &&
+                p[8] < .35f && p[9] < .35f && p[11] < .35f && p[12] < .35f &&
+                p[14] < .35f && p[22] < .35f && p[23] < .35f;
+    }
+
     boolean clock(float[] p) {
         if (Math.max(p[0],p[1]) >= .10f || p[7]>=Policy.ENHANCED_THRESHOLD ||
                 p[9]>=.25f || p[10]>=.25f || p[11]>=.25f || p[14]>=.25f ||

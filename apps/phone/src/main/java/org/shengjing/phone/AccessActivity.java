@@ -17,11 +17,12 @@ public final class AccessActivity extends PhoneScreen {
     private boolean family;
     private String profile;
     private EnumSet<Signal> chosen;
-    private static final String[] PROFILES={"standard","elder","hearing"};
+    private static final String[] PROFILES={"standard","elder","hearing","combined"};
     private static String name(String key){
         return switch(key){
             case "elder" -> "长辈模式";
             case "hearing" -> "听障模式";
+            case "combined" -> "长辈模式＋醒目提醒";
             default -> "标准模式";
         };
     }
@@ -54,7 +55,8 @@ public final class AccessActivity extends PhoneScreen {
     }
     private void home(String message){
         family=false;
-        profile=app.store.visual("elder")?"elder":app.store.visual("hearing")?"hearing":"standard";
+        profile=app.store.visual("elder")?(app.store.visual("hearing")?"combined":"elder"):
+                app.store.visual("hearing")?"hearing":"standard";
         chosen=TouchSignals.selected(this);
         page("看得清，分得出");
         if(!message.isEmpty())text(body,message,19);
@@ -99,7 +101,7 @@ public final class AccessActivity extends PhoneScreen {
     private void chooseDisplay(){
         page("1 / 3  选显示模式");
         LinearLayout panel=card(body);
-        text(panel,"请和本人一起选择。长辈模式方便阅读，听障模式突出视觉提醒。",19);
+        text(panel,"请和本人一起选择。长辈模式简化首页、放大文字，也可同时选用醒目提醒。",19);
         RadioGroup group=new RadioGroup(this);
         panel.addView(group);
         int source=generation;

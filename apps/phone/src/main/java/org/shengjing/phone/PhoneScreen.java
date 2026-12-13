@@ -299,6 +299,8 @@ abstract class PhoneScreen extends Activity {
         text(body,"常用组合学习默认关闭。开启后只在本机保留最近 12 次主动安排的居家组合和时长，可撤回、清空或关闭。",17);
         button(body,"管理声音特征",()->go(SoundLearningActivity.class));
         heading(body,"家庭计划",20);
+        text(body,"分享预约文字时只在本机提取，保存后只保留类别、时间和提醒状态。重启后恢复预约提醒，不开启麦克风。可在“来访预约”中删除。",17);
+        button(body,"管理来访预约",()->go(AppointmentActivity.class));
         if(BuildConfig.CLOUD_PLANS){
             text(body,"检查团队邀请码时，只向你填写的服务发送邀请码，不发送任务，不调用模型。",17);
             text(body,"默认在本机规划。每次点“同意并发送这一次”，才会将核对的原句、任务类别和场景线索发给所选服务。真实模式会转交 DeepSeek。不上传录音、提醒记录或家庭习惯。",17);

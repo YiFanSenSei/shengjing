@@ -70,8 +70,20 @@ public final class MissedCues {
     private Finding found(Cause cause,long now,long when){
         return new Finding(cause,when<0?-1:(now-when)/1000,fresh(now,delayed));
     }
+    /** A past delivery is context, not proof that a later weak cue was delivered. */
+    public synchronized Finding lastDelivery(long now,Kind kind){
+        int i=kind.ordinal();
+        return fresh(now,sent[i])?found(outcome[i],now,sent[i]):found(Cause.EMPTY,now,-1);
+    }
     public synchronized Finding inspect(long now,Kind kind){
         int i=kind.ordinal();
+        long known=Math.max(Math.max(interval[i],sent[i]),grouped[i]);
+        long competing=kind==Kind.KNOCK?-1:sent[(kind==Kind.DOORBELL?Kind.ALARM:Kind.DOORBELL).ordinal()];
+        // Keep trailing fragments of the same ring together. Distinct weak evidence
+        // can explain a later query even when the earlier sound received a notice.
+        if(fresh(now,weak[i]) && now-last<=2000 && (silentSince<0 || last-silentSince<5000)
+                && weak[i]-Math.max(known,competing)>Policy.SILENCE_GAP_MS)
+            return found(Cause.WEAK,now,weak[i]);
         if(fresh(now,interval[i]) && interval[i]>sent[i])
             return found(Cause.INTERVAL,now,interval[i]);
         if(fresh(now,sent[i]))return found(outcome[i],now,sent[i]);

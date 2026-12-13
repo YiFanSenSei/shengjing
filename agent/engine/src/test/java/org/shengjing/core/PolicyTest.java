@@ -161,6 +161,7 @@ public final class PolicyTest {
         System.out.println("Policy tests passed: "+checks);
         EventEngineTest.main(args);
         MissedCuesTest.main(args);
+        AppointmentTextTest.main(args);
         VisitIntentTest.main(args);
         VisitPreferencesTest.main(args);
         VisitAgentTest.main(args);

@@ -45,6 +45,7 @@ public final class ListeningService extends Service {
         }
         if(worker!=null) return START_NOT_STICKY;
         session=++app.audioSession;
+        Alerts.clearInterruption(this);
         app.clues.clear();
         app.sounds.melody.restart(SystemClock.elapsedRealtime());
         app.sessionReport.begin(SystemClock.elapsedRealtime());
@@ -62,6 +63,7 @@ public final class ListeningService extends Service {
     private boolean active(long token) { return running && app.audioSession==token; }
     private void recordFailure(State cause) {
         app.sessionReport.finish(cause,SystemClock.elapsedRealtime());
+        if(!stopRequested)Alerts.interruption(this,cause);
         app.status=cause.title;
         app.diagnostics=cause.title;
     }
@@ -182,6 +184,7 @@ public final class ListeningService extends Service {
                              double dbfs, long inferenceMs) {
         long now = SystemClock.elapsedRealtime();
         long lag = now - at;
+        app.checkPause(now);
         app.sessionReport.measured(inferenceMs, lag, now);
         if (lag > ListeningMeter.EXPIRY_MS) {
             if (!app.policy.isQuiet()) app.clues.expired(now);
@@ -309,6 +312,7 @@ public final class ListeningService extends Service {
             app.companion.stop();
             app.featuresAvailable = false;
             ++app.audioSession;app.listening=false;
+            app.endSessionPause();
             if(app.sessionReport.state.needsAttention()) app.status=app.sessionReport.state.title;
             else if(app.status.startsWith("正在"))app.status="已停止监听";
         }

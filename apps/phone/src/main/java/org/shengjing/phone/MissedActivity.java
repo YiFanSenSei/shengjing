@@ -84,7 +84,18 @@ public final class MissedActivity extends PhoneScreen {
         show(reason,tip.detail);
         String note="";
         if(app.listening && !app.policy.isQuiet() && app.policy.isEnabled(kind)){
-            if(finding.delayed())note="近期有处理延迟。";
+            MissedCues.Finding previous=app.clues.lastDelivery(now,kind);
+            if(finding.cause()==MissedCues.Cause.WEAK && previous.ageSeconds()>finding.ageSeconds()){
+                String earlier=switch(previous.cause()){
+                    case REQUESTED -> "曾请求通知";
+                    case FAILED -> "曾尝试通知但失败";
+                    case BLOCKED -> "有通知被拦截";
+                    case AMBIGUOUS -> "有一条铃声待确认";
+                    default -> "有一次提醒记录";
+                };
+                note=previous.ageSeconds()+" 秒前"+earlier+"。\n"+finding.ageSeconds()+" 秒前又出现较弱的相似线索，无法确定是否有第二次声音。\n";
+            }
+            if(finding.delayed())note+="近期有处理延迟。";
             if(app.conditions.current(now)==ListeningConditions.Hint.HIGH_INPUT)note+="附近持续较响，可以换个位置再试。";
         }
         show(context,note);

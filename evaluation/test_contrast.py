@@ -4,11 +4,37 @@ import unittest
 
 import numpy as np
 
-from contrast_replay import summarize
+from contrast_replay import summarize, summarize_recovery
 from train_contrast import fit, training_data
 
 
 class ContrastTest(unittest.TestCase):
+    def test_recovery_counts_conditions_separately_from_sources(self):
+        rows = [('source', 'same', 'doorbell', noise, 40000, ([], [['doorbell', False, 2000]]))
+                for noise in ('0dB', '10dB')]
+        rows.append(('source', 'other', 'doorbell', 'clean', 40000,
+                     ([['doorbell', False, 2250]], [['doorbell', False, 2000]])))
+        report = summarize_recovery(rows)
+        self.assertTrue(report['passed'])
+        self.assertEqual(1, report['recovered_sources'])
+        self.assertEqual({'clips': 1, 'silent_before': 1, 'silent_after': 0},
+                         report['doorbell_conditions']['0dB'])
+        self.assertEqual({'0dB': 1, '10dB': 1}, report['recovered_conditions'])
+        self.assertEqual({'clean': 1}, report['earlier_conditions'])
+        self.assertFalse(summarize(rows)['passed'])  # original contrast gate stays strict
+
+    def test_recovery_rejects_lost_repeat_new_repeat_update_and_wrong_label(self):
+        bell, update = ['doorbell', False, 2000], ['doorbell', True, 2250]
+        later = ['doorbell', False, 20000]
+        for before, after in (([bell, later], [bell]), ([], [bell, later]), ([], [update]),
+                              ([bell], [later]), ([], [['uncertain_ring', False, 2000]]),
+                              ([bell, update], [bell])):
+            row = ('source', 'clip', 'doorbell', '0dB', 400000, (before, after))
+            self.assertFalse(summarize_recovery([row])['passed'])
+        for label in ('alarm', 'knock', 'control'):
+            row = ('paired', 'clip', label, '3', 80000, ([], [bell]))
+            self.assertFalse(summarize_recovery([row])['passed'])
+
     def test_reject_non_training_before_reading_cache(self):
         with self.assertRaisesRegex(ValueError, 'split'):
             training_data(Path('missing'), [{'id': 'test', 'split': 'test'}])

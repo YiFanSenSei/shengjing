@@ -15,13 +15,15 @@ final class PersonalSounds {
     private static final long ALARM_CHECK_MS = 40_000;
     private static final String PAUSED = "pause_doorbell";
     private static final String IGNORED = "ignored_bell";
+    private static final String ALTERNATE = "doorbell_other_position";
+    private boolean addingPosition,positionVerified,alarmVerified,positionMatched;
     private boolean bellPaused, teachingIgnore;
     private float[] firstIgnore, pendingIgnore;
     final PersonalMelody melody;
     private boolean melodyHit;
     private final SharedPreferences storage;
     // Only the last replaced example, only until leaving this screen. No backup file.
-    private record Previous(Kind kind,String vector,String floor,String ignored) {}
+    private record Previous(Kind kind,String vector,String floor,String ignored,String alternate) {}
     private Previous previous;
     private final HomeSounds profiles = new HomeSounds();
     private static final String STRICT_KNOCK = "strict_knock";
@@ -41,10 +43,29 @@ final class PersonalSounds {
 
     boolean trying() { return trial != null; }
     boolean tryingAlarm() { return trying() && trial.alarmCheck; }
-    boolean canSave() { return ready() && !capturing() && !trialFailed && !alarmFailed; }
+    boolean canSave() { return ready() && !capturing() && !trialFailed && !alarmFailed &&
+            (!addingPosition || (positionVerified && alarmVerified)); }
+    boolean canTrial(){return ready() && !capturing() && preview!=null;}
+    boolean addingPosition(){return addingPosition;}
+    boolean hasAlternate(){return profiles.hasAlternate();}
+    boolean beginPosition(long now){
+        if(!has(Kind.DOORBELL) || selected!=null || melody.busy() || !begin(Kind.DOORBELL,now))return false;
+        addingPosition=true;
+        return true;
+    }
+    void forgetPosition(){
+        if(selected!=null)return;
+        discardUndo();
+        profiles.forgetAlternate();
+        storage.edit().remove(ALTERNATE).apply();
+        message="已移除第二个位置，原门铃档案保留。";
+    }
     String needsRetry() {
+        if(addingPosition && ready() && preview==null)return "与原门铃差异太大，或过于接近干扰声。请确认是同一门铃，重录或换个位置。";
         if (trialFailed) return "请试认目标声音，或重录示例。";
         if (alarmFailed) return "请重新试放闹钟，或重录示例。";
+        if(addingPosition && !positionVerified)return "在新位置再按一次门铃，点“保存前试认”核对。";
+        if(addingPosition && !alarmVerified)return "请试放一次闹钟，确认不会与门铃混淆。";
         return "";
     }
     boolean detected() { return lesson != null && lesson.detected(); }
@@ -62,6 +83,7 @@ final class PersonalSounds {
     boolean redo(int index) {
         if (capturing() || lesson == null || !lesson.remove(index)) return false;
         preview = null;
+        positionVerified=alarmVerified=false;
         trialReport = "";
         trialFailed = alarmFailed = false;
         message = "已移除第 " + (index+1) + " 次，保留其余示例。请补录一次。";
@@ -72,8 +94,9 @@ final class PersonalSounds {
 
     boolean beginTrial(long now, boolean alarm) {
         if (alarm && selected != Kind.DOORBELL) return false;
-        if (!ready() || capturing() || preview == null || now < 0) return false;
+        if (!canTrial() || now < 0) return false;
         trial = new Check(alarm);
+        positionMatched=false;
         trialReport = "";
         previousMatch = false;
         start = now;
@@ -88,16 +111,19 @@ final class PersonalSounds {
         String outcome;
         if (tryingAlarm()) {
             alarmFailed = !complete || !trial.alarmEvidence || trial.bellMatch;
+            alarmVerified=!alarmFailed;
             rejected = alarmFailed;
             outcome = trial.bellMatch ? "新档案把这次声音当成了门铃。"
                     : !complete ? "采集不完整，请检查监听后重试。"
                     : !trial.alarmEvidence ? "没有确认闹钟响起，本次无法判断。"
                     : "这次听到了闹钟，新档案没有匹配门铃。";
         } else {
-            trialFailed = !complete || trial.matched != selected || trial.mixed;
+            trialFailed = !complete || trial.matched != selected || trial.mixed || (addingPosition && !positionMatched);
+            positionVerified=!trialFailed;
             rejected = trialFailed;
             outcome = !complete ? "采集不完整，请检查监听后重试。"
                     : trial.mixed ? "出现多种声音，请单独试一次。"
+                    : addingPosition && !positionMatched ? "本次声音未匹配新位置，请重新试认。"
                     : !trialFailed ? "新档案认出了" + selected.title + "。"
                     : "新档案未认出" + selected.title + "。";
         }
@@ -193,11 +219,19 @@ final class PersonalSounds {
             removeProfile(Kind.DOORBELL);
         if (storage.contains(IGNORED)) {
             try {
-                if (profiles.rememberIgnoredBell(decode(storage.getString(IGNORED, "")))) return;
+                if (!profiles.rememberIgnoredBell(decode(storage.getString(IGNORED, ""))))
+                    storage.edit().remove(IGNORED).apply();
             } catch (IllegalArgumentException | ClassCastException invalid) {
-                // A damaged correction must never remove a genuine bell.
+                storage.edit().remove(IGNORED).apply();
             }
-            storage.edit().remove(IGNORED).apply();
+        }
+        if(storage.contains(ALTERNATE)){
+            try{
+                if(!profiles.rememberAlternate(decode(storage.getString(ALTERNATE,""))))
+                    storage.edit().remove(ALTERNATE).apply();
+            }catch(IllegalArgumentException | ClassCastException invalid){
+                storage.edit().remove(ALTERNATE).apply();
+            }
         }
     }
 
@@ -256,7 +290,12 @@ final class PersonalSounds {
     }
 
     void saveIgnore() {
-        if (!ignoreReady() || !profiles.rememberIgnoredBell(pendingIgnore)) return;
+        if(!ignoreReady())return;
+        if(!profiles.rememberIgnoredBell(pendingIgnore)){
+            cancel();
+            message="与已保存的门铃位置太相似，未保存干扰声。";
+            return;
+        }
         discardUndo();
         storage.edit().putString(IGNORED, encode(pendingIgnore)).apply();
         cancel();
@@ -337,6 +376,7 @@ final class PersonalSounds {
     }
 
     void cancel() {
+        addingPosition=positionVerified=alarmVerified=positionMatched=false;
         melody.cancel();
         teachingIgnore = false;
         firstIgnore = pendingIgnore = null;
@@ -388,7 +428,7 @@ final class PersonalSounds {
         start = -1;
         SoundLesson.Result result = lesson.finishCapture();
         if (ready()) {
-            preview = profiles.preview(lesson);
+            preview = addingPosition?profiles.previewAlternate(lesson.centroid()):profiles.preview(lesson);
             trialFailed = lesson.selfMatches(preview,selected != Kind.DOORBELL && bellPaused) == 0;
         }
         message = switch (result) {
@@ -433,6 +473,7 @@ final class PersonalSounds {
             } else if (trying()) {
                 if (validScores(raw) && HomeSounds.normalized(embedding) != null) {
                     Kind proposed = preview.match(embedding,raw,selected != Kind.DOORBELL && bellPaused);
+                    if(addingPosition && preview.confirmsAlternate(embedding,raw))positionMatched=true;
                     trial.accept(at-start,proposed,raw[2],false);
                     previousMatch |= (selected == Kind.DOORBELL ? profiles.match(embedding,raw) : matched) == selected;
                 }
@@ -464,7 +505,8 @@ final class PersonalSounds {
         try{
             return new Previous(selected,storage.getString(selected.name(),""),
                     selected==Kind.DOORBELL?storage.getString(FLOOR,"840"):"840",
-                    selected==Kind.DOORBELL?storage.getString(IGNORED,null):null);
+                    selected==Kind.DOORBELL?storage.getString(IGNORED,null):null,
+                    selected==Kind.DOORBELL?storage.getString(ALTERNATE,null):null);
         }catch(ClassCastException invalid){return null;}
     }
     void discardUndo(){previous=null;}
@@ -477,13 +519,19 @@ final class PersonalSounds {
             int floor=Integer.parseInt(old.floor);
             float[] vector=decode(old.vector);
             float[] ignored=old.ignored==null?null:decode(old.ignored);
+            float[] alternate=old.alternate==null?null:decode(old.alternate);
             HomeSounds validation=new HomeSounds();
             if(!validation.remember(expected,vector,floor)
-                    || (old.ignored!=null && !validation.rememberIgnoredBell(ignored)))return false;
+                    || (old.ignored!=null && !validation.rememberIgnoredBell(ignored))
+                    || (old.alternate!=null && !validation.rememberAlternate(alternate)))return false;
             profiles.remember(expected,vector,floor);
             SharedPreferences.Editor edit=storage.edit().putString(expected.name(),old.vector);
             if(expected==Kind.DOORBELL){
-                edit.putString(FLOOR,old.floor).remove(IGNORED);
+                edit.putString(FLOOR,old.floor).remove(IGNORED).remove(ALTERNATE);
+                if(alternate!=null){
+                    profiles.rememberAlternate(alternate);
+                    edit.putString(ALTERNATE,old.alternate);
+                }
                 if(ignored!=null){
                     profiles.rememberIgnoredBell(ignored);
                     edit.putString(IGNORED,old.ignored);
@@ -498,11 +546,20 @@ final class PersonalSounds {
     void save() {
         if (!canSave())return;
         Previous old=snapshot();
+        if(addingPosition){
+            float[] next=lesson.centroid();
+            if(!profiles.rememberAlternate(next))return;
+            previous=old;
+            storage.edit().putString(ALTERNATE,encode(next)).apply();
+            cancel();
+            message="两个位置的门铃特征已保存。"+(bellPaused()?"个人门铃仍暂停。":"");
+            return;
+        }
         if(!lesson.install(profiles))return;
         previous=old;
         float[] vector = lesson.centroid();
         SharedPreferences.Editor edit = storage.edit().putString(selected.name(), encode(vector));
-        if (selected == Kind.DOORBELL) edit.remove(IGNORED).putString(FLOOR,Integer.toString(lesson.floor()));
+        if (selected == Kind.DOORBELL) edit.remove(IGNORED).remove(ALTERNATE).putString(FLOOR,Integer.toString(lesson.floor()));
         edit.apply();
         Kind saved = selected;
         cancel();
@@ -524,7 +581,7 @@ final class PersonalSounds {
                 bellPaused = false;
                 edit.remove(PAUSED);
             }
-            edit.remove(IGNORED).remove(FLOOR);
+            edit.remove(IGNORED).remove(FLOOR).remove(ALTERNATE);
         }
         edit.apply();
     }

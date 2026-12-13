@@ -29,6 +29,9 @@ public final class MainActivity extends PhoneScreen {
     private Button listen, history, setup, recovery, quiet, detail, acknowledge, waitAction, notificationsHelp;
     private final EnumMap<Policy.Kind,Button> channelHelp=new EnumMap<>(Policy.Kind.class);
     private long displayedRevision=-1;
+    private long refreshRecentAt=Long.MAX_VALUE;
+    java.util.function.LongSupplier wallTime=System::currentTimeMillis;
+    private Button timed;
     private long displayedId=-1;
     private boolean showingWait;
     private long displayedWaitId;
@@ -63,6 +66,7 @@ public final class MainActivity extends PhoneScreen {
         homeStatus.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
         houseButton=button(house,"家庭助手 · 安排任务",()->go(HomeActivity.class));
         primary(houseButton);
+        navigation(house,"来访预约",R.drawable.ic_door,AppointmentActivity.class);
         recent=card(usual);
         recentTitle=titled(recent,"最近提醒",22,R.drawable.ic_history);
         latest=text(recent,"",19);
@@ -171,6 +175,7 @@ public final class MainActivity extends PhoneScreen {
         listen.setLayoutParams(new LinearLayout.LayoutParams(
                 largeType() || getResources().getConfiguration().screenWidthDp<340?-1:dp(254),-2));
         quiet=button(monitor,"暂停真实提醒",()->{app.setQuiet(!app.policy.isQuiet());refresh();});
+        timed=button(monitor,"限时暂停",this::choosePause);
         recovery=button(monitor,"检查设备设置",()->go(SetupActivity.class));
         notificationsHelp=button(monitor,"开启手机通知",()->go(SetupActivity.class));
         for(Policy.Kind kind:Policy.Kind.values()){
@@ -192,7 +197,21 @@ public final class MainActivity extends PhoneScreen {
         placement.setVisibility(View.GONE);
     }
 
+    private void choosePause(){
+        long active=app.audioSession;
+        new android.app.AlertDialog.Builder(this).setTitle("暂时不接收声音提醒")
+            .setMessage("暂停期间仍在收音。当前等候、家庭任务和辅助连接会结束，到时只恢复普通提醒。停止监听会取消本次计时。")
+            .setPositiveButton("暂停 10 分钟",(d,i)->pause(active,10))
+            .setNeutralButton("暂停 30 分钟",(d,i)->pause(active,30))
+            .setNegativeButton("取消",null).show();
+    }
+    private void pause(long active,int minutes){
+        if(app.audioSession==active)app.pauseFor(minutes);
+        refresh();
+    }
     @Override void refresh(){
+        app.checkPause(SystemClock.elapsedRealtime());
+        timed.setVisibility(app.listening && !app.policy.isQuiet()?View.VISIBLE:View.GONE);
         shortcuts.setVisibility(elder?View.GONE:View.VISIBLE);
         lens.setVisibility(elder?View.GONE:View.VISIBLE);
         if(wasListening==null || wasListening!=app.listening){
@@ -234,7 +253,8 @@ public final class MainActivity extends PhoneScreen {
             }else fix.setVisibility(View.GONE);
         }
         String delivery="";
-        if(app.policy.isQuiet())delivery=app.listening?"提醒已暂停，仍在收音":"提醒已暂停";
+        if(app.policy.isQuiet())delivery=app.listening?"提醒已暂停，仍在收音"+
+                (app.pauseLabel().isEmpty()?"，需手动恢复":"\n"+app.pauseLabel()):"提醒已暂停";
         else if(enabled==0)delivery="请在场景与提醒设置中选择声音";
         else if(!mic || !notify)delivery="开始前需要麦克风和通知权限";
         else if(available==0)delivery="声音通知被阻止";
@@ -262,7 +282,7 @@ public final class MainActivity extends PhoneScreen {
         // Keep a finger-down confirmation tied to the item the person actually saw.
         if(!acknowledge.isPressed() && !detail.isPressed() && !pendingList.isPressed()
                 && !history.isPressed() && !houseButton.isPressed()){
-            if(displayedRevision!=app.historyRevision) updateRecent();
+            if(displayedRevision!=app.historyRevision || wallTime.getAsLong()>=refreshRecentAt) updateRecent();
             arrangeCards();
         }
     }
@@ -359,7 +379,7 @@ public final class MainActivity extends PhoneScreen {
         displayedRevision=app.historyRevision;
         // A test or an ACK of a different sound must not hide an unanswered real
         // reminder. Only bring back recent items. Older ones stay in the filtered list.
-        long now=System.currentTimeMillis();
+        long now=wallTime.getAsLong();
         EventHistory.Entry e=app.history.find(app.latestId);
         EventHistory.Entry next=null;
         int unanswered=0;
@@ -369,6 +389,7 @@ public final class MainActivity extends PhoneScreen {
             if(entry.time<=now && now-entry.time<=5*60_000L)next=entry;
         }
         if(next!=null)e=next;
+        refreshRecentAt=next==null?Long.MAX_VALUE:next.time+5*60_000L+1;
         displayedId=e==null?-1:e.id;
         detail.setVisibility(e==null?View.GONE:View.VISIBLE);
         boolean pending=next!=null;
@@ -392,7 +413,8 @@ public final class MainActivity extends PhoneScreen {
         show(latest,hearing && pending && !e.uncertainRing ? "请留意 · "+e.title() : e==null?"还没有提醒记录":(e.simulated?"测试提醒 · ":"")+e.title());
         latestMeta.setVisibility(e==null?View.GONE:View.VISIBLE);
         show(latestMeta,e==null?"":date(e.time)+" · "+HistoryActivity.deliveryText(e.delivery)+
-                (pending?"":" · "+HistoryActivity.feedbackText(e.feedback)));
+                (pending?"":" · "+HistoryActivity.feedbackText(e.feedback))+
+                (e.review==EventHistory.RingReview.NONE?"":"\n本人核对 · "+e.review.title));
         int count=0;
         for(Policy.Scene scene:Policy.Scene.values())for(Policy.Kind kind:Policy.Kind.values())
             if(kind!=Policy.Kind.ALARM && !app.policy.isLessFrequent(scene,kind) && app.frequentReports(scene,kind)>=App.REPORTS_NEEDED)count++;

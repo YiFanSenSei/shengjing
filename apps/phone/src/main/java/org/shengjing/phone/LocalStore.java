@@ -52,10 +52,11 @@ final class LocalStore {
     }
     boolean visual(String key) { return prefs.getBoolean("display_"+key,false); }
     void profile(String key) {
-        if(!"elder".equals(key) && !"hearing".equals(key) && !"standard".equals(key))
+        boolean combined="combined".equals(key);
+        if(!combined && !"elder".equals(key) && !"hearing".equals(key) && !"standard".equals(key))
             throw new IllegalArgumentException("Unknown display profile");
-        prefs.edit().putBoolean("display_elder","elder".equals(key))
-                .putBoolean("display_hearing","hearing".equals(key)).apply();
+        prefs.edit().putBoolean("display_elder",combined || "elder".equals(key))
+                .putBoolean("display_hearing",combined || "hearing".equals(key)).apply();
     }
     void visual(String key,boolean on) { prefs.edit().putBoolean("display_"+key,on).apply(); }
     void restoreSettings(Policy policy) {
@@ -73,9 +74,12 @@ final class LocalStore {
         }
     }
     void saveSettings(Policy policy) {
+        saveSettings(policy,false);
+    }
+    void saveSettings(Policy policy,boolean temporaryPause) {
         SharedPreferences.Editor edit=prefs.edit().putBoolean("temporal",policy.isTemporal()).putBoolean("enhanced",policy.isEnhanced())
             .putBoolean("expecting_visitors",policy.isExpectingVisitors())
-            .putBoolean("quiet",policy.isQuiet()).putString("scene",policy.getScene().name());
+            .putBoolean("quiet",policy.isQuiet() && !temporaryPause).putString("scene",policy.getScene().name());
         for(Policy.Kind kind:Policy.Kind.values()) edit.putBoolean("enabled_"+kind.name(),policy.isEnabled(kind));
         edit.apply();
     }
@@ -89,7 +93,8 @@ final class LocalStore {
                     entries.add(new EventHistory.Entry(e.getLong("id"),e.getLong("time"),Policy.Kind.valueOf(e.getString("kind")),
                         Policy.Scene.valueOf(e.getString("scene")),(float)e.getDouble("score"),e.getBoolean("simulated"),
                         EventHistory.Delivery.valueOf(e.getString("delivery")),EventHistory.Feedback.valueOf(e.getString("feedback")),
-                        e.optBoolean("uncertain_ring",false),EventHistory.Basis.restore(e.optString("basis", ""))));
+                        e.optBoolean("uncertain_ring",false),EventHistory.Basis.restore(e.optString("basis", "")),
+                        EventHistory.RingReview.restore(e.optString("ring_review",""))));
                 } catch(JSONException | IllegalArgumentException ignored) { /* Skip invalid metadata, never log user records. */ }
             }
         } catch(JSONException ignored) { /* Recovery leaves settings intact. */ }
@@ -120,7 +125,8 @@ final class LocalStore {
             try {
                 data.put(new JSONObject().put("id",e.id).put("time",e.time).put("kind",e.kind.name()).put("scene",e.scene.name())
                     .put("basis",e.basis.name()).put("score",(double)e.score).put("simulated",e.simulated)
-                    .put("uncertain_ring",e.uncertainRing).put("delivery",e.delivery.name()).put("feedback",e.feedback.name()));
+                    .put("uncertain_ring",e.uncertainRing).put("ring_review",e.review.name())
+                    .put("delivery",e.delivery.name()).put("feedback",e.feedback.name()));
             } catch(JSONException e1) { throw new IllegalStateException("Invalid local metadata",e1); }
         }
         prefs.edit().putLong("sequence",history.sequence()).putString("history",data.toString()).apply();

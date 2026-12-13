@@ -8,6 +8,16 @@ public final class EventHistory {
     public static final int LIMIT=100;
     public enum Feedback { PENDING, ACK, FALSE_ALARM, TOO_FREQUENT, ACK_TOO_FREQUENT }
     public enum Delivery { REQUESTED, BLOCKED, FAILED }
+    /** User statement, separate from every machine label, score and evidence field. */
+    public enum RingReview {
+        NONE(""), DOORBELL("门铃"), ALARM("闹钟"), OTHER("其他声音"), UNSURE("还不确定");
+        public final String title;
+        RingReview(String title) { this.title=title; }
+        public static RingReview restore(String saved) {
+            if (saved!=null) for (RingReview value:values()) if (value.name().equals(saved)) return value;
+            return NONE;
+        }
+    }
     public enum Basis {
         UNKNOWN(""), LOCAL("本机听到了与它相似的声音。"),
         ACROSS_WINDOWS("相邻一段时间里，几次识别结果相互印证。"),
@@ -45,6 +55,12 @@ public final class EventHistory {
         public final Delivery delivery;
         public final Feedback feedback;
         public final Basis basis;
+        public final RingReview review;
+        public boolean canReviewRing() {
+            return uncertainRing && delivery==Delivery.REQUESTED &&
+                    (feedback==Feedback.PENDING || feedback==Feedback.ACK) &&
+                    (review==RingReview.NONE || review==RingReview.UNSURE);
+        }
         public Entry(long id,long time,Policy.Kind kind,Policy.Scene scene,float score,boolean simulated,Delivery delivery,Feedback feedback) {
             this(id,time,kind,scene,score,simulated,delivery,feedback,false);
         }
@@ -53,7 +69,14 @@ public final class EventHistory {
         }
         public Entry(long id, long time, Policy.Kind kind, Policy.Scene scene, float score,
                      boolean simulated, Delivery delivery, Feedback feedback, boolean uncertainRing, Basis basis) {
+            this(id,time,kind,scene,score,simulated,delivery,feedback,uncertainRing,basis,RingReview.NONE);
+        }
+        public Entry(long id, long time, Policy.Kind kind, Policy.Scene scene, float score,
+                     boolean simulated, Delivery delivery, Feedback feedback, boolean uncertainRing, Basis basis,
+                     RingReview review) {
             this.basis = basis;
+            this.review = uncertainRing && review!=null && delivery==Delivery.REQUESTED &&
+                    (feedback==Feedback.ACK || feedback==Feedback.ACK_TOO_FREQUENT) ? review : RingReview.NONE;
             if (uncertainRing && (kind!=Policy.Kind.ALARM || simulated)) throw new IllegalArgumentException("Invalid ring");
             this.uncertainRing=uncertainRing;
             if(id<=0 || time<0 || kind==null || scene==null || delivery==null || feedback==null || !Float.isFinite(score) || score<0 || score>1)
@@ -61,8 +84,8 @@ public final class EventHistory {
             this.id=id;this.time=time;this.kind=kind;this.scene=scene;this.score=score;
             this.simulated=simulated;this.delivery=delivery;this.feedback=feedback;
         }
-        Entry withFeedback(Feedback value) { return new Entry(id,time,kind,scene,score,simulated,delivery,value,uncertainRing,basis); }
-        Entry withDelivery(Delivery value) { return new Entry(id,time,kind,scene,score,simulated,value,feedback,uncertainRing,basis); }
+        Entry withFeedback(Feedback value) { return new Entry(id,time,kind,scene,score,simulated,delivery,value,uncertainRing,basis,review); }
+        Entry withDelivery(Delivery value) { return new Entry(id,time,kind,scene,score,simulated,value,feedback,uncertainRing,basis,review); }
     }
     private final List<Entry> entries=new ArrayList<>();
     private long sequence;
@@ -102,6 +125,16 @@ public final class EventHistory {
     public synchronized Entry find(long id) {
         for(Entry e:entries) if(e.id==id) return e;
         return null;
+    }
+    /** Reject an old dialog after silent reclassification, eviction or a second answer. */
+    synchronized boolean reviewRing(Entry expected,RingReview value) {
+        if (expected==null || !expected.canReviewRing() || value==null || value==RingReview.NONE ||
+                expected.review==value) return false;
+        int index=entries.indexOf(expected);
+        if (index<0) return false;
+        Entry e=expected;
+        entries.set(index,new Entry(e.id,e.time,e.kind,e.scene,e.score,false,e.delivery,Feedback.ACK,true,e.basis,value));
+        return true;
     }
     public synchronized Entry feedback(long id,Feedback value) {
         if(value==null || value==Feedback.PENDING || value==Feedback.ACK_TOO_FREQUENT) return null;

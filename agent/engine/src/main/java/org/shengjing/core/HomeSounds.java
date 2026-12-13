@@ -7,6 +7,8 @@ public final class HomeSounds {
     public static final int SIZE = 1024;
     public static final int EXAMPLES = 3;
     private float[] ignoredBell;
+    // Optional second position for the same doorbell. Never displace a primary winner.
+    private float[] alternateBell;
     private boolean strictKnock;
     /** Restrict only the personal vote, never change the generic knock score. */
     public void setStrictKnock(boolean strict) { strictKnock = strict; }
@@ -82,12 +84,42 @@ public final class HomeSounds {
         profiles.remove(kind);
         if (kind == Policy.Kind.DOORBELL) {
             clearIgnoredBell();
+            alternateBell=null;
             bellFloor = 840;
         }
     }
 
     public boolean hasIgnoredBell() { return ignoredBell != null; }
     public void clearIgnoredBell() { ignoredBell = null; }
+    public boolean hasAlternate(){return alternateBell!=null;}
+    public void forgetAlternate(){alternateBell=null;}
+    public boolean rememberAlternate(float[] vector){
+        float[] next=normalized(vector);
+        float[] primary=profiles.get(Policy.Kind.DOORBELL);
+        if(primary==null || next==null || similarity(primary,next)<.55)return false;
+        if(ignoredBell!=null && similarity(next,ignoredBell)>=.84)return false;
+        alternateBell=next;
+        return true;
+    }
+
+    private boolean alternateMatch(float[] unit,float[] raw){
+        if(alternateBell==null || support(Policy.Kind.DOORBELL,raw)<.01f ||
+                raw[2]>=.10f || support(Policy.Kind.KNOCK,raw)>=.40f)return false;
+        double score=similarity(unit,alternateBell);
+        if(score<.93 || overlap(unit,alternateBell)<.70 ||
+                (ignoredBell!=null && similarity(unit,ignoredBell)>=.84))return false;
+        for(var candidate:profiles.entrySet())
+            if(candidate.getKey()!=Policy.Kind.DOORBELL && score-similarity(unit,candidate.getValue())<.07)
+                return false;
+        return true;
+    }
+
+    /** Require the held-out ring to match the added location itself. */
+    public boolean confirmsAlternate(float[] embedding,float[] raw){
+        if(!valid(raw))return false;
+        float[] unit=normalized(embedding);
+        return unit!=null && alternateMatch(unit,raw);
+    }
 
     // Only collect a sound that actually matches the personal bell. Use the unfiltered
     // decision, so a user can replace an example even if the profile is paused.
@@ -133,7 +165,9 @@ public final class HomeSounds {
 
     public boolean rememberIgnoredBell(float[] example) {
         if (!distinctBellExample(example)) return false;
-        ignoredBell = normalized(example);
+        float[] candidate=normalized(example);
+        if(alternateBell!=null && similarity(candidate,alternateBell)>=.84)return false;
+        ignoredBell = candidate;
         return true;
     }
     public boolean has(Policy.Kind kind) { return profiles.containsKey(kind); }
@@ -143,13 +177,24 @@ public final class HomeSounds {
         return remember(kind, centroid, 840);
     }
 
-    /** Preview a replacement with the same competing profiles, leaving live matching untouched. */
-    public HomeSounds preview(SoundLesson lesson) {
+    private HomeSounds copy(){
         HomeSounds copy = new HomeSounds();
         copy.profiles.putAll(profiles);
         copy.bellFloor = bellFloor;
         copy.strictKnock = strictKnock;
         copy.ignoredBell = ignoredBell;
+        copy.alternateBell=alternateBell;
+        return copy;
+    }
+
+    public HomeSounds previewAlternate(float[] vector){
+        HomeSounds copy=copy();
+        return copy.rememberAlternate(vector)?copy:null;
+    }
+
+    /** Preview a replacement with the same competing profiles, leaving live matching untouched. */
+    public HomeSounds preview(SoundLesson lesson) {
+        HomeSounds copy=copy();
         return lesson.install(copy) ? copy : null;
     }
 
@@ -160,6 +205,7 @@ public final class HomeSounds {
         if (vector == null) return false;
         if (kind == Policy.Kind.DOORBELL) {
             clearIgnoredBell();
+            alternateBell=null;
             bellFloor = floor;
         }
         profiles.put(kind, vector);
@@ -188,6 +234,7 @@ public final class HomeSounds {
         Policy.Kind result = classify(unit, raw, skipDoorbell);
         if (result == Policy.Kind.DOORBELL && ignoredBell != null && closerToIgnored(unit,ignoredBell))
             return null;
+        if(result==null && !skipDoorbell && alternateMatch(unit,raw))return Policy.Kind.DOORBELL;
         return result;
     }
 

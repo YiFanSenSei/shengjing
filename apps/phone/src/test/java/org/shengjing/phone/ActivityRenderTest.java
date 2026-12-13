@@ -141,6 +141,11 @@ public class ActivityRenderTest {
                 HomeActivityTest.input(activity.layout).setText("等快递20分钟，等家人半小时，留意闹钟15分钟");
                 HomeActivityTest.click(activity,"生成家庭计划");
             }
+            if (name.endsWith("appointment-draft")) HomeActivityTest.click(activity,"试一条预约");
+            if (name.endsWith("review-queue") || name.endsWith("review-ring")) {
+                HomeActivityTest.click(activity,"不接设备，先演练");
+                HomeActivityTest.click(activity,name.endsWith("review-ring")?"模拟待确认铃声":"演练先后两次来访");
+            }
             if (name.endsWith("house-practice")) {
                 HomeActivityTest.click(activity,"不接设备，先演练");
                 HomeActivityTest.click(activity,"模拟敲门");
@@ -399,6 +404,9 @@ public class ActivityRenderTest {
         preview(AccessActivity.class,prefix+"access",w,h,scale,true);
         preview(AccessActivity.class,prefix+"drill",w,h,scale,true);
         preview(AccessActivity.class,prefix+"family-review",w,h,scale,true);
+        preview(AppointmentActivity.class,prefix+"appointment-draft",w,h,scale,true);
+        preview(HomeActivity.class,prefix+"review-queue",w,h,scale,true);
+        preview(HomeActivity.class,prefix+"review-ring",w,h,scale,true);
         app.store.profile("elder");
         preview(MainActivity.class,prefix+"elder",w,h,scale,true);
         listen();
@@ -408,6 +416,9 @@ public class ActivityRenderTest {
         app.store.profile("hearing");
         visit();
         preview(MainActivity.class,prefix+"hearing-visitor",w,h,scale,true);
+        preview(WeeklyActivity.class,prefix+"week",w,h,scale,true);
+        app.store.profile("combined");
+        preview(MainActivity.class,prefix+"combined",w,h,scale,true);
         assertNull(shadowOf(app).getNextStartedService());
     }
 

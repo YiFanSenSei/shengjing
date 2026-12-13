@@ -18,6 +18,8 @@ public final class SoundLearningActivity extends PhoneScreen {
     private boolean wasBusy, wasCapturing;
     private Button melody;
     private Button undo;
+    private Button addPosition,forgetPosition;
+    private TextView positionHelp;
     private Button listen, cancel, save, alarmCheck, pauseBell, finishAlarm;
     private TextView alarmNote, ignoreNote, guidance, verdict;
     private Button trySound, tryAlarm, strictKnock;
@@ -46,6 +48,7 @@ public final class SoundLearningActivity extends PhoneScreen {
                     .setPositiveButton("恢复",(dialog,which)->{
                         if(!app.sounds.restorePrevious(old))
                             android.widget.Toast.makeText(this,"之前的示例已不可用",android.widget.Toast.LENGTH_SHORT).show();
+                        else app.fieldRound.markChanged();
                         refresh();
                     }).show();
         });
@@ -110,6 +113,16 @@ public final class SoundLearningActivity extends PhoneScreen {
                 });
             }
             if (kind == Kind.DOORBELL) {
+                positionHelp=text(group,"",17);
+                addPosition=button(group,"补学第二个位置",()->{
+                    if(app.listening && app.featuresAvailable)app.sounds.beginPosition(SystemClock.elapsedRealtime());
+                    refresh();
+                });
+                forgetPosition=button(group,"移除第二个位置",()->new AlertDialog.Builder(this)
+                    .setTitle("移除第二个位置？").setMessage("保留原门铃、旋律和干扰声。")
+                    .setNegativeButton("取消",null).setPositiveButton("移除",(d,i)->{
+                        app.sounds.forgetPosition();app.fieldRound.markChanged();refresh();
+                    }).show());
                 alarmNote = text(group, "", 17);
                 alarmCheck = button(group, "用闹钟排查误认", () -> {
                     if (app.listening && app.featuresAvailable) {
@@ -134,10 +147,9 @@ public final class SoundLearningActivity extends PhoneScreen {
             learn[index].setCompoundDrawablePadding(dp(8));
             forget[index] = button(group, "删除已保存的" + kind.title, () ->
                     new AlertDialog.Builder(this).setTitle("删除" + kind.title + "特征？")
-                        .setMessage(kind == Kind.DOORBELL && app.sounds.melody.has()
-                                ? "会同时删除门铃旋律和已学的门铃干扰声。通用识别不变。"
-                                : kind == Kind.DOORBELL && app.sounds.hasIgnoredBell()
-                                ? "会同时删除已学的干扰声，仍可使用通用识别。" : "删除后仍可使用通用识别。")
+                        .setMessage(kind == Kind.DOORBELL
+                                ? "会同时删除门铃的两个位置、旋律和干扰声。通用识别不变。"
+                                : "删除后仍可使用通用识别。")
                         .setNegativeButton("取消", null)
                         .setPositiveButton("删除", (dialog, which) -> {
                             app.sounds.forget(kind);
@@ -181,15 +193,19 @@ public final class SoundLearningActivity extends PhoneScreen {
             redo[i].setVisibility(!sound.capturing() && i < sound.count() ? View.VISIBLE : View.GONE);
         trySound.setVisibility(review ? View.VISIBLE : View.GONE);
         tryAlarm.setVisibility(review && bell ? View.VISIBLE : View.GONE);
-        trySound.setEnabled(enabled);
-        tryAlarm.setEnabled(enabled);
+        trySound.setEnabled(enabled && sound.canTrial());
+        tryAlarm.setEnabled(enabled && sound.canTrial());
         guidance.setVisibility(review ? View.VISIBLE : View.GONE);
         verdict.setVisibility(review && !sound.trialReport().isEmpty() ? View.VISIBLE : View.GONE);
         if (review) {
             show(verdict, sound.trialReport());
             String message = sound.needsRetry().isEmpty() ? sound.review() : sound.needsRetry();
-            if (bell) message += "\n也可以让另一台设备响闹钟，检查会不会误认门铃。";
-            if (sound.has(sound.selected())) message += "\n确认保存后才替换旧档案。";
+            if(sound.addingPosition())message+="\n新位置需通过独立试认和闹钟对照。原位置继续有效。";
+            else{
+                if (bell) message += "\n也可以让另一台设备响闹钟，检查会不会误认门铃。";
+                if (sound.has(sound.selected())) message += "\n确认保存后才替换旧档案。";
+                if (bell && sound.hasAlternate())message+="重新保存原门铃会清除第二个位置。";
+            }
             show(guidance, message);
         }
         save.setVisibility(sound.canSave() ? View.VISIBLE : View.GONE);
@@ -239,6 +255,14 @@ public final class SoundLearningActivity extends PhoneScreen {
                 : sound.ready() ? "检查三次示例" : sound.teachingIgnore() ? "学习干扰声" : sound.testingAlarm() ? "闹钟会被认成门铃吗？"
                 : sound.checking() ? "核对家里的声音" : "学习家里的声音");
         int knockTools = !busy && sound.has(Kind.KNOCK) ? View.VISIBLE : View.GONE;
+        boolean canAdd=!busy && sound.has(Kind.DOORBELL);
+        addPosition.setVisibility(canAdd ? View.VISIBLE : View.GONE);
+        addPosition.setEnabled(app.listening && app.featuresAvailable);
+        positionHelp.setVisibility(canAdd?View.VISIBLE:View.GONE);
+        show(positionHelp,sound.hasAlternate()?"已保存两个位置。可只重学第二个位置。":
+                "近门能识别，换到客厅就不行？在常放手机的地方，单独采集同一个门铃三次。");
+        show(addPosition,sound.hasAlternate()?"重学第二个位置":"补学第二个位置");
+        forgetPosition.setVisibility(canAdd && sound.hasAlternate()?View.VISIBLE:View.GONE);
         strictKnock.setVisibility(knockTools);
         knockNote.setVisibility(knockTools);
         show(strictKnock,sound.strictKnock() ? "恢复普通核对" : "启用严格核对");
@@ -276,13 +300,13 @@ public final class SoundLearningActivity extends PhoneScreen {
             prompt = "请让" + sound.selected().title + "响起一次\n剩余 " + sound.secondsLeft(now) + " 秒";
         } else if (sound.selected() != null) {
             if (sound.detected()) prompt = "已捕捉到候选声音，请等倒计时结束。";
-            prompt = sound.selected().title + " · 已完成 " + sound.count() + " / " + HomeSounds.EXAMPLES + "\n" + prompt;
+            prompt = (sound.addingPosition()?"门铃 · 第二位置":sound.selected().title) + " · 已完成 " + sound.count() + " / " + HomeSounds.EXAMPLES + "\n" + prompt;
             if (sound.capturing()) prompt += "（剩余 " + sound.secondsLeft(now) + " 秒）";
         } else if (prompt.isEmpty()) prompt = "请选择要学习的声音。";
         show(progress, prompt);
         show(listen, app.listening ? "停止监听" : "开始监听");
         cancel.setVisibility(sound.selected() == null ? View.GONE : View.VISIBLE);
-        show(save, sound.selected() == Kind.DOORBELL && sound.hasIgnoredBell()
+        show(save, sound.addingPosition()?"保留原位置并保存第二个位置":sound.selected() == Kind.DOORBELL && sound.hasIgnoredBell()
                 ? "保存门铃并清除旧干扰声" : "保存这三次示例");
         showLesson(sound);
         for (Kind kind : Kind.values()) {

@@ -4,10 +4,12 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.EnumSet;
 import java.util.List;
+import java.util.TreeSet;
 import org.shengjing.core.EventEngine.Action;
 import org.shengjing.core.EventEngine.Type;
 import org.shengjing.core.EventHistory.Entry;
 import org.shengjing.core.EventHistory.Feedback;
+import org.shengjing.core.EventHistory.RingReview;
 import org.shengjing.core.HomeRequest.Goal;
 import org.shengjing.core.HomeRequest.Item;
 import org.shengjing.core.VisitIntent.Mode;
@@ -89,6 +91,9 @@ public final class HomeAgent {
         public final Choice choice;
         private State state = State.LISTENING;
         private long event = -1, observed = -1;
+        // Only IDs from the bounded history. A task owns its own eligibility snapshot.
+        private final List<Long> open = new ArrayList<>(), rings = new ArrayList<>();
+        private long blocked = -1;
         private boolean seen, learned;
         private boolean manualDuration, extended;
         private int totalMinutes;
@@ -106,6 +111,8 @@ public final class HomeAgent {
         public boolean clock() { return goal()==Goal.CLOCK; }
         public State state() { return state; }
         public long event() { return event; }
+        public long blockedEvent() { return blocked; }
+        public boolean accepts(long id) { return active() && open.contains(id); }
         public boolean seen() { return seen; }
         public boolean learned() { return learned; }
         public boolean active() { return state==State.LISTENING || state==State.CHECK || state==State.BLOCKED; }
@@ -119,7 +126,18 @@ public final class HomeAgent {
             previousCorrection=lastCorrection;
             lastCorrection=id;
         }
-        private void reset(State to) { state=to; event=-1; seen=false; }
+        private void reset(State to) {
+            state=to; event=blocked=-1; seen=false;
+            open.clear();
+            rings.clear();
+        }
+        private void accept(long id) {
+            if (!open.contains(id)) {
+                open.add(id);
+                Collections.sort(open);
+            }
+            if (id>=blocked) blocked=-1;
+        }
     }
 
     private static int minutesLeft(long start,long end,long now) {
@@ -190,8 +208,23 @@ public final class HomeAgent {
     }
     public int doorCount() { return count() - (has(Goal.CLOCK) ? 1 : 0); }
     public boolean linked(long event) {
-        if (event>0) for (Task t: tasks) if (t.active() && t.event==event) return true;
+        if (event>0) for (Task t: tasks) if (t.active() && (t.blocked==event || t.accepts(event))) return true;
         return false;
+    }
+    /** Distinct events, newest first. A repeat or a second candidate never creates an extra row. */
+    public List<Long> reviewEvents(boolean alarm) {
+        TreeSet<Long> ids=new TreeSet<>(Collections.reverseOrder());
+        for (Task t:tasks) if (t.active() && t.clock()==alarm) ids.addAll(t.open);
+        return Collections.unmodifiableList(new ArrayList<>(ids));
+    }
+    public long unclassified() {
+        long latest=-1;
+        for (Task t:tasks) if (t.active()) for (long id:t.rings) {
+            if (id<=latest) continue;
+            Entry e=history.find(id);
+            if (e!=null && e.canReviewRing() && e.review==RingReview.NONE) latest=id;
+        }
+        return latest;
     }
     public Task pending(boolean alarm) {
         Task first=null;
@@ -202,11 +235,11 @@ public final class HomeAgent {
     public boolean needsReview() { return pending(true)!=null || pending(false)!=null; }
     public int candidates(long event) {
         int n=0;
-        for (Task t:tasks) if (t.state==State.CHECK && t.event==event) n++;
+        for (Task t:tasks) if (t.accepts(event)) n++;
         return n;
     }
     public boolean hasBlocked() {
-        for (Task t: tasks) if (t.state==State.BLOCKED) return true;
+        for (Task t: tasks) if (t.active() && t.blocked>0) return true;
         return false;
     }
     private Policy.Kind correctedTwice(Task task) {
@@ -238,6 +271,10 @@ public final class HomeAgent {
         }
         if (alarm!=null || door!=null) {
             Task first=alarm!=null ? alarm : door;
+            int total=reviewEvents(first.clock()).size();
+            if (total>1) return new Guidance(Step.REVIEW,first,
+                    "有 "+total+" 条"+(first.clock()?"闹钟":"门口")+"提醒待核对。",
+                    "按时间选择一条，每次只确认一项任务。",revision);
             String prompt=first.clock() ? "听到可能的闹钟，请核对是哪台设备。" :
                     candidates(first.event)>1 ? "门口有动静。请确认对应哪一项，其余继续等。" : "门口有动静，请核对来访。";
             return new Guidance(Step.REVIEW,first,prompt,first.seen ? "你已看到提醒，任务仍待核对。" : "",revision);
@@ -398,6 +435,21 @@ public final class HomeAgent {
         else if (!events.reviseWait(doorToken,since,end,mode)) throw new IllegalStateException("Lost wait ownership");
     }
 
+    /** The single-event API projects the latest unresolved request; all older IDs stay addressable. */
+    private void project(Task t) {
+        t.event=t.open.isEmpty() ? t.blocked : t.open.get(t.open.size()-1);
+        t.state=!t.open.isEmpty() ? State.CHECK : t.blocked>0 ? State.BLOCKED : State.LISTENING;
+        Entry e=t.event>0 ? history.find(t.event) : null;
+        t.seen=e!=null && e.feedback==Feedback.ACK;
+    }
+    private boolean withdrawn(long id) {
+        Entry e=history.find(id);
+        return e==null || (e.feedback!=Feedback.PENDING && e.feedback!=Feedback.ACK);
+    }
+    private boolean unavailableRing(long id) {
+        Entry e=history.find(id);
+        return e==null || !e.canReviewRing();
+    }
     public boolean tick(long now) {
         if (now<0 || now<clock) return false;
         clock=now;
@@ -412,7 +464,25 @@ public final class HomeAgent {
                 change=true;
                 continue;
             }
+            if (!t.rings.isEmpty() && t.rings.removeIf(this::unavailableRing)) revision++;
             if (t.event<=0) continue;
+            // A correction can refer to any still-open visit, not only the latest one.
+            for (int i=t.open.size()-1;i>=0;i--) {
+                long id=t.open.get(i);
+                if (id==t.event || !withdrawn(id)) continue;
+                t.open.remove(i);
+                Entry prior=history.find(id);
+                if (prior!=null && prior.feedback==Feedback.FALSE_ALARM && !prior.uncertainRing &&
+                        prior.delivery==EventHistory.Delivery.REQUESTED) {
+                    t.correction(id);
+                    if (!t.clock()) events.corrected(doorToken,prior.kind);
+                }
+                revision++;
+            }
+            if (t.blocked>0 && t.blocked!=t.event && withdrawn(t.blocked)) {
+                t.blocked=-1;
+                revision++;
+            }
             Entry e=history.find(t.event);
             if (e==null || (e.feedback!=Feedback.PENDING && e.feedback!=Feedback.ACK)) {
                 t.correction(e!=null && e.feedback==Feedback.FALSE_ALARM &&
@@ -422,7 +492,9 @@ public final class HomeAgent {
                     log(now,e==null ? "原记录已移除，继续留意。" : "已收到反馈，继续留意。");
                 }
                 handled=t.event;
-                t.reset(State.LISTENING);
+                t.open.remove(Long.valueOf(t.event));
+                if (t.blocked==t.event) t.blocked=-1;
+                project(t);
             } else if (e.feedback==Feedback.ACK && !t.seen) {
                 t.correction(-1);
                 t.seen=true;
@@ -439,11 +511,14 @@ public final class HomeAgent {
         if (change) { generation++; sync(); }
         return true;
     }
-    private boolean eligible(Task t,Action action) {
-        boolean alarm=action.alert.kind==Policy.Kind.ALARM;
-        return t.active() && t.clock()==alarm && (alarm || action.waitId()==doorToken) &&
+    private boolean inWindow(Task t,Action action) {
+        return t.active() && (t.clock() || action.waitId()==doorToken) &&
                 action.onset()>=t.start && action.alert.detectedAt<t.endsAt() &&
                 action.alert.detectedAt>t.observed;
+    }
+    private boolean eligible(Task t,Action action) {
+        boolean alarm=action.alert.kind==Policy.Kind.ALARM;
+        return t.clock()==alarm && inWindow(t,action);
     }
     public boolean matches(Action action) {
         if (action==null || action.alert.uncertainRing || action.alert.simulated) return false;
@@ -452,35 +527,68 @@ public final class HomeAgent {
     }
 
     public void recorded(Action action, Entry entry, long now) {
-        if (!tick(now) || !matches(action) || entry==null || entry.simulated ||
-                entry.uncertainRing || entry.feedback!=Feedback.PENDING || history.find(entry.id)!=entry ||
+        if (!tick(now) || action==null || action.alert.simulated || entry==null || entry.simulated ||
+                entry.uncertainRing!=action.alert.uncertainRing || entry.feedback!=Feedback.PENDING || history.find(entry.id)!=entry ||
                 !action.recordedAs(entry) || now<action.alert.detectedAt) return;
         boolean posted=entry.delivery==EventHistory.Delivery.REQUESTED;
+        if (entry.uncertainRing) {
+            // Hold eligible task IDs separately until the user or the detector disambiguates.
+            // Do not advance observed, bind a clock by default, or claim this is an arrival.
+            if (posted) {
+                boolean added=false;
+                for (Task t:tasks) if (inWindow(t,action) && !t.rings.contains(entry.id)) {
+                    t.rings.add(entry.id);
+                    added=true;
+                }
+                if (added) log(now,"铃声暂时无法分清，请在提醒中核对。所有任务继续。");
+            }
+            return;
+        }
+        if (!matches(action)) return;
         boolean retained=false;
         for (Task t:tasks) if (eligible(t,action)) {
-            boolean earlier=t.event==entry.id && t.state==State.CHECK && action.type==Type.REPEAT;
-            t.state = posted || earlier ? State.CHECK : State.BLOCKED;
+            boolean earlier=t.accepts(entry.id) && action.type==Type.REPEAT;
+            if (posted || earlier) t.accept(entry.id);
+            else t.blocked=entry.id;
             retained |= earlier;
-            t.event=entry.id;
             t.observed=action.alert.detectedAt;
-            t.seen=false;
+            project(t);
         }
         log(now,!posted ? retained ? "补提醒未送达系统，仍可核对首次提醒。" : entry.title()+"提醒未能发出，请检查通知。" :
                 action.type==Type.REPEAT ? "再次听到"+entry.title()+"，只补一次提醒。" :
                 "可能听到"+entry.title()+"，等待你核对。");
     }
 
+    /** User labels a ring, but task completion requires a separate answer. */
+    public boolean reviewRing(Entry expected,RingReview review,long now) {
+        if (!tick(now) || !history.reviewRing(expected,review)) return false;
+        boolean considered=false, matched=false;
+        for (Task t:tasks) if (t.active() && t.rings.contains(expected.id)) {
+            considered=true;
+            if (review==RingReview.UNSURE) continue;
+            t.rings.remove(Long.valueOf(expected.id));
+            if (review!=(t.clock()?RingReview.ALARM:RingReview.DOORBELL)) continue;
+            t.accept(expected.id);
+            project(t);
+            matched=true;
+        }
+        if (considered) log(now,"本人核对为「"+review.title+"」。"+
+                (matched ? "请另行确认对应的任务。" : "任务继续。"));
+        return true;
+    }
+
     /** A single confirmation consumes one event for all candidates but finishes just one goal. */
     public boolean answer(long id, long event, boolean yes, long now) {
         if (!tick(now)) return false;
         Task selected=null;
-        for (Task t: tasks) if (t.id==id && t.state==State.CHECK && t.event==event) selected=t;
+        for (Task t: tasks) if (t.id==id && t.accepts(event)) selected=t;
         Entry entry=history.find(event);
         if (selected==null || entry==null || (entry.feedback!=Feedback.ACK &&
                 history.feedback(event,Feedback.ACK)==null)) return false;
-        for (Task t: tasks) if (t.active() && t.event==event) {
+        for (Task t: tasks) if (t.active() && t.open.remove(Long.valueOf(event))) {
             t.correction(-1);
-            t.reset(yes && t==selected ? State.DONE : State.LISTENING);
+            if (yes && t==selected) t.reset(State.DONE);
+            else project(t);
         }
         log(now,yes ? "已确认「"+title(selected.goal())+"」。" : "这次不符合预期，继续留意。");
         if (yes) { generation++; sync(); }

@@ -41,6 +41,7 @@ public final class RingReplay {
         KnockImpacts impacts = new KnockImpacts();
         boolean knock = args.length == 1 && args[0].equals("--knock");
         boolean contrast = args.length == 1 && args[0].equals("--contrast");
+        boolean recovery = args.length == 1 && args[0].equals("--recovery");
         boolean room = args.length == 1 && args[0].equals("--room");
         boolean spectral = args.length == 1 && args[0].equals("--spectral");
         boolean specialist = args.length == 1 && args[0].equals("--specialist");
@@ -49,7 +50,7 @@ public final class RingReplay {
         RingAdvisor baseline = room ? RingAdvisor.spectral(RingAdvisor.labels()) :
                 spectral ? RingAdvisor.specialist(RingAdvisor.labels()) :
                 specialist ? RingAdvisor.wideband(RingAdvisor.labels()) : new RingAdvisor(RingAdvisor.labels());
-        RingAdvisor advisor = (room || knock || contrast) ? RingAdvisor.room(RingAdvisor.labels()) :
+        RingAdvisor advisor = (room || knock || contrast || recovery) ? RingAdvisor.room(RingAdvisor.labels()) :
                 spectral ? RingAdvisor.spectral(RingAdvisor.labels()) :
                 specialist ? RingAdvisor.specialist(RingAdvisor.labels()) :
                 wideband ? RingAdvisor.wideband(RingAdvisor.labels()) : new RingAdvisor(RingAdvisor.labels(),resonance);
@@ -72,11 +73,17 @@ public final class RingReplay {
                 float[] scores = Arrays.copyOf(raw, 3);
                 AcousticModel.enhance(scores, embedding);
                 int now = end/16;
-                if (knock || contrast) {
+                if (knock || contrast || recovery) {
                     // Change exactly one stage. Both runs use the same PCM and time axis.
                     var advice = advisor.observe(window, cues, embedding, now);
                     double support = raw[0] > 0 ? AcousticModel.knockConfidence(embedding) : 0;
                     boolean supported = impacts.matches(window, raw[0], raw[3], raw[4], support);
+                    if (recovery) {
+                        var reviewed = advisor.review(advice);
+                        before.step(now, scores.clone(), supported, raw[5], reviewed);
+                        after.step(now, scores, supported, raw[5], advisor.recover(reviewed, supported || raw[0] != 0));
+                        continue;
+                    }
                     before.step(now, scores.clone(), contrast ? supported : pair, raw[5], advice);
                     after.step(now, scores, supported, raw[5], contrast ? advisor.review(advice) : advice);
                     continue;

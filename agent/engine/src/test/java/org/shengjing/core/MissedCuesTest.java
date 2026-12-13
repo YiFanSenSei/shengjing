@@ -49,6 +49,25 @@ public final class MissedCuesTest {
         expect(EMPTY,c.inspect(8050,KNOCK));
         c.expired(8100);
         if(!c.inspect(8150,KNOCK).delayed() || c.inspect(38101,KNOCK).delayed())throw new AssertionError();
+        c.clear();
+        Policy policy=new Policy();
+        policy.setTemporal(true);
+        policy.setEnhanced(true);
+        EventEngine engine=new EventEngine(policy,new EventHistory());
+        float[] alarm={0,0,.92f};
+        var frame=engine.observe(1000,alarm,false,0,false,ALARM);
+        c.delivery(1000,event(ALARM,Delivery.REQUESTED,false,false));
+        c.observe(1000,alarm,frame.reasons,-42,21);
+        expect(OTHER_RING,c.inspect(1000,DOORBELL));
+        c.clear();
+        c.delivery(1000,event(DOORBELL,Delivery.REQUESTED,false,false));
+        float[] bell={0,.24f,0};
+        c.observe(2000,bell,below,-42,21);
+        expect(REQUESTED,c.inspect(2000,DOORBELL));
+        c.observe(23000,bell,below,-42,21);
+        expect(WEAK,c.inspect(23000,DOORBELL));
+        if(c.lastDelivery(23000,DOORBELL).ageSeconds()!=22)throw new AssertionError();
+        expect(EMPTY,c.lastDelivery(31001,DOORBELL));
         System.out.println("Missed cue windows, delivery and expiry passed");
     }
 }
