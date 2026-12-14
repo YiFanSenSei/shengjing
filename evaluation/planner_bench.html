@@ -127,7 +127,7 @@ footer strong{color:var(--ink)}
     <dt id="scope">真实调用统计</dt><dd id="calls"></dd>
     <dt>已统计的用量</dt><dd id="tokens"></dd>
    </dl>
-   <p class="caption">逐例核对返回状态、目标、指定时长和提醒方式。另用合成候选分别检查手机规则和服务端校验，不调用模型。这些结果不能衡量真实模型、家庭声音识别或手机提醒速度。用量以供应商账单为准。</p>
+   <p class="caption">逐例核对返回状态、目标、指定时长和提醒方式。另用合成候选分别检查手机规则和服务端校验，不调用模型。这些结果不能衡量真实模型、家庭声音识别或手机提醒速度。实际用量以模型服务提供方的记录为准。</p>
   </details>
  </article>
 </main>
@@ -144,7 +144,7 @@ const data = JSON.parse(id("results").textContent);
 const cases = data.cases;
 const labels = new Map(Object.entries({FAMILY:"等家人",DELIVERY:"等快递或外卖",GUEST:"等客人",VISIT:"留意门口",CLOCK:"留意已有闹钟或计时器"}));
 const scene = new Map(Object.entries({NONE:"无场景提示",DOOR:"门口有动静",CLOCK:"有闹钟声",BOTH:"门口和闹钟都有动静",UNCERTAIN:"铃声尚未分清"}));
-const sources = new Map(Object.entries({mock:"本地服务 · 固定模拟回复",fixture:"异常演练 · 人工构造的回复",deepseek:"DeepSeek · 已保存的返回结果",error:"未取得可用回复"}));
+const sources = new Map(Object.entries({mock:"本地服务 · 固定模拟回复",fixture:"异常演练 · 人工构造的回复",whu:"校内模型服务 · 已保存的返回结果",deepseek:"DeepSeek · 已保存的返回结果",error:"未取得可用回复"}));
 const status = new Map(Object.entries({PLAN:"已生成草稿，等待本人确认",CLARIFY:"需要进一步说明",UNSUPPORTED:"有超出能力范围的要求",REJECTED:"回复未通过核对，已拦截",ERROR:"服务未能提供可用计划"}));
 const goals = value => (Array.isArray(value) ? value : String(value || "").split(","))
  .map(code => code.trim()).filter(Boolean).map(code => labels.get(code) || "未知任务");

@@ -1,16 +1,38 @@
 """Exercise temporary paired and team HTTPS relays with synthetic replies only."""
 from base64 import b64encode
 from contextlib import contextmanager
+import json
 import os
 from pathlib import Path
+import secrets
 import subprocess
 import tempfile
 from threading import Thread
 
+from evaluation.planner_env import java_env
 from relay import server
 from relay.access import Invites
 from relay.phone import Sessions, configure_java
 from relay.phone_tls import PhoneService, _certificate
+
+
+@contextmanager
+def campus_link(folder):
+    """Exercise real campus consent and reply validation with a local fixture, never an API."""
+    class SyntheticCampus(Sessions):
+        def _provider(self, req):
+            draft = server.protocol.mock_reply(req)
+            return {"choices": [{"finish_reason": "stop", "message": {
+                "role": "assistant", "content": json.dumps(draft)}}]}
+
+    planner = SyntheticCampus(secrets.token_hex(18), server.Usage(folder / "campus.db", 1), provider="whu")
+    with PhoneService(planner, minutes=10) as service:
+        fixture = folder / "test-campus.json"
+        fixture.write_bytes(service.pairing)
+        planner.counting = True
+        yield fixture
+        if planner.totals() != (1, 0):
+            raise RuntimeError("Expected exactly one consented request to the campus fixture")
 
 
 @contextmanager
@@ -46,13 +68,12 @@ def main():
     gradle = root / "tmp/tools/gradle-8.11.1/bin" / ("gradle.bat" if os.name == "nt" else "gradle")
     planner = Sessions()
     with (tempfile.TemporaryDirectory() as temp, PhoneService(planner, minutes=10) as service,
-          team_link(Path(temp)) as team):
+          team_link(Path(temp)) as team, campus_link(Path(temp)) as campus):
         fixture = Path(temp, "test-pair.json")
         fixture.write_bytes(service.pairing)
-        env = dict(os.environ)
-        env.pop("DEEPSEEK_API_KEY", None)
-        env.pop("SHENGJING_RELAY_TOKEN", None)
+        env = java_env()
         env["SHENGJING_TEST_PAIR"] = str(fixture)
+        env["SHENGJING_TEST_CAMPUS"] = str(campus)
         env["SHENGJING_TEST_TEAM"] = str(team)
         planner.counting = True
         subprocess.run([str(gradle), "--no-daemon", ":phone:testAssistedUnitTest", "--rerun",

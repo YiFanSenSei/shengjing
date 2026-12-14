@@ -6,8 +6,8 @@ android {
         applicationId 'org.shengjing.phone'
         minSdk 26
         targetSdk 35
-        versionCode 38
-        versionName '2.0.0-rc7'
+        versionCode 39
+        versionName '2.0.0-rc8'
     }
     buildFeatures { buildConfig true }
     buildTypes {

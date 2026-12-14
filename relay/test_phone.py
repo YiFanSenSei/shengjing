@@ -56,7 +56,7 @@ class LauncherTests(unittest.TestCase):
     def test_live_preflight_never_charges(self):
         with tempfile.TemporaryDirectory() as folder, patch.object(server, "deepseek") as provider:
             budget = server.Usage(Path(folder) / "usage.sqlite3", 10)
-            planner = phone.Sessions("EXAMPLE_PROVIDER", budget)
+            planner = phone.Sessions("EXAMPLE_PROVIDER", budget, provider="deepseek")
             with phone.phone_tls.PhoneService(planner) as session:
                 phone.probe(session, mock=False)
                 self.assertEqual(planner.totals(), (0, 0))
@@ -67,7 +67,7 @@ class LauncherTests(unittest.TestCase):
         with redirect_stdout(io.StringIO()), patch("builtins.input", return_value=""), \
                 patch.object(phone.getpass, "getpass") as key:
             with self.assertRaises(SystemExit):
-                phone.provider()
+                phone.provider("deepseek")
             with self.assertRaises(SystemExit):
                 phone.choose_address(["192.168.1.8"])
             key.assert_not_called()

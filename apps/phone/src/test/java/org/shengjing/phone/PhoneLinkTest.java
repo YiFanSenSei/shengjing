@@ -28,11 +28,15 @@ public final class PhoneLinkTest {
     private final App app=(App)RuntimeEnvironment.getApplication();
 
     static void install(App app) throws Exception {
-        String path=System.getenv("SHENGJING_TEST_PAIR");
+        install(app,"SHENGJING_TEST_PAIR","mock");
+    }
+
+    private static void install(App app,String variable,String mode) throws Exception {
+        String path=System.getenv(variable);
         Assume.assumeTrue(BuildConfig.CLOUD_PLANS && BuildConfig.DEBUG && path!=null);
         byte[] bytes=Files.readAllBytes(Path.of(path));
         PhonePair pair=PhonePair.parse(bytes,System.currentTimeMillis()/1000L);
-        assertEquals("mock",pair.mode);
+        assertEquals(mode,pair.mode);
         assertTrue(pair.origin.startsWith("https://127.0.0.1:"));
         Files.write(app.getFilesDir().toPath().resolve("phone-session.json"),bytes);
         assertNotNull(PhonePair.read(app));
@@ -72,6 +76,32 @@ public final class PhoneLinkTest {
             click(screen,"忘记电脑配对");
             assertNull(PhonePair.read(app));
             assertNull(findButton(screen.layout,"用示例试连电脑"));
+        } finally { PhonePair.forget(app); }
+    }
+
+    @Test public void pairedCampusReturnsDraftOnlyAfterConsent() throws Exception {
+        install(app,"SHENGJING_TEST_CAMPUS","whu");
+        try (var page=Robolectric.buildActivity(HomeActivity.class).setup()) {
+            HomeActivity screen=page.get();
+            FutureTask<?>[] work=new FutureTask<?>[1];
+            screen.plannerExecutor=job->{
+                assertNull(work[0]);
+                work[0]=new FutureTask<Void>(job,null);
+                new Thread(work[0],"campus-https-test").start();
+            };
+            HomeActivityTest.input(screen.layout).setText("等家人半小时，快递来了只提醒一次");
+            click(screen,"试试云端规划");
+            assertTrue(shows(screen.layout,"电脑转交校内模型服务"));
+            assertNull(work[0]);
+            click(screen,"同意并发送这一次");
+            work[0].get(18,TimeUnit.SECONDS);
+            shadowOf(Looper.getMainLooper()).idle();
+            assertTrue(shows(screen.layout,"校内模型服务"));
+            assertTrue(shows(screen.layout,"等家人"));
+            assertTrue(shows(screen.layout,"等快递或外卖"));
+            assertNotNull(findButton(screen.layout,"确认并开始"));
+            assertEquals(0,app.home.count());
+            assertFalse(app.listening);
         } finally { PhonePair.forget(app); }
     }
 

@@ -150,6 +150,11 @@ class PhoneService:
         self.origin = ""
         self._end = self._expires = 0
 
+    @property
+    def mode(self):
+        # Version 1 used "live" exclusively for the direct DeepSeek service.
+        return "live" if self._planner.source == "deepseek" else self._planner.source
+
     def expired(self):
         # A wall-clock change may shorten but cannot extend a session.
         return self._stop.is_set() or monotonic() >= self._end or time() >= self._expires
@@ -177,7 +182,7 @@ class PhoneService:
             self.pairing = json.dumps({
                 "version": 1, "origin": self.origin, "token": token,
                 "cert": b64encode(cert).decode("ascii"), "expires": self._expires,
-                "mode": "live" if self._planner.key is not None else "mock",
+                "mode": self.mode,
             }, separators=(",", ":")).encode("utf-8")
             self._thread = Thread(target=self._serve, args=(relay,), daemon=True)
             self._thread.start()

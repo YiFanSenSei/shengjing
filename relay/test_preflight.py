@@ -34,6 +34,7 @@ class CloudTests(unittest.TestCase):
 
     def test_isolated_loopback_and_allowlisted_archive(self):
         os.environ["DEEPSEEK_API_KEY"] = self.value
+        os.environ["WHU_API_KEY"] = self.value
         os.environ["SHENGJING_RELAY_TOKEN"] = self.value
         with patch.object(server, "_provider_key", side_effect=AssertionError()) as read_key, \
                 patch.object(server, "DB", self.db), patch.object(access, "DB", self.db), \
@@ -51,7 +52,9 @@ class CloudTests(unittest.TestCase):
         with ZipFile(self.zip) as archive:
             names = archive.namelist()
             self.assertEqual(names, [*preflight.FILES, "SHA256SUMS"])
-            self.assertEqual(len(names), 10)
+            self.assertEqual(len(names), 12)
+            self.assertIn("relay/campus.py", names)
+            self.assertIn("relay/deploy/10-campus.conf.ini", names)
             for line in archive.read("SHA256SUMS").decode().splitlines():
                 digest, name = line.split("  ")
                 data = archive.read(name)
@@ -91,13 +94,17 @@ class CloudTests(unittest.TestCase):
         folder = preflight.ROOT / "relay" / "deploy"
         unit = (folder / "shengjing.service.ini").read_text(encoding="utf8")
         live = (folder / "10-live.conf.ini").read_text(encoding="utf8")
+        campus = (folder / "10-campus.conf.ini").read_text(encoding="utf8")
         nginx = (folder / "nginx.conf.ini").read_text(encoding="utf8")
         self.assertIn("--team --mock", unit)
         self.assertNotIn("--live", unit)
         self.assertNotIn("LoadCredential", unit)
-        self.assertIn("--team --live --systemd-key --daily-limit 5", live)
-        self.assertIn("LoadCredential=deepseek:", live)
-        for service in (unit, live):
+        for provider, override in (("deepseek", live), ("whu", campus)):
+            credentials = [line for line in override.splitlines() if line.startswith("LoadCredential=")]
+            self.assertEqual(credentials, [f"LoadCredential={provider}:/etc/shengjing/{provider}"])
+            for flag in ("--team --live", "--systemd-key", "--daily-limit 5", f"--provider {provider}"):
+                self.assertIn(flag, override)
+        for service in (unit, live, campus):
             self.assertIn("--db /var/lib/shengjing/usage.sqlite3", service)
             self.assertIn("--port 8787", service)
         self.assertEqual(server.HOST, "127.0.0.1")
@@ -117,39 +124,68 @@ class CloudTests(unittest.TestCase):
             with self.assertRaises(SystemExit):
                 server.main(["--live", "--systemd-key"])
             relay.assert_not_called()
-            server.main([*args, "--live", "--daily-limit", "5"])
+            server.main([*args, "--live", "--provider", "deepseek", "--daily-limit", "5"])
             planner = relay.call_args.args[2]
             self.assertEqual(planner.key, self.value)
             self.assertEqual(planner.budget.limit, 5)
             self.assertIsNone(relay.call_args.args[1])
             self.assertNotIn(self.value, out.getvalue() + err.getvalue())
 
+    def test_systemd_uses_only_the_selected_file_and_never_a_personal_key(self):
+        args = ["--team", "--live", "--systemd-key", "--db", str(self.db)]
+        campus = self.root / "whu"
+        value = secrets.token_hex(24)
+        with patch.object(server.campus, "key", side_effect=AssertionError("personal key")), \
+                patch.object(server, "Relay") as relay, redirect_stderr(io.StringIO()) as err, \
+                redirect_stdout(io.StringIO()) as out:
+            # A pre-existing direct-service credential cannot authorize the new default.
+            with self.assertRaises(SystemExit):
+                server.main(args)
+            relay.assert_not_called()
+            campus.write_bytes((value + "\r\n").encode("ascii"))
+            campus.chmod(0o600)
+            server.main(args)
+            planner = relay.call_args.args[2]
+            self.assertEqual((planner.source, planner.key), ("whu", value))
+            self.assertEqual(server._provider_key(True, provider="deepseek"), self.value)
+            for key in ("WHU_API_KEY", "DEEPSEEK_API_KEY"):
+                with patch.dict(os.environ, {key: self.value}):
+                    for provider in ("whu", "deepseek"):
+                        with self.subTest(key=key, provider=provider), self.assertRaises(ValueError):
+                            server._provider_key(True, provider=provider)
+            self.file.unlink()
+            with self.assertRaises(ValueError):
+                server._provider_key(True, provider="deepseek")
+            self.assertEqual(server._provider_key(True, provider="whu"), value)
+            for secret in (value, self.value):
+                self.assertNotIn(secret, out.getvalue() + err.getvalue())
+
     def test_reject_ambiguous_missing_or_malformed_service_credential(self):
         os.environ["DEEPSEEK_API_KEY"] = self.value
         with self.assertRaises(ValueError):
-            server._provider_key(True)
+            server._provider_key(True, provider="deepseek")
         del os.environ["DEEPSEEK_API_KEY"]
         for raw in (b"", b"short", b"\xff" * 20, b"x" * 513, b"x" * 16 + b"\n\n", b"x" * 16 + b" y",
-                    b"sj_m_" + b"x" * 32, b"sj_l_" + b"x" * 32):
+                    b"sj_m_" + b"x" * 32, b"sj_l_" + b"x" * 32, b"sj_w_" + b"x" * 32):
             self.file.write_bytes(raw)
             with self.assertRaises(ValueError):
-                server._provider_key(True)
+                server._provider_key(True, provider="deepseek")
         self.file.write_bytes(self.value.encode() + b"\r\n")
-        self.assertEqual(server._provider_key(True), self.value)
+        self.assertEqual(server._provider_key(True, provider="deepseek"), self.value)
         if os.name == "posix":
             self.file.chmod(0o644)
             with self.assertRaises(ValueError):
-                server._provider_key(True)
+                server._provider_key(True, provider="deepseek")
         self.file.unlink()
         with self.assertRaises(ValueError):
-            server._provider_key(True)
+            server._provider_key(True, provider="deepseek")
         del os.environ["CREDENTIALS_DIRECTORY"]
         with self.assertRaises(ValueError):
-            server._provider_key(True)
+            server._provider_key(True, provider="deepseek")
 
     def test_in_flight_pair_expiry_discards_reply_but_retains_usage(self):
         budget = server.Usage(self.db, 1)
-        planner = server.Planner(self.value, budget)
+        planner = server.Planner(self.value, budget, provider="deepseek")
         with patch.object(planner, "_provider", return_value=completion()) as provider:
             self.assertEqual(planner.handle(RAW, expired=lambda: provider.called), (403, {"error": "expired"}))
         provider.assert_called_once()

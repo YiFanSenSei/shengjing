@@ -38,6 +38,7 @@ public final class PlanPanelTest {
     private static final String CLOUD="试试云端规划", SEND="同意并发送这一次";
     private static final String CHECK="检查邀请码";
     private static final String MOCK="sj_m_"+"a".repeat(32), LIVE="sj_l_"+"b".repeat(32);
+    private static final String CAMPUS="sj_w_"+"c".repeat(32);
     private static final List<Item> EXAMPLE=Arrays.asList(
             new Item(Goal.FAMILY,30,false,Mode.AUTO),new Item(Goal.DELIVERY,30,false,Mode.AUTO));
     private static final class Fake extends PlanWire {
@@ -48,7 +49,7 @@ public final class PlanPanelTest {
         Reply reply=new Reply("deepseek","PLAN",EXAMPLE);
         @Override Access access(String endpoint,String token) throws IOException {
             assertEquals("https://example.org",endpoint);
-            assertTrue(LIVE.equals(token)||MOCK.equals(token));
+            assertTrue(LIVE.equals(token)||MOCK.equals(token)||CAMPUS.equals(token));
             checks++;
             if (unavailable) throw new IOException("sensitive-detail");
             return new Access(invitationMode(token),remaining,expires);
@@ -101,7 +102,11 @@ public final class PlanPanelTest {
         field(s.layout,"服务地址").setText("https://example.org");
         EditText code=field(s.layout,"邀请码");
         assertFalse(code.isSaveEnabled());
-        code.setText(fake.reply!=null && fake.reply.source.equals("mock") ? MOCK : LIVE);
+        code.setText(fake.reply==null ? LIVE : switch (fake.reply.source) {
+            case "mock" -> MOCK;
+            case "whu" -> CAMPUS;
+            default -> LIVE;
+        });
         assertEquals(0,fake.calls);
     }
     private void open(HomeActivity s) {
@@ -150,6 +155,34 @@ public final class PlanPanelTest {
             send(s);
             assertTrue(shows(s.layout,"已连接模拟服务"));
             assertFalse(shows(s.layout,"电脑演练"));
+        }
+    }
+
+    @Test public void campusNamesTheServiceBeforeSendingAndOffersOnlyADraft() {
+        fake.reply=new PlanWire.Reply("whu","PLAN",EXAMPLE);
+        try (var page=Robolectric.buildActivity(HomeActivity.class).setup()) {
+            HomeActivity s=page.get();
+            open(s);
+            assertTrue(shows(s.layout,"校内模型服务"));
+            assertFalse(shows(s.layout,"DeepSeek"));
+            assertFalse(shows(s.layout,"按量计费"));
+            send(s);
+            assertTrue(shows(s.layout,"校内模型服务"));
+            assertTrue(shows(s.layout,"云端建议"));
+            assertFalse(shows(s.layout,"DeepSeek"));
+            assertNotNull(findButton(s.layout,"确认并开始"));
+        }
+    }
+
+    @Test public void campusConsentCannotBeReusedByOtherLiveProvider() {
+        fake.reply=new PlanWire.Reply("whu","PLAN",EXAMPLE);
+        try (var page=Robolectric.buildActivity(HomeActivity.class).setup()) {
+            HomeActivity s=page.get();
+            open(s);
+            fake.reply=new PlanWire.Reply("deepseek","PLAN",EXAMPLE);
+            send(s);
+            assertTrue(shows(s.layout,"服务模式已变化"));
+            assertNull(findButton(s.layout,"确认并开始"));
         }
     }
 

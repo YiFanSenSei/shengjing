@@ -32,9 +32,10 @@ class TeamTests(unittest.TestCase):
         self.day = access.day_at(self.clock.return_value)
         self.enterContext(patch.object(server, "HTTPSConnection", side_effect=AssertionError("network")))
         self.provider = self.enterContext(patch.object(server, "deepseek", return_value=completion()))
+        self.campus = self.enterContext(patch.object(server, "whu", return_value=completion()))
 
-    def start(self, *, live=False, legacy=None):
-        planner = server.Planner(self.key, self.budget) if live else server.Planner()
+    def start(self, *, live=False, legacy=None, provider="deepseek"):
+        planner = server.Planner(self.key, self.budget, provider=provider) if live else server.Planner()
         relay = server.Relay(0, legacy, planner, invites=None if legacy else self.invites)
         self.assertEqual(relay.server_address[0], "127.0.0.1")
         self.port = relay.server_port
@@ -87,7 +88,7 @@ class TeamTests(unittest.TestCase):
     def test_unauthorized_and_malformed_calls_never_reach_budget_or_provider(self):
         self.start(live=True)
         _, mock = self.invites.issue()
-        _, live = self.invites.issue(live=True, daily_limit=20)
+        _, live = self.invites.issue(live=True, daily_limit=20, provider="deepseek")
         with redirect_stderr(io.StringIO()) as log:
             for token in (None, mock, mock.replace("sj_m_", "sj_l_"), self.key, live + "_"):
                 self.assertEqual(self.info(token)[0], 401)
@@ -107,7 +108,7 @@ class TeamTests(unittest.TestCase):
         self.provider.assert_not_called()
 
     def test_mock_service_rejects_live_and_legacy_cannot_serve_invites(self):
-        _, live = self.invites.issue(live=True)
+        _, live = self.invites.issue(live=True, provider="deepseek")
         self.start()
         self.assertEqual(self.post(live)[0], 401)
         self.assertEqual(self.info(live)[0], 401)
@@ -122,12 +123,42 @@ class TeamTests(unittest.TestCase):
             server.Relay(0, legacy, server.Planner(), invites=self.invites)
         with self.assertRaises(ValueError):
             other = server.Usage(self.path.with_name("other.sqlite3"), 10)
-            server.Relay(0, None, server.Planner(self.key, other), invites=self.invites)
+            server.Relay(0, None, server.Planner(self.key, other, provider="deepseek"), invites=self.invites)
+
+    def test_old_direct_and_campus_invitations_remain_bound_across_provider_changes(self):
+        old_id, direct = self.invites.issue(live=True, provider="deepseek")
+        new_id, campus = self.invites.issue(live=True)
+        _, mock = self.invites.issue()
+        self.invites = access.Invites(self.path)
+        modes = {row["id"]: row["live"] for row in self.invites.entries()}
+        self.assertEqual((modes[old_id], modes[new_id]), (1, 2))
+        planner = self.start(live=True, provider="whu")
+        for wrong in (mock, direct, direct.replace("sj_l_", "sj_w_", 1)):
+            self.assertEqual(self.info(wrong)[0], 401)
+            self.assertEqual(self.post(wrong)[0], 401)
+        # A grant checked before a provider switch cannot be reused with the same ledger.
+        grant = self.invites.authenticate("Bearer " + direct, self.budget, provider="deepseek")
+        self.assertEqual(planner.handle(RAW, grant=grant), (403, {"error": "auth"}))
+        self.provider.assert_not_called()
+        self.campus.assert_not_called()
+        self.assertEqual(self.budget.stats(self.day)["attempts"], 0)
+        self.assertEqual(self.info(campus), (200, {"source": "whu", "remaining": 3, "expiresIn": 86400}))
+        self.assertEqual(self.post(campus), (200, {**PLAN, "source": "whu"}))
+        self.start(live=True, provider="deepseek")
+        self.assertEqual(self.info(campus)[0], 401)
+        self.assertEqual(self.post(campus)[0], 401)
+        self.assertEqual(self.info(direct)[1]["remaining"], 2)
+        self.assertEqual(self.post(direct), (200, {**PLAN, "source": "deepseek"}))
+        self.campus.assert_called_once()
+        self.provider.assert_called_once()
+        self.assertEqual(self.budget.stats(self.day)["attempts"], 2)
+        with self.assertRaises(ValueError):
+            server.Relay(0, campus, server.Planner())
 
     def test_minimum_quota_is_atomic_and_timeouts_count(self):
         self.start(live=True)
-        _, first = self.invites.issue(live=True, daily_limit=1)
-        _, second = self.invites.issue(live=True)
+        _, first = self.invites.issue(live=True, daily_limit=1, provider="deepseek")
+        _, second = self.invites.issue(live=True, provider="deepseek")
         self.assertEqual(self.info(first)[1]["remaining"], 1)
         self.assertEqual(self.post(first), (200, {**PLAN, "source": "deepseek"}))
         for _ in range(3):
@@ -186,7 +217,7 @@ class TeamTests(unittest.TestCase):
 
     def test_revoke_after_reservation_and_database_error_fail_closed(self):
         self.start(live=True)
-        handle, live = self.invites.issue(live=True)
+        handle, live = self.invites.issue(live=True, provider="deepseek")
         reserve = access.Grant.reserve
 
         def revoke(grant):
@@ -197,7 +228,7 @@ class TeamTests(unittest.TestCase):
         with patch.object(access.Grant, "reserve", revoke):
             self.assertEqual(self.post(live)[0], 403)
         self.assertEqual(self.budget.stats(self.day)["attempts"], 1)
-        _, live = self.invites.issue(live=True)
+        _, live = self.invites.issue(live=True, provider="deepseek")
         with patch.object(self.invites, "connect", side_effect=sqlite3.Error(self.key)):
             self.assertEqual(self.post(live)[0], 503)
             self.assertEqual(self.info(live)[0], 503)
@@ -205,7 +236,7 @@ class TeamTests(unittest.TestCase):
 
     def test_reject_annotated_refusal_or_server_tool_call(self):
         self.start(live=True)
-        _, live = self.invites.issue(live=True)
+        _, live = self.invites.issue(live=True, provider="deepseek")
         for key in ("server_tool_calls", "annotations", "refusal"):
             value = completion()
             value["choices"][0]["message"][key] = self.key
@@ -215,7 +246,7 @@ class TeamTests(unittest.TestCase):
 
     def test_expiry_in_flight_discards_draft_but_counts_usage(self):
         self.start(live=True)
-        _, live = self.invites.issue(hours=1, live=True)
+        _, live = self.invites.issue(hours=1, live=True, provider="deepseek")
 
         def expire(*args):
             self.clock.return_value += 3600
@@ -249,6 +280,51 @@ class TeamTests(unittest.TestCase):
         for invalid in (dict(hours=0), dict(hours=169), dict(daily_limit=0), dict(daily_limit=10001)):
             with self.assertRaises(ValueError):
                 self.invites.issue(**invalid)
+
+    def test_invitation_cli_live_defaults_to_campus_and_never_lists_codes(self):
+        args = ["--db", str(self.path)]
+        with redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+            access.main(args + ["issue", "--provider", "whu"])
+        self.assertFalse(self.invites.entries())
+        codes = []
+        for extra, name, prefix in (([], "WHU", "sj_w_"), (["--provider", "deepseek"], "DEEPSEEK", "sj_l_")):
+            with redirect_stdout(io.StringIO()) as out, patch.object(out, "isatty", return_value=True):
+                access.main(args + ["issue", "--live", *extra])
+            _, provider, *_, code = out.getvalue().split()
+            self.assertEqual(provider, name)
+            self.assertTrue(code.startswith(prefix))
+            codes.append(code)
+        with redirect_stdout(io.StringIO()) as out:
+            access.main(args + ["list"])
+        self.assertIn("WHU", out.getvalue())
+        self.assertIn("DEEPSEEK", out.getvalue())
+        for code in codes:
+            self.assertNotIn(code, out.getvalue())
+
+    def test_team_cli_live_uses_campus_by_default_without_paid_fallback(self):
+        args = ["--team", "--db", str(self.path)]
+        campus_key = secrets.token_hex(24)
+        with patch.dict(os.environ, {"DEEPSEEK_API_KEY": self.key}, clear=True), \
+                patch.object(server.campus, "key", return_value=campus_key) as read, \
+                patch.object(server, "Relay") as relay, redirect_stdout(io.StringIO()) as out, \
+                redirect_stderr(io.StringIO()) as err:
+            with self.assertRaises(SystemExit):
+                server.main(args + ["--provider", "whu"])
+            read.assert_not_called()
+            server.main(args + ["--live"])
+            planner = relay.call_args.args[2]
+            self.assertEqual((planner.source, planner.key), ("whu", campus_key))
+            read.assert_called_once()
+            read.side_effect = ValueError("missing campus credential")
+            relay.reset_mock()
+            with self.assertRaises(SystemExit):
+                server.main(args + ["--live"])
+            relay.assert_not_called()
+            server.main(args + ["--live", "--provider", "deepseek"])
+            planner = relay.call_args.args[2]
+            self.assertEqual((planner.source, planner.key), ("deepseek", self.key))
+            for value in (campus_key, self.key):
+                self.assertNotIn(value, out.getvalue() + err.getvalue())
 
     def test_team_cli_defaults_offline_without_shared_secret(self):
         args = ["--team", "--db", str(self.path)]

@@ -28,7 +28,8 @@ final class PlanPanel {
     private final Runnable timeout=()->failed("等候超时。可以继续使用本机计划。");
     private boolean closed;
     private boolean attempted;
-    private String verifiedOrigin="", verifiedCode="", verifiedSource="";
+    private String verifiedOrigin="", verifiedCode="";
+    private PlanProvider provider;
     private long validUntil;
 
     PlanPanel(HomeActivity page, LinearLayout form, String sentence, PlanReview review, PhonePair pair) {
@@ -47,18 +48,22 @@ final class PlanPanel {
             server=null;
             code=null;
             probe=null;
-            boolean mock="mock".equals(pair.mode);
-            page.heading(panel,mock ? "电脑演练 · 不调用模型" : "电脑转交 DeepSeek · 按量计费",20);
+            provider=pair.provider;
+            page.heading(panel,switch (provider) {
+                case MOCK -> "电脑演练 · 不调用模型";
+                case CAMPUS -> "电脑转交校内模型服务";
+                case DEEPSEEK -> "电脑转交 DeepSeek · 按量计费";
+            },20);
             page.text(panel,pair.origin.startsWith("https://127.0.0.1:") ?
                     "连接方式为 USB，请保持数据线连接。" : "请与配对电脑保持在同一个可信网络。",16);
-            page.text(panel,mock ? "仅发给配对电脑。电脑使用固定示例回答，不能启动真实任务。" :
-                    "只将上面的内容经配对电脑交给 DeepSeek。它会生成草稿，执行前还要由你确认。",17);
+            page.text(panel,provider==PlanProvider.MOCK ? "仅发给配对电脑。电脑使用固定示例回答，不能启动真实任务。" :
+                    "只将上面的内容经配对电脑交给"+provider.label+"。它会生成草稿，执行前还要由你确认。",17);
         } else {
             page.heading(panel,"连接你的团队服务",19);
             page.text(panel,"只填写可信团队的 HTTPS 地址和邀请码。请勿填写模型密钥。离开页面会清空。",16);
             server=editor("服务地址",InputType.TYPE_TEXT_VARIATION_URI);
             code=editor("邀请码",InputType.TYPE_TEXT_VARIATION_PASSWORD);
-            page.text(panel,"检查只向该地址发送邀请码，不发送上面的内容，不调用 DeepSeek。",16);
+            page.text(panel,"检查只向该地址发送邀请码，不发送上面的内容，不调用模型。",16);
             probe=page.button(panel,"检查邀请码",this::checkAccess);
             page.primary(probe);
         }
@@ -160,9 +165,10 @@ final class PlanPanel {
             report(problem(call,"无法核实服务，请检查网络和地址。")+"未发送任务。");
             return;
         }
-        if (!origin.equals(server.getText().toString().trim()) ||
-                !invite.equals(code.getText().toString().trim()) ||
-                !result.source.equals(PlanWire.invitationMode(invite))) {
+        PlanProvider invited=PlanProvider.invited(invite);
+        if (invited==null || !invited.source.equals(result.source) ||
+                !origin.equals(server.getText().toString().trim()) ||
+                !invite.equals(code.getText().toString().trim())) {
             report("连接信息已变化，请重新检查。未发送任务。");
             return;
         }
@@ -174,20 +180,23 @@ final class PlanPanel {
         }
         verifiedOrigin=origin;
         verifiedCode=invite;
-        verifiedSource=result.source;
+        provider=invited;
         editing(false);
         code.setText("");
         code.setVisibility(View.GONE);
         probe.setText("已检查邀请码");
-        String note="mock".equals(result.source) ? "模拟演练 · 只返回固定示例，不能启动任务。" :
-                "真实规划 · 团队服务会把上面的内容转交 DeepSeek，按量计费。只生成草稿。";
+        String note=switch (provider) {
+            case MOCK -> "模拟演练 · 只返回固定示例，不能启动任务。";
+            case CAMPUS -> "团队服务会把上面的内容转交校内模型服务。只生成草稿，确认前不会执行。";
+            case DEEPSEEK -> "真实规划 · 团队服务会把上面的内容转交 DeepSeek，按量计费。只生成草稿。";
+        };
         report(note+"\n检查时今日可用 "+result.remaining+" 次。任务尚未发送。");
         send.setEnabled(true);
         send.setVisibility(View.VISIBLE);
     }
 
     private void start() {
-        if (closed || attempted || pending!=null || (pair==null && verifiedCode.isEmpty())) return;
+        if (closed || attempted || pending!=null || provider==null || (pair==null && verifiedCode.isEmpty())) return;
         if (!valid()) { page.leavePanel(this,"情况已变化，请重新核对。"); return; }
         String endpoint=pair!=null ? pair.origin : verifiedOrigin;
         String pairing=pair!=null ? pair.token : verifiedCode;
@@ -222,7 +231,7 @@ final class PlanPanel {
 
     private boolean localFollowUpAvailable() {
         return !closed && attempted && pending==null && SceneFollowUp.matches(sentence) &&
-                "deepseek".equals(pair==null ? verifiedSource : pair.expectedSource()) &&
+                provider!=null && provider!=PlanProvider.MOCK &&
                 ("DOOR".equals(review.scene) || "CLOCK".equals(review.scene) || "BOTH".equals(review.scene));
     }
 
@@ -251,11 +260,11 @@ final class PlanPanel {
             offerLocal();
             return;
         }
-        if (pair==null && !verifiedSource.equals(result.source)) {
+        if (provider==null || !provider.source.equals(result.source)) {
             report("服务模式已变化，未采用建议。请返回本机规划。");
             return;
         }
-        if ("mock".equals(result.source) && !"PLAN".equals(result.status)) {
+        if (provider==PlanProvider.MOCK && !"PLAN".equals(result.status)) {
             report(pair==null ? "已连接模拟服务，仅支持固定示例。请返回本机规划。" :
                     "已连到电脑演练服务。这句话没有对应计划，请用固定示例试连。");
             return;
@@ -272,20 +281,21 @@ final class PlanPanel {
             offerLocal();
             return;
         }
-        if (!"deepseek".equals(result.source)) {
+        if (provider==PlanProvider.MOCK) {
             StringBuilder preview=new StringBuilder("已连接。模拟服务返回了示例，不能启动真实任务。");
             for (HomeAgent.Choice c:plan.add)
                 preview.append("\n").append(HomeAgent.title(c.goal)).append(" · ").append(c.minutes).append(" 分钟");
             report(preview.toString());
             return;
         }
-        page.acceptReview(this,review,plan);
+        page.acceptReview(this,review,plan,provider);
     }
 
     void close() {
         closed=true;
         sentence="";
-        verifiedCode=verifiedOrigin=verifiedSource="";
+        verifiedCode=verifiedOrigin="";
+        provider=null;
         page.handler.removeCallbacks(timeout);
         if (pending!=null) pending.cancel();
         pending=null;

@@ -37,17 +37,19 @@ final class PhonePair {
     private static final int LIMIT = 4096;
     // A provisioned file is never a trust anchor in a distribution or offline build.
     static boolean enabled() { return BuildConfig.CLOUD_PLANS && BuildConfig.DEBUG; }
-    String expectedSource() { return "live".equals(mode) ? "deepseek" : "mock"; }
+    String expectedSource() { return provider.source; }
+    final PlanProvider provider;
     final String origin, token, mode;
     final long expires;
     private final X509Certificate leaf;
     private final byte[] snapshot;
 
-    private PhonePair(String origin, String token, String mode, long expires,
+    private PhonePair(String origin, String token, PlanProvider provider, long expires,
                       X509Certificate leaf, byte[] raw) {
         this.origin=origin;
         this.token=token;
-        this.mode=mode;
+        this.provider=provider;
+        this.mode=provider.mode;
         this.expires=expires;
         this.leaf=leaf;
         snapshot=raw.clone();
@@ -132,13 +134,13 @@ final class PhonePair {
                 reader.endObject();
                 if (reader.peek()!=JsonToken.END_DOCUMENT) throw invalid();
             }
-            if (!version || !validTime(expires,nowEpochSeconds)
-                    || !("mock".equals(mode) || "live".equals(mode))
+            PlanProvider provider=PlanProvider.paired(mode);
+            if (!version || !validTime(expires,nowEpochSeconds) || provider==null
                     || token==null || !token.matches("sj_[a-zA-Z0-9_-]{32}") || cert==null)
                 throw invalid();
             String ip=privateHost(origin);
             X509Certificate leaf=certificate(cert,ip,nowEpochSeconds,expires);
-            return new PhonePair(origin,token,mode,expires,leaf,raw);
+            return new PhonePair(origin,token,provider,expires,leaf,raw);
         } catch (GeneralSecurityException | IOException | RuntimeException rejected) {
             throw invalid();
         }

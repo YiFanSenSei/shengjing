@@ -1,5 +1,7 @@
 # 声境 Shengjing
 
+**[2.0 RC8 · 校内模型接入](docs/phone-service.md)** 可选联网版的真实规划默认使用校内 `deepseek-v4-flash`。Windows 用户可在本机保存一次凭据，再运行 `scripts/campus-usb.cmd` 配对。每次发送前在手机核对内容，返回草稿后由本人决定是否开始。服务限流时仍可本机规划，不会转到付费接口。另见[团队邀请](docs/team-planning.md)和[本地中转](docs/planner-relay.md)。
+
 **[2.0 RC7 · 预约到家，分次核对](docs/rc7.md)** 主动分享预约文字，本机核对改期。家庭助手能分开处理多次来访，也能为待确认的铃声补充类别。个人门铃支持第二个摆放位置。新增限时暂停、叠加显示和七天回顾。参阅[声音对照](docs/rc7-sound.md)、[预约说明](docs/appointments.md)及[来访演练](docs/event-review.md)。
 
 **[2.0 RC6 · 家庭使用与集中验收](docs/rc6.md)** 在「我的」里选择长辈或听障模式、练习振动、邀请家人当面协助。在「刚才没提醒？」查看最近的本机线索。手机和平板可选同步手动确认。附[声学对照](docs/acoustic-validation.md)、[设备测试](docs/device-reliability.md)与[易用性说明](docs/accessibility-guide.md)。

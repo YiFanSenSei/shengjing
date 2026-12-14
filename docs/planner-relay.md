@@ -1,12 +1,30 @@
-# 家庭计划服务 · 本地试用与联调
+# 声境 RC8 · 家庭计划服务与模型配置
 
-以下单码流程适用于电脑本机测试与旧版本。RC2 的手动连接入口需要[团队模式](team-planning.md)，必须同时代理 `/v1/access` 和 `/v1/plan`。调试包的临时电脑配对仍然可用。
+**选择真实规划时，默认走 WHU 校内模型服务。** 直接运行 `python -m relay.server` 仍是模拟服务。配置校内凭据只影响这台电脑上的真实规划，不会改动云服务器，也不会让手机自动联网。
 
 手机先让本人核对准备发送的内容。服务只能返回新增任务的草稿、需要澄清或暂不支持。它没有权限启动监听、确认来访、修改已有任务或操作设备。普通声音提醒不依赖此服务。
 
+| 你要做什么 | 从哪里开始 |
+| --- | --- |
+| 一台手机接电脑试用 | 装 RC8 的 `assisted` 调试包，按[电脑配对说明](phone-service.md)选择 USB 模式。手机不填服务地址或密钥 |
+| 只在电脑看规划结果 | 使用本页的模拟服务或[合成场景评测](assisted-plans.md)，无需手机 |
+| 让受邀手机通过 HTTPS 接入 | 使用[团队服务和个人邀请码](team-planning.md)。手动连接不接受电脑临时配对码 |
+
+## 校内凭据只需在本机配置一次
+
+在仓库根目录使用 Python 3.11 及以上版本。Windows 用户可先运行 `python -m relay.campus status`。如果显示已配置，直接选择真实规划即可。该命令只检查凭据来源和本地格式，不访问网络，不能确认模型权限或剩余额度。
+
+| 命令 | 行为 |
+| --- | --- |
+| `python -m relay.campus set` | 在本人 Windows 交互终端隐藏输入。首次保存或更换密钥时运行，写入当前用户的 Windows 凭据管理器，保留在本机 |
+| `python -m relay.campus models` | 用当前凭据请求校内模型列表，显示符合格式的模型标识。不会提交家庭计划，也不会自动换模型 |
+| `python -m relay.campus forget` | 删除本机保存的 Windows 凭据。不会清除环境变量或撤销平台上的密钥 |
+
+程序优先使用当前进程的 `WHU_API_KEY`。若设置了这个变量，即使它为空或格式有误，也不会改读已保存的凭据。未设置时，Windows 才读取当前用户的本机凭据。其他系统可由受控的运行环境注入该变量。不要把密钥放进命令行参数、仓库、手机、录屏或聊天。更换或删除凭据后，先关闭旧的真实服务，再启动新会话。怀疑泄露时还需在发放密钥的平台撤销旧密钥。
+
 ## 在电脑上验证，不需要密钥
 
-使用 Python 3.11 或更高版本，在仓库根目录运行。服务只用标准库。
+服务只用 Python 标准库。完整测试另需 JDK 17。
 
 ```shell
 python -m unittest discover -s relay -t .
@@ -37,27 +55,28 @@ client.close()
 
 应返回 `source=mock`、`status=PLAN`，包括等家人 30 分钟和快递只提醒一次。快递的 `minutes=0` 表示原话没有指定时长，由手机在预览时补上默认值或本机习惯。模拟服务仅支持[固定示例](../relay/protocol.py)，不能代表真实大模型的理解效果。
 
-## 接通真实模型
+## 在电脑上接通真实模型
 
-1. 服务负责人在 [DeepSeek 开放平台](https://platform.deepseek.com/) 创建独立密钥。只在运行服务的环境提供 `DEEPSEEK_API_KEY`。不向手机、仓库、聊天窗口或日志复制密钥。
-2. 例如在 PowerShell 7 中，可用下面的交互式命令临时设置。第一次只允许当天请求 5 次。请先用自拟的虚构场景核对计费和返回结果。
+先关闭占用同一端口的模拟服务。首次联调用虚构场景，在受控终端运行下列命令。它会把当天累计尝试上限设为 5 次。启动本身不发送规划请求。
 
-```powershell
-$env:DEEPSEEK_API_KEY = Read-Host '输入服务端密钥' -MaskInput
-try {
-    python -m relay.server --live --daily-limit 5
-} finally {
-    Remove-Item -LiteralPath Env:DEEPSEEK_API_KEY -ErrorAction SilentlyContinue
-}
+```shell
+python -m relay.server --live --daily-limit 5
 ```
 
-3. 不在手机里输入供应商密钥。完成联调后关闭服务，若使用固定配对码，请同步轮换。正式开放前需要用户同意、可撤销的独立用户凭证及服务端访问控制。
+按上方的本机请求示例发送一条计划，核对响应的 `source` 和草稿。来源必须与所选服务一致。
 
-服务只调用 `https://api.deepseek.com/chat/completions`，使用 `deepseek-flash` 非思考模式，要求 [JSON 输出](https://api-docs.deepseek.com/zh-cn/guides/json_mode/)，限制每次输出 384 个 token，无外部工具调用和自动重试。[模型接口](https://api-docs.deepseek.com/zh-cn/api/create-chat-completion/)与[价格](https://api-docs.deepseek.com/zh-cn/quick_start/pricing/)以供应商公布的信息为准。已确认的文字、任务类别和场景枚举会随提示词传给供应商。有姓名、地址、健康情况等私密信息时请改写或保留在本机。格式检查无法识别所有个人信息。
+| 真实服务 | 选择方式 | 固定上游与模型 | 返回来源 |
+| --- | --- | --- | --- |
+| WHU 校内服务 | `--live`，可显式加 `--provider whu` | `https://maas.whu.edu.cn/v1/chat/completions` · `deepseek-v4-flash` | `whu` |
+| DeepSeek 直连 | 必须指定 `--live --provider deepseek`，另行提供 `DEEPSEEK_API_KEY` | `https://api.deepseek.com/chat/completions` · `deepseek-flash` | `deepseek` |
+
+校内模型使用校内账户额度。DeepSeek 直连可能按量计费。两条通路的凭据各自独立，服务遇到限流、超时或上游异常时不会自动改用另一家。旧的直连脚本升级后应显式补上 `--provider deepseek`。完成联调后关闭服务，固定配对码也应轮换。
+
+服务请求非流式 JSON，关闭思考模式，输出上限为 384 个 token，不接收外部工具调用，不跟随重定向，不自动重试。经确认的文字、任务类别和场景枚举会随提示词传给所选上游。格式检查无法识别所有个人信息，含姓名、地址或健康情况时请改写或留在本机。
 
 ## 手机联调需要 HTTPS
 
-从 Beta 13 起，单台开发手机可直接使用[临时配对服务](phone-service.md)。它为本轮建立独立的 HTTPS 通路。下文说明如何为原始回环服务配置长期团队站点。
+单台开发手机可直接使用[临时配对服务](phone-service.md)。下文仅适用于独立的[团队服务](team-planning.md)，由运营者另行部署。
 
 此服务面向开发和小范围验证。[Python 的内置 HTTP 服务器](https://docs.python.org/3.11/library/http.server.html)只在本机回环地址监听。安卓联网版只接受有受信任证书的 HTTPS 地址。电脑上运行成功并不表示手机已经可以访问。不要将 8787 端口直接开放到局域网或公网。
 
@@ -65,11 +84,12 @@ try {
 
 ```text
 planner.example.org {
-    reverse_proxy /v1/plan 127.0.0.1:8787
+    @planning path /v1/access /v1/plan
+    reverse_proxy @planning 127.0.0.1:8787
 }
 ```
 
-在手机输入 `https://planner.example.org` 这样的站点地址，按需加端口，不加尾斜线或接口路径。只连接自己信任的服务，另外输入该服务的临时配对码。先以 `--mock` 测试 HTTPS，确认页面标注模拟来源后再按需要切换到 `--live`。示例域名没有实际运行服务。没有受信任的测试站点时，先用电脑回环测试和手机离线功能。
+先启动 `--team --mock` 并发放模拟邀请码。在手机输入 `https://planner.example.org` 这样的可信团队站点地址，按需加端口，不加尾斜线或接口路径，另填该站点的个人邀请码。校内上游地址不能填入此处。示例域名没有实际运行服务。切换真实服务需要另外配置相应凭据，并重新发放与该来源匹配的邀请码。
 
 ## 成本与故障核对
 
@@ -92,5 +112,5 @@ python -m relay.server --stats
 | --- | --- |
 | 400、413、415 | 检查 JSON、长度、请求头和隐私提示 |
 | 401 | 检查配对码是否过期或输入错误 |
-| 429 | 本地日额度已用完 |
+| 429 | 核对本机日额度、邀请码限额和上游限流。`--stats` 的 `failures.provider_limit` 记录上游返回 429 的次数 |
 | 502、503、504 | 服务繁忙、存储故障、模型超时或返回内容不合格。服务不会把原始报错转发给手机 |

@@ -85,8 +85,8 @@ class PlanWire {
     }
 
     static String invitationMode(String code) {
-        if (code==null || !code.matches("sj_[ml]_[A-Za-z0-9_-]{32}")) return null;
-        return code.startsWith("sj_m_") ? "mock" : "deepseek";
+        PlanProvider provider=PlanProvider.invited(code);
+        return provider==null ? null : provider.source;
     }
 
     // A conservative preflight, not a guarantee that the sentence is anonymous.
@@ -128,7 +128,7 @@ class PlanWire {
 
     private void checkSource(String token, String actual) throws IOException {
         String expected = pair==null ? invitationMode(token) : pair.expectedSource();
-        if (expected!=null && !expected.equals(actual)) {
+        if (expected==null || !expected.equals(actual)) {
             failure=Failure.MODE;
             throw invalid();
         }
@@ -178,7 +178,8 @@ class PlanWire {
         try {
             check();
             if (!validEndpoint(endpoint) || !validToken(token) || !validText(text)
-                    || (pair!=null && (!pair.origin.equals(endpoint) || !pair.token.equals(token)))
+                    || (pair==null ? invitationMode(token)==null :
+                            !pair.origin.equals(endpoint) || !pair.token.equals(token))
                     || text.contains(token) || active == null || active.size() > 2
                     || scene == null || !scene.matches("NONE|DOOR|CLOCK|BOTH|UNCERTAIN")) throw invalid();
             EnumSet<Goal> goals = EnumSet.noneOf(Goal.class);
@@ -326,7 +327,7 @@ class PlanWire {
             }
             json.endObject();
             if (json.peek() != JsonToken.END_DOCUMENT || items == null
-                    || !("deepseek".equals(source) || "mock".equals(source))
+                    || PlanProvider.reported(source)==null
                     || !(items.isEmpty() ? "CLARIFY".equals(status) || "UNSUPPORTED".equals(status)
                                          : "PLAN".equals(status))) throw invalid();
             return new Reply(source, status, items);

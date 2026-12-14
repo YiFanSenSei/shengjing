@@ -96,6 +96,9 @@ public final class PhonePairTest {
         assertEquals("mock",session.expectedSource());
         assertEquals("deepseek",PhonePair.parse(data(json.replace("\"mock\"","\"live\"")),now).expectedSource());
         assertEquals("live",PhonePair.parse(data(json.replace("\"mock\"","\"live\"")),now).mode);
+        assertEquals("whu",PhonePair.parse(data(json.replace("\"mock\"","\"whu\"")),now).expectedSource());
+        reject(json.replace("\"mock\"","\"WHU\""));
+        reject(json.replace("\"mock\"","\"deepseek\""));
         PhonePair.parse(data(json.replace(expiration,Long.toString(now+3900))),now);
         for (String input:new String[]{json+json,"{}",json.replace("1,","1.0,"),
                 json.replace("\"version\":1","\"version\":\"1\""),json.replace("\"mock\"","false"),
@@ -146,6 +149,27 @@ public final class PhonePairTest {
             Files.deleteIfExists(target);
             Files.deleteIfExists(other);
         }
+    }
+
+    @Test public void campusPairShowsRecipientAndChangingItRevokesPendingConsent() throws Exception {
+        org.junit.Assume.assumeTrue(PhonePair.enabled());
+        Context context=RuntimeEnvironment.getApplication();
+        Path target=context.getFilesDir().toPath().resolve("phone-session.json");
+        Files.write(target,data(sample().replace("\"mock\"","\"whu\"")));
+        try (var page=org.robolectric.Robolectric.buildActivity(HomeActivity.class).setup()) {
+            HomeActivity home=page.get();
+            home.plannerExecutor=job->{throw new AssertionError("unexpected request");};
+            assertTrue(PlanPanelTest.shows(home.layout,"校内模型服务"));
+            HomeActivityTest.input(home.layout).setText("等家人半小时");
+            HomeActivityTest.click(home,"试试云端规划");
+            assertTrue(PlanPanelTest.shows(home.layout,"电脑转交校内模型服务"));
+            assertFalse(PlanPanelTest.shows(home.layout,"DeepSeek"));
+            assertFalse(PlanPanelTest.shows(home.layout,"按量计费"));
+            assertFalse(PlanPanelTest.shows(home.layout,CODE));
+            Files.write(target,data(sample().replace("\"mock\"","\"live\"")));
+            HomeActivityTest.click(home,"同意并发送这一次");
+            assertFalse(PlanPanelTest.shows(home.layout,"同意并发送这一次"));
+        } finally { Files.deleteIfExists(target); }
     }
 
     private static final class Connection extends HttpsURLConnection {
@@ -206,5 +230,11 @@ public final class PhonePairTest {
         PhonePair live=PhonePair.parse(data(sample().replace("\"mock\"","\"live\"")),now);
         assertThrows(IOException.class,()->new Wire(live,"mock").send(ORIGIN,CODE));
         assertEquals("deepseek",new Wire(live,"deepseek").send(ORIGIN,CODE).source);
+        PhonePair campus=PhonePair.parse(data(sample().replace("\"mock\"","\"whu\"")),now);
+        assertEquals("whu",new Wire(campus,"whu").send(ORIGIN,CODE).source);
+        for (PhonePair old:new PhonePair[]{pair,live}) {
+            assertThrows(IOException.class,()->new Wire(old,"whu").send(ORIGIN,CODE));
+            assertThrows(IOException.class,()->new Wire(campus,old.expectedSource()).send(ORIGIN,CODE));
+        }
     }
 }

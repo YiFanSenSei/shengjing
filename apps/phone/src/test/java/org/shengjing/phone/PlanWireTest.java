@@ -24,13 +24,13 @@ import org.shengjing.core.VisitIntent.Mode;
 @Config(sdk=35)
 public final class PlanWireTest {
     private static final String HOST = "https://relay.example.invalid:9443";
-    private static final String CODE = "EXAMPLE_RELAY_CODE";
+    private static final String CODE = "sj_l_"+"b".repeat(32);
     private static final String QUERY = "我先去洗个澡，帮我留意一下“家人”";
     private static final List<Goal> EMPTY = Collections.emptyList();
     private static final String FAMILY = "{\"goal\":\"FAMILY\",\"minutes\":0,\"mode\":\"AUTO\"}";
     private static final String BELL = "{\"mode\":\"AUTO\",\"minutes\":120,\"goal\":\"CLOCK\"}";
     private static final String BODY = plan(FAMILY);
-    private static final String MOCK="sj_m_"+"a".repeat(32), LIVE="sj_l_"+"b".repeat(32);
+    private static final String MOCK="sj_m_"+"a".repeat(32), CAMPUS="sj_w_"+"c".repeat(32);
     private static final String ACCESS="{\"source\":\"mock\",\"remaining\":2,\"expiresIn\":90}";
 
     private static String plan(String items) {
@@ -102,7 +102,27 @@ public final class PlanWireTest {
         assertThrows(IOException.class,()->w.request(HOST,MOCK,QUERY,EMPTY,"NONE"));
         assertEquals(1,w.opened);
         Wire live=new Wire("/v1/access").body(ACCESS.replace("mock","deepseek"));
-        assertEquals("deepseek",live.access(HOST,LIVE).source);
+        assertEquals("deepseek",live.access(HOST,CODE).source);
+    }
+
+    @Test public void campusInvitesMustMatchEveryResponseAndNeverCrossProviders() throws IOException {
+        Wire probe=new Wire("/v1/access").body(ACCESS.replace("mock","whu"));
+        assertEquals("whu",probe.access(HOST,CAMPUS).source);
+        assertEquals("{}",probe.c.out.toString(StandardCharsets.UTF_8));
+        Wire live=new Wire().body(BODY.replace("deepseek","whu"));
+        assertEquals("whu",live.request(HOST,CAMPUS,QUERY,EMPTY,"NONE").source);
+        for (String other:new String[]{CODE,MOCK}) {
+            String otherSource=PlanWire.invitationMode(other);
+            for (String token:new String[]{CAMPUS,other}) {
+                String wrong=token.equals(CAMPUS) ? otherSource : "whu";
+                Wire check=new Wire("/v1/access").body(ACCESS.replace("mock",wrong));
+                assertThrows(IOException.class,()->check.access(HOST,token));
+                assertEquals(PlanWire.Failure.MODE,check.failure());
+                Wire plan=new Wire().body(BODY.replace("deepseek",wrong));
+                assertThrows(IOException.class,()->plan.request(HOST,token,QUERY,EMPTY,"NONE"));
+                assertEquals(PlanWire.Failure.MODE,plan.failure());
+            }
+        }
     }
 
     @Test public void accessRejectsMalformedLimitsAndChangedModes() throws IOException {
@@ -115,10 +135,14 @@ public final class PlanWireTest {
             assertThrows(IOException.class,()->w.access(HOST,MOCK));
             assertTrue(w.c.closed);
         }
-        for (String value:new String[]{null,CODE,MOCK+"a",MOCK.substring(1),LIVE.replace("sj_l","sj_x")}) {
+        for (String value:new String[]{null,"EXAMPLE_RELAY_CODE",MOCK+"a",MOCK.substring(1),
+                CODE.replace("sj_l","sj_x"),CAMPUS.substring(1),CAMPUS+"x",CAMPUS.replace("sj_w","sj_W")}) {
             Wire w=new Wire("/v1/access");
             assertThrows(IOException.class,()->w.access(HOST,value));
             assertEquals(0,w.opened);
+            Wire draft=new Wire();
+            assertThrows(IOException.class,()->draft.request(HOST,value,QUERY,EMPTY,"NONE"));
+            assertEquals(0,draft.opened);
         }
         Wire mismatch=new Wire();
         assertThrows(IOException.class,()->mismatch.request(HOST,MOCK,QUERY,EMPTY,"NONE"));
@@ -172,7 +196,8 @@ public final class PlanWireTest {
 
     @Test public void mockAndNonActionStatuses() throws IOException {
         for (String name : new String[]{"CLARIFY", "UNSUPPORTED"}) {
-            var r = new Wire().body("{\"items\":[],\"source\":\"mock\",\"status\":\"" + name + "\"}").send();
+            var r = new Wire().body("{\"items\":[],\"source\":\"mock\",\"status\":\"" + name + "\"}")
+                    .request(HOST,MOCK,QUERY,EMPTY,"NONE");
             assertEquals("mock", r.source);
             assertEquals(name, r.status);
             assertTrue(r.items.isEmpty());

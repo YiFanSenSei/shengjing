@@ -1,4 +1,4 @@
-"""Smoke-test both unit templates and the packaged mock HTTPS route. No installation."""
+"""Smoke-test all unit templates and the packaged mock HTTPS route. No installation."""
 
 from contextlib import closing
 from http.client import HTTPSConnection
@@ -24,14 +24,14 @@ def check(condition, message):
 def verify_units(folder, templates):
     unit = folder / "shengjing.service"
     unit.write_bytes((templates / "shengjing.service.ini").read_bytes())
-    for override in (False, True):
+    for override in (None, "10-live.conf.ini", "10-campus.conf.ini"):
         if override:
             directory = folder / "shengjing.service.d"
-            directory.mkdir()
-            (directory / "10-live.conf").write_bytes((templates / "10-live.conf.ini").read_bytes())
+            directory.mkdir(exist_ok=True)
+            (directory / "10-provider.conf").write_bytes((templates / override).read_bytes())
         subprocess.run(["systemd-analyze", "verify", "--man=no", "--generators=no", str(unit)],
                        check=True, timeout=15)
-    print("systemd: mock and optional credential override verified without starting units")
+    print("systemd: mock and both provider overrides verified without starting units")
 
 
 def tls_check(folder, templates, upstream, invite):

@@ -13,7 +13,7 @@ spec.loader.exec_module(guard)
 
 class GuardTests(unittest.TestCase):
     def test_team_codes_never_belong_in_git(self):
-        for prefix in ('sj_m_', 'sj_l_'):
+        for prefix in ('sj_m_', 'sj_l_', 'sj_w_'):
             value = 'Bearer ' + prefix + 'a_B-' * 8
             self.assertIn('team-invite', guard.content_findings(value.encode()))
 
