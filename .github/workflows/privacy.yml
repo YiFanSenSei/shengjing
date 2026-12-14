@@ -25,3 +25,4 @@ jobs:
         run: |
           export PATH="$JAVA_HOME_17_X64/bin:$PATH"
           python3 -m unittest discover -s relay -t .
+          python3 -m unittest evaluation.test_planner_bench

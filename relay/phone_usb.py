@@ -13,11 +13,12 @@ import time
 
 
 _PACKAGE = "org.shengjing.phone"
-_USB_VERSIONS = {b"2.0.0-beta13-assisted", b"2.0.0-rc1-assisted"}
+_CAMPUS_VERSION = b"2.0.0-rc8-assisted"
+_USB_VERSIONS = {b"2.0.0-beta13-assisted", b"2.0.0-rc1-assisted", b"2.0.0-rc7-assisted", _CAMPUS_VERSION}
 _LOCAL = Path(__file__).resolve().parents[1] / "tmp/device-tools/platform-tools/adb.exe"
 _LAN = tuple(map(ipaddress.ip_network, ("10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16")))
 _DEVICE = "请只连接一部实体手机，打开 USB 调试，解锁并允许此电脑调试。"
-_APP = "请先安装声境 RC1 或 Beta 13 的可选联网调试版。正式版不接受电脑配对。"
+_APP = "请先安装声境 RC8 可选联网调试版。正式版不接受电脑配对。"
 _PORT = "USB 转发未成功。请检查连接，关闭之前的测试服务后重试。"
 _COPY = "配对未写入。请检查 USB 授权和可调试版本。如有旧配对，请先在声境点「忘记电脑配对」。"
 _CLEANUP = "连接已断开或配对已更换，无法确认清理。请关闭服务，在手机上忘记旧配对。"
@@ -34,7 +35,7 @@ def _endpoint(data, usb):
             doc = json.loads(data.decode("utf-8"))
             if (isinstance(doc, dict) and set(doc) == {"version", "origin", "expires", "mode", "token", "cert"}
                     and type(doc["version"]) is int and doc["version"] == 1
-                    and doc["mode"] in ("mock", "live") and type(doc["expires"]) is int
+                    and doc["mode"] in ("mock", "live", "whu") and type(doc["expires"]) is int
                     and time.time() < doc["expires"] <= time.time() + 3900
                     and re.fullmatch(r"sj_[a-zA-Z0-9_-]{32}", doc["token"])
                     and re.fullmatch(r"[A-Za-z0-9+/]+={0,2}", doc["cert"])):
@@ -94,7 +95,7 @@ class PhoneBridge:
     def _run(self, *arguments, message=_DEVICE, data=b""):
         # Keep local provider credentials and trace flags out of adb and its daemon.
         env = {k: v for k, v in os.environ.items() if k.upper() not in {
-            "DEEPSEEK_API_KEY", "SHENGJING_RELAY_TOKEN", "ANDROID_SERIAL", "ADB_TRACE",
+            "DEEPSEEK_API_KEY", "WHU_API_KEY", "SHENGJING_RELAY_TOKEN", "ANDROID_SERIAL", "ADB_TRACE",
             "ADB_SERVER_SOCKET", "ANDROID_ADB_SERVER_ADDRESS", "ANDROID_ADB_SERVER_PORT",
         }}
         try:
@@ -163,6 +164,8 @@ class PhoneBridge:
         if self._closed or not self._transport or self._receipt or self._forward:
             raise PhoneError("请重新启动一次配对。")
         port = _endpoint(pairing, usb)
+        if json.loads(pairing)["mode"] == "whu" and self._version != _CAMPUS_VERSION:
+            raise PhoneError("校内模型配对需要 RC8 可选联网调试版，请先升级。")
         self._check_phone()
         # The app may have been reinstalled during local service setup.
         if self._check_app() != self._version:

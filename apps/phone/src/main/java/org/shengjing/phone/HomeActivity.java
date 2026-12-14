@@ -57,6 +57,7 @@ public final class HomeActivity extends PhoneScreen {
     private PlanPanel panel;
     private LinearLayout pairTools;
     private PlanReview assistedDraft;
+    private PlanProvider draftProvider;
     private SceneFollowUp inputScene, localFollowUp;
     private final CombinationControls controls=new CombinationControls(this);
     private TaskAdjustmentPanel adjustment;
@@ -152,11 +153,12 @@ public final class HomeActivity extends PhoneScreen {
         long at=now();
         return review.review(agent,tip(at),at,sentence,items);
     }
-    void acceptReview(PlanPanel owner,PlanReview review,Plan plan) {
+    void acceptReview(PlanPanel owner,PlanReview review,Plan plan,PlanProvider provider) {
         if (panel!=owner || !owner.valid() || !agent.valid(plan)) return;
         discardPanel();
         input.setText("");
         assistedDraft=review;
+        draftProvider=provider;
         draft=plan; source=-1; message="";
         rebuild();
     }
@@ -573,12 +575,16 @@ public final class HomeActivity extends PhoneScreen {
         LinearLayout p=pairTools;
         PhonePair pair=PhonePair.read(this);
         if (pair!=null) {
-            boolean mock="mock".equals(pair.mode);
+            boolean mock=pair.provider==PlanProvider.MOCK;
             String link=pair.origin.startsWith("https://127.0.0.1:") ? "USB" : "家庭网络";
-            heading(p,link+(mock ? " · 电脑演练" : " · 电脑连接 DeepSeek"),19);
+            heading(p,link+(mock ? " · 电脑演练" : " · 电脑连接 "+pair.provider.label),19);
             String until=android.text.format.DateFormat.getTimeFormat(this).format(new java.util.Date(pair.expires*1000L));
-            text(p,"已保存临时配对，有效至 "+until+"。请保持电脑服务运行。"+(mock ?
-                    "只支持固定示例，不调用模型。" : "确认发送后按模型用量计费。"),16);
+            String note=switch (pair.provider) {
+                case MOCK -> "只支持固定示例，不调用模型。";
+                case CAMPUS -> "每次确认发送后才会使用校内模型服务。";
+                case DEEPSEEK -> "确认发送后按模型用量计费。";
+            };
+            text(p,"已保存临时配对，有效至 "+until+"。请保持电脑服务运行。"+note,16);
             if (mock && input!=null) button(p,"用示例试连电脑",()->{
                 if (!pair.current(this)) { updatePairTools();return; }
                 showReview((LinearLayout)p.getParent(),PlanReview.EXAMPLE,pair);
@@ -680,7 +686,7 @@ public final class HomeActivity extends PhoneScreen {
                 "云端建议 · 请逐项核对" : source>0 ? "根据刚才的声音建议" : "确认这次安排",22);
         if (exampleDraft) text(box,"本机固定示例，未联网。\n“"+PlanReview.EXAMPLE+"”",17);
         if (combination!=null) text(box,"本机组合 · 可逐项修改\n“"+combination+"”",17);
-        if (assistedDraft!=null) text(box,"DeepSeek 给出了草稿，本机已检查任务范围。可修改或取消，确认前不会执行。",17);
+        if (assistedDraft!=null) text(box,draftProvider.label+"给出了草稿，本机已检查任务范围。可修改或取消，确认前不会执行。",17);
         if (localFollowUp!=null) text(box,localFollowUp.explanation,18);
         if (routineDraft!=null) text(box,(demo==null ? "" : "演练数据。")+routineDraft.explanation,17);
         boolean manual=routineDraft==null && localFollowUp==null && source<0 && assistedDraft==null && !exampleDraft;

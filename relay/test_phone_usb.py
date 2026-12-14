@@ -32,7 +32,7 @@ class MockAdb:
         self.writes = []
 
     def __call__(self, command, *, input, env, timeout, capture_output, check):
-        assert "DEEPSEEK_API_KEY" not in env and "SHENGJING_RELAY_TOKEN" not in env
+        assert not {"WHU_API_KEY", "DEEPSEEK_API_KEY", "SHENGJING_RELAY_TOKEN"}.intersection(env)
         assert "ADB_TRACE" not in env and "ADB_SERVER_SOCKET" not in env
         assert timeout > 0 and capture_output and not check
         args = command[1:]
@@ -108,7 +108,8 @@ class MockAdb:
 class BridgeTests(unittest.TestCase):
     def setUp(self):
         self.adb = MockAdb()
-        self.enterContext(patch.dict(os.environ, DEEPSEEK_API_KEY="fake", SHENGJING_RELAY_TOKEN="fake",
+        self.enterContext(patch.dict(os.environ, WHU_API_KEY="fake", DEEPSEEK_API_KEY="fake",
+                                     SHENGJING_RELAY_TOKEN="fake",
                                      ADB_TRACE="all", ADB_SERVER_SOCKET="tcp:server"))
         self.enterContext(patch.object(usb.shutil, "which", return_value="ADB"))
         self.enterContext(patch.object(usb.subprocess, "run", side_effect=self.adb))
@@ -133,6 +134,38 @@ class BridgeTests(unittest.TestCase):
                 self.assertTrue(self.adb.session)
             self.assertIsNone(self.adb.session)
         self.assertFalse(any("reverse" in c for c in self.adb.commands))
+
+    def test_campus_pairing_requires_rc8_before_forward_or_write(self):
+        for version in (b"beta13", b"rc1", b"rc7"):
+            self.adb.package = MockAdb.package.replace(b"rc1", version)
+            with self.subTest(version=version), usb.PhoneBridge() as bridge:
+                with self.assertRaisesRegex(usb.PhoneError, "RC8"):
+                    bridge.deliver(fixture(mode="whu"))
+                with self.assertRaisesRegex(usb.PhoneError, "RC8"):
+                    bridge.deliver(fixture("192.168.1.2", mode="whu"), usb=False)
+        self.assertFalse(self.adb.writes)
+        self.assertFalse(any("reverse" in c for c in self.adb.commands))
+        self.adb.package = MockAdb.package.replace(b"rc1", b"rc8")
+        with usb.PhoneBridge() as bridge:
+            with self.assertRaises(usb.PhoneError):
+                bridge.deliver(fixture(mode="other"))
+            pairing = fixture(mode="whu")
+            bridge.deliver(pairing)
+            self.assertEqual(self.adb.writes, [pairing])
+            self.assertEqual(self.adb.route, b"tcp:33789")
+        self.assertIsNone(self.adb.session)
+        self.assertIsNone(self.adb.route)
+
+    def test_recent_assisted_builds_keep_mock_and_direct_modes(self):
+        for version in (b"rc7", b"rc8"):
+            self.adb.package = MockAdb.package.replace(b"rc1", version)
+            for mode in ("mock", "live"):
+                with self.subTest(version=version, mode=mode), usb.PhoneBridge() as bridge:
+                    pairing = fixture(mode=mode)
+                    bridge.deliver(pairing)
+                    self.assertEqual(self.adb.session, pairing)
+                self.assertIsNone(self.adb.session)
+                self.assertIsNone(self.adb.route)
 
     def test_no_adb(self):
         with patch.object(usb.shutil, "which", return_value=None), patch.object(Path, "is_file", return_value=False):
@@ -172,6 +205,7 @@ class BridgeTests(unittest.TestCase):
                         MockAdb.package.replace(b"phone", b"other"),
                         MockAdb.package.replace(b"rc1", b"beta12"),
                         MockAdb.package.replace(b"rc1", b"rc2"),
+                        MockAdb.package.replace(b"rc1", b"rc9"),
                         MockAdb.package.replace(b"assisted", b"connected"),
                         MockAdb.package.replace(b"assisted", b"assisted-debug"),
                         MockAdb.package.replace(b"assisted", b"assisted extra"),

@@ -17,7 +17,7 @@ import stat
 import sys
 from threading import BoundedSemaphore, Thread
 
-from . import access, protocol
+from . import access, campus, protocol
 
 HOST = "127.0.0.1"
 DB = access.DB
@@ -26,11 +26,15 @@ PROVIDER_BYTES = 32 * 1024
 PROVIDER_TIMEOUT = 8
 BEIJING = access.BEIJING
 PLAN_FAILURES = ("format", "conflict", "evidence", "duration", "mode")
-FAILURES = ("provider_http", "provider_network", "timeout", *PLAN_FAILURES, "expired", "internal")
+FAILURES = ("provider_http", "provider_limit", "provider_network", "timeout", *PLAN_FAILURES, "expired", "internal")
 
 
 class ProviderRejected(ValueError):
     """Non-200 status. Do not read or retain a provider error body."""
+
+
+class ProviderLimit(ProviderRejected):
+    """The upstream cannot accept more requests for this account right now."""
 
 
 def today():
@@ -105,24 +109,36 @@ class Usage:
             return totals
 
 
-def deepseek(req, key):
+def _completion(req, key, *, host, path, model):
     # Fixed HTTPS destination. No redirects, provider-selected tools, retries or streaming.
     body = json.dumps({
-        "model": "deepseek-flash", "messages": protocol.messages(req),
+        "model": model, "messages": protocol.messages(req),
         "response_format": {"type": "json_object"}, "max_tokens": 384,
         "thinking": {"type": "disabled"}, "stream": False,
     }, ensure_ascii=False).encode()
-    with closing(HTTPSConnection("api.deepseek.com", timeout=PROVIDER_TIMEOUT)) as conn:
-        conn.request("POST", "/chat/completions", body, {
+    with closing(HTTPSConnection(host, timeout=PROVIDER_TIMEOUT)) as conn:
+        conn.request("POST", path, body, {
             "Content-Type": "application/json", "Authorization": "Bearer " + key,
         })
         with conn.getresponse() as response:
+            if response.status == 429:
+                raise ProviderLimit("provider limit")
             if response.status != 200:
                 raise ProviderRejected("provider unavailable")
             raw = response.read(PROVIDER_BYTES + 1)
             if len(raw) > PROVIDER_BYTES:
                 raise ValueError("provider response too large")
     return json.loads(raw.decode())
+
+
+def deepseek(req, key):
+    return _completion(req, key, host="api.deepseek.com", path="/chat/completions",
+                       model="deepseek-flash")
+
+
+def whu(req, key):
+    return _completion(req, key, host=campus.HOST, path="/v1/chat/completions",
+                       model=campus.MODEL)
 
 
 def reply(result, req):
@@ -140,13 +156,19 @@ def reply(result, req):
 
 
 class Planner:
-    def __init__(self, key=None, budget=None):
+    def __init__(self, key=None, budget=None, *, provider=None):
+        # Raw credentials are not interchangeable. Require a destination for live callers.
+        if provider not in ("whu", "deepseek") and (provider is not None or key is not None):
+            raise ValueError("unknown model provider")
         if (key is None) != (budget is None):
             raise ValueError("live mode needs a budget and key")
         self.key, self.budget = key, budget
+        self.source = provider if key is not None else "mock"
         self.slots = BoundedSemaphore(2)
 
     def _provider(self, req):
+        if self.source == "whu":
+            return whu(req, self.key)
         return deepseek(req, self.key)
 
     def handle(self, raw, session=None, expired=None, *, grant=None):
@@ -158,7 +180,7 @@ class Planner:
             return 400, {"error": "request"}
         if any(value and value in req["text"] for value in (session, self.key)):
             return 400, {"error": "request"}
-        if grant is not None and grant.budget is not self.budget:
+        if grant is not None and (grant.budget is not self.budget or grant.source != self.source):
             return 403, {"error": "auth"}
         if self.key is None:
             if grant is not None:
@@ -228,7 +250,7 @@ class Planner:
                 return
             if grant is not None:
                 grant.check()
-            body = {**reply(result, req), "source": "deepseek"}
+            body = {**reply(result, req), "source": self.source}
             status, failure = 200, None
         except access.Denied as error:
             status, body = error.status, {"error": error.reason}
@@ -238,6 +260,8 @@ class Planner:
         except TimeoutError:
             status, body = 504, {"error": "timeout"}
             failure = "timeout"
+        except ProviderLimit:
+            status, body, failure = 429, {"error": "limit"}, "provider_limit"
         except ProviderRejected:
             failure = "provider_http"
         except (OSError, HTTPException):
@@ -295,7 +319,8 @@ class Handler(BaseHTTPRequestHandler):
         if len(auth) != 1:
             return 401, {"error": "auth"}
         if invites is not None:
-            grant = invites.authenticate(auth[0], self.server.planner.budget)
+            planner = self.server.planner
+            grant = invites.authenticate(auth[0], planner.budget, provider=planner.source)
         elif not hmac.compare_digest(auth[0].encode(), self.server.auth):
             return 401, {"error": "auth"}
         types = self.headers.get_all("Content-Type", [])
@@ -332,7 +357,7 @@ class Relay(ThreadingHTTPServer):
             self.auth = None
         else:
             if (not isinstance(token, str) or not re.fullmatch("[A-Za-z0-9_-]{16,64}", token)
-                    or re.fullmatch(r"sj_[ml]_[A-Za-z0-9_-]{32}", token)
+                    or re.fullmatch(r"sj_[mlw]_[A-Za-z0-9_-]{32}", token)
                     or token.lower().startswith("sk-") or token == planner.key):
                 raise ValueError("invalid session code")
             self.auth = ("Bearer " + token).encode()
@@ -368,17 +393,19 @@ class Relay(ThreadingHTTPServer):
         pass  # Fail closed on malformed transport or interrupted clients.
 
 
-def _provider_key(systemd_key):
+def _provider_key(systemd_key, provider):
     """Only called in live mode. Never fall back from a service credential to an ambient key."""
+    if provider not in ("whu", "deepseek"):
+        raise ValueError("unknown model provider")
     if not systemd_key:
-        key = os.environ.get("DEEPSEEK_API_KEY", "")
+        key = campus.key() if provider == "whu" else os.environ.get("DEEPSEEK_API_KEY", "")
     else:
         directory = Path(os.environ.get("CREDENTIALS_DIRECTORY", ""))
-        if not directory.is_absolute() or "DEEPSEEK_API_KEY" in os.environ:
+        if not directory.is_absolute() or {"DEEPSEEK_API_KEY", campus.ENV}.intersection(os.environ):
             raise ValueError("ambiguous or missing service credentials")
         # LoadCredential= assigns this name to one private file. No user-selected
         # path or secret appears on the command line. Allow one trailing newline.
-        path = directory / "deepseek"
+        path = directory / provider
         if path.is_symlink() or not path.is_file():
             raise ValueError("invalid credential")
         with path.open("rb") as source:
@@ -395,20 +422,25 @@ def _provider_key(systemd_key):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     mode = parser.add_mutually_exclusive_group()
-    mode.add_argument("--live", action="store_true", help="enable paid DeepSeek calls")
+    mode.add_argument("--live", action="store_true", help="enable live planning (default: campus)")
     mode.add_argument("--mock", action="store_true", help="use offline examples (default)")
     mode.add_argument("--stats", action="store_true", help="show today's live totals and failure counts and exit")
     parser.add_argument("--port", type=int, default=8787)
     parser.add_argument("--daily-limit", type=int, default=100)
     parser.add_argument("--team", action="store_true", help="accept only local relay.access invitations")
+    parser.add_argument("--provider", choices=("whu", "deepseek"),
+                        help="whu (campus) or deepseek (paid direct service), requires --live")
     parser.add_argument("--systemd-key", action="store_true",
-                        help="use the deepseek service credential (requires --team --live)")
+                        help="use only the named systemd credential (requires --team --live)")
     parser.add_argument("--db", type=Path, default=DB, help="private usage and invitation database")
     args = parser.parse_args(argv)
     if not 1 <= args.daily_limit <= 10_000 or not 1 <= args.port <= 65535:
         parser.error("port must be 1..65535, daily limit must be 1..10000")
     if args.systemd_key and not (args.team and args.live):
         parser.error("--systemd-key requires --team --live")
+    if args.provider and not args.live:
+        parser.error("--provider requires --live")
+    provider = args.provider or "whu"
     try:
         if args.stats:
             print(json.dumps(Usage(args.db, args.daily_limit).stats(today(), diagnostics=True)))
@@ -416,10 +448,12 @@ def main(argv=None):
         key = None
         if args.live:
             try:
-                key = _provider_key(args.systemd_key)
+                key = _provider_key(args.systemd_key, provider)
             except (OSError, ValueError):
-                parser.error("check the private deepseek service credential and unset DEEPSEEK_API_KEY"
-                             if args.systemd_key else "set DEEPSEEK_API_KEY in this process")
+                if args.systemd_key:
+                    parser.error(f"check the private {provider} credential and unset ambient provider keys")
+                parser.error("configure campus with python -m relay.campus set or WHU_API_KEY"
+                             if provider == "whu" else "set DEEPSEEK_API_KEY in this process")
         token = os.environ.get("SHENGJING_RELAY_TOKEN")
         if args.team and token is not None:
             parser.error("unset SHENGJING_RELAY_TOKEN for --team")
@@ -428,10 +462,11 @@ def main(argv=None):
             if not sys.stdout.isatty():
                 parser.error("set SHENGJING_RELAY_TOKEN for non-interactive use")
             token = "sj_" + secrets.token_urlsafe(18)
-        planner = Planner(key, Usage(args.db, args.daily_limit) if args.live else None)
+        planner = Planner(key, Usage(args.db, args.daily_limit) if args.live else None, provider=provider)
         invites = access.Invites(args.db) if args.team else None
         with Relay(args.port, token, planner, invites=invites) as server:
-            label = f"LIVE (paid, daily cap {args.daily_limit})" if args.live else "MOCK (offline)"
+            name = f"campus / {campus.MODEL}" if provider == "whu" else "direct DeepSeek, paid"
+            label = f"LIVE ({name}, daily cap {args.daily_limit})" if args.live else "MOCK (offline)"
             if invites is not None:
                 label += " [team]"
             print(f"{label} http://{HOST}:{args.port}/v1/plan", flush=True)

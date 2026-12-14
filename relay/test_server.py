@@ -45,7 +45,7 @@ class RelayTests(unittest.TestCase):
         self.addCleanup(fake.stop)
 
     def start(self, live=False):
-        planner = server.Planner(self.key, self.budget) if live else server.Planner()
+        planner = server.Planner(self.key, self.budget, provider="deepseek") if live else server.Planner()
         relay = server.Relay(0, self.token, planner)
         self.assertEqual(relay.server_address[0], "127.0.0.1")
         self.port = relay.server_address[1]
@@ -216,13 +216,13 @@ class RelayTests(unittest.TestCase):
 
     def test_team_invites_share_daily_totals_without_keeping_per_user_events(self):
         invites = server.access.Invites(self.path)
-        planner = server.Planner(self.key, self.budget)
+        planner = server.Planner(self.key, self.budget, provider="deepseek")
         day = server.today()
         tokens = []
         for _ in range(2):
-            _, token = invites.issue(live=True, daily_limit=1)
+            _, token = invites.issue(live=True, daily_limit=1, provider="deepseek")
             tokens.append(token)
-            grant = invites.authenticate("Bearer " + token, self.budget)
+            grant = invites.authenticate("Bearer " + token, self.budget, provider="deepseek")
             self.assertEqual(grant.info()["remaining"], 1)
             with patch.object(server, "deepseek", return_value=completion(finish="length")):
                 self.assertEqual(planner.handle(RAW, grant=grant), (502, {"error": "unavailable"}))
@@ -233,7 +233,7 @@ class RelayTests(unittest.TestCase):
         self.assertTrue(all(token.encode() not in self.path.read_bytes() for token in tokens))
 
     def test_post_reservation_failures_count_once_even_without_an_outbound_call(self):
-        planner = server.Planner(self.key, self.budget)
+        planner = server.Planner(self.key, self.budget, provider="deepseek")
         expired = lambda: self.budget.stats(server.today())["attempts"] > 0
         self.assertEqual(planner.handle(RAW, expired=expired), (403, {"error": "expired"}))
         with patch.object(server.Thread, "start", side_effect=RuntimeError(self.key)):
@@ -294,7 +294,7 @@ class RelayTests(unittest.TestCase):
 
     def test_slow_provider_cannot_spawn_unbounded_calls(self):
         release = threading.Event()
-        planner = server.Planner(self.key, self.budget)
+        planner = server.Planner(self.key, self.budget, provider="deepseek")
 
         def slow(*args):
             release.wait(2)
@@ -324,7 +324,7 @@ class RelayTests(unittest.TestCase):
             server.main([])
             self.assertIn("MOCK", out.getvalue())
             self.assertIsNone(relay.call_args.args[2].key)
-            server.main(["--live", "--daily-limit", "5"])
+            server.main(["--live", "--provider", "deepseek", "--daily-limit", "5"])
             self.assertIn("LIVE", out.getvalue())
             self.assertEqual(relay.call_args.args[2].budget.limit, 5)
             server.main(["--stats"])
@@ -336,10 +336,10 @@ class RelayTests(unittest.TestCase):
     def test_reject_provider_key_as_pairing_code_and_missing_config(self):
         for value in ("short", self.key, "SK-" + self.key):
             with self.assertRaises(ValueError):
-                server.Relay(0, value, server.Planner(self.key, self.budget))
+                server.Relay(0, value, server.Planner(self.key, self.budget, provider="deepseek"))
         with patch.dict(os.environ, {}, clear=True), redirect_stderr(io.StringIO()), \
                 redirect_stdout(io.StringIO()):
-            for args in (["--live"], [], ["--daily-limit", "0"]):
+            for args in (["--live", "--provider", "deepseek"], [], ["--daily-limit", "0"]):
                 with self.assertRaises(SystemExit):
                     server.main(args)
 

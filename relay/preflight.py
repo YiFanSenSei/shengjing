@@ -17,7 +17,8 @@ from . import access, server
 
 ROOT = Path(__file__).resolve().parents[1]
 FILES = (
-    "relay/__init__.py", "relay/access.py", "relay/protocol.py", "relay/server.py",
+    "relay/__init__.py", "relay/access.py", "relay/campus.py", "relay/protocol.py", "relay/server.py",
+    "relay/deploy/10-campus.conf.ini",
     "relay/preflight.py", "relay/deploy/shengjing.service.ini", "relay/deploy/10-live.conf.ini",
     "relay/deploy/nginx.conf.ini", "docs/rc5-cloud.md",
 )
@@ -29,7 +30,7 @@ class RehearsalPlanner(server.Planner):
     """Use the real accounting, invitation, reply validation and error paths with a fixed stub."""
 
     def __init__(self, budget):
-        super().__init__(secrets.token_hex(24), budget)
+        super().__init__(secrets.token_hex(24), budget, provider="whu")
         self.calls = 0
 
     def _provider(self, req):
@@ -103,12 +104,12 @@ def _exercise(path, checks):
     day = server.today()
     with _serve(planner, invites) as port:
         _require(_post(port, mock, FOLLOW) == (401, {"error": "auth"}))
-        _remaining(port, live, "deepseek", 3)
+        _remaining(port, live, "whu", 3)
         _require(_post(port, live, {**FOLLOW, "recording": "DISALLOWED"}) == (400, {"error": "request"}))
-        _remaining(port, live, "deepseek", 3)
+        _remaining(port, live, "whu", 3)
         _require(planner.calls == 0)
         checks.append("mode_and_input")
-        _require(_post(port, live, FOLLOW) == (200, {**CLOCK, "source": "deepseek"}))
+        _require(_post(port, live, FOLLOW) == (200, {**CLOCK, "source": "whu"}))
         checks.append("follow_up")
         _require(_post(port, live, FOLLOW) == (502, {"error": "unavailable"}))
         checks.append("conflict_blocked")
@@ -119,7 +120,7 @@ def _exercise(path, checks):
     # Reopen all objects against the same isolated ledger as after a restart.
     restarted = RehearsalPlanner(server.Usage(path, 3))
     with _serve(restarted, access.Invites(path)) as port:
-        _remaining(port, spare, "deepseek", 0)
+        _remaining(port, spare, "whu", 0)
         _require(_post(port, spare, FOLLOW) == (429, {"error": "limit"}))
         _require(restarted.calls == 0)
         checks.append("restart_global_cap")

@@ -1,4 +1,4 @@
-"""Reproduce the plan review on synthetic cases. No network unless --live is explicitly supplied."""
+"""Synthetic review. No provider access unless --live or --campus is explicitly selected."""
 import argparse
 from getpass import getpass
 from http.client import HTTPConnection, HTTPException
@@ -6,11 +6,14 @@ from itertools import permutations
 import json
 import os
 import re
+import secrets
 from pathlib import Path
 import subprocess
 import tempfile
 import time
+from threading import Thread
 
+from evaluation.planner_env import java_env
 from relay import protocol, server
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -135,34 +138,67 @@ def live_request(port, pairing, raw):
             if response.status != 200:
                 return response.status, {}
             result = json.loads(response.read(4097))
-            if result.pop("source") != "deepseek":
-                raise SystemExit("Expected a local live relay, received a simulation.")
+            if not isinstance(result, dict):
+                return 503, {}
+            source = result.pop("source")
+            if source not in ("whu", "deepseek"):
+                raise SystemExit("Expected a local live relay with a supported model provider.")
             valid = protocol.parse_reply(json.dumps(result), protocol.parse_request(raw))
-            return 200, {**valid, "source": "deepseek"}
+            return 200, {**valid, "source": source}
     except (OSError, HTTPException, KeyError, ValueError, AttributeError):
         return 503, {}
     finally:
         client.close()
 
 
-def run(live=False, port=8787):
+def run_campus():
+    """Open a short-lived, randomly authenticated loopback relay. No secret in child environments."""
+    try:
+        planner = server.Planner(server.campus.key(), server.Usage(server.DB, 100), provider="whu")
+    except (ValueError, OSError):
+        raise SystemExit("Configure the campus credential first.") from None
+    token = secrets.token_urlsafe(24)
+    with server.Relay(0, token, planner) as local:
+        worker = Thread(target=local.serve_forever, daemon=True)
+        worker.start()
+        try:
+            return run(True, local.server_port, pairing=token, campus=True)
+        finally:
+            local.shutdown()
+            worker.join(2)
+
+
+def run(live=False, port=8787, *, pairing=None, campus=False):
     planner = server.Planner()
     if live:
-        pairing = os.environ.get("SHENGJING_RELAY_TOKEN") or getpass("Local relay pairing code: ")
+        pairing = pairing or os.environ.get("SHENGJING_RELAY_TOKEN") or getpass("Local relay pairing code: ")
         if not re.fullmatch(r"[A-Za-z0-9_-]{16,64}", pairing) or pairing.lower().startswith("sk-"):
             raise SystemExit("Expected a temporary relay code.")
     cases, rows = [], []
     with tempfile.TemporaryDirectory() as tmp:
+        env = java_env()
         src = ROOT / "agent/engine/src/main/java/org/shengjing/core"
         subprocess.run(["javac", "-encoding", "UTF-8", "-d", tmp, *map(str, src.glob("*.java")),
-                        str(ROOT / "evaluation/PlannerBench.java")], check=True)
+                        str(ROOT / "evaluation/PlannerBench.java")], check=True, env=env)
+        next_request = 0
         for title, text, active, scene, expected, fixture in CASES:
+            if live and fixture is None:
+                wait = next_request - time.monotonic()
+                if wait > 0:
+                    time.sleep(wait)
             start = time.perf_counter()
             if fixture is not None:
                 source, status, encoded = "fixture", "PLAN" if fixture else "UNSUPPORTED", fixture
             else:
                 raw = json.dumps(dict(text=text, active=active, scene=scene), ensure_ascii=False).encode()
                 code, reply = live_request(port, pairing, raw) if live else planner.handle(raw)
+                if live and code == 429:
+                    raise SystemExit("Quota or rate limit reached. No automatic retries.")
+                if live and (campus or reply.get("source") == "whu"):
+                    # Avoid a rapid burst. Never retry a failed request or switch providers.
+                    next_request = time.monotonic() + 31
+                    if campus and code == 200 and reply.get("source") != "whu":
+                        raise SystemExit("Unexpected campus relay source.")
                 if code == 200:
                     source, status = reply["source"], reply["status"]
                     encoded = ",".join("{goal}:{minutes}:{mode}".format(**i) for i in reply["items"])
@@ -179,7 +215,7 @@ def run(live=False, port=8787):
                     for active, scene, text, proposal, _ in matrix)
         output = subprocess.run(["java", "-Dfile.encoding=UTF-8", "-cp", tmp,
                                  "org.shengjing.core.PlannerBench", "--details"],
-                                input="\n".join(rows), text=True, encoding="utf8", capture_output=True)
+                                input="\n".join(rows), text=True, encoding="utf8", capture_output=True, env=env)
         if output.returncode:
             raise RuntimeError(output.stderr[:400])
     lines = output.stdout.splitlines()
@@ -201,15 +237,19 @@ def run(live=False, port=8787):
 def main():
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("output", type=Path)
-    parser.add_argument("--live", action="store_true",
-                        help="paid: send up to 7 synthetic prompts to DeepSeek using the shared daily ledger")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--campus", action="store_true",
+                      help="use the saved campus credential for 7 paced synthetic requests")
+    mode.add_argument("--live", action="store_true",
+                        help="send up to 7 synthetic prompts via the live relay (campus or DeepSeek); "
+                             "uses shared daily quota and may incur charges")
     parser.add_argument("--port", type=int, default=8787, help="local live relay port")
     args = parser.parse_args()
     if not 1 <= args.port <= 65535:
         parser.error("port must be 1..65535")
     if args.output.suffix.lower() != ".html":
         parser.error("Choose a local .html output file")
-    data = run(args.live, args.port)
+    data = run_campus() if args.campus else run(args.live, args.port)
     template = Path(__file__).with_suffix(".html").read_text(encoding="utf8")
     assert template.count("__BENCH_DATA__") == 1
     payload = json.dumps(data, ensure_ascii=False).replace("<", r"\u003c")
@@ -217,7 +257,7 @@ def main():
     args.output.write_text(template.replace("__BENCH_DATA__", payload), encoding="utf8")
     failures = [c["title"] for c in data["cases"] if not c["ok"]]
     print("Planner checks", len(data["cases"])-len(failures), "/", len(data["cases"]),
-          "mode", "live" if args.live else "offline")
+          "mode", "campus" if args.campus else "live" if args.live else "offline")
     matrix = data["offline_matrix"]
     print("Synthetic local follow-up contexts", matrix["follow_contexts"])
     print("Offline relay and phone checks", matrix["total"]-len(matrix["failures"]), "/",

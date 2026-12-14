@@ -24,7 +24,7 @@ PATTERNS = {
     'private-key': r'-----BEGIN (?:RSA |EC |OPENSSH |DSA )?PRIVATE KEY-----',
     'github-token': r'\b(?:gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{30,})\b',
     'api-key': r'\bsk-[A-Za-z0-9_-]{20,}\b',
-    'team-invite': r'(?<![A-Za-z0-9_-])sj_[ml]_[A-Za-z0-9_-]{32}',
+    'team-invite': r'(?<![A-Za-z0-9_-])sj_[mlw]_[A-Za-z0-9_-]{32}',
     'cloud-access-key': r'\b(?:AKIA|ASIA)[A-Z0-9]{16}\b',
     'china-mobile': r'(?<![\w])(?:\+86[- ]?)?1[3-9]\d{9}(?!\w)',
     'china-id-shape': r'(?<!\w)[1-9]\d{5}(?:19|20)\d{2}(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\d|3[01])\d{3}[\dXx](?!\w)',

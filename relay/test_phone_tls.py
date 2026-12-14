@@ -86,7 +86,7 @@ class PhoneTLSTests(unittest.TestCase):
     def test_expiry_during_budget_reservation_aborts_outbound_call(self):
         with tempfile.TemporaryDirectory() as folder:
             usage = server.Usage(Path(folder, "sim.sqlite3"), 5)
-            planner = server.Planner(secrets.token_urlsafe(24), usage)
+            planner = server.Planner(secrets.token_urlsafe(24), usage, provider="deepseek")
             self.assertEqual(planner.handle(RAW, expired=lambda: True)[0], 403)
             self.assertEqual(usage.stats(server.today())["attempts"], 0)
             expired = lambda: usage.stats(server.today())["attempts"] != 0
@@ -160,7 +160,7 @@ class PhoneTLSTests(unittest.TestCase):
     def test_expiry_after_authenticated_headers_cannot_spend(self):
         with tempfile.TemporaryDirectory() as folder:
             budget = server.Usage(Path(folder, "sim.sqlite3"), 3)
-            planner = server.Planner(secrets.token_urlsafe(24), budget)
+            planner = server.Planner(secrets.token_urlsafe(24), budget, provider="deepseek")
             with patch.object(server, "deepseek", return_value=completion()) as provider, \
                     phone_tls.PhoneService(planner) as service:
                 pair = json.loads(service.pairing)
