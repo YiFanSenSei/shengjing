@@ -52,3 +52,7 @@ python -m evaluation.field_review phone.json observer.json --output report.html
 音源与佩戴者分开，避免队友提示声音类别。在导入手机文件前填完独立回应，导入后页面锁定这些选项。文件只包含事件序号和预设选项。旧观察文件沿用原指标。
 
 报告的 `wearer` 项列出总任务数、已观察数、察觉后认对、认错、未辨认、观察完整无回应，以及未观察数。`noticed` 只统计有明确察觉回应的任务。`correct_per_observed` 的分母包含观察完整但无回应的任务；全部未观察时结果为空。结果与手机通知、腕上送达分别统计。要评价手表对察觉的贡献，需要在相同条件下增加对照场次。
+
+## 多场汇总入口
+
+Windows 可双击 [open-field-batch.cmd](open-field-batch.cmd)，按同一编号配对手机和观察文件。其他系统可运行 `python -m evaluation.field_batch`。完整步骤和排除规则见[RC9 集中验收](../docs/rc9-field.md#多场合并)。

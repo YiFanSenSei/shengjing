@@ -12,6 +12,21 @@ def session(code,seconds,truth):
 
 
 class AcceptanceTests(unittest.TestCase):
+    def test_uncertain_ring_counts_as_a_request_without_becoming_a_target(self):
+        phone, observer = session('aabbcc01', 45, [dict(label='doorbell',onset_s=2,offset_s=3)])
+        phone['phone'] = [dict(n=1, label='uncertain_ring', at_s=2.5, delivery='requested')]
+        observer['wrist'] = [dict(n=1, wrist='seen', wrist_s=3)]
+        totals, classes, skipped = aggregate([(phone, observer)], practice=True)
+        self.assertFalse(skipped)
+        self.assertEqual(set(classes), {'knock', 'doorbell', 'alarm'})
+        self.assertEqual(classes['doorbell']['hits'], 0)
+        self.assertEqual(totals['uncertain_rings'], 1)
+        self.assertEqual(totals['wrist_seen'], 1)
+        self.assertEqual(totals['timed'], 0)
+        observer['truth'] = []
+        totals, _, _ = aggregate([(phone, observer)], practice=True)
+        self.assertEqual(totals['background_alerts'], 1)
+
     def test_pools_observed_timings_and_excludes_unversioned_rounds(self):
         pairs=[]
         for n, delay in enumerate([1,1,8,12]):
