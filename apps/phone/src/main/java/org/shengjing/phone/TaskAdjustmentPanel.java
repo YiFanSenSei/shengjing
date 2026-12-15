@@ -33,6 +33,13 @@ final class TaskAdjustmentPanel {
         mode=task.mode();
     }
 
+    TaskAdjustmentPanel(HomeActivity page,HomeAgent owner,Adjustment change,LongSupplier clock) {
+        this(page,owner,change.task,clock);
+        delta=change.deltaMinutes;
+        mode=change.mode;
+        proposal=change;
+    }
+
     boolean current(HomeAgent agent,long now) {
         return agent==owner && owner.revision()==revision && task.active() &&
                 now>=opened && now-opened<60_000 && now<task.endsAt();
@@ -80,7 +87,8 @@ final class TaskAdjustmentPanel {
         if (summary==null) return;
         boolean changed=proposal!=null && proposal.endsAt>now;
         String line="当前还剩 "+task.remaining(now)+" 分钟";
-        if (changed && delta!=0) line+="，调整后还剩 "+proposal.remaining(now)+" 分钟";
+        if (changed && delta!=0) line+="，调整后还剩 "+proposal.remaining(now)+" 分钟。\n从原结束时间"+
+                (delta>0 ? "延长 " : "缩短 ")+Math.abs(delta)+" 分钟";
         line+="。";
         if (!changed && (delta!=0 || mode!=task.mode())) line+="这个时间已不适用，请重新选择。";
         if (!task.clock()) {

@@ -105,15 +105,49 @@ final class LocalStore {
     }
     boolean asked(String permission){return prefs.getBoolean("asked_"+permission,false);}
     void markAsked(String permission){prefs.edit().putBoolean("asked_"+permission,true).apply();}
-    long watchConfirmedAt(){return prefs.getLong("watch_confirmed_at",0);}
+    long watchConfirmedAt(){
+        long latest=0;
+        for(Policy.Kind k:Policy.Kind.values())latest=Math.max(latest,watchConfirmedAt(k));
+        return latest;
+    }
     long watchConfirmedAt(Policy.Kind kind){
         // Earlier versions could only confirm a knock.
-        return prefs.getLong("watch_confirmed_"+kind.name(),kind==Policy.Kind.KNOCK?watchConfirmedAt():0);
+        return prefs.getLong("watch_confirmed_"+kind.name(),kind==Policy.Kind.KNOCK?
+                prefs.getLong("watch_confirmed_at",0):0);
     }
-    void confirmWatch(Policy.Kind kind,long time){
+    WatchCheck.Result watch(Policy.Kind kind){
+        try{
+            String encoded=prefs.getString("watch_test_"+kind.name(),null);
+            if(encoded==null){
+                long time=watchConfirmedAt(kind);
+                return time<=0?null:new WatchCheck.Result(time,"",WatchCheck.Answer.YES,
+                    WatchCheck.Answer.UNKNOWN,WatchCheck.Answer.UNKNOWN);
+            }
+            JSONObject row=new JSONObject(encoded);
+            return new WatchCheck.Result(row.getLong("at"),row.getString("route"),
+                    WatchCheck.Answer.valueOf(row.getString("seen")),
+                    WatchCheck.Answer.valueOf(row.getString("felt")),
+                    WatchCheck.Answer.valueOf(row.getString("distinct")));
+        }catch(JSONException | ClassCastException | IllegalArgumentException damaged){return null;}
+    }
+    void saveWatch(Policy.Kind kind,WatchCheck.Result result){
+        JSONObject row=new JSONObject();
+        try{
+            row.put("at",result.time()).put("route",result.setting()).put("seen",result.seen().name())
+                    .put("felt",result.felt().name()).put("distinct",result.distinct().name());
+        }catch(JSONException impossible){throw new IllegalStateException(impossible);}
         SharedPreferences.Editor edit=prefs.edit();
-        if(!prefs.contains("watch_confirmed_KNOCK"))edit.putLong("watch_confirmed_KNOCK",watchConfirmedAt());
-        edit.putLong("watch_confirmed_"+kind.name(),time).putLong("watch_confirmed_at",time).apply();
+        // Preserve old records from before per-kind checks without crediting all categories.
+        if(!prefs.contains("watch_confirmed_KNOCK"))edit.putLong("watch_confirmed_KNOCK",watchConfirmedAt(Policy.Kind.KNOCK));
+        edit.remove("watch_confirmed_at");
+        edit.putString("watch_test_"+kind.name(),row.toString());
+        edit.putLong("watch_confirmed_"+kind.name(),result.seen()==WatchCheck.Answer.YES?result.time():0);
+        edit.apply();
+    }
+    void clearWatch(){
+        SharedPreferences.Editor edit=prefs.edit().remove("watch_confirmed_at");
+        for(Policy.Kind k:Policy.Kind.values())edit.remove("watch_confirmed_"+k.name()).remove("watch_test_"+k.name());
+        edit.apply();
     }
     void recordChoice(Policy.Scene scene, Policy.Kind kind, boolean extended, long through) {
         prefs.edit().putBoolean("extended_" + scene + "_" + kind, extended)

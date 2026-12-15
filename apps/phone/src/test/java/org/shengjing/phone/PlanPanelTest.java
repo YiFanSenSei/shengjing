@@ -45,6 +45,9 @@ public final class PlanPanelTest {
         int calls,checks;
         int remaining=3,expires=3600;
         boolean unavailable, follow;
+        String expectedText=PlanReview.EXAMPLE;
+        Failure reason=Failure.UNKNOWN;
+        @Override Failure failure() { return reason; }
         boolean cancelled;
         Reply reply=new Reply("deepseek","PLAN",EXAMPLE);
         @Override Access access(String endpoint,String token) throws IOException {
@@ -56,7 +59,7 @@ public final class PlanPanelTest {
         }
         @Override Reply request(String endpoint,String token,String text,List<Goal> active,String scene) throws IOException {
             calls++;
-            assertEquals(follow ? PlanReview.FOLLOW : PlanReview.EXAMPLE,text);
+            assertEquals(follow ? PlanReview.FOLLOW : expectedText,text);
             assertEquals(follow ? "BOTH" : "NONE",scene);
             assertEquals(follow ? Collections.singletonList(Goal.FAMILY) : Collections.emptyList(),active);
             if (reply==null) throw new IOException("sensitive-detail");
@@ -93,9 +96,9 @@ public final class PlanPanelTest {
         }
         s.wireFactory=()->fake;
         s.plannerExecutor=Runnable::run;
-        input(s.layout).setText(PlanReview.EXAMPLE);
+        input(s.layout).setText(fake.expectedText);
         click(s,CLOUD);
-        assertTrue(shows(s.layout,PlanReview.EXAMPLE));
+        assertTrue(shows(s.layout,fake.expectedText));
         assertFalse(findButton(s.layout,SEND).isEnabled());
         click(s,CHECK);
         assertEquals(0,fake.calls);
@@ -274,6 +277,113 @@ public final class PlanPanelTest {
             open(s); send(s);
             assertTrue(shows(s.layout,"模拟服务"));
             assertNull(findButton(s.layout,"确认并开始"));
+        }
+    }
+
+    @Test public void rateLimitGivesPreciseAdviceAndAnOptInLocalDraft() {
+        fake.reply=null;
+        fake.reason=PlanWire.Failure.LIMIT;
+        fake.expectedText="帮我等快递二十分钟，只提醒一次";
+        try (var page=Robolectric.buildActivity(HomeActivity.class).setup()) {
+            HomeActivity s=page.get();
+            open(s);
+            assertFalse(shows(s.layout,"用本机生成草稿"));
+            send(s);
+            assertTrue(shows(s.layout,"请求过于频繁"));
+            assertNull(findButton(s.layout,"确认并开始"));
+            click(s,"用本机生成草稿");
+            assertTrue(shows(s.layout,"等快递或外卖 · 20 分钟"));
+            assertTrue(shows(s.layout,"同一次来访只提醒一次"));
+            assertFalse(shows(s.layout,"云端建议"));
+            assertEquals(1,fake.calls);
+            assertEquals(0,app.home.count());
+        }
+    }
+
+    @Test public void cloudClarificationLetsUserChooseDurationLocallyWithoutAnotherSend() {
+        fake.reply=new PlanWire.Reply("whu","CLARIFY",Collections.emptyList());
+        fake.expectedText="等家人和快递二十分钟";
+        try (var page=Robolectric.buildActivity(HomeActivity.class).setup()) {
+            HomeActivity s=page.get();
+            open(s);send(s);
+            assertNull(findButton(s.layout,"确认并开始"));
+            click(s,"在本机选择时长");
+            assertNull(findButton(s.layout,"确认并开始"));
+            click(s,"只给「等家人」");
+            assertTrue(shows(s.layout,"等家人 · 20 分钟"));
+            assertTrue(shows(s.layout,"等快递或外卖 · 30 分钟"));
+            assertEquals(1,fake.calls);
+            assertEquals(0,app.home.count());
+        }
+    }
+
+    @Test public void shortLocalPlanCanBeChosenAfterZeroQuotaWithoutAnySend() {
+        fake.remaining=0;
+        fake.expectedText="等家人半小时";
+        try (var page=Robolectric.buildActivity(HomeActivity.class).setup()) {
+            HomeActivity s=page.get();
+            form(s);click(s,CHECK);
+            shadowOf(Looper.getMainLooper()).idle();
+            assertTrue(shows(s.layout,"今日可用次数为 0"));
+            click(s,"用本机生成草稿");
+            assertTrue(shows(s.layout,"等家人 · 30 分钟"));
+            assertNull(field(s.layout,"邀请码"));
+            assertEquals(0,fake.calls);
+            assertEquals(0,app.home.count());
+        }
+    }
+
+    @Test public void pairedFailuresDistinguishInvitationErrorsFromServiceLimits() {
+        for (PlanWire.Failure f:PlanWire.Failure.values()) {
+            String message=PlanPanel.problem(f,true,"未知");
+            assertFalse(message.contains("邀请"));
+            if (f==PlanWire.Failure.LIMIT || f==PlanWire.Failure.TIMEOUT || f==PlanWire.Failure.BUSY) {
+                assertEquals(PlanPanel.problem(f,false,"未知"),message);
+                assertFalse(message.contains("配对"));
+            }
+        }
+    }
+
+    @Test public void slowReaderCanRecheckTheStructuredDraftWithoutSendingAgain() {
+        try (var page=Robolectric.buildActivity(HomeActivity.class).setup()) {
+            HomeActivity s=page.get();
+            open(s);send(s);
+            Button stale=findButton(s.layout,"确认并开始");
+            assertNotNull(stale);
+            shadowOf(Looper.getMainLooper()).idleFor(61,TimeUnit.SECONDS);
+            s.refresh();
+            assertTrue(shows(s.layout,"草稿还在"));
+            assertFalse(shows(s.layout,PlanReview.EXAMPLE));
+            assertNull(findButton(s.layout,"确认并开始"));
+            stale.performClick();
+            assertEquals(0,app.home.count());
+            click(s,"重新核对草稿");
+            assertTrue(shows(s.layout,"等快递或外卖 · 30 分钟"));
+            assertNotNull(findButton(s.layout,"确认并开始"));
+            assertNull(findButton(s.layout,SEND));
+            assertEquals(1,fake.calls);
+            assertEquals(0,app.home.count());
+        }
+    }
+
+    @Test public void cannotRefreshAPlanWhoseContextChangedWhileReading() {
+        try (var page=Robolectric.buildActivity(HomeActivity.class).setup()) {
+            HomeActivity s=page.get();
+            open(s);send(s);
+            shadowOf(Looper.getMainLooper()).idleFor(61,TimeUnit.SECONDS);
+            s.refresh();
+            Button stale=findButton(s.layout,"重新核对草稿");
+            assertNotNull(stale);
+            long now=SystemClock.elapsedRealtime();
+            var other=app.home.draft(Collections.singletonList(new Item(Goal.GUEST,30,false,Mode.AUTO)));
+            assertTrue(app.home.start(other,now));
+            stale.performClick();
+            assertNull(findButton(s.layout,"确认并开始"));
+            assertNull(findButton(s.layout,"重新核对草稿"));
+            assertTrue(shows(s.layout,"建议已失效"));
+            assertTrue(app.home.has(Goal.GUEST));
+            assertEquals(1,app.home.count());
+            assertEquals(1,fake.calls);
         }
     }
 

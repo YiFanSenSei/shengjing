@@ -30,6 +30,9 @@ public final class App extends Application {
     long quietHabitsUntil;
     SceneAdvisor scenes;
     final ListeningConditions conditions=new ListeningConditions();
+    boolean blankInput;
+    long combineAfter;
+    Runnable refreshOngoing;
     final org.shengjing.core.MissedCues clues=new org.shengjing.core.MissedCues();
     PersonalSounds sounds;
     final CompanionLink companion = new CompanionLink();
@@ -44,6 +47,7 @@ public final class App extends Application {
     public volatile String lastFeedback="暂无反馈";
     public volatile long latestId=-1;
     public final DelayedTestReminder delayedTest=new DelayedTestReminder(this);
+    final WatchCheck watchCheck=new WatchCheck();
     public volatile long audioSession=java.util.UUID.randomUUID().getMostSignificantBits();
     public volatile long diagnosticsUpdatedAt;
     // Main thread, only while the monitor is on screen. Never persist levels or audio.
@@ -81,16 +85,37 @@ public final class App extends Application {
         assistant.tick(now);
         home.tick(now);
     }
+    boolean stalled(long now) {
+        return listening && sessionReport.state==ListeningSession.State.RUNNING &&
+                sessionReport.sinceLastWindow(now)>=5000;
+    }
+    void resetInput(){
+        conditions.reset();
+        blankInput=false;
+        combineAfter=history.sequence();
+    }
+
+    // The raw stream can keep producing perfectly punctual windows containing only zeroes.
+    // A stale clock, opening a settings page or a pause must never imply recovery.
+    void observeInput(long at,double dbfs){
+        if(policy.isQuiet() && dbfs!=Double.NEGATIVE_INFINITY)conditions.reset();
+        else conditions.observe(at,dbfs);
+        boolean next=conditions.current(at)==ListeningConditions.Hint.NO_SIGNAL ||
+                (blankInput && !(Double.isFinite(dbfs) && dbfs<=0));
+        if(next==blankInput)return;
+        blankInput=next;
+        combineAfter=history.sequence();
+        events.reset();
+        scenes.reset();
+        fieldRound.markChanged();
+        if(refreshOngoing!=null)refreshOngoing.run();
+    }
     String waitIssue() { return listeningIssue(true,false); }
     private String listeningIssue(boolean door,boolean alarm) {
-        if (policy.isQuiet()) return "请先恢复真实提醒。";
-        if (!listening) return "请先开启本机监听。";
-        if (checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) != android.content.pm.PackageManager.PERMISSION_GRANTED)
-            return "请先允许麦克风权限。";
-        if (alarm && !clockAvailable()) return "请先开启闹钟提醒，并允许对应的系统通知。";
-        if (door && !canDeliverVisit()) return "请开启敲门或门铃提醒，并允许对应的系统通知。";
+        if (!listening) return policy.isQuiet()?"请先恢复真实提醒。":"请先开启本机监听。";
+        String blocked=new ListeningHealth(this).taskBlock(door,alarm);
+        if(!blocked.isEmpty())return blocked;
         if (sessionReport.windows == 0) return "正在等第一段声音数据。";
-        if (sessionReport.sinceLastWindow(SystemClock.elapsedRealtime()) >= 5000) return "声音处理已中断，请检查监听。";
         return "";
     }
 
@@ -104,7 +129,9 @@ public final class App extends Application {
     }
 
     String activeIssue() {
-        return home.count()==0 ? "" : listeningIssue(home.doorCount()>0,home.has(Goal.CLOCK));
+        if(home.count()==0)return "";
+        String issue=listeningIssue(home.doorCount()>0,home.has(Goal.CLOCK));
+        return issue.isEmpty() ? "" : issue+"任务仍按原时间到期。";
     }
 
     boolean startHome(HomeAgent.Plan plan) {
@@ -122,7 +149,7 @@ public final class App extends Application {
     // A past pattern never outranks a current observation or an outstanding task.
     // This is a display hint only. Use the normal permission checks at confirmation.
     HouseholdHabits.Suggestion usual(long now) {
-        if (!habits.enabled() || now<quietHabitsUntil || policy.getScene()!=Policy.Scene.HOME ||
+        if (!habits.enabled() || blankInput || stalled(now) || now<quietHabitsUntil || policy.getScene()!=Policy.Scene.HOME ||
                 policy.isQuiet() || recentCue(now)!=null || (home.count()>0 && !activeIssue().isEmpty()))
             return null;
         HouseholdHabits.Suggestion next=habits.suggest(home);
@@ -156,7 +183,7 @@ public final class App extends Application {
     // Keep a valid cue visible to an explicit local question even when every goal is
     // already covered. Only actionable suggestions belong on the dashboard.
     SceneAdvisor.Tip recentCue(long now) {
-        if (!listening || policy.isQuiet() || sessionReport.windows==0 ||
+        if (!listening || blankInput || policy.isQuiet() || sessionReport.windows==0 ||
                 sessionReport.sinceLastWindow(now)>=5000) return null;
         return scenes.current(now);
     }
@@ -203,8 +230,7 @@ public final class App extends Application {
 
     void beginWait() {
         if (waitRemainingMs() > 0) return;
-        if (!listening || policy.isQuiet() ||
-                (!policy.isEnabled(Policy.Kind.KNOCK) && !policy.isEnabled(Policy.Kind.DOORBELL))) return;
+        if (!listening || !new ListeningHealth(this).taskBlock(true,false).isEmpty()) return;
         events.setWaitingUntil(SystemClock.elapsedRealtime() + 30 * 60_000L);
         fieldRound.markChanged();
     }
@@ -226,15 +252,12 @@ public final class App extends Application {
     void saveSettings() {
         clues.clear();
         scenes.reset();
-        conditions.reset();
-        if (policy.isQuiet() || !policy.isEnabled(Policy.Kind.ALARM))
-            home.stopGroup(true,SystemClock.elapsedRealtime());
-        if (policy.isQuiet() || (!policy.isEnabled(Policy.Kind.KNOCK) && !policy.isEnabled(Policy.Kind.DOORBELL))) {
-            endWait();
-        }
+        // A disabled channel is a delivery problem, not a request to end existing tasks.
+        tickAgents(SystemClock.elapsedRealtime());
         if (companion.active()) companion.stop();
         store.saveSettings(policy,quietUntil>0);
         fieldRound.settingsUpdated(policy);
+        if(refreshOngoing!=null)refreshOngoing.run();
     }
     boolean pauseFor(int minutes){
         if(!listening || policy.isQuiet() || (minutes!=10 && minutes!=30))return false;
@@ -247,10 +270,13 @@ public final class App extends Application {
         if(quietUntil==0)return "";
         long remaining=Math.max(0,quietUntil-SystemClock.elapsedRealtime());
         return android.text.format.DateFormat.getTimeFormat(this).format(
-                new java.util.Date(System.currentTimeMillis()+remaining))+" 恢复普通提醒";
+                new java.util.Date(System.currentTimeMillis()+remaining))+" 恢复提醒";
     }
     void checkPause(long now){
-        if(quietUntil>0 && now>=quietUntil)setQuiet(false);
+        if(quietUntil>0 && now>=quietUntil){
+            tickAgents(now);
+            setQuiet(false);
+        }
     }
     void endSessionPause(){
         if(quietUntil>0)setQuiet(false);
@@ -263,8 +289,11 @@ public final class App extends Application {
     }
     private void changeQuiet(boolean value){
         policy.setQuiet(value);
+        // Discard pre-pause sound tracks, not the wait token, deadlines or user feedback.
+        combineAfter=history.sequence();
+        events.reset();
         saveSettings();
-        if(listening && (android.os.Build.VERSION.SDK_INT<33 ||
+        if(listening && refreshOngoing==null && (android.os.Build.VERSION.SDK_INT<33 ||
             checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS)==android.content.pm.PackageManager.PERMISSION_GRANTED)){
             try{getSystemService(android.app.NotificationManager.class).notify(Alerts.SERVICE_ID,Alerts.listening(this));}
             catch(RuntimeException unavailable){ /* Permission may change during a session. */ }
@@ -283,6 +312,8 @@ public final class App extends Application {
         return true;
     }
     void clearHistory() {
+        watchCheck.invalidate();
+        delayedTest.cancel();
         clues.clear();
         fieldRound.clear();
         assistant.clear(SystemClock.elapsedRealtime());

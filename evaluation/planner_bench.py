@@ -1,5 +1,6 @@
 """Synthetic review. No provider access unless --live or --campus is explicitly selected."""
 import argparse
+from contextlib import contextmanager
 from getpass import getpass
 from http.client import HTTPConnection, HTTPException
 from itertools import permutations
@@ -69,6 +70,23 @@ def _follow_expected(active, scene):
 def _matrix():
     """Offline only. Every candidate goes to BOTH validators, even after a relay rejection."""
     visit, clock = "VISIT:0:AUTO", "CLOCK:0:AUTO"
+    # Repeating a running goal without modifiers is context. Never restart it or shift a
+    # requested duration to another target. These tests are local and make no provider calls.
+    for active, text, expected in (
+        ("FAMILY", "等家人和快递", "DELIVERY:0:AUTO"),
+        ("DELIVERY", "等家人和快递", "FAMILY:0:AUTO"),
+        ("FAMILY", "等家人，等快递二十分钟", "DELIVERY:20:AUTO"),
+        ("FAMILY", "等家人，快递来了只提醒一次", "DELIVERY:0:ONCE"),
+        ("FAMILY", "等家人，留意闹钟十五分钟", "CLOCK:15:AUTO"),
+        ("CLOCK", "等家人半小时，留意闹钟", "FAMILY:30:AUTO"),
+        ("GUEST", "等朋友，等快递", "DELIVERY:0:AUTO"),
+    ):
+        yield (active,), "NONE", text, expected, True
+        yield (active,), "NONE", text, active + ":0:AUTO," + expected, False
+        yield (active,), "NONE", text, "VISIT:0:AUTO", False
+    yield ("FAMILY",), "NONE", "等家人半小时，等快递", "DELIVERY:30:AUTO", False
+    yield ("FAMILY",), "NONE", "等家人半小时，等快递", "DELIVERY:0:AUTO", False
+    yield ("FAMILY",), "NONE", "等家人，等快递二十分钟", "DELIVERY:0:AUTO", False
     candidates = (visit, clock, visit + "," + clock, "FAMILY:0:AUTO",
                   "CLOCK:30:AUTO", "VISIT:0:ONCE", clock + "," + clock)
     for count in range(3):
@@ -119,6 +137,8 @@ def _compare(matrix, results):
             contexts.add((active, scene))
             if not _same(local, _follow_expected(active, scene)):
                 raise AssertionError(f"Local follow-up mismatch for {active} / {scene}: {local}")
+        elif active and allowed and not _same(local, proposal):
+            raise AssertionError(f"Local addition mismatch for {active} / {text}: {local}")
         if not allowed:
             rejected += 1
         if relay != allowed or bool(goals) != allowed or not _same(checked, proposal if allowed else ""):
@@ -151,7 +171,8 @@ def live_request(port, pairing, raw):
         client.close()
 
 
-def run_campus():
+@contextmanager
+def campus_relay():
     """Open a short-lived, randomly authenticated loopback relay. No secret in child environments."""
     try:
         planner = server.Planner(server.campus.key(), server.Usage(server.DB, 100), provider="whu")
@@ -162,10 +183,15 @@ def run_campus():
         worker = Thread(target=local.serve_forever, daemon=True)
         worker.start()
         try:
-            return run(True, local.server_port, pairing=token, campus=True)
+            yield local.server_port, token
         finally:
             local.shutdown()
             worker.join(2)
+
+
+def run_campus():
+    with campus_relay() as (port, token):
+        return run(True, port, pairing=token, campus=True)
 
 
 def run(live=False, port=8787, *, pairing=None, campus=False):

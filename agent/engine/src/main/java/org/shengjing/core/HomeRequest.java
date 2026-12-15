@@ -2,6 +2,7 @@ package org.shengjing.core;
 
 import java.text.Normalizer;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.EnumSet;
 import java.util.List;
@@ -18,8 +19,13 @@ public final class HomeRequest {
         public final int minutes;
         public final boolean specifiedDuration;
         public final Mode mode;
+        public final boolean specifiedMode;
 
         public Item(Goal goal, int minutes, boolean specifiedDuration, Mode mode) {
+            this(goal,minutes,specifiedDuration,mode,mode!=Mode.AUTO);
+        }
+
+        private Item(Goal goal, int minutes, boolean specifiedDuration, Mode mode, boolean specifiedMode) {
             if (goal == null || mode == null || minutes < 1 || minutes > 120 ||
                     (goal == Goal.CLOCK && mode != Mode.AUTO))
                 throw new IllegalArgumentException("Invalid household task");
@@ -27,7 +33,12 @@ public final class HomeRequest {
             this.minutes = minutes;
             this.specifiedDuration = specifiedDuration;
             this.mode = mode;
+            this.specifiedMode = specifiedMode;
         }
+
+        /** An explicit AUTO choice must not be replaced by an earlier ONCE preference. */
+        public Item withMode(Mode selected) { return new Item(goal,minutes,specifiedDuration,selected,true); }
+        public Item withMinutes(int value) { return new Item(goal,value,true,mode,specifiedMode); }
     }
 
     public final boolean understood;
@@ -42,6 +53,22 @@ public final class HomeRequest {
 
     private static HomeRequest reject(String message) {
         return new HomeRequest(Collections.emptyList(),message);
+    }
+
+    /** Compute a delta, never reinterpret a change to a running task as a new one. */
+    public HomeRequest missing(List<Goal> active) {
+        if (!understood || active.isEmpty()) return this;
+        List<Item> add = new ArrayList<>();
+        for (Item item:items) {
+            boolean covered=active.contains(item.goal) || (item.goal==Goal.VISIT &&
+                    (active.size()>1 || active.get(0)!=Goal.CLOCK));
+            if (!covered) add.add(item);
+            else if (item.specifiedDuration || item.specifiedMode)
+                return reject("正在留意的任务另有时间或提醒要求。请先单独调整，其他任务还没添加。");
+        }
+        if (add.isEmpty()) return reject("这些事已经在留意，结束时间不变。需要多等一会儿时，可以写「再等十分钟」。");
+        if (add.size()+active.size()>HomeAgent.LIMIT) return reject(MAX);
+        return new HomeRequest(add,"正在等候的任务不变，请核对新增的安排。");
     }
 
     private static final String EXAMPLE = "请分开写清每件事，例如“等家人半小时，留意闹钟20分钟”，也可以直接点选。";
@@ -86,6 +113,7 @@ public final class HomeRequest {
     private static final Pattern MODIFIER = Pattern.compile(MODIFIERS + "++");
     private static final Pattern START = Pattern.compile(PREFIX + VERB + "(?:一下|点|下|着)?(?:我们家|我家(?!人)|我的|我|家里的|家门口的|个|一个)?");
     private static final Pattern JOINED = Pattern.compile("[、,]?(?:和|跟|以及)|、");
+    private static final Pattern ADD = Pattern.compile("^(?:请)?(?:帮我)?(?:再加上?|补上|再添上?)(?="+VISITOR.pattern()+"|"+CLOCK_NOUN+")");
     private static final Pattern TIME_WORDS = Pattern.compile("[0-9]|半|分钟|钟头|小时|刻钟|以后|之后|点|今晚|明天|明早|每天|[早晚]上|秒");
 
     private static boolean visitShape(String raw) {
@@ -106,6 +134,50 @@ public final class HomeRequest {
 
     static Matcher durations(String s) { return DURATION.matcher(s); }
 
+    static Goal exactTarget(String label) {
+        if (label.matches(CLOCK_NOUN)) return Goal.CLOCK;
+        if (!VISITOR.matcher(label).matches()) return null;
+        for (Goal goal:Goal.values()) if (VisitIntent.mentions(goal,"等"+label)) return goal;
+        return null;
+    }
+
+    /** A shared final duration after two named goals needs a human choice before drafting. */
+    public static final class TimeQuestion {
+        public final Goal first, second;
+        public final int minutes;
+
+        private TimeQuestion(Goal a,Goal b,int time) {
+            first=a;second=b;minutes=time;
+        }
+
+        public List<Item> assign(boolean toFirst,boolean toSecond) {
+            if (!toFirst && !toSecond) throw new IllegalArgumentException("Choose a duration target");
+            return Arrays.asList(new Item(first,toFirst ? minutes : 30,toFirst,Mode.AUTO),
+                    new Item(second,toSecond ? minutes : 30,toSecond,Mode.AUTO));
+        }
+    }
+
+    /** Restrict clarification to two complete nouns and one duration. Never trim unknown requests. */
+    public static TimeQuestion timeQuestion(String text,List<Goal> active) {
+        if (text==null || text.length()>180 || active.size()+2>HomeAgent.LIMIT) return null;
+        String s=Normalizer.normalize(text,Normalizer.Form.NFKC).replaceAll("[\\p{Zs}\\t]","")
+                .replaceFirst("[。!]$","");
+        Matcher time=DURATION.matcher(s);
+        if (!time.find() || time.end()!=s.length()) return null;
+        String nouns=s.substring(0,time.start());
+        Matcher start=START.matcher(nouns);
+        if (!start.lookingAt()) return null;
+        Matcher join=JOINED.matcher(nouns);
+        if (!join.find(start.end())) return null;
+        Goal a=exactTarget(nouns.substring(start.end(),join.start()));
+        Goal b=exactTarget(nouns.substring(join.end()));
+        if (a==null || b==null || a==b || active.contains(a) || active.contains(b)) return null;
+        HomeRequest both=parse(nouns);
+        if (both.items.size()!=2 || both.items.get(0).goal!=a || both.items.get(1).goal!=b) return null;
+        VisitIntent duration=VisitIntent.parse("等家人"+time.group());
+        return duration.understood && duration.specifiedDuration ? new TimeQuestion(a,b,duration.minutes) : null;
+    }
+
     public static HomeRequest parse(String text) {
         if (text == null || text.length() > 180) return reject(EXAMPLE);
         String s = Normalizer.normalize(text,Normalizer.Form.NFKC).replaceAll("[\\r\\n]+",";")
@@ -115,6 +187,8 @@ public final class HomeRequest {
         if (OTHER.matcher(s).find()) return reject(ACTION);
         if (unsupportedAction(s)) return reject(CLOCK_HELP);
         s=INTRO.matcher(s).replaceFirst("");
+        // A standalone addition has no impact on the deadline of a goal already being watched.
+        s=ADD.matcher(s).replaceFirst("留意");
 
         // Only a leading adverb of simultaneity can be dropped. Do not strip
         // an unknown first action merely because there is also a supported one.

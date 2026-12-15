@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>声境 · 三次复查</title>
+<style>
+:root{--ink:#102d3d;--muted:#435d6c;--line:#cddedf;--sea:#026464;--pale:#def1ef;--sand:#eac789;--rust:#804416;--gray:#c5d7e0;color-scheme:light}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 79% 0%,#d4f2ef,transparent 45rem),linear-gradient(132deg,#edf4fa,#f5f8f8 38%,#ecf2f4);min-height:100vh;font:17px/1.7 system-ui,"Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums;color:var(--ink)}
+main{max-width:1110px;margin:auto;padding:0 clamp(16px,4vw,50px) 42px}p,figure,h1,h2,h3{margin:0}p{margin-top:.6em}
+header,.row,.filters,.brand,.legend,.values,nav,.selectrow{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,.row{justify-content:space-between}header{padding:28px 0 24px;border-bottom:1px solid #b7cecf;margin-bottom:32px}
+.brand{font-size:22px;font-weight:780;letter-spacing:.04em;gap:10px}.brand span{font-size:14px;letter-spacing:.1em;margin-left:3px;color:var(--sea)}
+svg{color:var(--sea)}.note,small,footer{font-size:15px;color:var(--muted);line-height:1.7}
+h1{font-size:clamp(27px,4.6vw,43px);line-height:1.25;font-weight:750;letter-spacing:-.025em;max-width:25em}h2{font-size:clamp(21px,2.7vw,26px);line-height:1.42}h3{font-size:19px;line-height:1.5}
+.lead{color:var(--muted);max-width:49em;margin-top:12px}.tag{color:var(--sea);font-weight:700;letter-spacing:.04em;font-size:15px;margin-bottom:9px}
+section,article,.box{min-width:0}article,.box{border:1px solid #fff;border-radius:24px;background:rgba(255,255,255,.86);box-shadow:0 13px 35px #153f5509,inset 0 0 0 1px #4d828513;padding:clamp(18px,3.1vw,34px);margin-top:22px}
+button,select{font:inherit;color:inherit;cursor:pointer;border-radius:13px;background:#fff;border:1px solid #a5c1c2;min-height:46px;padding:7px 15px;max-width:100%;font-size:16px}
+button:focus-visible,summary:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #b16d25;outline-offset:3px}
+button[aria-pressed=true],button.primary{background:var(--ink);color:white;border-color:var(--ink);font-weight:670}
+@media (hover:hover){button:hover:not([aria-pressed=true]){background:var(--pale);color:var(--ink)}}
+nav,.filters{gap:6px}nav{padding:4px;border:1px solid #fff;background:#ffffff8f;border-radius:18px}
+nav button,.filters button{border-color:transparent;background:transparent;padding-inline:14px;font-weight:600}
+.filters{gap:3px;border-radius:16px;background:#edf4f5;padding:3px}.filters button{font-size:15px;min-height:42px;padding:5px 12px}
+.filters button[aria-pressed=true]{background:#fff;border-color:#dbeaea;color:var(--ink);box-shadow:0 2px 8px #305a651c}
+.big{font-size:clamp(40px,7vw,72px);line-height:1.16;font-weight:720;letter-spacing:-.05em}.values{margin:21px 0}.arrow{font:400 clamp(25px,5vw,42px) system-ui;color:#65808d}
+.positive{color:var(--sea)}.caption{display:inline-block;font-size:16px;color:var(--sea);background:var(--pale);border-radius:10px;padding:5px 11px;font-weight:620}
+.chart{display:grid;grid-template-columns:auto 1fr;gap:9px 18px;align-items:center;margin:10px 0 16px}.label{font-weight:660;line-height:1.35;font-size:16px}.bar{height:41px;display:flex;overflow:hidden;border-radius:10px}
+.bar span{display:grid;place-items:center;font-weight:680;color:white;font-size:16px;background:var(--sea)}.bar span:nth-child(2){background:var(--sand);color:#402e10}.bar span:nth-child(3){background:var(--gray);color:#203d48}
+.legend{gap:8px 22px;font-size:15px;color:var(--muted)}.legend span::before{content:"";display:inline-block;height:11px;width:11px;border-radius:3px;background:var(--sea);margin-right:7px}.legend span:nth-child(2)::before{background:var(--sand)}.legend span:nth-child(3)::before{background:var(--gray)}
+.warning{border-left:4px solid #d09349;background:#fff6e6;border-radius:3px 12px 12px 3px;padding:14px 19px;color:#5b391d;margin-top:20px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}.grid article{height:calc(100% - 22px)}.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(136px,1fr));gap:12px;margin:18px 0}
+.fact{border:1px solid #d7e6e7;background:#f3f9f9;padding:14px;border-radius:16px;line-height:1.4;color:#385564;font-size:15px}
+.fact b{display:block;color:var(--ink);font-size:30px;letter-spacing:-.03em;margin:0 0 4px}.fact em{font-size:14px;font-style:normal;font-weight:600;color:var(--muted)}
+details{margin-top:16px;border-top:1px solid var(--line);padding-top:13px;color:var(--muted);font-size:16px}summary{cursor:pointer;color:var(--sea);font-weight:640}
+.selectrow{margin:18px 0 12px;gap:9px}.selectrow label{color:var(--muted);font-weight:600;font-size:16px}.selectrow select{flex:1;min-width:145px}
+#trace{border-radius:16px;background:#f1f6f8;margin-top:16px;padding:clamp(14px,2.5vw,24px)}
+#trace h3{font-size:22px}.track{position:relative;margin:12px 0 8px;height:64px;background:repeating-linear-gradient(to right,#d3e2e6 0 1px,transparent 1px 10%);border-inline:1px solid #bfd6dc}
+.track i,.track b{position:absolute;background:var(--sea);top:6px;height:17px;border-radius:5px;min-width:2px}
+.track b{top:36px;background:#a05720;width:4px;transform:translateX(-2px);height:23px}.ticks{display:flex;justify-content:space-between;color:var(--muted);font-size:14px}
+.timing{display:grid;grid-template-columns:auto 1fr;gap:5px 18px;font-size:16px;margin:14px 0 0}.timing dt{font-weight:650;color:var(--sea)}.timing dd{margin:0;overflow-wrap:anywhere}
+#trace .timing dt:nth-of-type(2){color:var(--rust)}.choices{display:flex;gap:7px;flex-wrap:wrap;margin-top:17px}.choices button{padding-inline:12px}
+blockquote{font-size:clamp(22px,3vw,31px);line-height:1.48;font-weight:660;letter-spacing:-.01em;margin:20px 0 10px}
+#draft{border-radius:20px;background:linear-gradient(125deg,#14354c,#0b5052);padding:clamp(19px,3vw,32px);color:#f4fafd;margin-top:20px}
+#draft .timing{margin-top:20px;padding-top:20px;border-top:1px solid #ffffff39;row-gap:13px}#draft .timing dt,#draft small{color:#bcece5}#draft small{font-size:16px}#draft .timing dd:last-child{font-weight:650}
+footer{border-top:1px solid var(--line);margin-top:25px;padding-top:18px}a{color:var(--sea);text-underline-offset:4px}
+[hidden]{display:none!important}
+@media(max-width:695px){.grid{grid-template-columns:1fr;gap:0}header{padding:20px 0 16px;margin-bottom:23px}nav{width:100%;display:grid;grid-template-columns:repeat(3,1fr)}
+nav button,.filters button{padding-inline:7px}nav button{font-size:15px}.filters{width:100%;display:grid;grid-template-columns:repeat(4,1fr)}.filters button{font-size:14px;white-space:nowrap;padding:4px 2px}
+.chart{gap:8px 10px}.bar span{font-size:14px}.label{font-size:14px}.legend{font-size:14px;gap:6px 12px}.values{gap:8px}.facts{grid-template-columns:1fr 1fr}.timing{gap:6px 10px}.grid article{height:auto}
+.selectrow label{width:100%}.selectrow select{flex-basis:100%}.brand{font-size:20px}.caption{font-size:14px}.brand span{font-size:13px}.bar{height:36px}}
+@media(max-width:385px){nav{gap:2px}nav button{font-size:14px;padding-inline:2px}.facts{gap:7px}.fact{font-size:14px;padding:9px}.bar span{font-size:12px}.fact b{font-size:25px}.label{max-width:41px}.chart{gap:6px}.filters{gap:0}.filters button{font-size:13px}.timing{display:block}.timing dd{margin-bottom:9px}}
+@media(prefers-reduced-motion:no-preference){button{transition:background .16s,color .16s}.bar span{transition:width .24s}.pane:not([hidden]){animation:appear .2s ease-out}@keyframes appear{from{opacity:.6;transform:translateY(3px)}}}
+@media print{body{background:white;color:black;font-size:12pt}main{max-width:none}button,select,nav,.selectrow{display:none!important}#draft{background:#fff;color:black;border:1px solid #999}#draft .timing dt,#draft small{color:black}article,.box{break-inside:avoid;box-shadow:none;border:1px solid #ddd}*{print-color-adjust:exact}}
+h1,h2,blockquote{text-wrap:balance}
+.lead{max-width:55em;text-wrap:pretty}
+#draft+p{margin-top:16px}
+@media(max-width:695px){.fact:nth-child(3):last-child{grid-column:1/-1}}
+</style>
+</head>
+<body><main>
+<header>
+<div class="brand"><svg width="34" height="34" viewBox="0 0 36 36" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="3.7"><path d="M3 16v4M9 11v14M15 4v28M21 10v16M27 7v22M33 15v6"/></svg>声境 <span>RC9　实验记录</span></div>
+<nav aria-label="复查项目"><button aria-pressed="true" data-show="sound">门铃识别</button><button aria-pressed="false" data-show="home">家庭学习</button><button aria-pressed="false" data-show="agent">任务助手</button></nav>
+</header>
+<section id="sound" class="pane" aria-labelledby="a1">
+<h1 id="a1">门铃响了，手机第一次报的是什么？</h1>
+<p class="lead">用同一批录音对比三个版本。切换背景声，或逐段核对标注和提醒时间。</p>
+<article>
+<div class="row"><h2>历史门铃回放</h2>
+<div class="filters" role="group" aria-label="混入的背景声"><button data-c="all" aria-pressed="true">合计</button><button data-c="clean" aria-pressed="false">原声</button><button data-c="10dB" aria-pressed="false">+10 dB</button><button data-c="0dB" aria-pressed="false">0 dB</button></div></div>
+<div id="counts" aria-live="polite"></div>
+<div class="legend"><span>首报门铃</span><span>错类或待确认</span><span>整段未提醒</span></div>
+<p class="note" id="mixnote"></p>
+<div class="warning"><b>为什么没有采用首版？</b> 合计三种背景，首版多报对 11 次，却把另一批录音中的一次来电也报成了门铃。RC9 要求连续的声音证据，多报对的 7 次来自 4 段录音。RC8 与 RC9 都有 18 个门铃条件出现过闹钟提示。</div>
+</article>
+<article>
+<div class="tag">换一批录音再查</div><h2>另外 247 段声音，RC8 和 RC9 的提醒相同</h2>
+<p>首轮 114 段住宅录音和 27 段公开短音频用于复查。另留 106 位录制者的声音，每人一段。下方可逐段核对最后这一组。</p>
+<div class="facts">
+<div class="fact"><b>4 <em>/ 12</em></b>明确门铃首报正确</div>
+<div class="fact"><b>8 <em>/ 18</em></b>出入场景铃声首报正确</div>
+<div class="fact"><b>1 <em>/ 3</em></b>手机闹铃首报正确</div>
+<div class="fact"><b>24 <em>/ 73</em></b>干扰中触发提醒</div>
+</div>
+<p class="note">30 段门口铃声中有 9 段先报敲门。第一个声音事件报对类别，且请求时间落在对应标注起点至终点后 2 秒内，才算首报正确。</p>
+<div class="selectrow"><label for="category">查看录音</label><select id="category"></select><select id="source" aria-label="录音编号与结果"></select><button id="previous">上一段</button><button id="next">下一段</button></div>
+<div id="trace" aria-live="polite"></div>
+<details><summary>来源、时间轴和样本限制</summary><p>材料来自 RealDESED 的公开录音和事件标注。明确门铃有场景文字依据，出入场景的铃声只是可能的门铃。闹铃用手机起床铃作参考。来电、厨房电器和日常碰撞用作干扰。干扰里的请求需要复听，不能直接换算成每小时误报。</p><p>回放前后各补 1 秒静音，图中已减去起始静音。每个请求和标注区间最多配对一次。时间点表示程序何时提出请求，手机实际亮屏、振动与手表是否送达需单独记录。</p><p>首轮与开发集有 6 位录制者重合。新组避开了此前能核实的录制者，仍有历史记录缺少身份信息。不同录制者也可能使用相同设备或房间。详情见随附数据摘要及计划书附录 A、B。</p></details>
+</article>
+</section>
+<section id="home" class="pane" hidden aria-labelledby="a2">
+<h1 id="a2">学过自家门铃，换一段录音还认得吗？</h1>
+<p class="lead">前三次用来学习，弱伴音再用第四次试认。计算保存后的表现时，学习和试认用过的文件都不进入新一轮考题。</p>
+<div class="grid">
+<article><div class="tag">第一步　能否建档</div><h2>24 组声音分别试教</h2><div class="facts"><div class="fact"><b>12</b>可保存常规旋律</div><div class="fact"><b>4</b>弱伴音仅供试认</div><div class="fact"><b>8</b>没有可用旋律</div></div>
+<p>较弱的伴音容易和其他声音混淆。应用允许换位置试认、排查闹钟。即使两项通过，弱伴音也不会覆盖原设置。</p></article>
+<article><div class="tag">第二步　跨文件复查</div><h2>11 个文件组成 13 对</h2><div class="values"><b class="big">5</b><span class="arrow">→</span><b class="big positive">6</b><span class="caption">首报类别和时间都正确</span></div>
+<p>对比未学习和常规旋律。未能建档的组合也计入分母。配对依据是同一录制者，无法确认是否为同一只门铃。</p><p class="note">同一文件可能配对两个档案。样本量有限，无法据此推算家庭收益。</p></article>
+</div>
+<article><h2>让一次误报决定功能边界</h2>
+<p>把 73 段非目标声音分别交给 4 组弱伴音。如果允许它们发出提醒，292 次配对中会多报一次门铃。13 对门铃的正确数仍是 6。RC9 因此把弱伴音留在试认页面。</p>
+<div id="comparisons" class="choices" role="group" aria-label="有变化的三个案例"></div><div id="family-case" aria-live="polite"></div>
+<p class="note">每个时间点都相对原录音开头。第三行是假设打开试验功能的结果，实际应用只采用第二行。试认、干扰对照和建档均来自公开录音回放，视觉核对环节使用模拟选择。</p></article>
+</section>
+<section id="agent" class="pane" hidden aria-labelledby="a3">
+<h1 id="a3">一句生活口语，最后会变成什么安排？</h1>
+<p class="lead">对照同一批虚构请求，本机先独立解析，再检查可选模型给出的草稿。下方展示已保存的实验结果，切换例句不会向外发送内容。</p>
+<article><div class="tag">七条原句　逐条复查</div><h2>选择一个情境</h2>
+<div id="examples" class="choices" role="group" aria-label="七条虚构请求"></div><div id="draft" aria-live="polite"></div>
+<p id="plan-note"></p><p class="note">时长未指定时保留默认建议，确认前可修改。所有结果只用于生成草稿，用户亲自决定是否开始、结束或修改任务。</p>
+</article>
+<article><h2>六条明确请求，另有一次限流</h2>
+<div class="facts"><div class="fact"><b>0 <em>/ 6</em></b>本机独立生成完整目标</div><div class="fact"><b>6 <em>/ 6</em></b>模型草稿经本机复核符合预期</div><div class="fact"><b id="median"></b>正常返回的耗时中位数</div></div>
+<p>这些句子刻意选择了本机语法较难覆盖的表达。它们只展示补充能力。另一个例子需要先澄清对象，服务返回限流，计作未完成。不能把它算作模型正确追问。</p>
+<details><summary>在手机上核对一次</summary><p>打开家庭助手，输入“等家人和快递20分钟”。将时长只分给快递，确认后再进入调整，输入“再等她二十分钟”。选择家人，核对快递原截止时间没有变化。这个过程可以完全离线完成。</p><p>上述实验是在电脑上测得的往返耗时。评审版未启用联网规划，模型回包可通过随附源码在本机重新核对。</p></details></article>
+</section>
+<footer>声境 2.0　·　柒零肆　 /　 离线实验记录　<br>本页不播放声音、不连接外部服务。程序请求、设备送达和使用者感受分别记录。</footer>
+<noscript>请在允许本地脚本的浏览器中打开本文件，或直接阅读项目计划书附录 A 至 D。</noscript>
+</main>
+<script type="application/json" id="records">{"build":"insert-evidence"}</script>
+<script>
+'use strict';
+const data=JSON.parse(document.getElementById('records').textContent), $=id=>document.getElementById(id);
+function node(tag,text='',cls=''){const n=document.createElement(tag);n.textContent=text;if(cls)n.className=cls;return n}
+function pressed(el,all){for(const b of all)b.setAttribute('aria-pressed',String(el===b))}
+function options(id,titles,fn){
+ const root=$(id);
+ titles.forEach((title,i)=>{const b=node('button',title);root.appendChild(b);b.onclick=()=>{pressed(b,root.children);fn(i)}});
+ root.firstElementChild.click()
+}
+function pair(terms){const list=node('dl','','timing');for(const [a,b] of terms)list.append(node('dt',a),node('dd',b));return list}
+function series(key){
+ const rows=data.history[key], total=rows[0].reduce((a,b)=>a+b);
+ const values=node('div','','values'),chart=node('div','','chart');
+ values.append(node('b',rows[0][0],'big'),node('span','→','arrow'),node('b',rows[2][0],'big positive'),node('span','首报正确多 '+(rows[2][0]-rows[0][0])+' 次','caption'));
+ for(const [i,row] of rows.entries()){
+  const label=node('div',['RC8','首版试验','RC9'][i],'label'),bar=node('div','','bar');
+  for(const [j,n] of row.entries()){
+   const s=node('span',n);s.style.width=(n/total*100)+'%';s.setAttribute('aria-label',['首报门铃','错类或待确认','整段未提醒'][j]+n+' 次');bar.append(s)
+  }chart.append(label,bar)
+ }
+ $('counts').replaceChildren(values,chart);
+ $('mixnote').textContent={all:'174 段录音分别测试三种背景，每种方案共 522 个条件。',clean:'原始录音 174 段，保留现场原有的背景声音。','10dB':'174 段混音，门铃录音与新增背景的信噪比为 +10 分贝。','0dB':'174 段混音，门铃录音与新增背景等强。'}[key]
+}
+const categories={door:'明确门铃',entry:'出入场景铃声',wake:'手机闹铃',call:'来电干扰',oven:'厨房电器',clatter:'日常碰撞'};
+const kind={doorbell:'门铃',knock:'敲门',alarm:'闹钟',uncertain_ring:'铃声待确认'};
+const verdict={hit:'首报正确',wrong:'首报错类',time:'时间未对齐',miss:'未提醒',quiet:'未触发',extra:'干扰中有提醒'};
+const seconds=t=>String(Number((t/1000).toFixed(3)))+' 秒';
+function showActs(actions){return actions.map(([time,k,update])=>seconds(time)+' · '+(update?'改为':'')+kind[k]).join('，')||'整段未提醒'}
+let clips=[];
+function selectClip(){
+ const r=clips[$('source').selectedIndex];
+ const panel=$('trace'),mark=node('div','','track'), ticks=node('div','','ticks');
+ ticks.append(node('span','起点'),node('span',seconds(r.length)));
+ const percent=n=>Math.max(0,Math.min(100,n*100/r.length));
+ for(const [s,e] of r.marks){const band=node('i');band.style.left=percent(s)+'%';band.style.width=(percent(e)-percent(s))+'%';mark.append(band)}
+ for(const [t] of r.actions){const pos=node('b');pos.style.left=percent(t)+'%';mark.append(pos)}
+ const times=r.marks.map(([s,e])=>seconds(s)+' 至 '+seconds(e)).join('，')||'没有逐段标注';
+ panel.replaceChildren(node('h3',categories[r.group]+' · '+verdict[r.verdict]),node('p','RealDESED　'+r.source+'　·　RC8 与 RC9 一致','note'),mark,ticks,pair([[r.expected==='control'?'干扰标注':'响铃标注',times],['请求时间',showActs(r.actions)]]))
+}
+function choose(){
+ clips=data.recordings.filter(r=>r.group===$('category').value);
+ $('source').replaceChildren(...clips.map(r=>new Option(r.source+'　'+verdict[r.verdict],r.source)));selectClip()
+}
+function step(by){$('source').selectedIndex=($('source').selectedIndex+by+clips.length)%clips.length;selectClip()}
+function family(i){
+ const item=data.family.compared[i], desc=items=>showActs(items.map(([k,u,t])=>[t-1000,k,u]));
+ $('family-case').replaceChildren(node('p','RealDESED　'+item.source.slice(-6)+(item.control?'　·　日常干扰':'　·　门口铃声'),'note'),
+ pair([['未学习旋律',desc(item.baseline)],['实际交付',desc(item.released)],['假设放开弱伴音',desc(item.with_previews)]]))
+}
+const tasks={FAMILY:'等家人',DELIVERY:'等快递或外卖',GUEST:'等上门服务',CLOCK:'留意闹钟或计时器',VISIT:'留意来访'};
+function meaning(raw){
+ if(!raw)return '没有完整草稿';
+ if(raw==='CLARIFY')return '先问清对象';
+ return raw.split(',').map(part=>{const [k,n]=part.split(':');return tasks[k]+(n==='0'?'（时长待核对）':' '+n+' 分钟')}).join('、')
+}
+function draft(i){
+ const r=data.plans[i], limited=r.status==='HTTP_429', prior=r.active.length?'已在'+r.active.map(k=>tasks[k]).join('、'):r.scene==='BOTH'?'刚有门口声和闹钟线索':'没有进行中的任务或近期线索';
+ $('draft').replaceChildren(node('small',prior+'　·　'+r.request_ms+' 毫秒'),node('blockquote','“'+r.text+'”'),pair([['事先预期',meaning(r.expected)],['本机独立解析',meaning(r.local)],['模型返回',limited?'服务限流（429）':meaning(r.proposed)],['本机复核后',limited?'无草稿，保留本机入口':meaning(r.checked)]]));
+ $('plan-note').textContent=limited?'这一例没有收到追问，也没有启动任务。服务限流后不自动重试。':r.active.length?'已有等家人的任务，草稿只补快递。先前的截止时间不变。':r.scene==='BOTH'?'“那两声”依赖近期的两类声音线索。应用不会据此推断访客身份。':'这条候选通过本机规则，仍需本人核对。'
+}
+if(data.build){document.querySelector('main').replaceChildren(node('p','这是排版模板，请打开随附的实验记录页面。'))}
+else{
+ const tabs=document.querySelectorAll('[data-show]'), filters=document.querySelectorAll('[data-c]');
+ for(const el of tabs)el.onclick=()=>{pressed(el,tabs);for(const p of document.querySelectorAll('.pane'))p.hidden=p.id!==el.dataset.show};
+ for(const el of filters)el.onclick=()=>{pressed(el,filters);series(el.dataset.c)};
+ series('all');
+ for(const [key,name]of Object.entries(categories))$('category').add(new Option(name+' · '+data.recordings.filter(r=>r.group===key).length+' 段',key));
+ $('category').onchange=choose;$('source').onchange=selectClip;$('previous').onclick=()=>step(-1);$('next').onclick=()=>step(1);choose();
+ options('comparisons',['一次改判','一次提前','一次误报'],family);
+ options('examples',['阳台收餐','等老伴','维修上门','计时器与送水','只补一项','刚才那两声','需要追问'],draft);
+ $('median').textContent=(data.median_ms/1000).toFixed(2)+' 秒'
+}
+</script></body></html>

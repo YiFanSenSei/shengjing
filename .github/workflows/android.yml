@@ -46,7 +46,44 @@ jobs:
           path: ${{ runner.temp }}/shengjing-ui/
           if-no-files-found: error
       - name: Join Android test output with a real browser observation form
-        run: python3 -m evaluation.verify_field_handoff google-chrome "$RUNNER_TEMP/field-device-test.json"
+        run: |
+          npm ci --prefix evaluation/browser --ignore-scripts --no-fund --no-audit --include=dev
+          python3 -m evaluation.verify_field_handoff google-chrome "$RUNNER_TEMP/field-device-test.json"
+      - name: Rebuild and verify the independent offline review export
+        run: |
+          export JAVA_HOME="$JAVA_HOME_17_X64"
+          export PATH="$JAVA_HOME/bin:$PATH"
+          review="$RUNNER_TEMP/review-source"
+          python3 scripts/review_bundle.py --model apps/phone/src/main/assets/yamnet.tflite --dest "$review"
+          (
+            cd "$review"
+            python3 -B -m unittest relay.test_protocol
+            python3 -B evaluation/review_drafts.py
+            python3 -B evaluation/review_evidence.py "$RUNNER_TEMP/rebuilt-evidence.html"
+            cmp evaluation/evidence.html "$RUNNER_TEMP/rebuilt-evidence.html"
+          )
+          tmp/tools/gradle-8.11.1/bin/gradle --no-daemon -p "$review" \
+            :engine:policyTest :phone:testDebugUnitTest :phone:assembleRelease
+          apk="$review/apps/phone/build/outputs/apk/release/phone-release-unsigned.apk"
+          python3 scripts/review_bundle.py --check-apk "$apk"
+          python3 scripts/check_apk_pages.py "$apk"
+          "$ANDROID_HOME/cmdline-tools/latest/bin/apkanalyzer" manifest print "$apk" > "$RUNNER_TEMP/review.xml"
+          python3 - "$RUNNER_TEMP/review.xml" <<'PY'
+          import sys
+          import xml.etree.ElementTree as ET
+
+          android = "{http://schemas.android.com/apk/res/android}"
+          manifest = ET.parse(sys.argv[1]).getroot()
+          app = manifest.find("application")
+          assert manifest.get("package") == "org.shengjing.jury"
+          assert app.get(android + "label") == "声境·评审版"
+          assert app.get(android + "debuggable", "false") == "false"
+          assert app.get(android + "testOnly", "false") == "false"
+          assert app.get(android + "allowBackup") == "false"
+          assert app.get(android + "usesCleartextTraffic", "false") == "false"
+          assert all(p.get(android + "name") != "android.permission.INTERNET" for p in manifest
+                     if p.tag.startswith("uses-permission"))
+          PY
       - name: Verify 16 KB native library alignment
         run: |
           python3 scripts/check_apk_pages.py apps/phone/build/outputs/apk/debug/phone-debug.apk

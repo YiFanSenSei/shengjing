@@ -224,13 +224,20 @@ def merge(cache, batches, binary):
         out.write(struct.pack('>i',-1))
 
 
-def java_replay(binary, profile_count, sustained_only=False):
+def java_replay(binary, profile_count, sustained_only=False, legacy_melody=False,
+                historical_detector=False, melody_only=False):
     engine = ROOT/'agent/engine/src/main/java/org/shengjing/core'
     jdk = Path(os.environ['JAVA_HOME'])/'bin' if os.environ.get('JAVA_HOME') else None
     with tempfile.TemporaryDirectory() as classes:
         subprocess.run([jdk/'javac' if jdk else 'javac','-encoding','UTF-8','-d',classes,
                         *engine.glob('*.java'),HERE/'HouseholdReplay.java'],check=True)
         flags = ['-Dshengjing.sustainedOnly=true'] if sustained_only else []
+        if melody_only:
+            flags.append('-Dshengjing.melodyOnly=true')
+        if legacy_melody:
+            flags.append('-Dshengjing.legacyMelody=true')
+        if historical_detector:
+            flags.append('-Dshengjing.historicalDetector=true')
         with binary.open('rb') as stream:
             raw = subprocess.check_output([jdk/'java' if jdk else 'java',*flags,'-cp',classes,
                                            'HouseholdReplay',str(profile_count),'--melody'],
@@ -362,12 +369,16 @@ def main():
     selection.add_argument('--extra',action='store_true',help='Append the time31 cross-file evaluation')
     selection.add_argument('--prepare-extra',type=Path,metavar='CACHE_ROOT',
                            help='Only extract features for t30/extra, with no replay or report')
-    parser.add_argument('--sustained-only',action='store_true',help='Reproduce the frozen sustained-tone baseline')
+    algorithm = parser.add_mutually_exclusive_group()
+    algorithm.add_argument('--sustained-only',action='store_true',help='Reproduce the frozen sustained-tone baseline')
+    algorithm.add_argument('--legacy-melody',action='store_true',help='Disable the weak companion tone extension only')
+    parser.add_argument('--historical-detector',action='store_true',
+                        help='Reproduce the older room-only front end without RC9 knock and ring checks')
     args = parser.parse_args()
     if bool(args.model)!=bool(args.downloads):
         parser.error('Pass --model only together with --downloads')
     if args.prepare_extra:
-        if not args.downloads or args.output or args.sustained_only:
+        if not args.downloads or args.output or args.sustained_only or args.legacy_melody:
             parser.error('--prepare-extra requires --downloads and --model only')
         build(args.downloads,args.model,args.prepare_extra,[EXTRA])
         print('Prepared',args.prepare_extra/EXTRA)
@@ -383,7 +394,10 @@ def main():
             build(args.downloads,args.model,cache,batches)
         binary = folder/'events.bin'
         merge(cache,batches,binary)
-        report = summarize(batches,profiles,catalog,java_replay(binary,len(profiles),args.sustained_only))
+        report = summarize(batches,profiles,catalog,java_replay(binary,len(profiles),
+                           args.sustained_only,args.legacy_melody,args.historical_detector))
+        report['detector'] = 'historical' if args.historical_detector else 'phone-rc9'
+        report['learner'] = 'sustained' if args.sustained_only else 'legacy' if args.legacy_melody else 'room'
         with binary.open('rb') as stream:
             report['replay_sha256'] = hashlib.file_digest(stream,'sha256').hexdigest()
     args.output.write_text(json.dumps(report,indent=2,sort_keys=True)+'\n',encoding='utf8')

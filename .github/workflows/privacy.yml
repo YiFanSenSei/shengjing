@@ -26,3 +26,6 @@ jobs:
           export PATH="$JAVA_HOME_17_X64/bin:$PATH"
           python3 -m unittest discover -s relay -t .
           python3 -m unittest evaluation.test_planner_bench
+          python3 evaluation/review_drafts.py
+          python3 evaluation/review_evidence.py "$RUNNER_TEMP/recorded-evidence.html"
+          node tests/plan-trial.test.js

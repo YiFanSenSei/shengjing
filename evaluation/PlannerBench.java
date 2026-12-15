@@ -76,7 +76,7 @@ public final class PlannerBench {
         SceneAdvisor.Tip cue=scenes.current(now);
         long before=home.revision();
         HomeAgent.Plan local=SceneFollowUp.matches(text) ? new SceneFollowUp(home,cue,-1,now).plan
-                : home.draft(HomeRequest.parse(text).items);
+                : home.draft(HomeRequest.parse(text).missing(home.activeGoals()).items);
         List<Item> items=new ArrayList<>();
         if (!row[3].isEmpty()) for (String encoded:row[3].split(",")) {
             String[] value=encoded.split(":");

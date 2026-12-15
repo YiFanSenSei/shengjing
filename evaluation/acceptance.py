@@ -41,7 +41,14 @@ def aggregate(pairs, practice=False):
         latencies.extend(round_times)
         totals['rounds'] += 1
         totals['seconds'] += report['duration_s']
+        for name in ('requested', 'blocked', 'failed', 'wrist_seen', 'wrist_missed',
+                     'wrist_unknown', 'uncertain_rings', 'simulated_excluded'):
+            totals[name] += report[name]
         for kind,counts in report['phone']['by_class'].items():
+            # An uncertain ring is a real decision but never a ground-truth class.
+            # It stays in delivery and background counts, not the three recalls.
+            if kind == 'uncertain_ring':
+                continue
             by_sound[kind].update(events=counts['events'], hits=counts['detected'],
                                   wrist=report['verified_by_sound'][kind])
         if not observer['truth'] and not observer.get('visit_bouts'):
@@ -69,6 +76,9 @@ def result_text(pairs, practice=False):
     totals, by_sound, excluded = aggregate(pairs, practice)
     lines = ['声境终验汇总（'+('合成演练' if practice else '现场观察')+'）',
              f"固定配置场次 {totals['rounds']}，累计 {totals['seconds']:.1f} 秒"]
+    lines.append(f"待确认铃声 {totals['uncertain_rings']} 次，单独计数。已排除模拟提醒 {totals['simulated_excluded']} 次。")
+    lines.append(f"手机请求 {totals['requested']} 次，其中腕上看到 {totals['wrist_seen']} 次，"
+                 f"确定未看到 {totals['wrist_missed']} 次，未知 {totals['wrist_unknown']} 次。")
     for kind,name in SOUNDS.items():
         data = by_sound[kind]
         recall=f"{100*data['hits']/data['events']:.1f}%" if data['events'] else '无样本'

@@ -22,7 +22,7 @@ public final class SoundLearningActivity extends PhoneScreen {
     private TextView positionHelp;
     private Button listen, cancel, save, alarmCheck, pauseBell, finishAlarm;
     private TextView alarmNote, ignoreNote, guidance, verdict;
-    private Button trySound, tryAlarm, strictKnock;
+    private Button trySound, tryAlarm, confirmClock, strictKnock;
     private TextView knockNote;
     private final Button[] redo = new Button[HomeSounds.EXAMPLES];
     private LinearLayout ignoreTools;
@@ -55,8 +55,12 @@ public final class SoundLearningActivity extends PhoneScreen {
         trySound = button(task, "保存前试认 · 4 秒", () -> trial(false));
         primary(trySound);
         tryAlarm = button(task, "试放闹钟 · 8 秒", () -> trial(true));
+        confirmClock = button(task, "我看到另一台设备的闹钟响了", () -> {
+            if (canLearn()) app.sounds.confirmClockOnScreen(SystemClock.elapsedRealtime());
+            refresh();
+        });
         save = button(task, "保存这三次示例", () -> {
-            if (!app.sounds.canSave()) return;
+            if (!canLearn() || !app.sounds.canSave()) return;
             app.sounds.save();
             app.fieldRound.markChanged();
             refresh();
@@ -98,7 +102,7 @@ public final class SoundLearningActivity extends PhoneScreen {
             LinearLayout group = card();
             int index = kind.ordinal();
             check[index] = button(group, "核对" + kind.title + " · 4 秒", () -> {
-                if (app.listening && app.featuresAvailable) {
+                if (canLearn()) {
                     app.sounds.beginCheck(kind, SystemClock.elapsedRealtime());
                 }
                 refresh();
@@ -115,7 +119,7 @@ public final class SoundLearningActivity extends PhoneScreen {
             if (kind == Kind.DOORBELL) {
                 positionHelp=text(group,"",17);
                 addPosition=button(group,"补学第二个位置",()->{
-                    if(app.listening && app.featuresAvailable)app.sounds.beginPosition(SystemClock.elapsedRealtime());
+                    if (canLearn()) app.sounds.beginPosition(SystemClock.elapsedRealtime());
                     refresh();
                 });
                 forgetPosition=button(group,"移除第二个位置",()->new AlertDialog.Builder(this)
@@ -125,7 +129,7 @@ public final class SoundLearningActivity extends PhoneScreen {
                     }).show());
                 alarmNote = text(group, "", 17);
                 alarmCheck = button(group, "用闹钟排查误认", () -> {
-                    if (app.listening && app.featuresAvailable) {
+                    if (canLearn()) {
                         app.sounds.beginAlarmCheck(SystemClock.elapsedRealtime());
                     }
                     refresh();
@@ -138,7 +142,7 @@ public final class SoundLearningActivity extends PhoneScreen {
                 });
             }
             learn[index] = button(group, kind.title, () -> {
-                if (app.listening && app.featuresAvailable) {
+                if (canLearn()) {
                     app.sounds.begin(kind, SystemClock.elapsedRealtime());
                 }
                 refresh();
@@ -179,20 +183,27 @@ public final class SoundLearningActivity extends PhoneScreen {
         button(layout, "返回首页", this::finish);
     }
 
+    private boolean canLearn() {
+        return app.listening && app.featuresAvailable && !app.blankInput
+                && !app.stalled(SystemClock.elapsedRealtime());
+    }
+
     private void trial(boolean alarm) {
-        if (app.listening && app.featuresAvailable)
+        if (canLearn())
             app.sounds.beginTrial(SystemClock.elapsedRealtime(),alarm);
         refresh();
     }
 
     private void showLesson(PersonalSounds sound) {
         boolean review = sound.ready() && !sound.capturing();
-        boolean enabled = app.listening && app.featuresAvailable;
+        boolean enabled = canLearn();
         boolean bell = sound.selected() == Kind.DOORBELL;
         for (int i=0; i<redo.length; i++)
             redo[i].setVisibility(!sound.capturing() && i < sound.count() ? View.VISIBLE : View.GONE);
         trySound.setVisibility(review ? View.VISIBLE : View.GONE);
         tryAlarm.setVisibility(review && bell ? View.VISIBLE : View.GONE);
+        confirmClock.setVisibility(review && sound.confirmableClock() ? View.VISIBLE : View.GONE);
+        confirmClock.setEnabled(enabled && sound.confirmableClock());
         trySound.setEnabled(enabled && sound.canTrial());
         tryAlarm.setEnabled(enabled && sound.canTrial());
         guidance.setVisibility(review ? View.VISIBLE : View.GONE);
@@ -213,13 +224,13 @@ public final class SoundLearningActivity extends PhoneScreen {
     }
 
     private void beginIgnore() {
-        if (app.listening && app.featuresAvailable) app.sounds.beginIgnore(SystemClock.elapsedRealtime());
+        if (canLearn()) app.sounds.beginIgnore(SystemClock.elapsedRealtime());
         refresh();
     }
 
     private void showIgnore(PersonalSounds sound, long now, int visibility) {
         ignoreTools.setVisibility(visibility);
-        boolean enabled = app.listening && app.featuresAvailable;
+        boolean enabled = canLearn();
         startIgnore.setEnabled(enabled);
         startIgnore.setAlpha(enabled ? 1f : .60f);
         show(ignoreNote, sound.hasIgnoredBell()
@@ -257,7 +268,7 @@ public final class SoundLearningActivity extends PhoneScreen {
         int knockTools = !busy && sound.has(Kind.KNOCK) ? View.VISIBLE : View.GONE;
         boolean canAdd=!busy && sound.has(Kind.DOORBELL);
         addPosition.setVisibility(canAdd ? View.VISIBLE : View.GONE);
-        addPosition.setEnabled(app.listening && app.featuresAvailable);
+        addPosition.setEnabled(canLearn());
         positionHelp.setVisibility(canAdd?View.VISIBLE:View.GONE);
         show(positionHelp,sound.hasAlternate()?"已保存两个位置。可只重学第二个位置。":
                 "近门能识别，换到客厅就不行？在常放手机的地方，单独采集同一个门铃三次。");
@@ -275,7 +286,7 @@ public final class SoundLearningActivity extends PhoneScreen {
         showIgnore(sound, now, sound.has(Kind.DOORBELL) ? tools : View.GONE);
         alarmNote.setVisibility(tools);
         alarmCheck.setVisibility(tools);
-        alarmCheck.setEnabled(app.listening && app.featuresAvailable && !busy);
+        alarmCheck.setEnabled(canLearn() && !busy);
         alarmCheck.setAlpha(alarmCheck.isEnabled() ? 1f : .60f);
         pauseBell.setVisibility(tools);
         finishAlarm.setVisibility(sound.mayFinishAlarmCheck(now) ? View.VISIBLE : View.GONE);
@@ -286,6 +297,8 @@ public final class SoundLearningActivity extends PhoneScreen {
         show(cancel, sound.checking() ? "取消核对" : "放弃本次学习");
         String prompt = sound.message();
         if (!app.listening) prompt = "请先开启本机监听。";
+        else if (app.blankInput) prompt = "收到的是空白音频，请检查麦克风后重试。";
+        else if (app.stalled(now)) prompt = "声音输入中断，请恢复收音后重试。";
         else if (!app.featuresAvailable) prompt = app.sessionReport.windows == 0
                 ? "正在准备声音学习…" : "当前只能使用基础识别。请停止监听后重新开启。";
         else if (sound.trying()) {
@@ -315,10 +328,10 @@ public final class SoundLearningActivity extends PhoneScreen {
             boolean visible = !busy || (chosen && !sound.checking() && !sound.teachingIgnore());
             Button verify = check[kind.ordinal()];
             verify.setVisibility(!busy && sound.has(kind) ? View.VISIBLE : View.GONE);
-            verify.setEnabled(app.featuresAvailable && app.listening && !busy);
+            verify.setEnabled(canLearn() && !busy);
             verify.setAlpha(verify.isEnabled() ? 1f : .60f);
             action.setVisibility(visible && !sound.ready() ? View.VISIBLE : View.GONE);
-            action.setEnabled(app.featuresAvailable && app.listening && !sound.capturing());
+            action.setEnabled(canLearn() && !sound.capturing());
             action.setAlpha(action.isEnabled() ? 1f : .60f);
             show(action, chosen ? "采集" + kind.title + " · 第 " + (sound.count() + 1) + " 次"
                     : (sound.has(kind) ? "重新学习" : "学习") + kind.title);

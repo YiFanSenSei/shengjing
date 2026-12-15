@@ -25,7 +25,9 @@ public final class RingAdvisor {
     private int next, count;
     private long last = -1, windAt = -1, metalAt = -1;
     private int previousShape;
-    private long corroboratedAt = -1, recoveredAt = -1;
+    private long corroboratedAt = -1, recoveredAt = -1, temporalAt = -1;
+    private final TemporalBell temporal;
+    private final boolean[] sustained = new boolean[HOPS];
     private long lastClock = -1;
 
     public enum Advice { NONE, TWO_NOTES, LONG_CHIME, MECHANICAL, CONFLICT, SPECIALIST, SPECTRUM, ROOM_BELL, ROOM_CLOCK;
@@ -75,6 +77,7 @@ public final class RingAdvisor {
     private RingAdvisor(String[] labels, boolean resonance, boolean wideband, boolean learned,
                         BellSpectrum spectrum, RoomEvidence room) {
         this.room = room;
+        temporal = room == null ? null : new TemporalBell();
         this.spectrum = spectrum;
         contour = new ChimeContour(spectrum);
         specialist = learned ? new double[HOPS] : null;
@@ -98,11 +101,12 @@ public final class RingAdvisor {
     /** Last resort after review. Never extend an existing bell, compete with
      * a knock or change the history used by the primary detectors. */
     public Advice recover(Advice reviewed, boolean knock) {
-        if (reviewed != Advice.NONE || knock || room == null || count < 5 ||
-                (lastClock >= 0 && last - lastClock <= 5000) ||
-                (windAt >= 0 && last - windAt < 10000) ||
-                (corroboratedAt >= 0 && last - corroboratedAt < RECOVERY_GAP_MS) ||
-                (recoveredAt >= 0 && last - recoveredAt < RECOVERY_GAP_MS)) return reviewed;
+        return recoverTemporal(recoverLegacy(reviewed, knock), knock);
+    }
+
+    /** Separate stage for exact RC7/8 playback on the same window. */
+    public Advice recoverLegacy(Advice reviewed, boolean knock) {
+        if (!eligible(reviewed, knock)) return reviewed;
         double support = 0;
         for (int age = 0; age < 5; age++) {
             support = Math.max(support, heads[(next + HOPS - 1 - age) % HOPS]);
@@ -112,11 +116,39 @@ public final class RingAdvisor {
         return Advice.ROOM_BELL;
     }
 
+    private boolean eligible(Advice prior, boolean knock) {
+        return prior == Advice.NONE && !knock && room != null && count >= 5 &&
+                (lastClock < 0 || last - lastClock > 5000) &&
+                (windAt < 0 || last - windAt >= 10000) &&
+                (corroboratedAt < 0 || last - corroboratedAt >= RECOVERY_GAP_MS) &&
+                (recoveredAt < 0 || last - recoveredAt >= RECOVERY_GAP_MS);
+    }
+
+    /** Accept only the result of recoverLegacy for the current frame.
+     * Keep a separate cooldown so a supplemental decision cannot change
+     * what the legacy detectors would produce on any later window. */
+    public Advice recoverTemporal(Advice prior, boolean knock) {
+        if (!eligible(prior, knock) || (temporalAt >= 0 && last - temporalAt < RECOVERY_GAP_MS))
+            return prior;
+        double support = 0;
+        boolean tone = false;
+        int hints = 0;
+        for (int age = 0; age < 5; age++) {
+            int i = (next + HOPS - 1 - age) % HOPS;
+            support = Math.max(support, heads[i]);
+            tone |= sustained[i];
+            if (Math.max(history[i][0], history[i][1]) >= .01f) hints++;
+        }
+        if (!temporal.accepts(peak, history, heads, next, count, hints, support, room, tone)) return prior;
+        temporalAt = last;
+        return Advice.ROOM_BELL;
+    }
+
     public void reset() {
         count = next = 0;
         last = windAt = metalAt = -1;
         previousShape = 0;
-        corroboratedAt = recoveredAt = lastClock = -1;
+        corroboratedAt = recoveredAt = temporalAt = lastClock = -1;
         contour.reset();
         if (room != null) room.reset();
     }
@@ -323,6 +355,7 @@ public final class RingAdvisor {
             corroboratedAt = now;
         }
         heads[next] = head;
+        sustained[next] = shape == 2;
         highMetal[next] = metallic;
         last = now;
         boolean stable = shape == previousShape;

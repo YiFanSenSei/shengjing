@@ -33,8 +33,6 @@ public final class PersonalActivity extends PhoneScreen {
     }
     @Override void refresh(){
         show(profile,(elder && hearing?"长辈模式＋醒目提醒":elder?"长辈模式":hearing?"听障模式":"标准模式")+(night?" · 深色":" · 浅色"));
-        long confirmed=app.store.watchConfirmedAt();
-        show(watch,(microphone() && notifications()?"手机权限已开启":"手机权限待设置")+
-                (confirmed>0?"\n上次确认手表收到提醒 "+MainActivity.date(confirmed):"\n手表同步待测试"));
+        show(watch,(microphone() && notifications()?"手机权限已开启":"手机权限待设置")+"\n"+WatchCheck.summary(app));
     }
 }

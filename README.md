@@ -1,6 +1,12 @@
 # 声境 Shengjing
 
-**[2.0 RC8 · 校内模型接入](docs/phone-service.md)** 可选联网版的真实规划默认使用校内 `deepseek-v4-flash`。Windows 用户可在本机保存一次凭据，再运行 `scripts/campus-usb.cmd` 配对。每次发送前在手机核对内容，返回草稿后由本人决定是否开始。服务限流时仍可本机规划，不会转到付费接口。另见[团队邀请](docs/team-planning.md)和[本地中转](docs/planner-relay.md)。
+**[声境 2.0 RC9 · 在家等两个人时](docs/rc9.md)** 面向听障人士和听力下降的长者。分开等家人、快递与计时器，只修改本人选中的任务。暂停提醒保留有效等候，恢复时核对麦克风和通知状态。个人门铃新增弱伴音试认，只有常规旋律能在本人确认保存后辅助提醒。
+
+[三分钟演练](docs/rc9.md#三分钟体验) · [多轮任务](docs/rc9-agent.md) · [手机和手表](docs/rc9-device.md) · [集中验收](docs/rc9-field.md) · [匿名评审](docs/review-source.md)
+
+**实验结果**　历史门铃首报正确从 296/522 升至 303/522。三组共 247 段外部录音的提醒轨迹与 RC8 相同，仍有漏报与误报。可运行 `python evaluation/review_evidence.py recorded-evidence.html` 离线查看分组、时间线与失败样例。详见[声音时序对照](docs/rc9-acoustics.md)和[换录音复核](docs/rc9-family.md)。实际家庭效果待现场验证。
+
+**[可选校内模型](docs/phone-service.md)** 联调版的真实规划默认使用校内 `deepseek-v4-flash`。Windows 用户只需在本机保存一次凭据，再运行 `scripts/campus-usb.cmd` 配对。逐次核对发送内容，返回草稿后由本人决定是否开始。限流时保留本机规划，不自动转到付费接口。另见[团队邀请](docs/team-planning.md)和[本地中转](docs/planner-relay.md)。
 
 **[2.0 RC7 · 预约到家，分次核对](docs/rc7.md)** 主动分享预约文字，本机核对改期。家庭助手能分开处理多次来访，也能为待确认的铃声补充类别。个人门铃支持第二个摆放位置。新增限时暂停、叠加显示和七天回顾。参阅[声音对照](docs/rc7-sound.md)、[预约说明](docs/appointments.md)及[来访演练](docs/event-review.md)。
 

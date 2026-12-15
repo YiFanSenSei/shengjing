@@ -9,7 +9,9 @@ import org.shengjing.core.EventEngine;
 final class Alerts {
     static final int SERVICE_ID=1;
     private static final int INTERRUPTED_ID=4;
-    private static final String INTERRUPTED="listening_interrupted";
+    static final String INTERRUPTED="listening_interrupted";
+    static final String STATUS="listening";
+    static final String UNCERTAIN="uncertain_ring";
     static void clearInterruption(Context c){
         try{c.getSystemService(NotificationManager.class).cancel(INTERRUPTED_ID);}
         catch(RuntimeException unavailable){ /* Best effort on restart. */ }
@@ -29,9 +31,9 @@ final class Alerts {
     }
     static void channels(Context c) {
         NotificationManager nm=c.getSystemService(NotificationManager.class);
-        NotificationChannel service=new NotificationChannel("listening","监听状态",NotificationManager.IMPORTANCE_LOW);
+        NotificationChannel service=new NotificationChannel(STATUS,"监听状态",NotificationManager.IMPORTANCE_LOW);
         service.setSound(null,null); service.enableVibration(false); nm.createNotificationChannel(service);
-        NotificationChannel outage=new NotificationChannel(INTERRUPTED,"监听意外停止",NotificationManager.IMPORTANCE_DEFAULT);
+        NotificationChannel outage=new NotificationChannel(INTERRUPTED,"监听中断与输入异常",NotificationManager.IMPORTANCE_DEFAULT);
         outage.setSound(null,null);
         outage.enableVibration(true);
         outage.setVibrationPattern(new long[]{0,120,200,120,200,440});
@@ -42,7 +44,7 @@ final class Alerts {
             channel.setVibrationPattern(TouchSignals.Signal.valueOf(k.name()).pattern(false));
             nm.createNotificationChannel(channel);
         }
-        NotificationChannel ring=new NotificationChannel("uncertain_ring",Policy.UNCERTAIN_TITLE,NotificationManager.IMPORTANCE_HIGH);
+        NotificationChannel ring=new NotificationChannel(UNCERTAIN,Policy.UNCERTAIN_TITLE,NotificationManager.IMPORTANCE_HIGH);
         ring.setSound(null,null);ring.enableVibration(true);ring.setVibrationPattern(new long[]{0,300});
         nm.createNotificationChannel(ring);
         NotificationChannel study=new NotificationChannel("study_knock","学习场景敲门提醒",NotificationManager.IMPORTANCE_HIGH);
@@ -77,16 +79,26 @@ final class Alerts {
     }
     static Notification listening(Context c) { return listening(c,false); }
     static Notification listening(Context c,boolean suggest) {
+        return listening(c,suggest,new ListeningHealth((App)c.getApplicationContext()));
+    }
+    static Notification listening(Context c,boolean suggest,ListeningHealth health) {
         Intent stop=listeningAction(c,"STOP");
         App app=(App)c.getApplicationContext();
         boolean quiet=app.policy.isQuiet();
         Intent change=listeningAction(c,quiet?"RESUME_ALERTS":"PAUSE_ALERTS");
+        boolean preparing=app.sessionReport.windows==0;
+        boolean caution=!health.headline.isEmpty();
+        suggest=suggest && !caution && !preparing;
+        String title=caution?"声境 · "+health.headline:preparing?"声境正在准备监听":"声境正在本机监听";
+        String detail=caution?health.detail:preparing?"正在等待第一段声音":
+                suggest?"有一条家庭场景建议，点此查看":"停止监听可释放麦克风";
+        if(caution && !quiet && (health.noDelivery() || health.blank || health.stalled))
+            detail+="任务按原时间到期。";
         PendingIntent target=suggest ? PendingIntent.getActivity(c,0,new Intent(c,HomeActivity.class),
                 PendingIntent.FLAG_IMMUTABLE) : open(c);
-        return new Notification.Builder(c,"listening").setSmallIcon(android.R.drawable.ic_btn_speak_now)
-            .setContentTitle(quiet?"声境正在监听 · 提醒已暂停":"声境正在本机监听")
-            .setContentText(quiet && !app.pauseLabel().isEmpty()?app.pauseLabel()+"（暂停时仍在收音）":
-                    suggest ? "有一条家庭场景建议，点此查看" : "停止监听可释放麦克风")
+        return new Notification.Builder(c,STATUS).setSmallIcon(android.R.drawable.ic_btn_speak_now)
+            .setContentTitle(title).setContentText(detail)
+            .setStyle(new Notification.BigTextStyle().bigText(detail))
             .setVisibility(Notification.VISIBILITY_PRIVATE)
             .setContentIntent(target).setOngoing(true).setLocalOnly(true)
             .setOnlyAlertOnce(true)
@@ -121,7 +133,7 @@ final class Alerts {
         String channel=channel(alert.kind,alert.scene);
         boolean allowed=available(c,channel);
         if (alert.uncertainRing) {
-            channel="uncertain_ring";
+            channel=UNCERTAIN;
             allowed=allowed && available(c,channel);
         } else channel=TouchSignals.resolve(c,channel);
         EventHistory.Delivery delivery = allowed ? EventHistory.Delivery.REQUESTED : EventHistory.Delivery.BLOCKED;
@@ -140,7 +152,7 @@ final class Alerts {
                 try {
                     EventHistory.Entry prior=app.history.find(Long.parseLong(tag.substring(6)));
                     if(prior==null)manager.cancel(tag,active.getId());
-                    else if(type==EventEngine.Type.NEW && prior.id!=entry.id
+                    else if(type==EventEngine.Type.NEW && prior.id!=entry.id && prior.id>app.combineAfter
                             && TouchSignals.pair(alert,prior,entry.time)
                             && (related==null || prior.id>related.id))related=prior;
                 }

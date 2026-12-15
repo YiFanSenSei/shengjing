@@ -26,6 +26,7 @@ import java.util.regex.Pattern;
 import javax.net.ssl.HttpsURLConnection;
 import org.shengjing.core.HomeRequest.Goal;
 import org.shengjing.core.HomeRequest.Item;
+import org.shengjing.core.TaskFollowUp;
 import org.shengjing.core.VisitIntent.Mode;
 
 /** One check OR one consented draft. No global cookie jar, raw exceptions, retries or redirects. */
@@ -102,7 +103,7 @@ class PlanWire {
             i += Character.charCount(cp);
         }
         String s = Normalizer.normalize(text, Normalizer.Form.NFKC).toLowerCase(Locale.ROOT);
-        return visible && !SENSITIVE.matcher(s).find()
+        return visible && !TaskFollowUp.isChange(s.replaceAll("[\\p{Z}\\s]","")) && !SENSITIVE.matcher(s).find()
                 && !LONG_DIGITS.matcher(s.replaceAll("[\\s\\p{Z}+().-]", "")).find();
     }
 

@@ -42,6 +42,7 @@ public final class RingReplay {
         boolean knock = args.length == 1 && args[0].equals("--knock");
         boolean contrast = args.length == 1 && args[0].equals("--contrast");
         boolean recovery = args.length == 1 && args[0].equals("--recovery");
+        boolean temporal = args.length == 1 && args[0].equals("--temporal");
         boolean room = args.length == 1 && args[0].equals("--room");
         boolean spectral = args.length == 1 && args[0].equals("--spectral");
         boolean specialist = args.length == 1 && args[0].equals("--specialist");
@@ -50,7 +51,7 @@ public final class RingReplay {
         RingAdvisor baseline = room ? RingAdvisor.spectral(RingAdvisor.labels()) :
                 spectral ? RingAdvisor.specialist(RingAdvisor.labels()) :
                 specialist ? RingAdvisor.wideband(RingAdvisor.labels()) : new RingAdvisor(RingAdvisor.labels());
-        RingAdvisor advisor = (room || knock || contrast || recovery) ? RingAdvisor.room(RingAdvisor.labels()) :
+        RingAdvisor advisor = (room || knock || contrast || recovery || temporal) ? RingAdvisor.room(RingAdvisor.labels()) :
                 spectral ? RingAdvisor.spectral(RingAdvisor.labels()) :
                 specialist ? RingAdvisor.specialist(RingAdvisor.labels()) :
                 wideband ? RingAdvisor.wideband(RingAdvisor.labels()) : new RingAdvisor(RingAdvisor.labels(),resonance);
@@ -73,15 +74,18 @@ public final class RingReplay {
                 float[] scores = Arrays.copyOf(raw, 3);
                 AcousticModel.enhance(scores, embedding);
                 int now = end/16;
-                if (knock || contrast || recovery) {
+                if (knock || contrast || recovery || temporal) {
                     // Change exactly one stage. Both runs use the same PCM and time axis.
                     var advice = advisor.observe(window, cues, embedding, now);
                     double support = raw[0] > 0 ? AcousticModel.knockConfidence(embedding) : 0;
                     boolean supported = impacts.matches(window, raw[0], raw[3], raw[4], support);
-                    if (recovery) {
+                    if (recovery || temporal) {
                         var reviewed = advisor.review(advice);
-                        before.step(now, scores.clone(), supported, raw[5], reviewed);
-                        after.step(now, scores, supported, raw[5], advisor.recover(reviewed, supported || raw[0] != 0));
+                        boolean impact = supported || raw[0] != 0;
+                        var prior = advisor.recoverLegacy(reviewed, impact);
+                        before.step(now, scores.clone(), supported, raw[5], temporal ? prior : reviewed);
+                        after.step(now, scores, supported, raw[5],
+                                temporal ? advisor.recoverTemporal(prior, impact) : prior);
                         continue;
                     }
                     before.step(now, scores.clone(), contrast ? supported : pair, raw[5], advice);

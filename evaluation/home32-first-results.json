@@ -1,0 +1,274 @@
+{
+  "home32": {
+    "by_label": {
+      "alarm": {
+        "after": {
+          "alarm": 3,
+          "alarm_request": 3,
+          "clips": 15,
+          "doorbell": 5,
+          "doorbell_request": 5,
+          "first_correct": 3,
+          "knock": 2,
+          "notified": 9,
+          "requests": 10,
+          "uncertain": 0
+        },
+        "before": {
+          "alarm": 3,
+          "alarm_request": 3,
+          "clips": 15,
+          "doorbell": 5,
+          "doorbell_request": 5,
+          "first_correct": 3,
+          "knock": 2,
+          "notified": 9,
+          "requests": 10,
+          "uncertain": 0
+        },
+        "changed": 1
+      },
+      "control": {
+        "after": {
+          "alarm": 0,
+          "alarm_request": 0,
+          "clips": 54,
+          "doorbell": 3,
+          "doorbell_request": 3,
+          "first_correct": 0,
+          "knock": 16,
+          "notified": 19,
+          "requests": 19,
+          "uncertain": 0
+        },
+        "before": {
+          "alarm": 0,
+          "alarm_request": 0,
+          "clips": 54,
+          "doorbell": 2,
+          "doorbell_request": 2,
+          "first_correct": 0,
+          "knock": 16,
+          "notified": 18,
+          "requests": 18,
+          "uncertain": 0
+        },
+        "changed": 1
+      },
+      "doorbell": {
+        "after": {
+          "alarm": 2,
+          "alarm_request": 2,
+          "clips": 45,
+          "doorbell": 16,
+          "doorbell_request": 16,
+          "first_correct": 16,
+          "knock": 7,
+          "notified": 23,
+          "requests": 26,
+          "uncertain": 1
+        },
+        "before": {
+          "alarm": 2,
+          "alarm_request": 2,
+          "clips": 45,
+          "doorbell": 16,
+          "doorbell_request": 16,
+          "first_correct": 16,
+          "knock": 7,
+          "notified": 23,
+          "requests": 26,
+          "uncertain": 1
+        },
+        "changed": 2
+      }
+    },
+    "changed_sources": 4,
+    "changes": {
+      "extra_control_alert": 1,
+      "extra_control_as_doorbell": 1
+    },
+    "clips": 114,
+    "control_by_subgroup": {
+      "call": {
+        "after": {
+          "alarm": 0,
+          "alarm_request": 0,
+          "clips": 22,
+          "doorbell": 3,
+          "doorbell_request": 3,
+          "first_correct": 0,
+          "knock": 5,
+          "notified": 8,
+          "requests": 8,
+          "uncertain": 0
+        },
+        "before": {
+          "alarm": 0,
+          "alarm_request": 0,
+          "clips": 22,
+          "doorbell": 2,
+          "doorbell_request": 2,
+          "first_correct": 0,
+          "knock": 5,
+          "notified": 7,
+          "requests": 7,
+          "uncertain": 0
+        },
+        "changed": 1
+      },
+      "clatter": {
+        "after": {
+          "alarm": 0,
+          "alarm_request": 0,
+          "clips": 16,
+          "doorbell": 0,
+          "doorbell_request": 0,
+          "first_correct": 0,
+          "knock": 4,
+          "notified": 4,
+          "requests": 4,
+          "uncertain": 0
+        },
+        "before": {
+          "alarm": 0,
+          "alarm_request": 0,
+          "clips": 16,
+          "doorbell": 0,
+          "doorbell_request": 0,
+          "first_correct": 0,
+          "knock": 4,
+          "notified": 4,
+          "requests": 4,
+          "uncertain": 0
+        }
+      },
+      "oven": {
+        "after": {
+          "alarm": 0,
+          "alarm_request": 0,
+          "clips": 16,
+          "doorbell": 0,
+          "doorbell_request": 0,
+          "first_correct": 0,
+          "knock": 7,
+          "notified": 7,
+          "requests": 7,
+          "uncertain": 0
+        },
+        "before": {
+          "alarm": 0,
+          "alarm_request": 0,
+          "clips": 16,
+          "doorbell": 0,
+          "doorbell_request": 0,
+          "first_correct": 0,
+          "knock": 7,
+          "notified": 7,
+          "requests": 7,
+          "uncertain": 0
+        }
+      }
+    },
+    "doorbell_conditions": {
+      "clean": {
+        "clips": 45,
+        "silent_after": 22,
+        "silent_before": 22
+      }
+    },
+    "earlier_conditions": {
+      "clean": 2
+    },
+    "first_by_condition": {
+      "clean": {
+        "after": {
+          "alarm": 2,
+          "clips": 45,
+          "correct": 16,
+          "silent": 22
+        },
+        "before": {
+          "alarm": 2,
+          "clips": 45,
+          "correct": 16,
+          "silent": 22
+        }
+      }
+    },
+    "passed": false,
+    "recovered_conditions": {},
+    "recovered_sources": 0,
+    "regressions": {
+      "changed_non_doorbell": 2
+    },
+    "timed": {
+      "by_source": {
+        "home32/alarm": {
+          "after": {
+            "after_or_between": 2,
+            "annotated_intervals": 17,
+            "competing_label": 4,
+            "duplicates": 0,
+            "early": 1,
+            "files": 15,
+            "files_with_match": 3,
+            "first_correct_in_time": 3,
+            "first_correct_label": 3,
+            "matched_intervals": 3,
+            "requests": 10,
+            "silent": 6
+          },
+          "before": {
+            "after_or_between": 2,
+            "annotated_intervals": 17,
+            "competing_label": 4,
+            "duplicates": 0,
+            "early": 1,
+            "files": 15,
+            "files_with_match": 3,
+            "first_correct_in_time": 3,
+            "first_correct_label": 3,
+            "matched_intervals": 3,
+            "requests": 10,
+            "silent": 6
+          }
+        },
+        "home32/doorbell": {
+          "after": {
+            "after_or_between": 7,
+            "annotated_intervals": 54,
+            "competing_label": 2,
+            "duplicates": 0,
+            "early": 1,
+            "files": 45,
+            "files_with_match": 16,
+            "first_correct_in_time": 16,
+            "first_correct_label": 16,
+            "matched_intervals": 16,
+            "requests": 26,
+            "silent": 22
+          },
+          "before": {
+            "after_or_between": 7,
+            "annotated_intervals": 54,
+            "competing_label": 2,
+            "duplicates": 0,
+            "early": 1,
+            "files": 45,
+            "files_with_match": 16,
+            "first_correct_in_time": 16,
+            "first_correct_label": 16,
+            "matched_intervals": 16,
+            "requests": 26,
+            "silent": 22
+          }
+        }
+      },
+      "padding_ms": 1000,
+      "passed": true,
+      "regressions": {},
+      "tolerance_ms": 2000
+    }
+  }
+}

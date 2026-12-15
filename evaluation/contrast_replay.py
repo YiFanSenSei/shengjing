@@ -12,6 +12,7 @@ from ring_guard import compare_tracks, regression_free
 import ring_replay as replay
 import room_audio
 import time30_fetch
+import timed_replay
 
 
 def independent(downloads):
@@ -121,10 +122,12 @@ if __name__ == '__main__':
             tracks = replay.prepare(args.model, [streams(args.downloads)], path)
             if len(tracks) != expected:
                 raise ValueError(f'Expected {expected} tracks for {name}, found {len(tracks)}')
-            if args.recovery:
-                report[name] = summarize_recovery(replay.run(path, tracks, recovery=True))
-            else:
-                report[name] = summarize(replay.run(path, tracks, contrast=True))
+            rows = replay.run(path, tracks, recovery=args.recovery, contrast=not args.recovery)
+            report[name] = summarize_recovery(rows) if args.recovery else summarize(rows)
+            if name == 'independent':
+                timed = timed_replay.compare(rows)
+                report[name]['timed'] = timed
+                report[name]['passed'] &= timed['passed']
     args.output.write_text(json.dumps(report, indent=2, sort_keys=True) + '\n', encoding='utf8')
     if not all(r['passed'] for r in report.values()):
         raise SystemExit('Unexpected notification change. Inspect the report.')

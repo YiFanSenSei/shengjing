@@ -1,0 +1,176 @@
+{
+  "bootstrap_repeats": 2000,
+  "bootstrap_unit": "creator_group",
+  "folds": 4,
+  "frames": 191321,
+  "groups": 460,
+  "home32_groups": 122,
+  "home32_ordered_minus_baseline_ap_95": {
+    "0dB": {
+      "pooled": [
+        -0.0228,
+        0.0643
+      ],
+      "room-only": [
+        0.03734,
+        0.18689
+      ]
+    },
+    "10dB": {
+      "pooled": [
+        -0.01116,
+        0.05153
+      ],
+      "room-only": [
+        0.01762,
+        0.13888
+      ]
+    },
+    "original": {
+      "pooled": [
+        -0.01433,
+        0.05638
+      ],
+      "room-only": [
+        0.02454,
+        0.13661
+      ]
+    }
+  },
+  "metrics": {
+    "ordered": {
+      "home32/0dB": {
+        "average_precision": 0.75478,
+        "in_event_stronger": 52,
+        "negatives": 71,
+        "positives": 55,
+        "roc_auc": 0.74955,
+        "with_background": 55
+      },
+      "home32/10dB": {
+        "average_precision": 0.77792,
+        "in_event_stronger": 51,
+        "negatives": 71,
+        "positives": 55,
+        "roc_auc": 0.76645,
+        "with_background": 55
+      },
+      "home32/original": {
+        "average_precision": 0.77784,
+        "in_event_stronger": 53,
+        "negatives": 71,
+        "positives": 55,
+        "roc_auc": 0.77029,
+        "with_background": 55
+      },
+      "room/0dB": {
+        "average_precision": 0.67001,
+        "negatives": 371,
+        "positives": 97,
+        "roc_auc": 0.85561
+      },
+      "room/10dB": {
+        "average_precision": 0.67581,
+        "negatives": 371,
+        "positives": 97,
+        "roc_auc": 0.86695
+      },
+      "room/original": {
+        "average_precision": 0.66171,
+        "negatives": 371,
+        "positives": 97,
+        "roc_auc": 0.85712
+      }
+    },
+    "pooled": {
+      "home32/0dB": {
+        "average_precision": 0.73459,
+        "in_event_stronger": 53,
+        "negatives": 71,
+        "positives": 55,
+        "roc_auc": 0.72497,
+        "with_background": 55
+      },
+      "home32/10dB": {
+        "average_precision": 0.76021,
+        "in_event_stronger": 52,
+        "negatives": 71,
+        "positives": 55,
+        "roc_auc": 0.73982,
+        "with_background": 55
+      },
+      "home32/original": {
+        "average_precision": 0.75832,
+        "in_event_stronger": 52,
+        "negatives": 71,
+        "positives": 55,
+        "roc_auc": 0.75237,
+        "with_background": 55
+      },
+      "room/0dB": {
+        "average_precision": 0.65253,
+        "negatives": 371,
+        "positives": 97,
+        "roc_auc": 0.84472
+      },
+      "room/10dB": {
+        "average_precision": 0.67916,
+        "negatives": 371,
+        "positives": 97,
+        "roc_auc": 0.86226
+      },
+      "room/original": {
+        "average_precision": 0.66862,
+        "negatives": 371,
+        "positives": 97,
+        "roc_auc": 0.8627
+      }
+    },
+    "room-only": {
+      "home32/0dB": {
+        "average_precision": 0.64477,
+        "in_event_stronger": 49,
+        "negatives": 71,
+        "positives": 55,
+        "roc_auc": 0.65915,
+        "with_background": 55
+      },
+      "home32/10dB": {
+        "average_precision": 0.70211,
+        "in_event_stronger": 46,
+        "negatives": 71,
+        "positives": 55,
+        "roc_auc": 0.68784,
+        "with_background": 55
+      },
+      "home32/original": {
+        "average_precision": 0.69924,
+        "in_event_stronger": 46,
+        "negatives": 71,
+        "positives": 55,
+        "roc_auc": 0.68528,
+        "with_background": 55
+      },
+      "room/0dB": {
+        "average_precision": 0.62855,
+        "negatives": 371,
+        "positives": 97,
+        "roc_auc": 0.83191
+      },
+      "room/10dB": {
+        "average_precision": 0.63439,
+        "negatives": 371,
+        "positives": 97,
+        "roc_auc": 0.84289
+      },
+      "room/original": {
+        "average_precision": 0.65453,
+        "negatives": 371,
+        "positives": 97,
+        "roc_auc": 0.85717
+      }
+    }
+  },
+  "recordings": 594,
+  "views": 3786
+}

@@ -49,6 +49,17 @@ if __name__=='__main__':
                 raise ValueError('Unknown training license')
             version = item['license'].split('-')[-1]
             lines.append(f"{item['title']} · {item['author']}\n{item['source']}\nhttps://creativecommons.org/licenses/by/{version}/")
+        home = json.loads((ROOT / 'evaluation/home32-dev.json').read_text(encoding='utf8'))
+        if (len(home) != 126 or len({r['id'] for r in home}) != len(home)
+                or any(r['role'] != 'development' or r['split'] != 'train' or
+                       not r['author'] or r['license'] not in ('CC0-1.0', 'CC-BY-4.0') for r in home)):
+            raise ValueError('Unexpected RealDESED training credits')
+        lines.append('门铃时序模型还使用 RealDESED 住宅录音，经单声道重采样和背景混音提取声音特征。'
+                     '应用仅包含训练后的权重。以下按原始录音编号列出来源、署名及许可。')
+        for item in home:
+            license_url = ('https://creativecommons.org/licenses/by/4.0/' if item['license'] == 'CC-BY-4.0'
+                           else 'https://creativecommons.org/publicdomain/zero/1.0/')
+            lines.append(f"RealDESED · {item['member']} · {item['author']}\n{item['source']}\n{license_url}")
         (assets / 'credits.txt').write_text('\n\n'.join(lines), encoding='utf8')
     if args.gradle:
         archive=ROOT/'tmp/tools/gradle-8.11.1-bin.zip'

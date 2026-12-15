@@ -1,0 +1,735 @@
+{
+  "creator_groups": 122,
+  "folds": [
+    {
+      "fold": 0,
+      "labels": {
+        "alarm": 3,
+        "control": 9,
+        "doorbell": 10
+      },
+      "test_creator_groups": 20,
+      "test_files": 22,
+      "weights_java_sha256_lf": "13f015e0b8b4132e5966fa70ae5cd1f10d7f2ae011635aeeb444da5ff72f8e42"
+    },
+    {
+      "fold": 1,
+      "labels": {
+        "alarm": 4,
+        "control": 9,
+        "doorbell": 15
+      },
+      "test_creator_groups": 28,
+      "test_files": 28,
+      "weights_java_sha256_lf": "0fa99805b56de95ac9dc010799cfbdc9b26144ad747a08b7758ada3bccf471c1"
+    },
+    {
+      "fold": 2,
+      "labels": {
+        "alarm": 5,
+        "control": 20,
+        "doorbell": 18
+      },
+      "test_creator_groups": 41,
+      "test_files": 43,
+      "weights_java_sha256_lf": "27bf45bee52764cc2238717893501dc7f1cf62c92490a28065e4802692dbf801"
+    },
+    {
+      "fold": 3,
+      "labels": {
+        "alarm": 4,
+        "control": 17,
+        "doorbell": 12
+      },
+      "test_creator_groups": 33,
+      "test_files": 33,
+      "weights_java_sha256_lf": "de2c851d32d11883a6567be60db113d8f17cfbcb7b22387d81b40b098082f91f"
+    }
+  ],
+  "recordings": 126,
+  "results": {
+    "F": {
+      "by_label": {
+        "alarm": {
+          "after": {
+            "alarm": 4,
+            "alarm_request": 4,
+            "clips": 48,
+            "doorbell": 3,
+            "doorbell_request": 3,
+            "first_correct": 4,
+            "knock": 7,
+            "notified": 15,
+            "requests": 18,
+            "uncertain": 3
+          },
+          "before": {
+            "alarm": 4,
+            "alarm_request": 4,
+            "clips": 48,
+            "doorbell": 3,
+            "doorbell_request": 3,
+            "first_correct": 4,
+            "knock": 7,
+            "notified": 15,
+            "requests": 18,
+            "uncertain": 3
+          }
+        },
+        "control": {
+          "after": {
+            "alarm": 2,
+            "alarm_request": 2,
+            "clips": 165,
+            "doorbell": 1,
+            "doorbell_request": 1,
+            "first_correct": 0,
+            "knock": 32,
+            "notified": 33,
+            "requests": 39,
+            "uncertain": 0
+          },
+          "before": {
+            "alarm": 2,
+            "alarm_request": 2,
+            "clips": 165,
+            "doorbell": 1,
+            "doorbell_request": 1,
+            "first_correct": 0,
+            "knock": 32,
+            "notified": 33,
+            "requests": 39,
+            "uncertain": 0
+          }
+        },
+        "doorbell": {
+          "after": {
+            "alarm": 8,
+            "alarm_request": 8,
+            "clips": 165,
+            "doorbell": 55,
+            "doorbell_request": 54,
+            "first_correct": 54,
+            "knock": 26,
+            "notified": 86,
+            "requests": 90,
+            "uncertain": 2
+          },
+          "before": {
+            "alarm": 8,
+            "alarm_request": 8,
+            "clips": 165,
+            "doorbell": 54,
+            "doorbell_request": 53,
+            "first_correct": 53,
+            "knock": 26,
+            "notified": 85,
+            "requests": 89,
+            "uncertain": 2
+          },
+          "changed": 1
+        }
+      },
+      "changed_sources": 1,
+      "changes": {
+        "recovered_doorbell": 1
+      },
+      "clips": 378,
+      "doorbell_conditions": {
+        "0dB": {
+          "clips": 55,
+          "silent_after": 35,
+          "silent_before": 35
+        },
+        "10dB": {
+          "clips": 55,
+          "silent_after": 25,
+          "silent_before": 26
+        },
+        "clean": {
+          "clips": 55,
+          "silent_after": 19,
+          "silent_before": 19
+        }
+      },
+      "earlier_conditions": {},
+      "first_by_condition": {
+        "0dB": {
+          "after": {
+            "alarm": 2,
+            "clips": 55,
+            "correct": 11,
+            "silent": 35
+          },
+          "before": {
+            "alarm": 2,
+            "clips": 55,
+            "correct": 11,
+            "silent": 35
+          }
+        },
+        "10dB": {
+          "after": {
+            "alarm": 3,
+            "clips": 55,
+            "correct": 21,
+            "silent": 25
+          },
+          "before": {
+            "alarm": 3,
+            "clips": 55,
+            "correct": 20,
+            "silent": 26
+          }
+        },
+        "clean": {
+          "after": {
+            "alarm": 3,
+            "clips": 55,
+            "correct": 22,
+            "silent": 19
+          },
+          "before": {
+            "alarm": 3,
+            "clips": 55,
+            "correct": 22,
+            "silent": 19
+          }
+        }
+      },
+      "passed": true,
+      "recovered_conditions": {
+        "10dB": 1
+      },
+      "recovered_sources": 1,
+      "regressions": {},
+      "timed": {
+        "by_source": {
+          "0dB/alarm": {
+            "after": {
+              "annotated_intervals": 23,
+              "competing_label": 1,
+              "duplicates": 0,
+              "early": 1,
+              "files": 16,
+              "files_with_match": 1,
+              "first_correct_in_time": 1,
+              "first_correct_label": 1,
+              "matched_intervals": 1,
+              "requests": 3,
+              "silent": 13
+            },
+            "before": {
+              "annotated_intervals": 23,
+              "competing_label": 1,
+              "duplicates": 0,
+              "early": 1,
+              "files": 16,
+              "files_with_match": 1,
+              "first_correct_in_time": 1,
+              "first_correct_label": 1,
+              "matched_intervals": 1,
+              "requests": 3,
+              "silent": 13
+            }
+          },
+          "0dB/doorbell": {
+            "after": {
+              "after_or_between": 5,
+              "annotated_intervals": 64,
+              "competing_label": 4,
+              "duplicates": 0,
+              "files": 55,
+              "files_with_match": 11,
+              "first_correct_in_time": 11,
+              "first_correct_label": 11,
+              "matched_intervals": 11,
+              "requests": 20,
+              "silent": 35
+            },
+            "before": {
+              "after_or_between": 5,
+              "annotated_intervals": 64,
+              "competing_label": 4,
+              "duplicates": 0,
+              "files": 55,
+              "files_with_match": 11,
+              "first_correct_in_time": 11,
+              "first_correct_label": 11,
+              "matched_intervals": 11,
+              "requests": 20,
+              "silent": 35
+            }
+          },
+          "10dB/alarm": {
+            "after": {
+              "annotated_intervals": 23,
+              "competing_label": 2,
+              "duplicates": 0,
+              "early": 1,
+              "files": 16,
+              "files_with_match": 1,
+              "first_correct_in_time": 1,
+              "first_correct_label": 1,
+              "matched_intervals": 1,
+              "requests": 4,
+              "silent": 13
+            },
+            "before": {
+              "annotated_intervals": 23,
+              "competing_label": 2,
+              "duplicates": 0,
+              "early": 1,
+              "files": 16,
+              "files_with_match": 1,
+              "first_correct_in_time": 1,
+              "first_correct_label": 1,
+              "matched_intervals": 1,
+              "requests": 4,
+              "silent": 13
+            }
+          },
+          "10dB/doorbell": {
+            "after": {
+              "after_or_between": 5,
+              "annotated_intervals": 64,
+              "competing_label": 5,
+              "duplicates": 0,
+              "files": 55,
+              "files_with_match": 21,
+              "first_correct_in_time": 21,
+              "first_correct_label": 21,
+              "matched_intervals": 21,
+              "requests": 31,
+              "silent": 25
+            },
+            "before": {
+              "after_or_between": 5,
+              "annotated_intervals": 64,
+              "competing_label": 5,
+              "duplicates": 0,
+              "files": 55,
+              "files_with_match": 20,
+              "first_correct_in_time": 20,
+              "first_correct_label": 20,
+              "matched_intervals": 20,
+              "requests": 30,
+              "silent": 26
+            }
+          },
+          "clean/alarm": {
+            "after": {
+              "after_or_between": 3,
+              "annotated_intervals": 23,
+              "competing_label": 5,
+              "duplicates": 0,
+              "early": 1,
+              "files": 16,
+              "files_with_match": 2,
+              "first_correct_in_time": 2,
+              "first_correct_label": 2,
+              "matched_intervals": 2,
+              "requests": 11,
+              "silent": 7
+            },
+            "before": {
+              "after_or_between": 3,
+              "annotated_intervals": 23,
+              "competing_label": 5,
+              "duplicates": 0,
+              "early": 1,
+              "files": 16,
+              "files_with_match": 2,
+              "first_correct_in_time": 2,
+              "first_correct_label": 2,
+              "matched_intervals": 2,
+              "requests": 11,
+              "silent": 7
+            }
+          },
+          "clean/doorbell": {
+            "after": {
+              "after_or_between": 12,
+              "annotated_intervals": 64,
+              "competing_label": 5,
+              "duplicates": 0,
+              "files": 55,
+              "files_with_match": 22,
+              "first_correct_in_time": 22,
+              "first_correct_label": 22,
+              "matched_intervals": 22,
+              "requests": 39,
+              "silent": 19
+            },
+            "before": {
+              "after_or_between": 12,
+              "annotated_intervals": 64,
+              "competing_label": 5,
+              "duplicates": 0,
+              "files": 55,
+              "files_with_match": 22,
+              "first_correct_in_time": 22,
+              "first_correct_label": 22,
+              "matched_intervals": 22,
+              "requests": 39,
+              "silent": 19
+            }
+          }
+        },
+        "lead_samples": [
+          16000,
+          19961
+        ],
+        "passed": true,
+        "regressions": {},
+        "tail_ms": 1000,
+        "tolerance_ms": 2000
+      }
+    },
+    "first": {
+      "by_label": {
+        "alarm": {
+          "after": {
+            "alarm": 4,
+            "alarm_request": 4,
+            "clips": 48,
+            "doorbell": 4,
+            "doorbell_request": 4,
+            "first_correct": 4,
+            "knock": 6,
+            "notified": 15,
+            "requests": 18,
+            "uncertain": 3
+          },
+          "before": {
+            "alarm": 4,
+            "alarm_request": 4,
+            "clips": 48,
+            "doorbell": 3,
+            "doorbell_request": 3,
+            "first_correct": 4,
+            "knock": 7,
+            "notified": 15,
+            "requests": 18,
+            "uncertain": 3
+          },
+          "changed": 1
+        },
+        "control": {
+          "after": {
+            "alarm": 2,
+            "alarm_request": 2,
+            "clips": 165,
+            "doorbell": 1,
+            "doorbell_request": 1,
+            "first_correct": 0,
+            "knock": 32,
+            "notified": 33,
+            "requests": 39,
+            "uncertain": 0
+          },
+          "before": {
+            "alarm": 2,
+            "alarm_request": 2,
+            "clips": 165,
+            "doorbell": 1,
+            "doorbell_request": 1,
+            "first_correct": 0,
+            "knock": 32,
+            "notified": 33,
+            "requests": 39,
+            "uncertain": 0
+          }
+        },
+        "doorbell": {
+          "after": {
+            "alarm": 8,
+            "alarm_request": 8,
+            "clips": 165,
+            "doorbell": 54,
+            "doorbell_request": 53,
+            "first_correct": 53,
+            "knock": 26,
+            "notified": 85,
+            "requests": 89,
+            "uncertain": 2
+          },
+          "before": {
+            "alarm": 8,
+            "alarm_request": 8,
+            "clips": 165,
+            "doorbell": 54,
+            "doorbell_request": 53,
+            "first_correct": 53,
+            "knock": 26,
+            "notified": 85,
+            "requests": 89,
+            "uncertain": 2
+          },
+          "changed": 1
+        }
+      },
+      "changed_sources": 2,
+      "changes": {
+        "extra_alarm_as_doorbell": 1
+      },
+      "clips": 378,
+      "doorbell_conditions": {
+        "0dB": {
+          "clips": 55,
+          "silent_after": 35,
+          "silent_before": 35
+        },
+        "10dB": {
+          "clips": 55,
+          "silent_after": 26,
+          "silent_before": 26
+        },
+        "clean": {
+          "clips": 55,
+          "silent_after": 19,
+          "silent_before": 19
+        }
+      },
+      "earlier_conditions": {
+        "0dB": 1
+      },
+      "first_by_condition": {
+        "0dB": {
+          "after": {
+            "alarm": 2,
+            "clips": 55,
+            "correct": 11,
+            "silent": 35
+          },
+          "before": {
+            "alarm": 2,
+            "clips": 55,
+            "correct": 11,
+            "silent": 35
+          }
+        },
+        "10dB": {
+          "after": {
+            "alarm": 3,
+            "clips": 55,
+            "correct": 20,
+            "silent": 26
+          },
+          "before": {
+            "alarm": 3,
+            "clips": 55,
+            "correct": 20,
+            "silent": 26
+          }
+        },
+        "clean": {
+          "after": {
+            "alarm": 3,
+            "clips": 55,
+            "correct": 22,
+            "silent": 19
+          },
+          "before": {
+            "alarm": 3,
+            "clips": 55,
+            "correct": 22,
+            "silent": 19
+          }
+        }
+      },
+      "passed": false,
+      "recovered_conditions": {},
+      "recovered_sources": 0,
+      "regressions": {
+        "changed_non_doorbell": 1
+      },
+      "timed": {
+        "by_source": {
+          "0dB/alarm": {
+            "after": {
+              "annotated_intervals": 23,
+              "competing_label": 1,
+              "duplicates": 0,
+              "early": 1,
+              "files": 16,
+              "files_with_match": 1,
+              "first_correct_in_time": 1,
+              "first_correct_label": 1,
+              "matched_intervals": 1,
+              "requests": 3,
+              "silent": 13
+            },
+            "before": {
+              "annotated_intervals": 23,
+              "competing_label": 1,
+              "duplicates": 0,
+              "early": 1,
+              "files": 16,
+              "files_with_match": 1,
+              "first_correct_in_time": 1,
+              "first_correct_label": 1,
+              "matched_intervals": 1,
+              "requests": 3,
+              "silent": 13
+            }
+          },
+          "0dB/doorbell": {
+            "after": {
+              "after_or_between": 5,
+              "annotated_intervals": 64,
+              "competing_label": 4,
+              "duplicates": 0,
+              "files": 55,
+              "files_with_match": 11,
+              "first_correct_in_time": 11,
+              "first_correct_label": 11,
+              "matched_intervals": 11,
+              "requests": 20,
+              "silent": 35
+            },
+            "before": {
+              "after_or_between": 5,
+              "annotated_intervals": 64,
+              "competing_label": 4,
+              "duplicates": 0,
+              "files": 55,
+              "files_with_match": 11,
+              "first_correct_in_time": 11,
+              "first_correct_label": 11,
+              "matched_intervals": 11,
+              "requests": 20,
+              "silent": 35
+            }
+          },
+          "10dB/alarm": {
+            "after": {
+              "annotated_intervals": 23,
+              "competing_label": 2,
+              "duplicates": 0,
+              "early": 1,
+              "files": 16,
+              "files_with_match": 1,
+              "first_correct_in_time": 1,
+              "first_correct_label": 1,
+              "matched_intervals": 1,
+              "requests": 4,
+              "silent": 13
+            },
+            "before": {
+              "annotated_intervals": 23,
+              "competing_label": 2,
+              "duplicates": 0,
+              "early": 1,
+              "files": 16,
+              "files_with_match": 1,
+              "first_correct_in_time": 1,
+              "first_correct_label": 1,
+              "matched_intervals": 1,
+              "requests": 4,
+              "silent": 13
+            }
+          },
+          "10dB/doorbell": {
+            "after": {
+              "after_or_between": 5,
+              "annotated_intervals": 64,
+              "competing_label": 5,
+              "duplicates": 0,
+              "files": 55,
+              "files_with_match": 20,
+              "first_correct_in_time": 20,
+              "first_correct_label": 20,
+              "matched_intervals": 20,
+              "requests": 30,
+              "silent": 26
+            },
+            "before": {
+              "after_or_between": 5,
+              "annotated_intervals": 64,
+              "competing_label": 5,
+              "duplicates": 0,
+              "files": 55,
+              "files_with_match": 20,
+              "first_correct_in_time": 20,
+              "first_correct_label": 20,
+              "matched_intervals": 20,
+              "requests": 30,
+              "silent": 26
+            }
+          },
+          "clean/alarm": {
+            "after": {
+              "after_or_between": 2,
+              "annotated_intervals": 23,
+              "competing_label": 6,
+              "duplicates": 0,
+              "early": 1,
+              "files": 16,
+              "files_with_match": 2,
+              "first_correct_in_time": 2,
+              "first_correct_label": 2,
+              "matched_intervals": 2,
+              "requests": 11,
+              "silent": 7
+            },
+            "before": {
+              "after_or_between": 3,
+              "annotated_intervals": 23,
+              "competing_label": 5,
+              "duplicates": 0,
+              "early": 1,
+              "files": 16,
+              "files_with_match": 2,
+              "first_correct_in_time": 2,
+              "first_correct_label": 2,
+              "matched_intervals": 2,
+              "requests": 11,
+              "silent": 7
+            }
+          },
+          "clean/doorbell": {
+            "after": {
+              "after_or_between": 12,
+              "annotated_intervals": 64,
+              "competing_label": 5,
+              "duplicates": 0,
+              "files": 55,
+              "files_with_match": 22,
+              "first_correct_in_time": 22,
+              "first_correct_label": 22,
+              "matched_intervals": 22,
+              "requests": 39,
+              "silent": 19
+            },
+            "before": {
+              "after_or_between": 12,
+              "annotated_intervals": 64,
+              "competing_label": 5,
+              "duplicates": 0,
+              "files": 55,
+              "files_with_match": 22,
+              "first_correct_in_time": 22,
+              "first_correct_label": 22,
+              "matched_intervals": 22,
+              "requests": 39,
+              "silent": 19
+            }
+          }
+        },
+        "lead_samples": [
+          16000,
+          19961
+        ],
+        "passed": false,
+        "regressions": {
+          "added_competing_label": 1,
+          "lost_interval": 1
+        },
+        "tail_ms": 1000,
+        "tolerance_ms": 2000
+      }
+    }
+  },
+  "views": 378
+}

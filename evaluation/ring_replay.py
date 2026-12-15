@@ -159,16 +159,25 @@ def prepare(model, streams, binary, cue_peaks=None):
 
 
 def run(binary, records, resonance=False, wideband=False, specialist=False, spectral=False, room=False,
-        knock=False, contrast=False, recovery=False):
-    if sum((resonance, wideband, specialist, spectral, room, knock, contrast, recovery)) > 1:
+        knock=False, contrast=False, recovery=False, temporal=False, first=False, fold_weights=None):
+    if sum((resonance, wideband, specialist, spectral, room, knock, contrast, recovery, temporal)) > 1:
         raise ValueError('Select a single candidate')
+    if not temporal and (first or fold_weights is not None):
+        raise ValueError('A verifier replacement requires a temporal replay')
     with tempfile.TemporaryDirectory() as classes:
         engine = ROOT/'agent/engine/src/main/java/org/shengjing/core'
-        subprocess.run(['javac','-encoding','UTF-8','-d',classes,*engine.glob('*.java'),
+        sources = {p.name: p for p in engine.glob('*.java')}
+        if first:
+            sources['TemporalBell.java'] = HERE/'temporal-first/TemporalBell.java'
+        if fold_weights is not None:
+            sources['TemporalWeights.java'] = fold_weights
+        subprocess.run(['javac','-encoding','UTF-8','-d',classes,*sources.values(),
                         HERE/'RingReplay.java'],check=True)
         with binary.open('rb') as stream:
             command = ['java','-cp',classes,'RingReplay']
-            if recovery:
+            if temporal:
+                command.append('--temporal')
+            elif recovery:
                 command.append('--recovery')
             elif contrast:
                 command.append('--contrast')

@@ -11,6 +11,7 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 import java.io.IOException;
 import org.shengjing.core.HomeAgent;
+import org.shengjing.core.HomeRequest;
 import org.shengjing.core.PlanReview;
 import org.shengjing.core.SceneFollowUp;
 
@@ -27,7 +28,7 @@ final class PlanPanel {
     private volatile PlanWire pending;
     private final Runnable timeout=()->failed("等候超时。可以继续使用本机计划。");
     private boolean closed;
-    private boolean attempted;
+    private boolean attempted, allowLocal;
     private String verifiedOrigin="", verifiedCode="";
     private PlanProvider provider;
     private long validUntil;
@@ -78,7 +79,7 @@ final class PlanPanel {
             send.setEnabled(false);
         }
         localFollowUp=page.button(panel,"改用本机核对",()->{
-            if (localFollowUpAvailable()) page.tryLocalFollowUp(this);
+            if (allowLocal && pending==null) page.tryLocal(this);
         });
         localFollowUp.setVisibility(View.GONE);
         page.button(panel,"返回本机规划",()->page.leavePanel(this,"已返回本机。"));
@@ -126,6 +127,8 @@ final class PlanPanel {
             return;
         }
         page.getSystemService(InputMethodManager.class).hideSoftInputFromWindow(panel.getWindowToken(),0);
+        allowLocal=false;
+        localFollowUp.setVisibility(View.GONE);
         editing(false);
         report("正在检查邀请码。还没有发送任务。");
         PlanWire call=page.wireFactory.get();
@@ -142,15 +145,15 @@ final class PlanPanel {
         });
     }
 
-    private static String problem(PlanWire call,String fallback) {
-        return switch (call.failure()) {
-            case CODE -> "邀请码不正确或所选服务不匹配。";
-            case EXPIRED -> "邀请码已过期或已撤销，请向团队申请新码。";
-            case VERSION -> "请检查地址，并确认服务已支持团队邀请。";
+    static String problem(PlanWire.Failure reason,boolean paired,String fallback) {
+        return switch (reason) {
+            case CODE -> paired ? "电脑未接受本次配对，请检查电脑服务。" : "邀请码不正确或所选服务不匹配。";
+            case EXPIRED -> paired ? "电脑配对已到期，请重新配对。" : "邀请码已过期或已撤销，请向团队申请新码。";
+            case VERSION -> paired ? "电脑服务版本不匹配，请核对版本。" : "请检查地址，并确认服务已支持团队邀请。";
             case LIMIT -> "请求过于频繁或今日次数已用完，请稍后再试。";
             case BUSY -> "服务暂时繁忙。";
             case TIMEOUT -> "连接超时。";
-            case MODE -> "服务模式与邀请码不一致，已停止。";
+            case MODE -> paired ? "服务与电脑配对来源不一致，已停止。" : "服务模式与邀请码不一致，已停止。";
             default -> fallback;
         };
     }
@@ -162,7 +165,8 @@ final class PlanPanel {
         if (!valid()) { page.leavePanel(this,"情况已变化，请重新核对。"); return; }
         editing(true);
         if (result==null) {
-            report(problem(call,"无法核实服务，请检查网络和地址。")+"未发送任务。");
+            report(problem(call.failure(),false,"无法核实服务，请检查网络和地址。")+"未发送任务。");
+            if (call.failure()==PlanWire.Failure.LIMIT) offerLocal(PlanProvider.invited(invite));
             return;
         }
         PlanProvider invited=PlanProvider.invited(invite);
@@ -176,6 +180,7 @@ final class PlanPanel {
         if (SystemClock.elapsedRealtime()>=validUntil || result.remaining<1) {
             report(result.remaining<1 ? "今日可用次数为 0。请返回本机规划。" :
                     "邀请码已到期，请向团队申请新码。");
+            if (result.remaining<1) offerLocal(invited);
             return;
         }
         verifiedOrigin=origin;
@@ -229,15 +234,16 @@ final class PlanPanel {
         });
     }
 
-    private boolean localFollowUpAvailable() {
-        return !closed && attempted && pending==null && SceneFollowUp.matches(sentence) &&
-                provider!=null && provider!=PlanProvider.MOCK &&
+    // Reparse the user's words locally only after a separate tap. Never reuse any returned item.
+    private void offerLocal(PlanProvider source) {
+        if (closed || pending!=null || source==null || source==PlanProvider.MOCK || !valid()) return;
+        boolean scene=SceneFollowUp.matches(sentence) &&
                 ("DOOR".equals(review.scene) || "CLOCK".equals(review.scene) || "BOTH".equals(review.scene));
-    }
-
-    // No retry or automatic conversion of a remote result into a local task.
-    private void offerLocal() {
-        if (localFollowUpAvailable() && valid()) localFollowUp.setVisibility(View.VISIBLE);
+        boolean clarifyTime=HomeRequest.timeQuestion(sentence,review.active)!=null;
+        if (!scene && !clarifyTime && !HomeRequest.parse(sentence).missing(review.active).understood) return;
+        allowLocal=true;
+        if (!scene) localFollowUp.setText(clarifyTime ? "在本机选择时长" : "用本机生成草稿");
+        localFollowUp.setVisibility(View.VISIBLE);
     }
 
     private void failed(String reason) {
@@ -246,7 +252,7 @@ final class PlanPanel {
         pending=null;
         if (!attempted) editing(true);
         report(attempted ? reason : "检查超时。未发送任务，可返回本机规划。");
-        if (attempted) offerLocal();
+        if (attempted) offerLocal(provider);
     }
 
     private void complete(PlanWire call,PlanWire.Reply result) {
@@ -255,9 +261,9 @@ final class PlanPanel {
         page.handler.removeCallbacks(timeout);
         if (!valid()) { page.leavePanel(this,"任务或线索已变，未采用旧建议。"); return; }
         if (result==null) {
-            report(pair==null ? problem(call,"未取得可用的计划。请检查网络或服务。")+"可以返回本机继续。" :
-                    "未取得结果。请检查电脑服务窗口和连接，必要时重新配对。本机提醒仍可使用。");
-            offerLocal();
+            report(problem(call.failure(),pair!=null,pair==null ? "未取得可用的计划。请检查网络或服务。" :
+                    "未取得结果。请检查电脑服务窗口和连接。")+"本机提醒仍可使用。");
+            offerLocal(provider);
             return;
         }
         if (provider==null || !provider.source.equals(result.source)) {
@@ -270,15 +276,15 @@ final class PlanPanel {
             return;
         }
         if (!"PLAN".equals(result.status)) {
-            report("CLARIFY".equals(result.status) ? "还需要说清楚要等的事和时长。请返回本机分开写。" :
+            report("CLARIFY".equals(result.status) ? "还需要核对等候对象或时长。没有开始任务。" :
                     "只能留意来访或已有铃声。没有开始任务。");
-            if ("CLARIFY".equals(result.status)) offerLocal();
+            if ("CLARIFY".equals(result.status)) offerLocal(provider);
             return;
         }
         HomeAgent.Plan plan=page.checkReply(review,sentence,result.items);
         if (plan==null) {
             report("计划与原句或当前任务不一致，已拦下。请返回本机逐项选择。");
-            offerLocal();
+            offerLocal(provider);
             return;
         }
         if (provider==PlanProvider.MOCK) {

@@ -24,11 +24,21 @@ import org.shengjing.phone.ListeningSession.State;
 
 public final class ListeningService extends Service {
     private volatile boolean running;
-    private boolean stopRequested, shownSuggestion;
+    private boolean stopRequested;
     private Thread worker;
     private long session;
     private App app;
     private final Handler main=new Handler(Looper.getMainLooper());
+    private ListeningNotice notice;
+    // Keep the locked-screen state current even if the capture worker stops posting frames.
+    private final Runnable healthCheck=new Runnable(){
+        @Override public void run(){
+            if(!active(session))return;
+            app.checkPause(SystemClock.elapsedRealtime());
+            notice.refresh();
+            main.postDelayed(this,2000);
+        }
+    };
     @Override public void onCreate(){super.onCreate();app=(App)getApplication();}
     @Override public int onStartCommand(Intent intent,int flags,int startId) {
         String action=intent==null?null:intent.getAction();
@@ -49,11 +59,15 @@ public final class ListeningService extends Service {
         app.clues.clear();
         app.sounds.melody.restart(SystemClock.elapsedRealtime());
         app.sessionReport.begin(SystemClock.elapsedRealtime());
-        app.conditions.reset();
+        app.resetInput();
+        notice=new ListeningNotice(app);
+        notice.clear();
         try {
             if(Build.VERSION.SDK_INT>=30) startForeground(Alerts.SERVICE_ID,Alerts.listening(this),ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE);
             else startForeground(Alerts.SERVICE_ID,Alerts.listening(this));
-            running=true;app.listening=true;app.events.reset();app.scenes.reset();shownSuggestion=false;app.status="正在加载离线模型…";
+            running=true;app.listening=true;app.events.reset();app.scenes.reset();app.status="正在加载离线模型…";
+            app.refreshOngoing=notice::refresh;
+            main.postDelayed(healthCheck,2000);
             app.diagnostics="正在准备模型和音频输入…";app.diagnosticsUpdatedAt=SystemClock.elapsedRealtime();
             long token=session;
             worker=new Thread(()->listen(token),"shengjing-audio");worker.start();
@@ -184,7 +198,10 @@ public final class ListeningService extends Service {
                              double dbfs, long inferenceMs) {
         long now = SystemClock.elapsedRealtime();
         long lag = now - at;
+        boolean paused=app.policy.isQuiet();
         app.checkPause(now);
+        // This frame was captured while paused; it must not become the first alert on resume.
+        if(paused && !app.policy.isQuiet())return;
         app.sessionReport.measured(inferenceMs, lag, now);
         if (lag > ListeningMeter.EXPIRY_MS) {
             if (!app.policy.isQuiet()) app.clues.expired(now);
@@ -194,10 +211,19 @@ public final class ListeningService extends Service {
             return;
         }
         app.sessionReport.completedWindow(at);
-        if (!app.policy.isQuiet()) app.conditions.observe(at,dbfs);
+        app.observeInput(at,dbfs);
         app.tickAgents(SystemClock.elapsedRealtime());
         if(app.levelListener!=null)app.levelListener.accept(dbfs);
         app.featuresAvailable = frame.embedding != null;
+        if(dbfs==Double.NEGATIVE_INFINITY || app.blankInput){
+            // Suppress the whole frame, including its model scores. A field round with a
+            // skipped observation must not be counted as a continuous, comparable run.
+            app.fieldRound.markChanged();
+            if(!app.policy.isQuiet())app.clues.observe(at,new float[3],new String[3],dbfs,lag);
+            app.diagnostics="收到空白音频，等待恢复输入。";
+            app.diagnosticsUpdatedAt=now;
+            return;
+        }
         float[] scores = Arrays.copyOf(frame.raw, 3);
         Basis[] basis = {Basis.LOCAL, Basis.LOCAL, Basis.LOCAL};
         if (app.policy.isEnhanced() && app.featuresAvailable) {
@@ -275,18 +301,6 @@ public final class ListeningService extends Service {
             };
             Alerts.show(this, action, explanation);
         }
-        if (running && session==app.audioSession) {
-            boolean suggestion=app.tip(SystemClock.elapsedRealtime())!=null;
-            if (shownSuggestion!=suggestion) {
-                shownSuggestion=suggestion;
-                try {
-                    getSystemService(android.app.NotificationManager.class).notify(Alerts.SERVICE_ID,
-                            Alerts.listening(this,suggestion));
-                } catch (RuntimeException unavailable) {
-                    // Advisory text only. Never interrupt detection or start a second notification.
-                }
-            }
-        }
         app.fieldRound.recordWindow(at, scores, result.reasons, frame.probe);
         if (!app.policy.isQuiet()) app.clues.observe(at, scores, result.reasons, dbfs, lag);
         app.diagnostics = diagnostics.updateLevel(dbfs, scores, result.reasons, frame.topLabel, frame.topScore,
@@ -299,15 +313,18 @@ public final class ListeningService extends Service {
 
     @Override public void onDestroy() {
         running=false;
+        main.removeCallbacks(healthCheck);
         if(worker!=null)worker.interrupt();
         if(app.audioSession==session) {
+            app.refreshOngoing=null;
+            if(notice!=null)notice.clear();
             app.clues.clear();
             app.fieldRound.finish(app.history,"监听已结束");
             app.sessionReport.finish(stopRequested?State.STOPPED:State.INTERRUPTED,SystemClock.elapsedRealtime());
             app.endWait();
             app.home.stopGroup(true,SystemClock.elapsedRealtime());
             app.scenes.reset();
-            app.conditions.reset();
+            app.resetInput();
             app.sounds.cancel();
             app.companion.stop();
             app.featuresAvailable = false;
