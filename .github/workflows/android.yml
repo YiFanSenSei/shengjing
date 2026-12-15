@@ -51,6 +51,8 @@ jobs:
           python3 -m evaluation.verify_field_handoff google-chrome "$RUNNER_TEMP/field-device-test.json"
       - name: Rebuild and verify the independent offline review export
         run: |
+          export JAVA_HOME="$JAVA_HOME_17_X64"
+          export PATH="$JAVA_HOME/bin:$PATH"
           review="$RUNNER_TEMP/review-source"
           python3 scripts/review_bundle.py --model apps/phone/src/main/assets/yamnet.tflite --dest "$review"
           (
