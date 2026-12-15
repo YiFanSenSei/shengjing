@@ -1,0 +1,9 @@
+[
+  {"id":"meal","text":"我在阳台晾衣服，外卖小哥到了麻烦提醒我一声","active":[],"scene":"NONE","expected":"DELIVERY:0:AUTO"},
+  {"id":"partner","text":"老伴一会儿进门，麻烦替我留意半个小时","active":[],"scene":"NONE","expected":"FAMILY:30:AUTO"},
+  {"id":"repair","text":"今天有人来修水管，维修师傅到楼下了，帮我留意门口","active":[],"scene":"NONE","expected":"GUEST:0:AUTO"},
+  {"id":"kitchen","text":"厨房里计时器已经在走了，另外我还得等送水的，这两件事帮我留心","active":[],"scene":"NONE","expected":"CLOCK:0:AUTO,DELIVERY:0:AUTO"},
+  {"id":"already","text":"家里人和快递都快到了，帮我留心一下","active":["FAMILY"],"scene":"NONE","expected":"DELIVERY:0:AUTO"},
+  {"id":"recall","text":"方才那两声要是又响了就叫我","active":[],"scene":"BOTH","expected":"VISIT:0:AUTO,CLOCK:0:AUTO"},
+  {"id":"ambiguous","text":"同学和我姐都要来，帮我留意十分钟","active":[],"scene":"NONE","expected":"CLARIFY"}
+]

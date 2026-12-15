@@ -1,8 +1,6 @@
 package org.shengjing.core;
 
 import java.text.Normalizer;
-import java.util.ArrayList;
-import java.util.Collections;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.regex.Matcher;
@@ -41,6 +39,7 @@ public final class PlanReview {
         if (s.isEmpty()) return "请写下你想留意的事。";
         if (SENSITIVE.matcher(s).find())
             return "可能含有联系方式、地址或密钥。请删去隐私信息，或留在本机处理。";
+        if (TaskFollowUp.isChange(s)) return "调整等候只在本机处理，请点「生成家庭计划」。";
         if (HomeRequest.unsupportedAction(s) || UNSUPPORTED.matcher(s).find())
             return "这里只能新增来访或已有铃声的等候。请用本机按钮处理其他任务。";
         return "";
@@ -52,17 +51,19 @@ public final class PlanReview {
         agent=owner;
         created=now;
         revision=owner.revision();
-        List<Goal> running=new ArrayList<>();
-        for (HomeAgent.Task task:owner.tasks()) if (task.active()) running.add(task.goal());
-        active=Collections.unmodifiableList(running);
+        active=owner.activeGoals();
         // Do not disclose an unrelated event even if there is a suggestion on the phone.
         cue=REFERENCE.matcher(normalize(text)).find() ? current : null;
         scene=cue==null ? "NONE" : cue.type.name();
     }
 
     public boolean current(HomeAgent owner, SceneAdvisor.Tip latest, long now) {
-        return owner==agent && revision==agent.revision() && now>=created && now-created<60_000 &&
-                (cue==null || cue==latest);
+        return unchanged(owner,latest,now) && now-created<60_000;
+    }
+
+    /** For re-reading an already checked, structured draft. Never authorizes a request or a reply. */
+    public boolean unchanged(HomeAgent owner, SceneAdvisor.Tip latest, long now) {
+        return owner==agent && revision==agent.revision() && now>=created && (cue==null || cue==latest);
     }
 
     public String describe() {
@@ -93,7 +94,8 @@ public final class PlanReview {
         String s=normalize(text);
         HomeRequest local=HomeRequest.parse(text);
         if (local.understood) {
-            if (local.items.size()!=items.size()) return null;
+            local=local.missing(active);
+            if (!local.understood || local.items.size()!=items.size()) return null;
             for (Item a:local.items) {
                 boolean exact=false;
                 for (Item b:items) if (a.goal==b.goal && a.minutes==b.minutes &&

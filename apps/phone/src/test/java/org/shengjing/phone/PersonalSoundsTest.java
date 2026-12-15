@@ -76,6 +76,40 @@ public class PersonalSoundsTest {
         assertFalse(sound.trying());
     }
 
+    private void visibleClock(long start,boolean gap) {
+        var sound=app.sounds;
+        assertTrue(sound.beginTrial(start,true));
+        int[] tone=new int[19];
+        java.util.Arrays.fill(tone,93);
+        float[] raw=new float[6];
+        for(int elapsed=1000;elapsed<=8000;elapsed+=250) {
+            if(gap && elapsed==4500) continue;
+            sound.observe(start+elapsed,raw,feature(6),tone,raw,
+                    org.shengjing.core.RingAdvisor.Advice.NONE);
+        }
+        assertFalse(sound.canSave());
+    }
+
+    @Test public void visualWitnessRequiresFreshContinuousAudioAndSeparatePositionTrial() {
+        float[] alt=positionDraft();
+        var sound=app.sounds;
+        visibleClock(35000,true);
+        assertFalse(sound.confirmClockOnScreen(43500));
+        visibleClock(45000,false);
+        assertTrue(sound.confirmableClock());
+        assertFalse(sound.confirmClockOnScreen(113001));
+        assertTrue(sound.trialReport().contains("过期"));
+        visibleClock(115000,false);
+        assertTrue(sound.confirmClockOnScreen(124000));
+        assertFalse(sound.confirmClockOnScreen(125000));
+        assertFalse(sound.canSave());
+        verifyPosition(126000,false,alt);
+        assertTrue(sound.canSave());
+        visibleClock(135000,false);
+        assertTrue(sound.redo(0));
+        assertFalse(sound.confirmClockOnScreen(144000));
+    }
+
     @Test public void secondPositionNeedsBothTrialsAndSupportsPauseRestoreAndErasure(){
         float[] alt=positionDraft();
         var sound=app.sounds;

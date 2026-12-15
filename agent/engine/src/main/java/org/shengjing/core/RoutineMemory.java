@@ -86,12 +86,17 @@ public final class RoutineMemory {
     }
 
     public synchronized String explain(Goal goal) {
+        return explain(goal,true,true);
+    }
+
+    /** When the person overrides a dimension, don't describe its old value as a draft suggestion. */
+    public synchronized String explain(Goal goal,boolean suggestDuration,boolean suggestReminders) {
         List<Choice> list = choices(goal);
         int n = list.size();
         if (n == 0) return "还没有记下这类任务的选择。";
         if (n < 3) return "已记下 " + n + " 次选择，至少有 3 次相同才会建议。";
-        int duration = support(list,true);
-        int reminders = goal == Goal.CLOCK ? 0 : support(list,false);
+        int duration = suggestDuration ? support(list,true) : 0;
+        int reminders = suggestReminders && goal != Goal.CLOCK ? support(list,false) : 0;
         if (duration == 0 && reminders == 0) return "最近 " + n + " 次选择有变化，暂不建议。";
         Choice last = list.get(n-1);
         String reason = "最近 " + n + " 次中，";

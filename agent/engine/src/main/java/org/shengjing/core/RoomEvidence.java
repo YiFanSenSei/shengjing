@@ -55,11 +55,15 @@ final class RoomEvidence {
         return (bias + sum/size) / 10000;
     }
 
+    double contrast() {
+        return score(4, 4, ContrastWeights.BIAS);
+    }
+
     // A fading chime can briefly look like an alarm. Do not question a
     // clear clock, an electronic beep or a rising doorbell projection.
     boolean disputedTail(float alarm, float beep) {
         if (!(alarm >= Policy.ENHANCED_THRESHOLD && alarm < Policy.THRESHOLD && beep < .10f)) return false;
-        double recent = score(4, 4, ContrastWeights.BIAS);
+        double recent = contrast();
         return recent >= .85 && score(4, 1, ContrastWeights.BIAS) < recent;
     }
 
@@ -83,7 +87,7 @@ final class RoomEvidence {
         // An isolated generic Bell is too broad. Require a chime or jingle.
         if (Math.max(p[5], p[26]) < .10f) return false;
         if (Math.min(shortBell, longBell) < .25 || Math.max(shortClock, longClock) >= -2 ||
-                score(4, 4, ContrastWeights.BIAS) < 2) return false;
+                contrast() < 2) return false;
         // Veto clock, bicycle, clanging/cow/church bells, wind chimes,
         // dominant music and competing speech, telephone or alarm sounds.
         return p[7] < .10f && p[10] < .50f && p[15] < .10f && p[16] < .10f &&

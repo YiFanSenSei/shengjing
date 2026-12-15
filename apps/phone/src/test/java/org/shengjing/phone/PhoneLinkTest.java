@@ -80,6 +80,14 @@ public final class PhoneLinkTest {
     }
 
     @Test public void pairedCampusReturnsDraftOnlyAfterConsent() throws Exception {
+        campus(false);
+    }
+
+    @Test public void pairedCampusRateLimitOffersLocalDraftWithoutRetry() throws Exception {
+        campus(true);
+    }
+
+    private void campus(boolean limited) throws Exception {
         install(app,"SHENGJING_TEST_CAMPUS","whu");
         try (var page=Robolectric.buildActivity(HomeActivity.class).setup()) {
             HomeActivity screen=page.get();
@@ -89,16 +97,27 @@ public final class PhoneLinkTest {
                 work[0]=new FutureTask<Void>(job,null);
                 new Thread(work[0],"campus-https-test").start();
             };
-            HomeActivityTest.input(screen.layout).setText("等家人半小时，快递来了只提醒一次");
+            HomeActivityTest.input(screen.layout).setText(limited ?
+                    "帮我等快递二十分钟，只提醒一次" : "等家人半小时，快递来了只提醒一次");
             click(screen,"试试云端规划");
             assertTrue(shows(screen.layout,"电脑转交校内模型服务"));
             assertNull(work[0]);
             click(screen,"同意并发送这一次");
             work[0].get(18,TimeUnit.SECONDS);
             shadowOf(Looper.getMainLooper()).idle();
-            assertTrue(shows(screen.layout,"校内模型服务"));
-            assertTrue(shows(screen.layout,"等家人"));
-            assertTrue(shows(screen.layout,"等快递或外卖"));
+            if (limited) {
+                assertTrue(shows(screen.layout,"请求过于频繁"));
+                assertFalse(shows(screen.layout,"重新配对"));
+                assertNull(findButton(screen.layout,"确认并开始"));
+                click(screen,"用本机生成草稿");
+                assertTrue(shows(screen.layout,"等快递或外卖 · 20 分钟"));
+                assertTrue(shows(screen.layout,"同一次来访只提醒一次"));
+                assertFalse(shows(screen.layout,"云端建议"));
+            } else {
+                assertTrue(shows(screen.layout,"校内模型服务"));
+                assertTrue(shows(screen.layout,"等家人"));
+                assertTrue(shows(screen.layout,"等快递或外卖"));
+            }
             assertNotNull(findButton(screen.layout,"确认并开始"));
             assertEquals(0,app.home.count());
             assertFalse(app.listening);

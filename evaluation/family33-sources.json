@@ -1,0 +1,299 @@
+[
+  {
+    "id": "realdesed-000531",
+    "role": "family_probe",
+    "split": "train",
+    "file": "realdesed-train/000531.wav",
+    "source": "https://zenodo.org/records/20056072",
+    "label": "doorbell",
+    "subgroup": "bell",
+    "member": "audio/000531.wav",
+    "offset": 1078747449,
+    "compressed": 1651750,
+    "author": "RealDESED (CC0)",
+    "license": "CC0-1.0",
+    "intervals_ms": [
+      [
+        18068,
+        21787
+      ]
+    ],
+    "group": "realdesed-000531",
+    "profiles": [
+      "cross-000534"
+    ],
+    "sha256": "027acb90a57282f03a42bb9632206096aa742d3a43e6b07132c6a17419a01627"
+  },
+  {
+    "id": "realdesed-001904",
+    "role": "family_probe",
+    "split": "train",
+    "file": "realdesed-train/001904.wav",
+    "source": "https://zenodo.org/records/20056072",
+    "label": "doorbell",
+    "subgroup": "entry",
+    "member": "audio/001904.wav",
+    "offset": 3839368804,
+    "compressed": 1891038,
+    "author": "RealDESED (CC0)",
+    "license": "CC0-1.0",
+    "intervals_ms": [
+      [
+        21487,
+        30357
+      ]
+    ],
+    "group": "realdesed-001904",
+    "profiles": [
+      "realdesed-001902"
+    ],
+    "sha256": "60738ba3a8978409f620da27101c7a3d30ebf04c8d7c8b2210232634dd475263"
+  },
+  {
+    "id": "realdesed-002812",
+    "role": "family_probe",
+    "split": "test",
+    "file": "realdesed-test/002812.wav",
+    "source": "https://zenodo.org/records/20056072",
+    "label": "doorbell",
+    "subgroup": "entry",
+    "member": "audio/002812.wav",
+    "offset": 269544227,
+    "compressed": 647434,
+    "author": "RealDESED (CC0)",
+    "license": "CC0-1.0",
+    "intervals_ms": [
+      [
+        2304,
+        5235
+      ]
+    ],
+    "group": "realdesed-002812",
+    "profiles": [
+      "realdesed-002818"
+    ],
+    "sha256": "510022c010fc5daeb823152ba2bfd1e802217a6a1d5cfe771323d20b059171f7"
+  },
+  {
+    "id": "realdesed-002821",
+    "role": "family_probe",
+    "split": "test",
+    "file": "realdesed-test/002821.wav",
+    "source": "https://zenodo.org/records/20056072",
+    "label": "doorbell",
+    "subgroup": "bell",
+    "member": "audio/002821.wav",
+    "offset": 535834397,
+    "compressed": 1050144,
+    "author": "RealDESED (CC0)",
+    "license": "CC0-1.0",
+    "intervals_ms": [
+      [
+        16345,
+        17466
+      ],
+      [
+        18416,
+        20852
+      ]
+    ],
+    "group": "realdesed-002821",
+    "profiles": [
+      "realdesed-002818"
+    ],
+    "sha256": "a5ad964c926d9b8f64a1a69b8ac443693c309ffcf5aacff0f89edd3c114b0d0d"
+  },
+  {
+    "id": "realdesed-003232",
+    "role": "family_probe",
+    "split": "train",
+    "file": "realdesed-train/003232.wav",
+    "source": "https://zenodo.org/records/20056072",
+    "label": "doorbell",
+    "subgroup": "entry",
+    "member": "audio/003232.wav",
+    "offset": 1817020665,
+    "compressed": 706509,
+    "author": "Matej Závora",
+    "license": "CC-BY-4.0",
+    "intervals_ms": [
+      [
+        155,
+        1085
+      ],
+      [
+        3573,
+        6620
+      ],
+      [
+        8437,
+        11307
+      ]
+    ],
+    "group": "matejzávora",
+    "profiles": [
+      "realdesed-003233"
+    ],
+    "sha256": "32952d1c67d81105a0ef699d9bf8621608151ecd0b5b3ec3b8ea662a830d9990"
+  },
+  {
+    "id": "realdesed-003565",
+    "role": "family_probe",
+    "split": "train",
+    "file": "realdesed-train/003565.wav",
+    "source": "https://zenodo.org/records/20056072",
+    "label": "doorbell",
+    "subgroup": "entry",
+    "member": "audio/003565.wav",
+    "offset": 2007476797,
+    "compressed": 1573242,
+    "author": "Mohammed Diae E Belaggoun",
+    "license": "CC-BY-4.0",
+    "intervals_ms": [
+      [
+        11667,
+        18558
+      ]
+    ],
+    "group": "mohammeddiaeebelaggoun",
+    "profiles": [
+      "realdesed-003569",
+      "realdesed-003574"
+    ],
+    "sha256": "a86aa0425ad39db2a6bf85e2083d525ffb9513ba4dc578a6e47dbbff69cdf897"
+  },
+  {
+    "id": "realdesed-003572",
+    "role": "family_probe",
+    "split": "train",
+    "file": "realdesed-train/003572.wav",
+    "source": "https://zenodo.org/records/20056072",
+    "label": "doorbell",
+    "subgroup": "bell",
+    "member": "audio/003572.wav",
+    "offset": 343078813,
+    "compressed": 2693601,
+    "author": "Mohammed Diae E Belaggoun",
+    "license": "CC-BY-4.0",
+    "intervals_ms": [
+      [
+        3398,
+        7337
+      ],
+      [
+        8284,
+        17008
+      ]
+    ],
+    "group": "mohammeddiaeebelaggoun",
+    "profiles": [
+      "realdesed-003569",
+      "realdesed-003574"
+    ],
+    "sha256": "4707865f6427da9677bc1c9b24c7253f37081677b66d81e23fc0e057026f6c22"
+  },
+  {
+    "id": "realdesed-003621",
+    "role": "family_probe",
+    "split": "train",
+    "file": "realdesed-train/003621.wav",
+    "source": "https://zenodo.org/records/20056072",
+    "label": "doorbell",
+    "subgroup": "entry",
+    "member": "audio/003621.wav",
+    "offset": 3451069197,
+    "compressed": 754278,
+    "author": "RealDESED (CC0)",
+    "license": "CC0-1.0",
+    "intervals_ms": [
+      [
+        28578,
+        33728
+      ]
+    ],
+    "group": "realdesed-003621",
+    "profiles": [
+      "cross-003627"
+    ],
+    "sha256": "25a2cfb11ccd5cd4b0cdbbbbf66f888893fe936bc7d264c5b56c95c843692af0"
+  },
+  {
+    "id": "realdesed-004177",
+    "role": "family_probe",
+    "split": "test",
+    "file": "realdesed-test/004177.wav",
+    "source": "https://zenodo.org/records/20056072",
+    "label": "doorbell",
+    "subgroup": "bell",
+    "member": "audio/004177.wav",
+    "offset": 1412261469,
+    "compressed": 944189,
+    "author": "Parto Mombeini",
+    "license": "CC-BY-4.0",
+    "intervals_ms": [
+      [
+        1286,
+        3969
+      ]
+    ],
+    "group": "partomombeini",
+    "profiles": [
+      "cross-004178"
+    ],
+    "sha256": "f15efcfd7e7a6812d1fd6848b16de2a136a48657d370d66a17b5d50c7978f00c"
+  },
+  {
+    "id": "realdesed-004179",
+    "role": "family_probe",
+    "split": "test",
+    "file": "realdesed-test/004179.wav",
+    "source": "https://zenodo.org/records/20056072",
+    "label": "doorbell",
+    "subgroup": "door",
+    "member": "audio/004179.wav",
+    "offset": 968942796,
+    "compressed": 1195727,
+    "author": "Parto Mombeini",
+    "license": "CC-BY-4.0",
+    "intervals_ms": [
+      [
+        20715,
+        23381
+      ]
+    ],
+    "group": "partomombeini",
+    "profiles": [
+      "cross-004178"
+    ],
+    "sha256": "d8fe584562d2cc8ae64c5910f20e00b5d656513f9166733e29373c06b0f556d0"
+  },
+  {
+    "id": "realdesed-005491",
+    "role": "family_probe",
+    "split": "train",
+    "file": "realdesed-train/005491.wav",
+    "source": "https://zenodo.org/records/20056072",
+    "label": "doorbell",
+    "subgroup": "door",
+    "member": "audio/005491.wav",
+    "offset": 3041710753,
+    "compressed": 1543917,
+    "author": "Xhonatan Serjani",
+    "license": "CC-BY-4.0",
+    "intervals_ms": [
+      [
+        16982,
+        20470
+      ],
+      [
+        20769,
+        23254
+      ]
+    ],
+    "group": "xhonatanserjani",
+    "profiles": [
+      "cross-005495"
+    ],
+    "sha256": "d2d20e05dc9c55ab21f0f8ccdaf6fa3afb6f48c5768fef3f7f42755bd39d9ea3"
+  }
+]

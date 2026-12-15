@@ -236,7 +236,7 @@ def main():
     if not sys.stdin.isatty():
         raise SystemExit("请在本机终端操作，或使用 --self-test。")
     print("声境 · 手机配对服务    |    每次最多 30 分钟\n")
-    print("请先安装 RC8 可选联网调试版，连接 USB 并在手机上授权调试。")
+    print("请先安装 RC9 可选联网调试版，连接 USB 并在手机上授权调试。")
     if args.live_usb:
         pair_phone(False, True, args.provider)
         return

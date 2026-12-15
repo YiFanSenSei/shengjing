@@ -491,6 +491,46 @@ public final class BellMelodyTest {
         }
     }
 
+    private static void roomResponse() {
+        int high = chord(256,336);
+        Track a = new Track(), b = new Track(), c = new Track();
+        synth(a,null,.4,0,256,8,high,16);
+        synth(b,null,.2,0,0,3,256,10,high,16);
+        synth(c,null,.05,0,0,7,256,8,high,16);
+        check(BellMelody.learn(a,b,c,true,false) == null, "legacy learner cannot see high partner");
+        BellMelody model = BellMelody.learn(a,b,c);
+        check(model != null && model.needsRoomCheck() && !model.fading(),
+                "a high partial is separate from the ordinary two-peak learner");
+        check("rise1,256,336".equals(model.encode()), "minimal room descriptor");
+        BellMelody restored = BellMelody.decode(model.encode());
+        check(restored != null && restored.needsRoomCheck() && restored.pitch(1) == 336,
+                "restore the high partner");
+        for (int offset : new int[]{0,80,172,389,680})
+            check(synth(new Track(),restored,.07,offset,0,4,256,9,high,20,0,10) == 1,
+                    "room transition survives different starts " + offset);
+        check(synth(new Track(),restored,.12,0,high,60) == 0,"unchanged high chord");
+        check(synth(new Track(),restored,.12,0,high,16,256,8) == 0,"opposite transition");
+        check(synth(new Track(),restored,.12,0,256,12,chord(256,350),16) == 0,"different partner");
+        check(synth(new Track(),restored,.12,0,256,12,336,16) == 0,"successive tones");
+        check(synth(new Track(),restored,.12,0,256,12,high,2,256,20) == 0,"brief coincidental peak");
+        int mixed = 256 | (336 << 18);
+        int[] fade = {mixed,16,256,8};
+        BellMelody decay = BellMelody.learn(capture(fade),capture(fade),capture(fade));
+        check(decay != null && decay.fading() && "fade1,256,336".equals(decay.encode()),
+                "learn a disappearing partial");
+        check(synth(new Track(),decay,.12,0,high,16,256,8) == 1,"verify decay");
+        check(BellMelody.learn(a,b,capture(fade)) == null,"three attempts must agree on direction");
+        check(BellMelody.learn(a,b,capture(256,79)) == null,"a single tone cannot stand in for a pair");
+        check(BellMelody.learn(capture(256,8,mixed,90),b,c) == null,"ignore overlong enrollment");
+        Track interrupted = new Track();
+        check(!interrupted.add(1000,bins(256,8,mixed,11),model),"too little context");
+        check(!interrupted.add(1500,bins(mixed,19),model),"a gap clears context");
+        check(!interrupted.add(1750,bins(mixed,19),model),"cannot combine across a gap");
+        for (String data : new String[]{"rise1,256", "rise1,-1,336", "rise1,256,448", "fade1,320,400",
+                "fade1,40,80", "rise1,40,44", "rise1,43,43", "rise1,26,x", "rise1,265,344,0"})
+            check(BellMelody.decode(data) == null, "invalid room descriptor " + data);
+    }
+
     public static void main(String[] args) {
         BellMelody melody = learnAudio();
         rhythm(melody);
@@ -503,6 +543,7 @@ public final class BellMelodyTest {
         layeredBounds();
         shortAudio();
         shortTiming();
+        roomResponse();
         shortAlignment();
         System.out.println("Bell melody tests passed: " + checks);
     }

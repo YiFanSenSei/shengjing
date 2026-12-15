@@ -62,7 +62,7 @@ public final class ChimeContour {
         return classify(false);
     }
 
-    /** Latest 950 ms. Only frequency bins leave the worker, never spectra or PCM. */
+    /** Latest 950 ms. Three nine-bit peak bins per block, never spectra or PCM. */
     public int[] pitches() {
         if (count < pitches.length) return null;
         return pitches.clone();
@@ -121,7 +121,11 @@ public final class ChimeContour {
                 }
             }
         }
-        pitches[pitches.length - 1] = tonal > .0009 && tonal >= .055 * total ? pitch | (secondary << 9) : 0;
+        // Keep the original two peaks bit-for-bit. A quieter partial, possibly
+        // above 5 kHz, may distinguish a repeated two-tone change in a room.
+        // It cannot create a pitch on its own or affect the general classifier.
+        pitches[pitches.length - 1] = tonal > .0009 && tonal >= .055 * total
+                ? pitch | (secondary << 9) | (companion(pitch,secondary,total) << 18) : 0;
         bins[next] = fraction >= .075 ? bin : 0;
         highBins[next] = fraction >= .05 && bin >= 160 ? bin : 0;
         treble[next] = fraction >= .045 && bin >= 128;
@@ -130,6 +134,24 @@ public final class ChimeContour {
         next = (next + 1) % HISTORY;
         if (count < HISTORY) count++;
         return true;
+    }
+
+    private int companion(int main, int nextPeak, double total) {
+        // Bins through 319 are already power. Include 448 just for the local maximum check.
+        for (int i=320; i<=448; i++) {
+            real[i] = real[i]*real[i] + imag[i]*imag[i];
+            if (i < 448) total += real[i];
+        }
+        double minimum = Math.max(.0009, .02*total);
+        int extra = 0;
+        for (int i=20; i<448; i++) {
+            if (real[i] > minimum && Math.abs(i-main) >= 4 && Math.abs(i-nextPeak) >= 4
+                    && real[i] > real[i-1] && real[i] >= real[i+1]) {
+                extra = i;
+                minimum = real[i];
+            }
+        }
+        return extra;
     }
 
     /** Five consecutive 50 ms blocks with a stable high-frequency metallic peak. */

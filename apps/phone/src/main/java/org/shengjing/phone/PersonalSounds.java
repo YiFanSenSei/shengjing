@@ -33,6 +33,7 @@ final class PersonalSounds {
     private HomeSounds preview;
     private Check trial;
     private boolean previousMatch, trialFailed, alarmFailed;
+    private final ToneEvidence tones = new ToneEvidence();
     private String trialReport = "";
     private Kind selected;
     private long start = -1;
@@ -47,6 +48,18 @@ final class PersonalSounds {
             (!addingPosition || (positionVerified && alarmVerified)); }
     boolean canTrial(){return ready() && !capturing() && preview!=null;}
     boolean addingPosition(){return addingPosition;}
+    boolean confirmableClock() { return canTrial() && selected==Kind.DOORBELL && tones.pending(); }
+    boolean confirmClockOnScreen(long now) {
+        if (!confirmableClock()) return false;
+        finishIfDue(now);
+        if (!confirmableClock()) return false;
+        tones.reset();
+        alarmFailed=false;
+        alarmVerified=true;
+        trialReport="你已核对另一台设备的闹钟。这次未匹配新门铃档案。";
+        message=canSave() ? "确认后才会保存。" : "还需单独试认门铃。";
+        return true;
+    }
     boolean hasAlternate(){return profiles.hasAlternate();}
     boolean beginPosition(long now){
         if(!has(Kind.DOORBELL) || selected!=null || melody.busy() || !begin(Kind.DOORBELL,now))return false;
@@ -61,6 +74,7 @@ final class PersonalSounds {
         message="已移除第二个位置，原门铃档案保留。";
     }
     String needsRetry() {
+        if (confirmableClock()) return "请在 1 分钟内核对另一台设备的闹钟画面。不确定就重试。";
         if(addingPosition && ready() && preview==null)return "与原门铃差异太大，或过于接近干扰声。请确认是同一门铃，重录或换个位置。";
         if (trialFailed) return "请试认目标声音，或重录示例。";
         if (alarmFailed) return "请重新试放闹钟，或重录示例。";
@@ -82,6 +96,7 @@ final class PersonalSounds {
 
     boolean redo(int index) {
         if (capturing() || lesson == null || !lesson.remove(index)) return false;
+        tones.reset();
         preview = null;
         positionVerified=alarmVerified=false;
         trialReport = "";
@@ -96,6 +111,7 @@ final class PersonalSounds {
         if (alarm && selected != Kind.DOORBELL) return false;
         if (!canTrial() || now < 0) return false;
         trial = new Check(alarm);
+        tones.reset();
         positionMatched=false;
         trialReport = "";
         previousMatch = false;
@@ -105,16 +121,19 @@ final class PersonalSounds {
         return true;
     }
 
-    private void finishTrial() {
+    private void finishTrial(long now) {
         boolean complete = trial.complete(duration());
         boolean rejected;
         String outcome;
         if (tryingAlarm()) {
+            if (complete && !trial.alarmEvidence && !trial.bellMatch && trial.matched==null)
+                tones.offer(start+duration(),now);
             alarmFailed = !complete || !trial.alarmEvidence || trial.bellMatch;
             alarmVerified=!alarmFailed;
             rejected = alarmFailed;
             outcome = trial.bellMatch ? "新档案把这次声音当成了门铃。"
                     : !complete ? "采集不完整，请检查监听后重试。"
+                    : tones.pending() ? "检测到音调，没能认出闹钟。请核对刚才是否只有闹钟响起。"
                     : !trial.alarmEvidence ? "没有确认闹钟响起，本次无法判断。"
                     : "这次听到了闹钟，新档案没有匹配门铃。";
         } else {
@@ -376,6 +395,7 @@ final class PersonalSounds {
     }
 
     void cancel() {
+        tones.reset();
         addingPosition=positionVerified=alarmVerified=positionMatched=false;
         melody.cancel();
         teachingIgnore = false;
@@ -412,6 +432,7 @@ final class PersonalSounds {
     }
 
     void finishIfDue(long now) {
+        if (tones.expire(now)) trialReport="核对已过期，请单独再放一次闹钟。";
         if (!capturing() || now < start + duration()) return;
         if (teachingIgnore) {
             finishIgnore(now);
@@ -422,7 +443,7 @@ final class PersonalSounds {
             return;
         }
         if (trying()) {
-            finishTrial();
+            finishTrial(now);
             return;
         }
         start = -1;
@@ -449,13 +470,14 @@ final class PersonalSounds {
                  float[] scores, RingAdvisor.Advice advice) {
         melodyHit = false;
         if (embedding == null || raw == null || raw.length < 6) {
-            melody.observe(at,null,null,advice,true);
+            melody.observe(at,null,null,advice,true,false);
             finishIfDue(at);
             return null;
         }
         Kind matched = profiles.match(embedding, raw, bellPaused);
         boolean fromMelody = melody.observe(at,pitches,scores,advice,
-                matched == Kind.ALARM || matched == Kind.KNOCK || profiles.ignoredBellMatches(embedding));
+                matched == Kind.ALARM || matched == Kind.KNOCK || profiles.ignoredBellMatches(embedding),
+                matched == Kind.ALARM || raw[2] >= .40f && validScores(raw));
         if (fromMelody && !bellPaused && matched == null) {
             matched = Kind.DOORBELL;
             melodyHit = true;
@@ -473,6 +495,7 @@ final class PersonalSounds {
             } else if (trying()) {
                 if (validScores(raw) && HomeSounds.normalized(embedding) != null) {
                     Kind proposed = preview.match(embedding,raw,selected != Kind.DOORBELL && bellPaused);
+                    if (tryingAlarm()) tones.observe(at-start,pitches,proposed!=null);
                     if(addingPosition && preview.confirmsAlternate(embedding,raw))positionMatched=true;
                     trial.accept(at-start,proposed,raw[2],false);
                     previousMatch |= (selected == Kind.DOORBELL ? profiles.match(embedding,raw) : matched) == selected;

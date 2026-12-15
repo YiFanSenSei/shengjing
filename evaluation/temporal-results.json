@@ -1,0 +1,967 @@
+{
+  "history": {
+    "background": {
+      "after_requests": 0,
+      "before_requests": 0,
+      "rate": 16000,
+      "samples": 24000320,
+      "tracks": 5
+    },
+    "by_label": {
+      "alarm": {
+        "after": {
+          "alarm": 220,
+          "alarm_request": 217,
+          "clips": 305,
+          "doorbell": 9,
+          "doorbell_request": 8,
+          "first_correct": 215,
+          "knock": 1,
+          "notified": 227,
+          "requests": 259,
+          "uncertain": 10
+        },
+        "before": {
+          "alarm": 220,
+          "alarm_request": 217,
+          "clips": 305,
+          "doorbell": 9,
+          "doorbell_request": 8,
+          "first_correct": 215,
+          "knock": 1,
+          "notified": 227,
+          "requests": 259,
+          "uncertain": 10
+        }
+      },
+      "control": {
+        "after": {
+          "alarm": 35,
+          "alarm_request": 35,
+          "clips": 2231,
+          "doorbell": 20,
+          "doorbell_request": 19,
+          "first_correct": 0,
+          "knock": 74,
+          "notified": 134,
+          "requests": 148,
+          "uncertain": 8
+        },
+        "before": {
+          "alarm": 35,
+          "alarm_request": 35,
+          "clips": 2231,
+          "doorbell": 20,
+          "doorbell_request": 19,
+          "first_correct": 0,
+          "knock": 74,
+          "notified": 134,
+          "requests": 148,
+          "uncertain": 8
+        }
+      },
+      "doorbell": {
+        "after": {
+          "alarm": 20,
+          "alarm_only_after_first": 4,
+          "alarm_request": 18,
+          "alarm_requests": 20,
+          "clips": 522,
+          "doorbell": 319,
+          "doorbell_request": 312,
+          "first_alarm": 14,
+          "first_correct": 307,
+          "first_doorbell": 307,
+          "first_knock": 4,
+          "first_silent": 176,
+          "first_uncertain_ring": 21,
+          "knock": 4,
+          "later_alarm_requests": 6,
+          "notified": 346,
+          "requests": 389,
+          "uncertain": 28
+        },
+        "before": {
+          "alarm": 20,
+          "alarm_only_after_first": 4,
+          "alarm_request": 18,
+          "alarm_requests": 20,
+          "clips": 522,
+          "doorbell": 308,
+          "doorbell_request": 301,
+          "first_alarm": 14,
+          "first_correct": 296,
+          "first_doorbell": 296,
+          "first_knock": 4,
+          "first_silent": 187,
+          "first_uncertain_ring": 21,
+          "knock": 4,
+          "later_alarm_requests": 6,
+          "notified": 335,
+          "requests": 378,
+          "uncertain": 28
+        },
+        "changed": 23
+      },
+      "knock": {
+        "after": {
+          "alarm": 1,
+          "alarm_request": 1,
+          "clips": 1821,
+          "doorbell": 0,
+          "doorbell_request": 0,
+          "first_correct": 1650,
+          "knock": 1650,
+          "notified": 1650,
+          "requests": 1652,
+          "uncertain": 0
+        },
+        "before": {
+          "alarm": 1,
+          "alarm_request": 1,
+          "clips": 1821,
+          "doorbell": 0,
+          "doorbell_request": 0,
+          "first_correct": 1650,
+          "knock": 1650,
+          "notified": 1650,
+          "requests": 1652,
+          "uncertain": 0
+        }
+      }
+    },
+    "by_label_condition": {
+      "alarm": {
+        "0dB": {
+          "after": {
+            "clips": 88,
+            "first_alarm": 64,
+            "first_correct": 64,
+            "first_silent": 23,
+            "first_uncertain_ring": 1,
+            "requests": 74
+          },
+          "before": {
+            "clips": 88,
+            "first_alarm": 64,
+            "first_correct": 64,
+            "first_silent": 23,
+            "first_uncertain_ring": 1,
+            "requests": 74
+          },
+          "earlier_ms": {}
+        },
+        "10dB": {
+          "after": {
+            "clips": 88,
+            "first_alarm": 67,
+            "first_correct": 67,
+            "first_doorbell": 1,
+            "first_silent": 19,
+            "first_uncertain_ring": 1,
+            "requests": 80
+          },
+          "before": {
+            "clips": 88,
+            "first_alarm": 67,
+            "first_correct": 67,
+            "first_doorbell": 1,
+            "first_silent": 19,
+            "first_uncertain_ring": 1,
+            "requests": 80
+          },
+          "earlier_ms": {}
+        },
+        "clean": {
+          "after": {
+            "clips": 111,
+            "first_alarm": 76,
+            "first_correct": 76,
+            "first_doorbell": 3,
+            "first_silent": 29,
+            "first_uncertain_ring": 3,
+            "requests": 93
+          },
+          "before": {
+            "clips": 111,
+            "first_alarm": 76,
+            "first_correct": 76,
+            "first_doorbell": 3,
+            "first_silent": 29,
+            "first_uncertain_ring": 3,
+            "requests": 93
+          },
+          "earlier_ms": {}
+        },
+        "paired_0s": {
+          "after": {
+            "clips": 6,
+            "first_alarm": 3,
+            "first_correct": 3,
+            "first_doorbell": 1,
+            "first_silent": 2,
+            "requests": 4
+          },
+          "before": {
+            "clips": 6,
+            "first_alarm": 3,
+            "first_correct": 3,
+            "first_doorbell": 1,
+            "first_silent": 2,
+            "requests": 4
+          },
+          "earlier_ms": {}
+        },
+        "paired_1s": {
+          "after": {
+            "clips": 6,
+            "first_alarm": 2,
+            "first_correct": 2,
+            "first_doorbell": 1,
+            "first_silent": 3,
+            "requests": 4
+          },
+          "before": {
+            "clips": 6,
+            "first_alarm": 2,
+            "first_correct": 2,
+            "first_doorbell": 1,
+            "first_silent": 3,
+            "requests": 4
+          },
+          "earlier_ms": {}
+        },
+        "paired_5s": {
+          "after": {
+            "clips": 6,
+            "first_alarm": 3,
+            "first_correct": 3,
+            "first_silent": 2,
+            "first_uncertain_ring": 1,
+            "requests": 4
+          },
+          "before": {
+            "clips": 6,
+            "first_alarm": 3,
+            "first_correct": 3,
+            "first_silent": 2,
+            "first_uncertain_ring": 1,
+            "requests": 4
+          },
+          "earlier_ms": {}
+        }
+      },
+      "control": {
+        "0dB": {
+          "after": {
+            "clips": 262,
+            "first_alarm": 15,
+            "first_correct": 0,
+            "first_doorbell": 5,
+            "first_knock": 9,
+            "first_silent": 232,
+            "first_uncertain_ring": 1,
+            "requests": 34
+          },
+          "before": {
+            "clips": 262,
+            "first_alarm": 15,
+            "first_correct": 0,
+            "first_doorbell": 5,
+            "first_knock": 9,
+            "first_silent": 232,
+            "first_uncertain_ring": 1,
+            "requests": 34
+          },
+          "earlier_ms": {}
+        },
+        "10dB": {
+          "after": {
+            "clips": 262,
+            "first_alarm": 13,
+            "first_correct": 0,
+            "first_doorbell": 7,
+            "first_knock": 10,
+            "first_silent": 228,
+            "first_uncertain_ring": 4,
+            "requests": 40
+          },
+          "before": {
+            "clips": 262,
+            "first_alarm": 13,
+            "first_correct": 0,
+            "first_doorbell": 7,
+            "first_knock": 10,
+            "first_silent": 228,
+            "first_uncertain_ring": 4,
+            "requests": 40
+          },
+          "earlier_ms": {}
+        },
+        "clean": {
+          "after": {
+            "clips": 1705,
+            "first_alarm": 7,
+            "first_correct": 0,
+            "first_doorbell": 7,
+            "first_knock": 55,
+            "first_silent": 1635,
+            "first_uncertain_ring": 1,
+            "requests": 74
+          },
+          "before": {
+            "clips": 1705,
+            "first_alarm": 7,
+            "first_correct": 0,
+            "first_doorbell": 7,
+            "first_knock": 55,
+            "first_silent": 1635,
+            "first_uncertain_ring": 1,
+            "requests": 74
+          },
+          "earlier_ms": {}
+        },
+        "original": {
+          "after": {
+            "clips": 2,
+            "first_correct": 0,
+            "first_silent": 2,
+            "requests": 0
+          },
+          "before": {
+            "clips": 2,
+            "first_correct": 0,
+            "first_silent": 2,
+            "requests": 0
+          },
+          "earlier_ms": {}
+        }
+      },
+      "doorbell": {
+        "0dB": {
+          "after": {
+            "alarm_only_after_first": 1,
+            "alarm_requests": 9,
+            "clips": 174,
+            "files_with_alarm": 9,
+            "first_alarm": 8,
+            "first_correct": 91,
+            "first_doorbell": 91,
+            "first_knock": 1,
+            "first_silent": 67,
+            "first_uncertain_ring": 7,
+            "later_alarm_requests": 1,
+            "requests": 123
+          },
+          "before": {
+            "alarm_only_after_first": 1,
+            "alarm_requests": 9,
+            "clips": 174,
+            "files_with_alarm": 9,
+            "first_alarm": 8,
+            "first_correct": 87,
+            "first_doorbell": 87,
+            "first_knock": 1,
+            "first_silent": 71,
+            "first_uncertain_ring": 7,
+            "later_alarm_requests": 1,
+            "requests": 119
+          },
+          "earlier_ms": {
+            "250": 3
+          }
+        },
+        "10dB": {
+          "after": {
+            "alarm_only_after_first": 2,
+            "alarm_requests": 6,
+            "clips": 174,
+            "files_with_alarm": 5,
+            "first_alarm": 3,
+            "first_correct": 103,
+            "first_doorbell": 103,
+            "first_knock": 2,
+            "first_silent": 57,
+            "first_uncertain_ring": 9,
+            "later_alarm_requests": 3,
+            "requests": 132
+          },
+          "before": {
+            "alarm_only_after_first": 2,
+            "alarm_requests": 6,
+            "clips": 174,
+            "files_with_alarm": 5,
+            "first_alarm": 3,
+            "first_correct": 99,
+            "first_doorbell": 99,
+            "first_knock": 2,
+            "first_silent": 61,
+            "first_uncertain_ring": 9,
+            "later_alarm_requests": 3,
+            "requests": 128
+          },
+          "earlier_ms": {
+            "250": 2
+          }
+        },
+        "clean": {
+          "after": {
+            "alarm_only_after_first": 1,
+            "alarm_requests": 5,
+            "clips": 174,
+            "files_with_alarm": 4,
+            "first_alarm": 3,
+            "first_correct": 113,
+            "first_doorbell": 113,
+            "first_knock": 1,
+            "first_silent": 52,
+            "first_uncertain_ring": 5,
+            "later_alarm_requests": 2,
+            "requests": 134
+          },
+          "before": {
+            "alarm_only_after_first": 1,
+            "alarm_requests": 5,
+            "clips": 174,
+            "files_with_alarm": 4,
+            "first_alarm": 3,
+            "first_correct": 110,
+            "first_doorbell": 110,
+            "first_knock": 1,
+            "first_silent": 55,
+            "first_uncertain_ring": 5,
+            "later_alarm_requests": 2,
+            "requests": 131
+          },
+          "earlier_ms": {
+            "13750": 1,
+            "2000": 2,
+            "250": 2,
+            "500": 1,
+            "750": 1
+          }
+        }
+      },
+      "knock": {
+        "0dB": {
+          "after": {
+            "clips": 601,
+            "first_correct": 487,
+            "first_knock": 487,
+            "first_silent": 114,
+            "requests": 487
+          },
+          "before": {
+            "clips": 601,
+            "first_correct": 487,
+            "first_knock": 487,
+            "first_silent": 114,
+            "requests": 487
+          },
+          "earlier_ms": {}
+        },
+        "10dB": {
+          "after": {
+            "clips": 601,
+            "first_correct": 561,
+            "first_knock": 561,
+            "first_silent": 40,
+            "requests": 562
+          },
+          "before": {
+            "clips": 601,
+            "first_correct": 561,
+            "first_knock": 561,
+            "first_silent": 40,
+            "requests": 562
+          },
+          "earlier_ms": {}
+        },
+        "clean": {
+          "after": {
+            "clips": 619,
+            "first_correct": 602,
+            "first_knock": 602,
+            "first_silent": 17,
+            "requests": 603
+          },
+          "before": {
+            "clips": 619,
+            "first_correct": 602,
+            "first_knock": 602,
+            "first_silent": 17,
+            "requests": 603
+          },
+          "earlier_ms": {}
+        }
+      }
+    },
+    "changed_sources": 16,
+    "changes": {
+      "recovered_doorbell": 11
+    },
+    "clips": 4879,
+    "control_first": {
+      "after": {
+        "alarm": 35,
+        "doorbell": 19,
+        "knock": 74,
+        "silent": 2097,
+        "uncertain_ring": 6
+      },
+      "before": {
+        "alarm": 35,
+        "doorbell": 19,
+        "knock": 74,
+        "silent": 2097,
+        "uncertain_ring": 6
+      }
+    },
+    "doorbell_conditions": {
+      "0dB": {
+        "clips": 174,
+        "silent_after": 67,
+        "silent_before": 71
+      },
+      "10dB": {
+        "clips": 174,
+        "silent_after": 57,
+        "silent_before": 61
+      },
+      "clean": {
+        "clips": 174,
+        "silent_after": 52,
+        "silent_before": 55
+      }
+    },
+    "earlier_conditions": {
+      "0dB": 3,
+      "10dB": 2,
+      "clean": 7
+    },
+    "earlier_ms": {
+      "13750": 1,
+      "2000": 2,
+      "250": 7,
+      "500": 1,
+      "750": 1
+    },
+    "first_by_condition": {
+      "0dB": {
+        "after": {
+          "alarm": 9,
+          "clips": 174,
+          "correct": 91,
+          "silent": 67
+        },
+        "before": {
+          "alarm": 9,
+          "clips": 174,
+          "correct": 87,
+          "silent": 71
+        }
+      },
+      "10dB": {
+        "after": {
+          "alarm": 5,
+          "clips": 174,
+          "correct": 103,
+          "silent": 57
+        },
+        "before": {
+          "alarm": 5,
+          "clips": 174,
+          "correct": 99,
+          "silent": 61
+        }
+      },
+      "clean": {
+        "after": {
+          "alarm": 4,
+          "clips": 174,
+          "correct": 113,
+          "silent": 52
+        },
+        "before": {
+          "alarm": 4,
+          "clips": 174,
+          "correct": 110,
+          "silent": 55
+        }
+      }
+    },
+    "passed": true,
+    "recovered_conditions": {
+      "0dB": 4,
+      "10dB": 4,
+      "clean": 3
+    },
+    "recovered_sources": 8,
+    "regressions": {},
+    "verifier": {
+      "coefficients": 3122,
+      "heads": 2,
+      "hidden_width": 12,
+      "input_width": 128,
+      "weights_java_sha256_lf": "d741e937b74fef48342f29287da0207086104243618b799bd27f27ebeaf300c6"
+    }
+  },
+  "independent": {
+    "by_label": {
+      "alarm": {
+        "after": {
+          "alarm": 1,
+          "alarm_request": 1,
+          "clips": 3,
+          "doorbell": 0,
+          "doorbell_request": 0,
+          "first_correct": 1,
+          "knock": 0,
+          "notified": 2,
+          "requests": 2,
+          "uncertain": 1
+        },
+        "before": {
+          "alarm": 1,
+          "alarm_request": 1,
+          "clips": 3,
+          "doorbell": 0,
+          "doorbell_request": 0,
+          "first_correct": 1,
+          "knock": 0,
+          "notified": 2,
+          "requests": 2,
+          "uncertain": 1
+        }
+      },
+      "control": {
+        "after": {
+          "alarm": 1,
+          "alarm_request": 1,
+          "clips": 28,
+          "doorbell": 3,
+          "doorbell_request": 3,
+          "first_correct": 0,
+          "knock": 6,
+          "notified": 10,
+          "requests": 11,
+          "uncertain": 0
+        },
+        "before": {
+          "alarm": 1,
+          "alarm_request": 1,
+          "clips": 28,
+          "doorbell": 3,
+          "doorbell_request": 3,
+          "first_correct": 0,
+          "knock": 6,
+          "notified": 10,
+          "requests": 11,
+          "uncertain": 0
+        }
+      },
+      "doorbell": {
+        "after": {
+          "alarm": 9,
+          "alarm_only_after_first": 2,
+          "alarm_request": 9,
+          "alarm_requests": 10,
+          "clips": 52,
+          "doorbell": 19,
+          "doorbell_request": 18,
+          "first_alarm": 7,
+          "first_correct": 17,
+          "first_doorbell": 17,
+          "first_knock": 11,
+          "first_silent": 16,
+          "first_uncertain_ring": 1,
+          "knock": 15,
+          "later_alarm_requests": 3,
+          "notified": 36,
+          "requests": 44,
+          "uncertain": 1
+        },
+        "before": {
+          "alarm": 9,
+          "alarm_only_after_first": 2,
+          "alarm_request": 9,
+          "alarm_requests": 10,
+          "clips": 52,
+          "doorbell": 19,
+          "doorbell_request": 18,
+          "first_alarm": 7,
+          "first_correct": 17,
+          "first_doorbell": 17,
+          "first_knock": 11,
+          "first_silent": 16,
+          "first_uncertain_ring": 1,
+          "knock": 15,
+          "later_alarm_requests": 3,
+          "notified": 36,
+          "requests": 44,
+          "uncertain": 1
+        },
+        "changed": 1
+      },
+      "knock": {
+        "after": {
+          "alarm": 0,
+          "alarm_request": 0,
+          "clips": 77,
+          "doorbell": 0,
+          "doorbell_request": 0,
+          "first_correct": 72,
+          "knock": 72,
+          "notified": 72,
+          "requests": 72,
+          "uncertain": 0
+        },
+        "before": {
+          "alarm": 0,
+          "alarm_request": 0,
+          "clips": 77,
+          "doorbell": 0,
+          "doorbell_request": 0,
+          "first_correct": 72,
+          "knock": 72,
+          "notified": 72,
+          "requests": 72,
+          "uncertain": 0
+        }
+      }
+    },
+    "by_label_condition": {
+      "alarm": {
+        "clean": {
+          "after": {
+            "clips": 3,
+            "first_alarm": 1,
+            "first_correct": 1,
+            "first_silent": 1,
+            "first_uncertain_ring": 1,
+            "requests": 2
+          },
+          "before": {
+            "clips": 3,
+            "first_alarm": 1,
+            "first_correct": 1,
+            "first_silent": 1,
+            "first_uncertain_ring": 1,
+            "requests": 2
+          },
+          "earlier_ms": {}
+        }
+      },
+      "control": {
+        "clean": {
+          "after": {
+            "clips": 28,
+            "first_alarm": 1,
+            "first_correct": 0,
+            "first_doorbell": 3,
+            "first_knock": 6,
+            "first_silent": 18,
+            "requests": 11
+          },
+          "before": {
+            "clips": 28,
+            "first_alarm": 1,
+            "first_correct": 0,
+            "first_doorbell": 3,
+            "first_knock": 6,
+            "first_silent": 18,
+            "requests": 11
+          },
+          "earlier_ms": {}
+        }
+      },
+      "doorbell": {
+        "clean": {
+          "after": {
+            "alarm_only_after_first": 2,
+            "alarm_requests": 10,
+            "clips": 52,
+            "files_with_alarm": 9,
+            "first_alarm": 7,
+            "first_correct": 17,
+            "first_doorbell": 17,
+            "first_knock": 11,
+            "first_silent": 16,
+            "first_uncertain_ring": 1,
+            "later_alarm_requests": 3,
+            "requests": 44
+          },
+          "before": {
+            "alarm_only_after_first": 2,
+            "alarm_requests": 10,
+            "clips": 52,
+            "files_with_alarm": 9,
+            "first_alarm": 7,
+            "first_correct": 17,
+            "first_doorbell": 17,
+            "first_knock": 11,
+            "first_silent": 16,
+            "first_uncertain_ring": 1,
+            "later_alarm_requests": 3,
+            "requests": 44
+          },
+          "earlier_ms": {
+            "750": 1
+          }
+        }
+      },
+      "knock": {
+        "clean": {
+          "after": {
+            "clips": 77,
+            "first_correct": 72,
+            "first_knock": 72,
+            "first_silent": 5,
+            "requests": 72
+          },
+          "before": {
+            "clips": 77,
+            "first_correct": 72,
+            "first_knock": 72,
+            "first_silent": 5,
+            "requests": 72
+          },
+          "earlier_ms": {}
+        }
+      }
+    },
+    "changed_sources": 1,
+    "changes": {},
+    "clips": 160,
+    "doorbell_conditions": {
+      "clean": {
+        "clips": 52,
+        "silent_after": 16,
+        "silent_before": 16
+      }
+    },
+    "earlier_conditions": {
+      "clean": 1
+    },
+    "earlier_ms": {
+      "750": 1
+    },
+    "first_by_condition": {
+      "clean": {
+        "after": {
+          "alarm": 9,
+          "clips": 52,
+          "correct": 17,
+          "silent": 16
+        },
+        "before": {
+          "alarm": 9,
+          "clips": 52,
+          "correct": 17,
+          "silent": 16
+        }
+      }
+    },
+    "passed": true,
+    "recovered_conditions": {},
+    "recovered_sources": 0,
+    "regressions": {},
+    "timed": {
+      "by_source": {
+        "fs29/alarm": {
+          "after": {
+            "annotated_intervals": 3,
+            "competing_label": 1,
+            "duplicates": 0,
+            "files": 3,
+            "files_with_match": 1,
+            "first_correct_in_time": 1,
+            "first_correct_label": 1,
+            "matched_intervals": 1,
+            "requests": 2,
+            "silent": 1
+          },
+          "before": {
+            "annotated_intervals": 3,
+            "competing_label": 1,
+            "duplicates": 0,
+            "files": 3,
+            "files_with_match": 1,
+            "first_correct_in_time": 1,
+            "first_correct_label": 1,
+            "matched_intervals": 1,
+            "requests": 2,
+            "silent": 1
+          }
+        },
+        "fs29/knock": {
+          "after": {
+            "annotated_intervals": 206,
+            "duplicates": 0,
+            "early": 4,
+            "files": 77,
+            "files_with_match": 68,
+            "first_correct_in_time": 68,
+            "first_correct_label": 72,
+            "matched_intervals": 68,
+            "requests": 72,
+            "silent": 5
+          },
+          "before": {
+            "annotated_intervals": 206,
+            "duplicates": 0,
+            "early": 4,
+            "files": 77,
+            "files_with_match": 68,
+            "first_correct_in_time": 68,
+            "first_correct_label": 72,
+            "matched_intervals": 68,
+            "requests": 72,
+            "silent": 5
+          }
+        },
+        "realdesed/doorbell": {
+          "after": {
+            "after_or_between": 10,
+            "annotated_intervals": 68,
+            "competing_label": 11,
+            "duplicates": 0,
+            "early": 6,
+            "files": 52,
+            "files_with_match": 17,
+            "first_correct_in_time": 16,
+            "first_correct_label": 17,
+            "matched_intervals": 17,
+            "requests": 44,
+            "silent": 16
+          },
+          "before": {
+            "after_or_between": 10,
+            "annotated_intervals": 68,
+            "competing_label": 11,
+            "duplicates": 0,
+            "early": 6,
+            "files": 52,
+            "files_with_match": 17,
+            "first_correct_in_time": 16,
+            "first_correct_label": 17,
+            "matched_intervals": 17,
+            "requests": 44,
+            "silent": 16
+          }
+        }
+      },
+      "padding_ms": 1000,
+      "passed": true,
+      "regressions": {},
+      "tolerance_ms": 2000
+    },
+    "verifier": {
+      "coefficients": 3122,
+      "heads": 2,
+      "hidden_width": 12,
+      "input_width": 128,
+      "weights_java_sha256_lf": "d741e937b74fef48342f29287da0207086104243618b799bd27f27ebeaf300c6"
+    }
+  }
+}

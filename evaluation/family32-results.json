@@ -1,0 +1,1473 @@
+{
+  "added": [
+    "cross-002854",
+    "cross-003627",
+    "cross-005495",
+    "fs-491404",
+    "realdesed-001902"
+  ],
+  "after": {
+    "enrollment": {
+      "attempts": 24,
+      "base_saved": 11,
+      "melody_saved": 18
+    },
+    "negative": {
+      "base_first_alarm": 2142,
+      "base_first_bell": 333,
+      "base_silent": 4041,
+      "extra_wrong_bell": 0,
+      "extra_wrong_bell_with_updates": 0,
+      "first_bell_earlier": 0,
+      "first_bell_gain": 0,
+      "first_bell_later": 0,
+      "first_bell_loss": 0,
+      "first_changed": 0,
+      "generic_first_alarm": 2142,
+      "generic_first_bell": 324,
+      "generic_silent": 4050,
+      "lost_correct_alarm": 0,
+      "matched": 0,
+      "melody_first_alarm": 2142,
+      "melody_first_bell": 333,
+      "melody_silent": 4041,
+      "more_requests": 0,
+      "new_control_alert": 0,
+      "tracks": 408,
+      "trials": 7344
+    },
+    "unfamiliar": {
+      "base_first_alarm": 54,
+      "base_first_bell": 1933,
+      "base_silent": 918,
+      "extra_wrong_bell": 0,
+      "extra_wrong_bell_with_updates": 0,
+      "first_bell_earlier": 1,
+      "first_bell_gain": 7,
+      "first_bell_later": 0,
+      "first_bell_loss": 0,
+      "first_changed": 7,
+      "generic_first_alarm": 54,
+      "generic_first_bell": 1930,
+      "generic_silent": 921,
+      "lost_correct_alarm": 0,
+      "matched": 23,
+      "melody_first_alarm": 54,
+      "melody_first_bell": 1940,
+      "melody_silent": 911,
+      "more_requests": 7,
+      "new_control_alert": 0,
+      "tracks": 172,
+      "trials": 3031
+    }
+  },
+  "before": {
+    "enrollment": {
+      "attempts": 24,
+      "base_saved": 11,
+      "melody_saved": 13
+    },
+    "negative": {
+      "base_first_alarm": 1547,
+      "base_first_bell": 242,
+      "base_silent": 2917,
+      "extra_wrong_bell": 0,
+      "extra_wrong_bell_with_updates": 0,
+      "first_bell_earlier": 0,
+      "first_bell_gain": 0,
+      "first_bell_later": 0,
+      "first_bell_loss": 0,
+      "first_changed": 0,
+      "generic_first_alarm": 1547,
+      "generic_first_bell": 234,
+      "generic_silent": 2925,
+      "lost_correct_alarm": 0,
+      "matched": 0,
+      "melody_first_alarm": 1547,
+      "melody_first_bell": 242,
+      "melody_silent": 2917,
+      "more_requests": 0,
+      "new_control_alert": 0,
+      "tracks": 408,
+      "trials": 5304
+    },
+    "unfamiliar": {
+      "base_first_alarm": 39,
+      "base_first_bell": 1385,
+      "base_silent": 663,
+      "extra_wrong_bell": 0,
+      "extra_wrong_bell_with_updates": 0,
+      "first_bell_earlier": 0,
+      "first_bell_gain": 4,
+      "first_bell_later": 0,
+      "first_bell_loss": 0,
+      "first_changed": 4,
+      "generic_first_alarm": 39,
+      "generic_first_bell": 1383,
+      "generic_silent": 665,
+      "lost_correct_alarm": 0,
+      "matched": 15,
+      "melody_first_alarm": 39,
+      "melody_first_bell": 1389,
+      "melody_silent": 659,
+      "more_requests": 4,
+      "new_control_alert": 0,
+      "tracks": 172,
+      "trials": 2178
+    }
+  },
+  "changes": [
+    {
+      "after": "doorbell",
+      "before": "none",
+      "condition": "10dB",
+      "home": "fs-491404",
+      "other_file": false,
+      "query": "fs-491404",
+      "span_ms": [
+        23900,
+        27900
+      ]
+    },
+    {
+      "after": "doorbell",
+      "before": "none",
+      "condition": "clean",
+      "home": "realdesed-001902",
+      "other_file": false,
+      "query": "realdesed-001902",
+      "span_ms": [
+        14100,
+        18100
+      ]
+    }
+  ],
+  "followup": {
+    "changed": [
+      {
+        "baseline": [
+          [
+            "knock",
+            false,
+            13500
+          ]
+        ],
+        "control": false,
+        "first_match_ms": 7000,
+        "gate": "standard",
+        "profile": "realdesed-003233",
+        "released": [
+          [
+            "doorbell",
+            false,
+            7000
+          ]
+        ],
+        "source": "realdesed-003232",
+        "with_previews": [
+          [
+            "doorbell",
+            false,
+            7000
+          ]
+        ]
+      },
+      {
+        "baseline": [
+          [
+            "doorbell",
+            false,
+            31750
+          ]
+        ],
+        "control": false,
+        "first_match_ms": 31250,
+        "gate": "preview",
+        "profile": "cross-003627",
+        "released": [
+          [
+            "doorbell",
+            false,
+            31750
+          ]
+        ],
+        "source": "realdesed-003621",
+        "with_previews": [
+          [
+            "doorbell",
+            false,
+            31250
+          ]
+        ]
+      },
+      {
+        "baseline": [],
+        "control": true,
+        "first_match_ms": 29250,
+        "gate": "preview",
+        "profile": "cross-005495",
+        "released": [],
+        "source": "realdesed-004541",
+        "with_previews": [
+          [
+            "doorbell",
+            false,
+            29250
+          ]
+        ]
+      }
+    ],
+    "controls": {
+      "preview": {
+        "extra_if_allowed": 1,
+        "generic_requests": 96,
+        "motif_hits": 1,
+        "proposed_requests": 97,
+        "proposed_trace_changes": 1,
+        "released_requests": 96,
+        "released_trace_changes": 0,
+        "trials": 292
+      },
+      "standard": {
+        "extra_if_allowed": 0,
+        "generic_requests": 288,
+        "motif_hits": 0,
+        "proposed_requests": 288,
+        "proposed_trace_changes": 0,
+        "released_requests": 288,
+        "released_trace_changes": 0,
+        "trials": 876
+      }
+    },
+    "eligibility": {
+      "not_saved": 8,
+      "preview": 4,
+      "standard": 12
+    },
+    "interpretation": "Only standard melodies were actually saved. Preview checks include simulated visual confirmation. With_previews is counterfactual. No embedding profile.",
+    "paired": {
+      "all": {
+        "generic": {
+          "annotated_intervals": 19,
+          "competing_label": 1,
+          "duplicates": 0,
+          "early": 2,
+          "files": 13,
+          "files_with_match": 5,
+          "first_correct_in_time": 5,
+          "first_correct_label": 5,
+          "matched_intervals": 5,
+          "requests": 8,
+          "silent": 5
+        },
+        "released": {
+          "annotated_intervals": 19,
+          "duplicates": 0,
+          "early": 2,
+          "files": 13,
+          "files_with_match": 6,
+          "first_correct_in_time": 6,
+          "first_correct_label": 6,
+          "matched_intervals": 6,
+          "requests": 8,
+          "silent": 5
+        },
+        "with_previews": {
+          "annotated_intervals": 19,
+          "duplicates": 0,
+          "early": 2,
+          "files": 13,
+          "files_with_match": 6,
+          "first_correct_in_time": 6,
+          "first_correct_label": 6,
+          "matched_intervals": 6,
+          "requests": 8,
+          "silent": 5
+        }
+      },
+      "not_saved": {
+        "generic": {
+          "annotated_intervals": 6,
+          "duplicates": 0,
+          "files": 5,
+          "files_with_match": 2,
+          "first_correct_in_time": 2,
+          "first_correct_label": 2,
+          "matched_intervals": 2,
+          "requests": 2,
+          "silent": 3
+        },
+        "released": {
+          "annotated_intervals": 6,
+          "duplicates": 0,
+          "files": 5,
+          "files_with_match": 2,
+          "first_correct_in_time": 2,
+          "first_correct_label": 2,
+          "matched_intervals": 2,
+          "requests": 2,
+          "silent": 3
+        },
+        "with_previews": {
+          "annotated_intervals": 6,
+          "duplicates": 0,
+          "files": 5,
+          "files_with_match": 2,
+          "first_correct_in_time": 2,
+          "first_correct_label": 2,
+          "matched_intervals": 2,
+          "requests": 2,
+          "silent": 3
+        }
+      },
+      "preview": {
+        "generic": {
+          "annotated_intervals": 4,
+          "duplicates": 0,
+          "early": 2,
+          "files": 3,
+          "files_with_match": 1,
+          "first_correct_in_time": 1,
+          "first_correct_label": 1,
+          "matched_intervals": 1,
+          "requests": 3,
+          "silent": 0
+        },
+        "released": {
+          "annotated_intervals": 4,
+          "duplicates": 0,
+          "early": 2,
+          "files": 3,
+          "files_with_match": 1,
+          "first_correct_in_time": 1,
+          "first_correct_label": 1,
+          "matched_intervals": 1,
+          "requests": 3,
+          "silent": 0
+        },
+        "with_previews": {
+          "annotated_intervals": 4,
+          "duplicates": 0,
+          "early": 2,
+          "files": 3,
+          "files_with_match": 1,
+          "first_correct_in_time": 1,
+          "first_correct_label": 1,
+          "matched_intervals": 1,
+          "requests": 3,
+          "silent": 0
+        }
+      },
+      "scene_bell": {
+        "generic": {
+          "annotated_intervals": 8,
+          "duplicates": 0,
+          "files": 5,
+          "files_with_match": 1,
+          "first_correct_in_time": 1,
+          "first_correct_label": 1,
+          "matched_intervals": 1,
+          "requests": 1,
+          "silent": 4
+        },
+        "released": {
+          "annotated_intervals": 8,
+          "duplicates": 0,
+          "files": 5,
+          "files_with_match": 1,
+          "first_correct_in_time": 1,
+          "first_correct_label": 1,
+          "matched_intervals": 1,
+          "requests": 1,
+          "silent": 4
+        },
+        "with_previews": {
+          "annotated_intervals": 8,
+          "duplicates": 0,
+          "files": 5,
+          "files_with_match": 1,
+          "first_correct_in_time": 1,
+          "first_correct_label": 1,
+          "matched_intervals": 1,
+          "requests": 1,
+          "silent": 4
+        }
+      },
+      "scene_door": {
+        "generic": {
+          "annotated_intervals": 3,
+          "duplicates": 0,
+          "early": 1,
+          "files": 2,
+          "files_with_match": 0,
+          "first_correct_in_time": 0,
+          "first_correct_label": 0,
+          "matched_intervals": 0,
+          "requests": 1,
+          "silent": 1
+        },
+        "released": {
+          "annotated_intervals": 3,
+          "duplicates": 0,
+          "early": 1,
+          "files": 2,
+          "files_with_match": 0,
+          "first_correct_in_time": 0,
+          "first_correct_label": 0,
+          "matched_intervals": 0,
+          "requests": 1,
+          "silent": 1
+        },
+        "with_previews": {
+          "annotated_intervals": 3,
+          "duplicates": 0,
+          "early": 1,
+          "files": 2,
+          "files_with_match": 0,
+          "first_correct_in_time": 0,
+          "first_correct_label": 0,
+          "matched_intervals": 0,
+          "requests": 1,
+          "silent": 1
+        }
+      },
+      "scene_entry": {
+        "generic": {
+          "annotated_intervals": 8,
+          "competing_label": 1,
+          "duplicates": 0,
+          "early": 1,
+          "files": 6,
+          "files_with_match": 4,
+          "first_correct_in_time": 4,
+          "first_correct_label": 4,
+          "matched_intervals": 4,
+          "requests": 6,
+          "silent": 0
+        },
+        "released": {
+          "annotated_intervals": 8,
+          "duplicates": 0,
+          "early": 1,
+          "files": 6,
+          "files_with_match": 5,
+          "first_correct_in_time": 5,
+          "first_correct_label": 5,
+          "matched_intervals": 5,
+          "requests": 6,
+          "silent": 0
+        },
+        "with_previews": {
+          "annotated_intervals": 8,
+          "duplicates": 0,
+          "early": 1,
+          "files": 6,
+          "files_with_match": 5,
+          "first_correct_in_time": 5,
+          "first_correct_label": 5,
+          "matched_intervals": 5,
+          "requests": 6,
+          "silent": 0
+        }
+      },
+      "standard": {
+        "generic": {
+          "annotated_intervals": 9,
+          "competing_label": 1,
+          "duplicates": 0,
+          "files": 5,
+          "files_with_match": 2,
+          "first_correct_in_time": 2,
+          "first_correct_label": 2,
+          "matched_intervals": 2,
+          "requests": 3,
+          "silent": 2
+        },
+        "released": {
+          "annotated_intervals": 9,
+          "duplicates": 0,
+          "files": 5,
+          "files_with_match": 3,
+          "first_correct_in_time": 3,
+          "first_correct_label": 3,
+          "matched_intervals": 3,
+          "requests": 3,
+          "silent": 2
+        },
+        "with_previews": {
+          "annotated_intervals": 9,
+          "duplicates": 0,
+          "files": 5,
+          "files_with_match": 3,
+          "first_correct_in_time": 3,
+          "first_correct_label": 3,
+          "matched_intervals": 3,
+          "requests": 3,
+          "silent": 2
+        }
+      }
+    },
+    "selection_sha256": "ad86bd879d553e2e2d4dafed1878739a25a112dcdb090514c138f54ef2875f0f",
+    "unit": "Distinct creator-linked WAV x profile. Multiple profiles can share a WAV."
+  },
+  "gate": {
+    "cross-000534": {
+      "alarm": {
+        "no_candidate": 8
+      },
+      "wake": {
+        "no_candidate": 15
+      }
+    },
+    "cross-002854": {
+      "alarm": {
+        "preview_simulated_confirmation": 1,
+        "preview_verified": 7
+      },
+      "wake": {
+        "preview_simulated_confirmation": 13,
+        "preview_verified": 2
+      }
+    },
+    "cross-003627": {
+      "alarm": {
+        "preview_simulated_confirmation": 1,
+        "preview_verified": 7
+      },
+      "wake": {
+        "preview_simulated_confirmation": 13,
+        "preview_verified": 2
+      }
+    },
+    "cross-004178": {
+      "alarm": {
+        "rejected_capture": 8
+      },
+      "wake": {
+        "rejected_capture": 15
+      }
+    },
+    "cross-005495": {
+      "alarm": {
+        "preview_simulated_confirmation": 1,
+        "preview_verified": 7
+      },
+      "wake": {
+        "preview_simulated_confirmation": 13,
+        "preview_verified": 2
+      }
+    },
+    "fs-376945": {
+      "alarm": {
+        "no_candidate": 8
+      },
+      "wake": {
+        "no_candidate": 15
+      }
+    },
+    "fs-491404": {
+      "alarm": {
+        "review_blocked": 8
+      },
+      "wake": {
+        "review_blocked": 15
+      }
+    },
+    "fs-577280": {
+      "alarm": {
+        "rejected_capture": 8
+      },
+      "wake": {
+        "rejected_capture": 15
+      }
+    },
+    "fs-586409": {
+      "alarm": {
+        "standard": 8
+      },
+      "wake": {
+        "standard": 15
+      }
+    },
+    "fs-733560": {
+      "alarm": {
+        "no_candidate": 8
+      },
+      "wake": {
+        "no_candidate": 15
+      }
+    },
+    "realdesed-000521": {
+      "alarm": {
+        "standard": 8
+      },
+      "wake": {
+        "standard": 15
+      }
+    },
+    "realdesed-001308": {
+      "alarm": {
+        "standard": 8
+      },
+      "wake": {
+        "standard": 15
+      }
+    },
+    "realdesed-001902": {
+      "alarm": {
+        "preview_simulated_confirmation": 1,
+        "preview_verified": 7
+      },
+      "wake": {
+        "preview_simulated_confirmation": 13,
+        "preview_verified": 2
+      }
+    },
+    "realdesed-002234": {
+      "alarm": {
+        "standard": 8
+      },
+      "wake": {
+        "standard": 15
+      }
+    },
+    "realdesed-002309": {
+      "alarm": {
+        "standard": 8
+      },
+      "wake": {
+        "standard": 15
+      }
+    },
+    "realdesed-002600": {
+      "alarm": {
+        "standard": 8
+      },
+      "wake": {
+        "standard": 15
+      }
+    },
+    "realdesed-002818": {
+      "alarm": {
+        "standard": 8
+      },
+      "wake": {
+        "standard": 15
+      }
+    },
+    "realdesed-003233": {
+      "alarm": {
+        "standard": 8
+      },
+      "wake": {
+        "standard": 15
+      }
+    },
+    "realdesed-003569": {
+      "alarm": {
+        "standard": 8
+      },
+      "wake": {
+        "standard": 15
+      }
+    },
+    "realdesed-003574": {
+      "alarm": {
+        "no_candidate": 8
+      },
+      "wake": {
+        "no_candidate": 15
+      }
+    },
+    "realdesed-004124": {
+      "alarm": {
+        "standard": 8
+      },
+      "wake": {
+        "standard": 15
+      }
+    },
+    "realdesed-004826": {
+      "alarm": {
+        "rejected_capture": 8
+      },
+      "wake": {
+        "rejected_capture": 15
+      }
+    },
+    "realdesed-005384": {
+      "alarm": {
+        "standard": 8
+      },
+      "wake": {
+        "standard": 15
+      }
+    },
+    "realdesed-005641": {
+      "alarm": {
+        "standard": 8
+      },
+      "wake": {
+        "standard": 15
+      }
+    }
+  },
+  "gate_clock_files": [
+    "realdesed-005453",
+    "realdesed-001230",
+    "realdesed-002063",
+    "realdesed-000589",
+    "realdesed-001027",
+    "realdesed-004135",
+    "realdesed-000460",
+    "realdesed-003836",
+    "realdesed-004693",
+    "realdesed-005126",
+    "realdesed-004638",
+    "realdesed-005010",
+    "realdesed-002426",
+    "realdesed-003923",
+    "realdesed-004198",
+    "fs-132340",
+    "fs-169508",
+    "fs-172366",
+    "fs-198841",
+    "fs-209536",
+    "fs-219242",
+    "fs-223176",
+    "fs-72195"
+  ],
+  "gate_unit": "One clean review per weak lesson set and one 8 s clock. Preview never saved.",
+  "groups": {
+    "0dB": {
+      "after": 25,
+      "before": 25,
+      "gain": 0,
+      "loss": 0,
+      "trials": 28
+    },
+    "10dB": {
+      "after": 27,
+      "before": 26,
+      "gain": 1,
+      "loss": 0,
+      "trials": 28
+    },
+    "all": {
+      "after": 96,
+      "before": 94,
+      "gain": 2,
+      "loss": 0,
+      "trials": 106
+    },
+    "clean": {
+      "after": 44,
+      "before": 43,
+      "gain": 1,
+      "loss": 0,
+      "trials": 50
+    },
+    "other_file": {
+      "after": 4,
+      "before": 4,
+      "gain": 0,
+      "loss": 0,
+      "trials": 5
+    },
+    "same_file": {
+      "after": 92,
+      "before": 90,
+      "gain": 2,
+      "loss": 0,
+      "trials": 101
+    }
+  },
+  "pair_unit": "Pre-screening simulations, all candidates enabled even if a later check blocks saving",
+  "replay_sha256": "002accafb7f07a7183eace4ca230e14d6999eea738c127bb03514d5acedf3c3c",
+  "unseen": {
+    "negative": {
+      "fs32/alarm": {
+        "base_first_alarm": 108,
+        "base_first_bell": 0,
+        "base_silent": 18,
+        "extra_wrong_bell": 0,
+        "extra_wrong_bell_with_updates": 0,
+        "first_bell_earlier": 0,
+        "first_bell_gain": 0,
+        "first_bell_later": 0,
+        "first_bell_loss": 0,
+        "first_changed": 0,
+        "generic_first_alarm": 108,
+        "generic_first_bell": 0,
+        "generic_silent": 18,
+        "lost_correct_alarm": 0,
+        "matched": 0,
+        "melody_first_alarm": 108,
+        "melody_first_bell": 0,
+        "melody_silent": 18,
+        "more_requests": 0,
+        "new_control_alert": 0,
+        "tracks": 8,
+        "trials": 144
+      },
+      "fs32/control": {
+        "base_first_alarm": 89,
+        "base_first_bell": 1,
+        "base_silent": 162,
+        "extra_wrong_bell": 0,
+        "extra_wrong_bell_with_updates": 0,
+        "first_bell_earlier": 0,
+        "first_bell_gain": 0,
+        "first_bell_later": 0,
+        "first_bell_loss": 0,
+        "first_changed": 0,
+        "generic_first_alarm": 90,
+        "generic_first_bell": 0,
+        "generic_silent": 162,
+        "lost_correct_alarm": 0,
+        "matched": 0,
+        "melody_first_alarm": 89,
+        "melody_first_bell": 1,
+        "melody_silent": 162,
+        "more_requests": 0,
+        "new_control_alert": 0,
+        "tracks": 14,
+        "trials": 252
+      },
+      "home32/alarm": {
+        "base_first_alarm": 54,
+        "base_first_bell": 72,
+        "base_silent": 108,
+        "extra_wrong_bell": 0,
+        "extra_wrong_bell_with_updates": 0,
+        "first_bell_earlier": 0,
+        "first_bell_gain": 0,
+        "first_bell_later": 0,
+        "first_bell_loss": 0,
+        "first_changed": 0,
+        "generic_first_alarm": 54,
+        "generic_first_bell": 72,
+        "generic_silent": 108,
+        "lost_correct_alarm": 0,
+        "matched": 0,
+        "melody_first_alarm": 54,
+        "melody_first_bell": 72,
+        "melody_silent": 108,
+        "more_requests": 0,
+        "new_control_alert": 0,
+        "tracks": 15,
+        "trials": 270
+      },
+      "home32/control": {
+        "base_first_alarm": 0,
+        "base_first_bell": 39,
+        "base_silent": 645,
+        "extra_wrong_bell": 0,
+        "extra_wrong_bell_with_updates": 0,
+        "first_bell_earlier": 0,
+        "first_bell_gain": 0,
+        "first_bell_later": 0,
+        "first_bell_loss": 0,
+        "first_changed": 0,
+        "generic_first_alarm": 0,
+        "generic_first_bell": 36,
+        "generic_silent": 648,
+        "lost_correct_alarm": 0,
+        "matched": 0,
+        "melody_first_alarm": 0,
+        "melody_first_bell": 39,
+        "melody_silent": 645,
+        "more_requests": 0,
+        "new_control_alert": 0,
+        "tracks": 54,
+        "trials": 972
+      },
+      "total": {
+        "base_first_alarm": 251,
+        "base_first_bell": 112,
+        "base_silent": 933,
+        "extra_wrong_bell": 0,
+        "extra_wrong_bell_with_updates": 0,
+        "first_bell_earlier": 0,
+        "first_bell_gain": 0,
+        "first_bell_later": 0,
+        "first_bell_loss": 0,
+        "first_changed": 0,
+        "generic_first_alarm": 252,
+        "generic_first_bell": 108,
+        "generic_silent": 936,
+        "lost_correct_alarm": 0,
+        "matched": 0,
+        "melody_first_alarm": 251,
+        "melody_first_bell": 112,
+        "melody_silent": 933,
+        "more_requests": 0,
+        "new_control_alert": 0,
+        "tracks": 91,
+        "trials": 1638
+      }
+    },
+    "negative_changes": [],
+    "unfamiliar": {
+      "fs32/doorbell": {
+        "base_first_alarm": 0,
+        "base_first_bell": 54,
+        "base_silent": 36,
+        "extra_wrong_bell": 0,
+        "extra_wrong_bell_with_updates": 0,
+        "first_bell_earlier": 0,
+        "first_bell_gain": 0,
+        "first_bell_later": 0,
+        "first_bell_loss": 0,
+        "first_changed": 0,
+        "generic_first_alarm": 0,
+        "generic_first_bell": 54,
+        "generic_silent": 36,
+        "lost_correct_alarm": 0,
+        "matched": 1,
+        "melody_first_alarm": 0,
+        "melody_first_bell": 54,
+        "melody_silent": 36,
+        "more_requests": 0,
+        "new_control_alert": 0,
+        "tracks": 5,
+        "trials": 90
+      },
+      "home32/doorbell": {
+        "base_first_alarm": 18,
+        "base_first_bell": 288,
+        "base_silent": 396,
+        "extra_wrong_bell": 0,
+        "extra_wrong_bell_with_updates": 0,
+        "first_bell_earlier": 1,
+        "first_bell_gain": 2,
+        "first_bell_later": 0,
+        "first_bell_loss": 0,
+        "first_changed": 2,
+        "generic_first_alarm": 18,
+        "generic_first_bell": 288,
+        "generic_silent": 396,
+        "lost_correct_alarm": 0,
+        "matched": 15,
+        "melody_first_alarm": 18,
+        "melody_first_bell": 290,
+        "melody_silent": 394,
+        "more_requests": 2,
+        "new_control_alert": 0,
+        "tracks": 45,
+        "trials": 810
+      },
+      "total": {
+        "base_first_alarm": 18,
+        "base_first_bell": 342,
+        "base_silent": 432,
+        "extra_wrong_bell": 0,
+        "extra_wrong_bell_with_updates": 0,
+        "first_bell_earlier": 1,
+        "first_bell_gain": 2,
+        "first_bell_later": 0,
+        "first_bell_loss": 0,
+        "first_changed": 2,
+        "generic_first_alarm": 18,
+        "generic_first_bell": 342,
+        "generic_silent": 432,
+        "lost_correct_alarm": 0,
+        "matched": 16,
+        "melody_first_alarm": 18,
+        "melody_first_bell": 344,
+        "melody_silent": 430,
+        "more_requests": 2,
+        "new_control_alert": 0,
+        "tracks": 50,
+        "trials": 900
+      }
+    },
+    "unfamiliar_changes": [
+      {
+        "base": [
+          [
+            "doorbell",
+            false,
+            14750
+          ]
+        ],
+        "batch": "home32",
+        "condition": "clean",
+        "generic": [
+          [
+            "doorbell",
+            false,
+            14750
+          ]
+        ],
+        "hit_ms": 15500,
+        "label": "doorbell",
+        "melody": [
+          [
+            "doorbell",
+            false,
+            14750
+          ]
+        ],
+        "profile": "cross-002854",
+        "source": "realdesed-002477"
+      },
+      {
+        "base": [
+          [
+            "doorbell",
+            false,
+            10500
+          ]
+        ],
+        "batch": "home32",
+        "condition": "clean",
+        "generic": [
+          [
+            "doorbell",
+            false,
+            10500
+          ]
+        ],
+        "hit_ms": 7500,
+        "label": "doorbell",
+        "melody": [
+          [
+            "doorbell",
+            false,
+            7500
+          ]
+        ],
+        "profile": "cross-002854",
+        "source": "realdesed-002589"
+      },
+      {
+        "base": [
+          [
+            "doorbell",
+            false,
+            3000
+          ]
+        ],
+        "batch": "home32",
+        "condition": "clean",
+        "generic": [
+          [
+            "doorbell",
+            false,
+            3000
+          ]
+        ],
+        "hit_ms": 4500,
+        "label": "doorbell",
+        "melody": [
+          [
+            "doorbell",
+            false,
+            3000
+          ]
+        ],
+        "profile": "cross-002854",
+        "source": "realdesed-001406"
+      },
+      {
+        "base": [
+          [
+            "doorbell",
+            false,
+            2500
+          ]
+        ],
+        "batch": "home32",
+        "condition": "clean",
+        "generic": [
+          [
+            "doorbell",
+            false,
+            2500
+          ]
+        ],
+        "hit_ms": 3250,
+        "label": "doorbell",
+        "melody": [
+          [
+            "doorbell",
+            false,
+            2500
+          ]
+        ],
+        "profile": "cross-002854",
+        "source": "realdesed-001396"
+      },
+      {
+        "base": [
+          [
+            "doorbell",
+            false,
+            3000
+          ]
+        ],
+        "batch": "home32",
+        "condition": "clean",
+        "generic": [
+          [
+            "doorbell",
+            false,
+            3000
+          ]
+        ],
+        "hit_ms": 3000,
+        "label": "doorbell",
+        "melody": [
+          [
+            "doorbell",
+            false,
+            3000
+          ]
+        ],
+        "profile": "realdesed-003569",
+        "source": "realdesed-003782"
+      },
+      {
+        "base": [
+          [
+            "doorbell",
+            false,
+            4500
+          ],
+          [
+            "knock",
+            false,
+            21750
+          ]
+        ],
+        "batch": "home32",
+        "condition": "clean",
+        "generic": [
+          [
+            "doorbell",
+            false,
+            4500
+          ],
+          [
+            "knock",
+            false,
+            21750
+          ]
+        ],
+        "hit_ms": 5750,
+        "label": "doorbell",
+        "melody": [
+          [
+            "doorbell",
+            false,
+            4500
+          ],
+          [
+            "knock",
+            false,
+            21750
+          ]
+        ],
+        "profile": "realdesed-002309",
+        "source": "realdesed-000605"
+      },
+      {
+        "base": [
+          [
+            "doorbell",
+            false,
+            4500
+          ],
+          [
+            "knock",
+            false,
+            21750
+          ]
+        ],
+        "batch": "home32",
+        "condition": "clean",
+        "generic": [
+          [
+            "doorbell",
+            false,
+            4500
+          ],
+          [
+            "knock",
+            false,
+            21750
+          ]
+        ],
+        "hit_ms": 5000,
+        "label": "doorbell",
+        "melody": [
+          [
+            "doorbell",
+            false,
+            4500
+          ],
+          [
+            "knock",
+            false,
+            21750
+          ]
+        ],
+        "profile": "realdesed-002234",
+        "source": "realdesed-000605"
+      },
+      {
+        "base": [
+          [
+            "doorbell",
+            false,
+            4500
+          ],
+          [
+            "knock",
+            false,
+            21750
+          ]
+        ],
+        "batch": "home32",
+        "condition": "clean",
+        "generic": [
+          [
+            "doorbell",
+            false,
+            4500
+          ],
+          [
+            "knock",
+            false,
+            21750
+          ]
+        ],
+        "hit_ms": 7250,
+        "label": "doorbell",
+        "melody": [
+          [
+            "doorbell",
+            false,
+            4500
+          ],
+          [
+            "knock",
+            false,
+            21750
+          ]
+        ],
+        "profile": "cross-005495",
+        "source": "realdesed-000605"
+      },
+      {
+        "base": [
+          [
+            "knock",
+            false,
+            2500
+          ]
+        ],
+        "batch": "home32",
+        "condition": "clean",
+        "generic": [
+          [
+            "knock",
+            false,
+            2500
+          ]
+        ],
+        "hit_ms": 12500,
+        "label": "doorbell",
+        "melody": [
+          [
+            "knock",
+            false,
+            2500
+          ]
+        ],
+        "profile": "cross-002854",
+        "source": "realdesed-004336"
+      },
+      {
+        "base": [
+          [
+            "doorbell",
+            false,
+            10000
+          ]
+        ],
+        "batch": "home32",
+        "condition": "clean",
+        "generic": [
+          [
+            "doorbell",
+            false,
+            10000
+          ]
+        ],
+        "hit_ms": 10500,
+        "label": "doorbell",
+        "melody": [
+          [
+            "doorbell",
+            false,
+            10000
+          ]
+        ],
+        "profile": "cross-002854",
+        "source": "realdesed-000056"
+      },
+      {
+        "base": [],
+        "batch": "home32",
+        "condition": "clean",
+        "generic": [],
+        "hit_ms": 16750,
+        "label": "doorbell",
+        "melody": [
+          [
+            "doorbell",
+            false,
+            16750
+          ]
+        ],
+        "profile": "cross-005495",
+        "source": "realdesed-005535"
+      },
+      {
+        "base": [
+          [
+            "doorbell",
+            false,
+            2250
+          ]
+        ],
+        "batch": "home32",
+        "condition": "clean",
+        "generic": [
+          [
+            "doorbell",
+            false,
+            2250
+          ]
+        ],
+        "hit_ms": 2250,
+        "label": "doorbell",
+        "melody": [
+          [
+            "doorbell",
+            false,
+            2250
+          ]
+        ],
+        "profile": "realdesed-003569",
+        "source": "realdesed-000861"
+      },
+      {
+        "base": [],
+        "batch": "home32",
+        "condition": "clean",
+        "generic": [],
+        "hit_ms": 21000,
+        "label": "doorbell",
+        "melody": [
+          [
+            "doorbell",
+            false,
+            21000
+          ]
+        ],
+        "profile": "cross-002854",
+        "source": "realdesed-001807"
+      },
+      {
+        "base": [
+          [
+            "doorbell",
+            false,
+            6000
+          ]
+        ],
+        "batch": "home32",
+        "condition": "clean",
+        "generic": [
+          [
+            "doorbell",
+            false,
+            6000
+          ]
+        ],
+        "hit_ms": 6250,
+        "label": "doorbell",
+        "melody": [
+          [
+            "doorbell",
+            false,
+            6000
+          ]
+        ],
+        "profile": "cross-002854",
+        "source": "realdesed-005275"
+      },
+      {
+        "base": [
+          [
+            "doorbell",
+            false,
+            2250
+          ]
+        ],
+        "batch": "home32",
+        "condition": "clean",
+        "generic": [
+          [
+            "doorbell",
+            false,
+            2250
+          ]
+        ],
+        "hit_ms": 2500,
+        "label": "doorbell",
+        "melody": [
+          [
+            "doorbell",
+            false,
+            2250
+          ]
+        ],
+        "profile": "realdesed-003569",
+        "source": "realdesed-000747"
+      },
+      {
+        "base": [
+          [
+            "doorbell",
+            false,
+            27500
+          ]
+        ],
+        "batch": "fs32",
+        "condition": "clean",
+        "generic": [
+          [
+            "doorbell",
+            false,
+            27500
+          ]
+        ],
+        "hit_ms": 28250,
+        "label": "doorbell",
+        "melody": [
+          [
+            "doorbell",
+            false,
+            27500
+          ]
+        ],
+        "profile": "cross-002854",
+        "source": "fs-85293"
+      }
+    ]
+  }
+}

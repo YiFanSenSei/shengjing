@@ -17,21 +17,55 @@ SUBSETS = {
     'train': ('time30-train.json', 'train'),
     'test': ('time30-test.json', 'test'),
     'extra': ('time31-sources.json', 'train'),
+    # Both home32 roles use the official training archive. The local split is
+    # frozen independently before development. Never fetch the holdout by default.
+    'home32-dev': ('home32-dev.json', 'train'),
+    'home32-holdout': ('home32-holdout.json', 'train'),
+    # Mixed source archives. This is a separate local, creator-disjoint panel.
+    'home33': ('home33-sources.json', None),
+    # Different WAVs by the enrollment creators, for the separate household exercise.
+    'family33': ('family33-sources.json', None),
 }
 LIMIT = 16_000_000
 HEADER_ALLOWANCE = 1024
 
 
+def validate_home32(row, split):
+    role = {'home32-dev': 'development', 'home32-holdout': 'holdout', 'home33': 'holdout',
+            'family33': 'family_probe'}[split]
+    labels = {'door': 'doorbell', 'wake': 'alarm', 'call': 'control',
+              'oven': 'control', 'clatter': 'control'}
+    if split == 'home33':
+        labels['entry'] = 'doorbell'
+    if split == 'family33':
+        labels = {name: 'doorbell' for name in ('door', 'entry', 'bell')}
+    origin = row.get('subgroup')
+    group = row['id'] if row.get('license') == 'CC0-1.0' else re.sub(
+        r'[\W_]+', '', row.get('author', '').casefold())
+    spans = row.get('intervals_ms')
+    if (row.get('role') != role or origin not in labels or row.get('label') != labels[origin]
+            or row.get('license') not in ('CC0-1.0', 'CC-BY-4.0')
+            or not group or row.get('group') != group or not row.get('author')
+            or not isinstance(spans, list) or bool(spans) != (origin != 'clatter')
+            or any(not isinstance(s, list) or len(s) != 2 or any(type(t) is not int for t in s)
+                   or not 0 <= s[0] < s[1] <= 120_000 for s in spans)
+            or spans != sorted(spans)):
+        raise ValueError('Inconsistent home32 role, source, label or intervals for ' + row['id'])
+
+
 def manifest(split):
-    filename, archive_split = SUBSETS[split]
+    filename, fixed_split = SUBSETS[split]
     rows = json.loads((HERE / filename).read_text(encoding='utf8'))
-    seen = set()
+    seen, groups, hashes = set(), set(), set()
     for row in rows:
         key = row['id']
         if not re.fullmatch(r'realdesed-[0-9]{6}', key) or key in seen:
             raise ValueError('Invalid or duplicate recording ID')
         seen.add(key)
         name = key[-6:] + '.wav'
+        archive_split = fixed_split or row['split']
+        if archive_split not in ARCHIVE_BYTES:
+            raise ValueError('Unknown archive')
         if (row['source'] != RECORD or row['split'] != archive_split
                 or row['member'] != 'audio/' + name or row['file'] != f'realdesed-{archive_split}/' + name
                 or not re.fullmatch(r'[0-9a-f]{64}', row['sha256'])):
@@ -40,6 +74,12 @@ def manifest(split):
         if (type(start) is not int or type(size) is not int or not 0 < size <= LIMIT
                 or not 0 <= start < start + size <= ARCHIVE_BYTES[archive_split]):
             raise ValueError('Invalid ZIP range for ' + key)
+        if split.startswith('home32-') or split in ('home33', 'family33'):
+            validate_home32(row, split)
+            if (split != 'family33' and row['group'] in groups) or row['sha256'] in hashes:
+                raise ValueError('Duplicate home32 source group or content for ' + key)
+            groups.add(row['group'])
+            hashes.add(row['sha256'])
     return rows
 
 
@@ -116,7 +156,7 @@ def main():
     source.add_argument('--archive', type=Path, help='Local original ZIP. Requires --split.')
     args = parser.parse_args()
     if args.archive and not args.split:
-        parser.error('--archive requires --split train, test or extra')
+        parser.error('--archive requires --split')
     splits = [args.split] if args.split else ('train', 'test')
     if args.id is not None and args.split is None:
         splits = SUBSETS
@@ -125,6 +165,8 @@ def main():
     if not rows or (args.id is not None and len(rows) != 1):
         parser.error('Select an existing ID in the specified split')
     if args.archive:
+        if len({row['split'] for row in rows}) != 1:
+            parser.error('Mixed archives need separate --id selections, or use --fetch')
         with ZipFile(args.archive) as z:
             added = sum(verify(args.downloads, row, archive=z) for row in rows)
     else:

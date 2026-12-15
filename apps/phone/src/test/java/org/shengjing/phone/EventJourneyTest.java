@@ -120,7 +120,7 @@ public class EventJourneyTest {
     }
 
     @Test public void blockedFollowUpDoesNotWithdrawTheOriginalKnock() {
-        shadowOf(app).grantPermissions(Manifest.permission.POST_NOTIFICATIONS);
+        shadowOf(app).grantPermissions(Manifest.permission.RECORD_AUDIO,Manifest.permission.POST_NOTIFICATIONS);
         app.listening = true;
         app.beginWait();
         frame(1000, .8f, 0, 0);
@@ -162,7 +162,7 @@ public class EventJourneyTest {
     }
 
     @Test public void sameVisitCanVibrateAgainUntilAnsweredAndAlarmRemainsIndependent() throws Exception {
-        shadowOf(app).grantPermissions(Manifest.permission.POST_NOTIFICATIONS);
+        shadowOf(app).grantPermissions(Manifest.permission.RECORD_AUDIO,Manifest.permission.POST_NOTIFICATIONS);
         app.listening = true;
         app.beginWait();
         app.fieldRound.begin(app.history, app.policy);
@@ -185,7 +185,10 @@ public class EventJourneyTest {
         JSONObject export = new JSONObject(app.fieldRound.exportJson());
         assertEquals(3, export.getJSONArray("phone").length());
         assertEquals(1, export.getInt("follow_ups"));
+        long deadline=app.events.waitingUntil();
         app.setQuiet(true);
-        assertEquals(0, app.waitRemainingMs());
+        assertTrue(app.waitRemainingMs()>0);
+        app.setQuiet(false);
+        assertEquals(deadline,app.events.waitingUntil());
     }
 }

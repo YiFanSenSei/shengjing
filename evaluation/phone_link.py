@@ -21,18 +21,20 @@ def campus_link(folder):
     """Exercise real campus consent and reply validation with a local fixture, never an API."""
     class SyntheticCampus(Sessions):
         def _provider(self, req):
+            if req["text"] == "帮我等快递二十分钟，只提醒一次":
+                raise server.ProviderLimit("synthetic campus limit")
             draft = server.protocol.mock_reply(req)
             return {"choices": [{"finish_reason": "stop", "message": {
                 "role": "assistant", "content": json.dumps(draft)}}]}
 
-    planner = SyntheticCampus(secrets.token_hex(18), server.Usage(folder / "campus.db", 1), provider="whu")
+    planner = SyntheticCampus(secrets.token_hex(18), server.Usage(folder / "campus.db", 2), provider="whu")
     with PhoneService(planner, minutes=10) as service:
         fixture = folder / "test-campus.json"
         fixture.write_bytes(service.pairing)
         planner.counting = True
         yield fixture
-        if planner.totals() != (1, 0):
-            raise RuntimeError("Expected exactly one consented request to the campus fixture")
+        if planner.totals() != (1, 1):
+            raise RuntimeError("Expected one campus draft and one rate limit, with no retry")
 
 
 @contextmanager
@@ -79,7 +81,7 @@ def main():
         subprocess.run([str(gradle), "--no-daemon", ":phone:testAssistedUnitTest", "--rerun",
                         "--tests", "*PlanPanelTest", "--tests", "*PlanWireTest",
                         "--tests", "*PhonePairTest", "--tests", "*PhoneLinkTest",
-                        "--tests", "*TeamLinkTest",
+                        "--tests", "*TeamLinkTest", "--tests", "*TaskFollowUpFlowTest",
                         "--tests", "*ActivityRenderTest.assistedConsent*"],
                        cwd=root, env=env, check=True)
         if planner.totals() != (1, 0):

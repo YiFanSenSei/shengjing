@@ -24,6 +24,24 @@ def plan(*items):
 
 
 class ApprovalTest(unittest.TestCase):
+    def test_task_adjustments_never_reach_the_model(self):
+        for text in ("再等她二十分钟", "快递改为只提醒一次", "等家人，把快递延长五分钟",
+                     "把家人缩短半小时", "再　等 他２０分钟", "帮我多等一刻钟", "家人再加几分钟", "再等她一会儿"):
+            with self.subTest(text=text), self.assertRaises(ValueError):
+                request(text, active=["FAMILY"])
+
+    def test_existing_unmodified_task_only_allows_the_missing_goal(self):
+        req = request("等家人和快递", active=["FAMILY"])
+        missing = plan(task("DELIVERY"))
+        self.assertEqual(parse_reply(json.dumps(missing), req), missing)
+        with self.assertRaises(PlanViolation):
+            parse_reply(json.dumps(plan(task("FAMILY"), task("DELIVERY"))), req)
+        for text in ("等家人半小时，等快递", "等家人只提醒一次，等快递"):
+            req = request(text, active=["FAMILY"])
+            for change in (task("DELIVERY"), task("DELIVERY", 30), task("DELIVERY", mode="ONCE")):
+                with self.subTest(text=text, change=change), self.assertRaises(PlanViolation):
+                    parse_reply(json.dumps(plan(change)), req)
+
     def test_utf8_and_code_point_limit(self):
         self.assertEqual(request("  等家人  ")["text"], "等家人")
         for text in ("🕐" * 160, "等家人２０分钟，等外卖１０分钟，等闹钟３０分钟"):

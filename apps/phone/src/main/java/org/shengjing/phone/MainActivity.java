@@ -1,6 +1,5 @@
 package org.shengjing.phone;
 
-import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.content.Intent;
 import android.view.Gravity;
@@ -27,6 +26,9 @@ public final class MainActivity extends PhoneScreen {
     private Button pendingList, hidePlacement, checkInput;
     private TextView status, mode, latest, watch, waitTitle, waitHint;
     private Button listen, history, setup, recovery, quiet, detail, acknowledge, waitAction, notificationsHelp;
+    private Button chooseSounds,ringHelp,interruptionHelp,statusHelp,accessStart;
+    private ImageButton settings;
+    private TextView pauseNotice;
     private final EnumMap<Policy.Kind,Button> channelHelp=new EnumMap<>(Policy.Kind.class);
     private long displayedRevision=-1;
     private long refreshRecentAt=Long.MAX_VALUE;
@@ -96,10 +98,10 @@ public final class MainActivity extends PhoneScreen {
         setup=button(devices,"设置权限与手表",()->go(SetupActivity.class));
         linkStyle(setup,R.drawable.ic_watch);
         navigation(devices,"显示模式与振动练习",R.drawable.ic_watch,AccessActivity.class);
+        navigation(devices,"场景与提醒设置",R.drawable.ic_tune,OptionsActivity.class);
         shortcuts=new LinearLayout(this);
         shortcuts.setOrientation(LinearLayout.VERTICAL);
         devices.addView(shortcuts,new LinearLayout.LayoutParams(-1,-2));
-        navigation(shortcuts,"场景与提醒设置",R.drawable.ic_tune,OptionsActivity.class);
         navigation(shortcuts,"学习家里的声音",R.drawable.ic_sound,SoundLearningActivity.class);
         navigation(shortcuts,"连接辅助设备",R.drawable.ic_devices,CompanionActivity.class);
         text(layout,"声音在本机处理，不保存录音。请勿将声境用于紧急报警。",16);
@@ -144,7 +146,7 @@ public final class MainActivity extends PhoneScreen {
         scene.setTextColor(BLUE);
         scene.setPadding(dp(8),dp(5),dp(13),dp(5));
         if(largeType())scene.setVisibility(View.GONE);
-        ImageButton settings=new ImageButton(this);
+        settings=new ImageButton(this);
         settings.setContentDescription("场景与提醒设置");
         settings.setImageResource(R.drawable.ic_tune);
         if(night)settings.setImageTintList(android.content.res.ColorStateList.valueOf(BLUE));
@@ -168,23 +170,29 @@ public final class MainActivity extends PhoneScreen {
         mode.setGravity(Gravity.CENTER);
         deliveryHint=text(monitor,"",16);
         deliveryHint.setGravity(Gravity.CENTER);
+        deliveryHint.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
         listen=button(monitor,"开始监听",this::toggleListening);
         primary(listen);
         type(listen,21);
         listen.setElevation(dp(3));
         listen.setLayoutParams(new LinearLayout.LayoutParams(
                 largeType() || getResources().getConfiguration().screenWidthDp<340?-1:dp(254),-2));
+        accessStart=button(monitor,"大字、听障模式与家人协助",()->go(AccessActivity.class));
         quiet=button(monitor,"暂停真实提醒",()->{app.setQuiet(!app.policy.isQuiet());refresh();});
         timed=button(monitor,"限时暂停",this::choosePause);
+        pauseNotice=text(monitor,"",16);
         recovery=button(monitor,"检查设备设置",()->go(SetupActivity.class));
         notificationsHelp=button(monitor,"开启手机通知",()->go(SetupActivity.class));
+        chooseSounds=button(monitor,"选择要提醒的声音",()->go(OptionsActivity.class));
         for(Policy.Kind kind:Policy.Kind.values()){
             channelHelp.put(kind,button(monitor,"",()->{
                 String id=Alerts.channel(kind,app.policy.getScene());
-                if(getSystemService(NotificationManager.class).getNotificationChannel(id)==null)systemSettings(true);
-                else channelSettings(id);
+                fixChannel(TouchSignals.resolve(this,id));
             }));
         }
+        ringHelp=button(monitor,"开启待确认铃声通知",()->fixChannel(Alerts.UNCERTAIN));
+        interruptionHelp=button(monitor,"开启监听中断通知",()->fixChannel(Alerts.INTERRUPTED));
+        statusHelp=button(monitor,"开启监听状态通知",()->fixChannel(Alerts.STATUS));
         placement=card();
         placementText=text(placement,"",18);
         placementText.setTextColor(WARNING);
@@ -197,10 +205,14 @@ public final class MainActivity extends PhoneScreen {
         placement.setVisibility(View.GONE);
     }
 
+    private void fixChannel(String id){
+        if(getSystemService(NotificationManager.class).getNotificationChannel(id)==null)systemSettings(true);
+        else channelSettings(id);
+    }
     private void choosePause(){
         long active=app.audioSession;
         new android.app.AlertDialog.Builder(this).setTitle("暂时不接收声音提醒")
-            .setMessage("暂停期间仍在收音。当前等候、家庭任务和辅助连接会结束，到时只恢复普通提醒。停止监听会取消本次计时。")
+            .setMessage("仍在收音，等候和任务按原时间到期。恢复后只提醒新的声音。辅助连接会断开。停止监听会结束任务和暂停计时。")
             .setPositiveButton("暂停 10 分钟",(d,i)->pause(active,10))
             .setNeutralButton("暂停 30 分钟",(d,i)->pause(active,30))
             .setNegativeButton("取消",null).show();
@@ -222,63 +234,60 @@ public final class MainActivity extends PhoneScreen {
         quiet.setVisibility(app.listening || app.policy.isQuiet()?View.VISIBLE:View.GONE);
         show(quiet,app.policy.isQuiet()?"恢复真实提醒":"暂停真实提醒");
         recovery.setVisibility(app.sessionReport.state.needsAttention()?View.VISIBLE:View.GONE);
-        boolean notify=notifications();
-        boolean mic=microphone();
+        ListeningHealth health=new ListeningHealth(app);
+        boolean notify=health.notify,mic=health.mic;
+        accessStart.setVisibility(!app.listening && (!mic || !notify) && !elder && !hearing?View.VISIBLE:View.GONE);
+        int target=dp(elder || largeType()?60:48);
+        if(settings.getLayoutParams().width!=target)
+            settings.setLayoutParams(new LinearLayout.LayoutParams(target,target));
+        chooseSounds.setVisibility(health.enabled.isEmpty()?View.VISIBLE:View.GONE);
+        ringHelp.setVisibility(health.ringBlocked?View.VISIBLE:View.GONE);
+        interruptionHelp.setVisibility(health.stopBlocked?View.VISIBLE:View.GONE);
+        statusHelp.setVisibility(health.statusBlocked?View.VISIBLE:View.GONE);
         notificationsHelp.setVisibility(!notify && mic?View.VISIBLE:View.GONE);
-        NotificationManager manager=getSystemService(NotificationManager.class);
-        int enabled=0, available=0;
         StringJoiner names=new StringJoiner("、");
         StringJoiner visitorSounds=new StringJoiner("、");
         for(Policy.Kind kind:Policy.Kind.values()){
             Button fix=channelHelp.get(kind);
-            if(!app.policy.isEnabled(kind)){
+            if(!health.enabled.contains(kind)){
                 fix.setVisibility(View.GONE);
                 continue;
             }
-            enabled++;
             names.add(kind.title);
             if(!notify){
                 fix.setVisibility(View.GONE);
                 continue;
             }
-            NotificationChannel channel=manager.getNotificationChannel(TouchSignals.resolve(this,Alerts.channel(kind,app.policy.getScene())));
-            boolean open=channel!=null && channel.getImportance()!=NotificationManager.IMPORTANCE_NONE;
-            if(open){
-                available++;
-                if(kind!=Policy.Kind.ALARM)visitorSounds.add(kind.title);
-            }
-            if(!open || !channel.shouldVibrate()){
-                show(fix,kind.title+(open?"手机通知未启用振动，去设置":"通知已关闭，去设置"));
+            boolean open=health.available(kind);
+            if(open && kind!=Policy.Kind.ALARM)visitorSounds.add(kind.title);
+            if(!health.tactile.contains(kind)){
+                show(fix,kind.title+(open?"振动可能受限，去设置":"通知已关闭，去设置"));
                 fix.setVisibility(View.VISIBLE);
             }else fix.setVisibility(View.GONE);
         }
-        String delivery="";
-        if(app.policy.isQuiet())delivery=app.listening?"提醒已暂停，仍在收音"+
-                (app.pauseLabel().isEmpty()?"，需手动恢复":"\n"+app.pauseLabel()):"提醒已暂停";
-        else if(enabled==0)delivery="请在场景与提醒设置中选择声音";
-        else if(!mic || !notify)delivery="开始前需要麦克风和通知权限";
-        else if(available==0)delivery="声音通知被阻止";
-        else if(available<enabled)delivery="部分声音通知被阻止";
-        long age=app.sessionReport.sinceLastWindow(SystemClock.elapsedRealtime());
-        boolean stalled=app.listening && app.status.startsWith("正在本机监听") && age>=5000;
-        if(stalled)delivery="声音处理暂时中断，请检查诊断信息";
+        String delivery=!app.listening && (!mic || !notify) && !health.quiet?
+                "开始前需要麦克风和通知权限":health.detail;
         String link=app.companion.active()?"\n"+app.companion.status():"";
-        boolean running=app.listening && app.status.startsWith("正在本机监听") && !stalled;
-        show(status,stalled?"监听已中断":running?(app.policy.isQuiet()?"提醒已暂停":"正在监听"):app.status);
-        status.setTextColor(stalled || app.policy.isQuiet()?WARNING:INK);
-        lens.state(running,app.policy.isQuiet());
+        boolean warning=app.listening && !health.headline.isEmpty();
+        boolean running=app.listening && mic && app.sessionReport.windows>0 && !health.stalled && !health.blank;
+        show(status,warning?health.headline:running?"正在监听":app.listening?"正在准备监听":app.status);
+        status.setTextColor(warning?WARNING:INK);
+        lens.state(running,health.quiet);
         show(scene,app.policy.getScene().title);
         String prefix=largeType()?app.policy.getScene().title+"\n":"";
-        show(mode,prefix+(enabled>0?names.toString():"未选择关注声音")+link);
+        show(mode,prefix+(health.enabled.isEmpty()?"未选择关注声音":names.toString())+link);
         show(deliveryHint,delivery);
         deliveryHint.setVisibility(delivery.isEmpty()?View.GONE:View.VISIBLE);
-        deliveryHint.setTextColor(stalled || (app.listening && !delivery.isEmpty())?WARNING:muted);
-        updateWait(visitorSounds.toString(),mic && notify,stalled);
-        updatePlacement(running && !app.policy.isQuiet() && mic && enabled>0);
-        long confirmed=app.store.watchConfirmedAt();
-        String lastTest=confirmed==0?"手表同步待测试":"上次确认手表收到提醒 "+date(confirmed);
-        show(watch,(mic && notify?"手机权限已开启":"手机权限待设置")+"\n"+lastTest);
-        show(setup,mic && notify && confirmed>0?"检查权限与手表":"设置权限与手表");
+        deliveryHint.setTextColor(warning?WARNING:muted);
+        updateWait(visitorSounds.toString(),mic && notify,health.stalled || health.blank);
+        boolean linked=app.companion.active();
+        boolean busy=app.home.count()>0 || app.events.isWaiting(SystemClock.elapsedRealtime());
+        pauseNotice.setVisibility(app.listening && !health.quiet?View.VISIBLE:View.GONE);
+        show(pauseNotice,"暂停仍收音。"+(busy?"任务按原时间到期，停止监听会结束任务。":"")+
+                (linked?"暂停会断开辅助连接。":""));
+        updatePlacement((health.blank || (running && !health.enabled.isEmpty())) && !health.quiet && mic);
+        show(watch,(mic && notify?"手机权限已开启":"手机权限待设置")+"\n"+WatchCheck.summary(app));
+        show(setup,mic && notify?"检查权限与手表":"设置权限与手表");
         // Keep a finger-down confirmation tied to the item the person actually saw.
         if(!acknowledge.isPressed() && !detail.isPressed() && !pendingList.isPressed()
                 && !history.isPressed() && !houseButton.isPressed()){
@@ -288,7 +297,7 @@ public final class MainActivity extends PhoneScreen {
     }
 
     private void updatePlacement(boolean active){
-        Hint hint=active?app.conditions.current(SystemClock.elapsedRealtime()):Hint.NONE;
+        Hint hint=active?(app.blankInput?Hint.NO_SIGNAL:app.conditions.current(SystemClock.elapsedRealtime())):Hint.NONE;
         placement.setVisibility(hint==Hint.NONE?View.GONE:View.VISIBLE);
         if(hint==Hint.NONE)return;
         boolean zero=hint==Hint.NO_SIGNAL;
@@ -299,7 +308,7 @@ public final class MainActivity extends PhoneScreen {
         String target="想听的声源";
         if(door && (!clock || app.events.isWaiting(SystemClock.elapsedRealtime())))target="门口";
         else if(clock && (!door || app.home.count()>0))target="闹钟";
-        show(placementText,zero?"手机连续收到空白音频，请检查麦克风开关和其他应用是否占用。":
+        show(placementText,zero?"有声音输入后会自动恢复，正在等候的任务仍按原时间到期。":
                 "周围声音持续较响，轻声可能被盖住。试着把手机放近"+target+"，远离背景声。");
     }
 
@@ -310,6 +319,7 @@ public final class MainActivity extends PhoneScreen {
         var tip=app.tip(now);
         HomeAgent.Guidance guide=app.home.guidance();
         String summary=guide.summary;
+        String problem=app.activeIssue();
         String label=app.home.count()>0 ? "查看家庭任务" : "家庭助手 · 安排任务";
         if (guide.step==HomeAgent.Step.REVIEW) label="核对家庭任务";
         else if (guide.step==HomeAgent.Step.BLOCKED) label="查看受阻的任务";
@@ -332,7 +342,7 @@ public final class MainActivity extends PhoneScreen {
             promotedHouse=promote;
             house.setBackground(new Glass.Surface(this,promote?Glass.ACCENT:Glass.SHEET,26));
         }
-        show(homeStatus,summary);
+        show(homeStatus,problem.isEmpty()?summary:problem);
         show(houseButton,label);
         arrival.setVisibility(app.home.doorCount()>0 || (elder && !active && !app.assistant.active()) ? View.GONE : View.VISIBLE);
         if (app.home.doorCount()>0) return;
@@ -345,7 +355,7 @@ public final class MainActivity extends PhoneScreen {
         if(!app.listening)reason="请先开始监听，再开启来访等候。";
         else if(!permissions)reason="请在设备设置中允许麦克风和通知。";
         else if(app.policy.isQuiet())reason="提醒已暂停，恢复后才能收到来访提醒。";
-        else if(stalled)reason="请先恢复声音处理。";
+        else if(stalled)reason=app.blankInput?"收不到声音，请检查麦克风。":"请先恢复声音处理。";
         else if(sounds.isEmpty())reason="请先开启敲门或门铃提醒和对应的系统通知。";
         boolean planned = app.assistant.active();
         show(assistant,planned ? (app.assistant.phase()==org.shengjing.core.VisitAgent.Phase.BLOCKED ? "检查来访通知" :

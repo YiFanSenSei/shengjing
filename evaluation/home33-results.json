@@ -1,0 +1,1616 @@
+{
+  "by_label": {
+    "alarm": {
+      "after": {
+        "alarm": 1,
+        "alarm_request": 1,
+        "clips": 3,
+        "doorbell": 0,
+        "doorbell_request": 0,
+        "first_correct": 1,
+        "knock": 1,
+        "notified": 2,
+        "requests": 2,
+        "uncertain": 0
+      },
+      "before": {
+        "alarm": 1,
+        "alarm_request": 1,
+        "clips": 3,
+        "doorbell": 0,
+        "doorbell_request": 0,
+        "first_correct": 1,
+        "knock": 1,
+        "notified": 2,
+        "requests": 2,
+        "uncertain": 0
+      }
+    },
+    "control": {
+      "after": {
+        "alarm": 2,
+        "alarm_request": 2,
+        "clips": 73,
+        "doorbell": 2,
+        "doorbell_request": 2,
+        "first_correct": 0,
+        "knock": 20,
+        "notified": 24,
+        "requests": 26,
+        "uncertain": 1
+      },
+      "before": {
+        "alarm": 2,
+        "alarm_request": 2,
+        "clips": 73,
+        "doorbell": 2,
+        "doorbell_request": 2,
+        "first_correct": 0,
+        "knock": 20,
+        "notified": 24,
+        "requests": 26,
+        "uncertain": 1
+      }
+    },
+    "doorbell": {
+      "after": {
+        "alarm": 3,
+        "alarm_request": 3,
+        "clips": 30,
+        "doorbell": 12,
+        "doorbell_request": 12,
+        "first_correct": 12,
+        "knock": 9,
+        "notified": 23,
+        "requests": 24,
+        "uncertain": 0
+      },
+      "before": {
+        "alarm": 3,
+        "alarm_request": 3,
+        "clips": 30,
+        "doorbell": 12,
+        "doorbell_request": 12,
+        "first_correct": 12,
+        "knock": 9,
+        "notified": 23,
+        "requests": 24,
+        "uncertain": 0
+      }
+    }
+  },
+  "changed_sources": 0,
+  "changes": {},
+  "clips": 106,
+  "doorbell_conditions": {
+    "clean": {
+      "clips": 30,
+      "silent_after": 7,
+      "silent_before": 7
+    }
+  },
+  "earlier_conditions": {},
+  "passed": true,
+  "recovered_conditions": {},
+  "recovered_sources": 0,
+  "regressions": {},
+  "selection_sha256": "23efee03a91ec0c099523edc928a6aebf6ff4add6d49e5c7cc7a8b622040dedc",
+  "strata": {
+    "call": {
+      "control": {
+        "after": {
+          "alarm": 0,
+          "alarm_request": 0,
+          "clips": 18,
+          "doorbell": 2,
+          "doorbell_request": 2,
+          "first_correct": 0,
+          "knock": 5,
+          "notified": 8,
+          "requests": 8,
+          "uncertain": 1
+        },
+        "before": {
+          "alarm": 0,
+          "alarm_request": 0,
+          "clips": 18,
+          "doorbell": 2,
+          "doorbell_request": 2,
+          "first_correct": 0,
+          "knock": 5,
+          "notified": 8,
+          "requests": 8,
+          "uncertain": 1
+        }
+      }
+    },
+    "clatter": {
+      "control": {
+        "after": {
+          "alarm": 1,
+          "alarm_request": 1,
+          "clips": 45,
+          "doorbell": 0,
+          "doorbell_request": 0,
+          "first_correct": 0,
+          "knock": 12,
+          "notified": 13,
+          "requests": 14,
+          "uncertain": 0
+        },
+        "before": {
+          "alarm": 1,
+          "alarm_request": 1,
+          "clips": 45,
+          "doorbell": 0,
+          "doorbell_request": 0,
+          "first_correct": 0,
+          "knock": 12,
+          "notified": 13,
+          "requests": 14,
+          "uncertain": 0
+        }
+      }
+    },
+    "door": {
+      "doorbell": {
+        "after": {
+          "alarm": 0,
+          "alarm_request": 0,
+          "clips": 12,
+          "doorbell": 4,
+          "doorbell_request": 4,
+          "first_correct": 4,
+          "knock": 6,
+          "notified": 10,
+          "requests": 10,
+          "uncertain": 0
+        },
+        "before": {
+          "alarm": 0,
+          "alarm_request": 0,
+          "clips": 12,
+          "doorbell": 4,
+          "doorbell_request": 4,
+          "first_correct": 4,
+          "knock": 6,
+          "notified": 10,
+          "requests": 10,
+          "uncertain": 0
+        }
+      }
+    },
+    "entry": {
+      "doorbell": {
+        "after": {
+          "alarm": 3,
+          "alarm_request": 3,
+          "clips": 18,
+          "doorbell": 8,
+          "doorbell_request": 8,
+          "first_correct": 8,
+          "knock": 3,
+          "notified": 13,
+          "requests": 14,
+          "uncertain": 0
+        },
+        "before": {
+          "alarm": 3,
+          "alarm_request": 3,
+          "clips": 18,
+          "doorbell": 8,
+          "doorbell_request": 8,
+          "first_correct": 8,
+          "knock": 3,
+          "notified": 13,
+          "requests": 14,
+          "uncertain": 0
+        }
+      }
+    },
+    "oven": {
+      "control": {
+        "after": {
+          "alarm": 1,
+          "alarm_request": 1,
+          "clips": 10,
+          "doorbell": 0,
+          "doorbell_request": 0,
+          "first_correct": 0,
+          "knock": 3,
+          "notified": 3,
+          "requests": 4,
+          "uncertain": 0
+        },
+        "before": {
+          "alarm": 1,
+          "alarm_request": 1,
+          "clips": 10,
+          "doorbell": 0,
+          "doorbell_request": 0,
+          "first_correct": 0,
+          "knock": 3,
+          "notified": 3,
+          "requests": 4,
+          "uncertain": 0
+        }
+      }
+    },
+    "wake": {
+      "alarm": {
+        "after": {
+          "alarm": 1,
+          "alarm_request": 1,
+          "clips": 3,
+          "doorbell": 0,
+          "doorbell_request": 0,
+          "first_correct": 1,
+          "knock": 1,
+          "notified": 2,
+          "requests": 2,
+          "uncertain": 0
+        },
+        "before": {
+          "alarm": 1,
+          "alarm_request": 1,
+          "clips": 3,
+          "doorbell": 0,
+          "doorbell_request": 0,
+          "first_correct": 1,
+          "knock": 1,
+          "notified": 2,
+          "requests": 2,
+          "uncertain": 0
+        }
+      }
+    }
+  },
+  "timed": {
+    "by_source": {
+      "door/doorbell": {
+        "after": {
+          "after_or_between": 3,
+          "annotated_intervals": 15,
+          "duplicates": 0,
+          "early": 3,
+          "files": 12,
+          "files_with_match": 4,
+          "first_correct_in_time": 4,
+          "first_correct_label": 4,
+          "matched_intervals": 4,
+          "requests": 10,
+          "silent": 2
+        },
+        "before": {
+          "after_or_between": 3,
+          "annotated_intervals": 15,
+          "duplicates": 0,
+          "early": 3,
+          "files": 12,
+          "files_with_match": 4,
+          "first_correct_in_time": 4,
+          "first_correct_label": 4,
+          "matched_intervals": 4,
+          "requests": 10,
+          "silent": 2
+        }
+      },
+      "entry/doorbell": {
+        "after": {
+          "after_or_between": 1,
+          "annotated_intervals": 21,
+          "competing_label": 4,
+          "duplicates": 0,
+          "early": 1,
+          "files": 18,
+          "files_with_match": 8,
+          "first_correct_in_time": 8,
+          "first_correct_label": 8,
+          "matched_intervals": 8,
+          "requests": 14,
+          "silent": 5
+        },
+        "before": {
+          "after_or_between": 1,
+          "annotated_intervals": 21,
+          "competing_label": 4,
+          "duplicates": 0,
+          "early": 1,
+          "files": 18,
+          "files_with_match": 8,
+          "first_correct_in_time": 8,
+          "first_correct_label": 8,
+          "matched_intervals": 8,
+          "requests": 14,
+          "silent": 5
+        }
+      },
+      "wake/alarm": {
+        "after": {
+          "annotated_intervals": 3,
+          "duplicates": 0,
+          "early": 1,
+          "files": 3,
+          "files_with_match": 1,
+          "first_correct_in_time": 1,
+          "first_correct_label": 1,
+          "matched_intervals": 1,
+          "requests": 2,
+          "silent": 1
+        },
+        "before": {
+          "annotated_intervals": 3,
+          "duplicates": 0,
+          "early": 1,
+          "files": 3,
+          "files_with_match": 1,
+          "first_correct_in_time": 1,
+          "first_correct_label": 1,
+          "matched_intervals": 1,
+          "requests": 2,
+          "silent": 1
+        }
+      }
+    },
+    "padding_ms": 1000,
+    "passed": true,
+    "regressions": {},
+    "tolerance_ms": 2000
+  },
+  "traces": [
+    {
+      "after": [],
+      "before": [],
+      "id": "realdesed-000712",
+      "samples": 301312
+    },
+    {
+      "after": [],
+      "before": [],
+      "id": "realdesed-003670",
+      "samples": 272640
+    },
+    {
+      "after": [
+        [
+          "knock",
+          false,
+          26750
+        ]
+      ],
+      "before": [
+        [
+          "knock",
+          false,
+          26750
+        ]
+      ],
+      "id": "realdesed-000434",
+      "samples": 473178
+    },
+    {
+      "after": [],
+      "before": [],
+      "id": "realdesed-004038",
+      "samples": 308118
+    },
+    {
+      "after": [
+        [
+          "knock",
+          false,
+          14500
+        ]
+      ],
+      "before": [
+        [
+          "knock",
+          false,
+          14500
+        ]
+      ],
+      "id": "realdesed-001343",
+      "samples": 420923
+    },
+    {
+      "after": [],
+      "before": [],
+      "id": "realdesed-000925",
+      "samples": 368555
+    },
+    {
+      "after": [],
+      "before": [],
+      "id": "realdesed-000004",
+      "samples": 447403
+    },
+    {
+      "after": [
+        [
+          "uncertain_ring",
+          false,
+          14000
+        ]
+      ],
+      "before": [
+        [
+          "uncertain_ring",
+          false,
+          14000
+        ]
+      ],
+      "id": "realdesed-003529",
+      "samples": 319062
+    },
+    {
+      "after": [],
+      "before": [],
+      "id": "realdesed-004541",
+      "samples": 534102
+    },
+    {
+      "after": [
+        [
+          "doorbell",
+          false,
+          29250
+        ]
+      ],
+      "before": [
+        [
+          "doorbell",
+          false,
+          29250
+        ]
+      ],
+      "id": "realdesed-004920",
+      "samples": 528299
+    },
+    {
+      "after": [],
+      "before": [],
+      "id": "realdesed-005060",
+      "samples": 280811
+    },
+    {
+      "after": [],
+      "before": [],
+      "id": "realdesed-003694",
+      "samples": 294464
+    },
+    {
+      "after": [],
+      "before": [],
+      "id": "realdesed-004575",
+      "samples": 365462
+    },
+    {
+      "after": [
+        [
+          "knock",
+          false,
+          13250
+        ]
+      ],
+      "before": [
+        [
+          "knock",
+          false,
+          13250
+        ]
+      ],
+      "id": "realdesed-002693",
+      "samples": 522155
+    },
+    {
+      "after": [],
+      "before": [],
+      "id": "realdesed-001318",
+      "samples": 403371
+    },
+    {
+      "after": [],
+      "before": [],
+      "id": "realdesed-003587",
+      "samples": 346027
+    },
+    {
+      "after": [],
+      "before": [],
+      "id": "realdesed-001008",
+      "samples": 410880
+    },
+    {
+      "after": [],
+      "before": [],
+      "id": "realdesed-000698",
+      "samples": 394838
+    },
+    {
+      "after": [],
+      "before": [],
+      "id": "realdesed-005433",
+      "samples": 445355
+    },
+    {
+      "after": [],
+      "before": [],
+      "id": "realdesed-005304",
+      "samples": 427606
+    },
+    {
+      "after": [
+        [
+          "knock",
+          false,
+          19250
+        ]
+      ],
+      "before": [
+        [
+          "knock",
+          false,
+          19250
+        ]
+      ],
+      "id": "realdesed-005412",
+      "samples": 398690
+    },
+    {
+      "after": [],
+      "before": [],
+      "id": "realdesed-005318",
+      "samples": 467862
+    },
+    {
+      "after": [],
+      "before": [],
+      "id": "realdesed-005266",
+      "samples": 375019
+    },
+    {
+      "after": [],
+      "before": [],
+      "id": "realdesed-004776",
+      "samples": 514283
+    },
+    {
+      "after": [],
+      "before": [],
+      "id": "realdesed-004568",
+      "samples": 435094
+    },
+    {
+      "after": [
+        [
+          "alarm",
+          false,
+          13750
+        ]
+      ],
+      "before": [
+        [
+          "alarm",
+          false,
+          13750
+        ]
+      ],
+      "id": "realdesed-002542",
+      "samples": 623088
+    },
+    {
+      "after": [],
+      "before": [],
+      "id": "realdesed-000987",
+      "samples": 616960
+    },
+    {
+      "after": [
+        [
+          "doorbell",
+          false,
+          10250
+        ]
+      ],
+      "before": [
+        [
+          "doorbell",
+          false,
+          10250
+        ]
+      ],
+      "id": "realdesed-003562",
+      "samples": 379136
+    },
+    {
+      "after": [],
+      "before": [],
+      "id": "realdesed-000127",
+      "samples": 309483
+    },
+    {
+      "after": [],
+      "before": [],
+      "id": "realdesed-000723",
+      "samples": 396864
+    },
+    {
+      "after": [
+        [
+          "knock",
+          false,
+          7750
+        ],
+        [
+          "knock",
+          false,
+          23000
+        ]
+      ],
+      "before": [
+        [
+          "knock",
+          false,
+          7750
+        ],
+        [
+          "knock",
+          false,
+          23000
+        ]
+      ],
+      "id": "realdesed-002052",
+      "samples": 421803
+    },
+    {
+      "after": [
+        [
+          "knock",
+          false,
+          1500
+        ]
+      ],
+      "before": [
+        [
+          "knock",
+          false,
+          1500
+        ]
+      ],
+      "id": "realdesed-002403",
+      "samples": 384000
+    },
+    {
+      "after": [],
+      "before": [],
+      "id": "realdesed-001765",
+      "samples": 394232
+    },
+    {
+      "after": [
+        [
+          "knock",
+          false,
+          11500
+        ]
+      ],
+      "before": [
+        [
+          "knock",
+          false,
+          11500
+        ]
+      ],
+      "id": "realdesed-004649",
+      "samples": 586307
+    },
+    {
+      "after": [],
+      "before": [],
+      "id": "realdesed-001670",
+      "samples": 303360
+    },
+    {
+      "after": [],
+      "before": [],
+      "id": "realdesed-001050",
+      "samples": 446720
+    },
+    {
+      "after": [],
+      "before": [],
+      "id": "realdesed-005140",
+      "samples": 476054
+    },
+    {
+      "after": [],
+      "before": [],
+      "id": "realdesed-001940",
+      "samples": 594176
+    },
+    {
+      "after": [],
+      "before": [],
+      "id": "realdesed-005343",
+      "samples": 309483
+    },
+    {
+      "after": [],
+      "before": [],
+      "id": "realdesed-004813",
+      "samples": 429632
+    },
+    {
+      "after": [
+        [
+          "knock",
+          false,
+          8000
+        ]
+      ],
+      "before": [
+        [
+          "knock",
+          false,
+          8000
+        ]
+      ],
+      "id": "realdesed-003145",
+      "samples": 269910
+    },
+    {
+      "after": [],
+      "before": [],
+      "id": "realdesed-002003",
+      "samples": 519434
+    },
+    {
+      "after": [],
+      "before": [],
+      "id": "realdesed-005032",
+      "samples": 363094
+    },
+    {
+      "after": [],
+      "before": [],
+      "id": "realdesed-002912",
+      "samples": 331691
+    },
+    {
+      "after": [],
+      "before": [],
+      "id": "realdesed-001996",
+      "samples": 608512
+    },
+    {
+      "after": [
+        [
+          "alarm",
+          false,
+          5500
+        ]
+      ],
+      "before": [
+        [
+          "alarm",
+          false,
+          5500
+        ]
+      ],
+      "id": "realdesed-004325",
+      "samples": 347392
+    },
+    {
+      "after": [
+        [
+          "knock",
+          false,
+          9000
+        ]
+      ],
+      "before": [
+        [
+          "knock",
+          false,
+          9000
+        ]
+      ],
+      "id": "realdesed-003770",
+      "samples": 477440
+    },
+    {
+      "after": [],
+      "before": [],
+      "id": "realdesed-004227",
+      "samples": 435456
+    },
+    {
+      "after": [
+        [
+          "knock",
+          false,
+          13500
+        ]
+      ],
+      "before": [
+        [
+          "knock",
+          false,
+          13500
+        ]
+      ],
+      "id": "realdesed-001211",
+      "samples": 392107
+    },
+    {
+      "after": [],
+      "before": [],
+      "id": "realdesed-003915",
+      "samples": 396886
+    },
+    {
+      "after": [],
+      "before": [],
+      "id": "realdesed-000624",
+      "samples": 351136
+    },
+    {
+      "after": [
+        [
+          "knock",
+          false,
+          8500
+        ],
+        [
+          "alarm",
+          false,
+          13250
+        ]
+      ],
+      "before": [
+        [
+          "knock",
+          false,
+          8500
+        ],
+        [
+          "alarm",
+          false,
+          13250
+        ]
+      ],
+      "id": "realdesed-003219",
+      "samples": 330702
+    },
+    {
+      "after": [
+        [
+          "knock",
+          false,
+          27250
+        ]
+      ],
+      "before": [
+        [
+          "knock",
+          false,
+          27250
+        ]
+      ],
+      "id": "realdesed-002445",
+      "samples": 444651
+    },
+    {
+      "after": [
+        [
+          "doorbell",
+          false,
+          13500
+        ]
+      ],
+      "before": [
+        [
+          "doorbell",
+          false,
+          13500
+        ]
+      ],
+      "id": "realdesed-002399",
+      "samples": 483926
+    },
+    {
+      "after": [
+        [
+          "knock",
+          false,
+          25750
+        ]
+      ],
+      "before": [
+        [
+          "knock",
+          false,
+          25750
+        ]
+      ],
+      "id": "realdesed-000576",
+      "samples": 437700
+    },
+    {
+      "after": [],
+      "before": [],
+      "id": "realdesed-001618",
+      "samples": 425536
+    },
+    {
+      "after": [
+        [
+          "knock",
+          false,
+          5500
+        ]
+      ],
+      "before": [
+        [
+          "knock",
+          false,
+          5500
+        ]
+      ],
+      "id": "realdesed-004288",
+      "samples": 354560
+    },
+    {
+      "after": [
+        [
+          "knock",
+          false,
+          21000
+        ]
+      ],
+      "before": [
+        [
+          "knock",
+          false,
+          21000
+        ]
+      ],
+      "id": "realdesed-003453",
+      "samples": 375382
+    },
+    {
+      "after": [
+        [
+          "knock",
+          false,
+          28000
+        ]
+      ],
+      "before": [
+        [
+          "knock",
+          false,
+          28000
+        ]
+      ],
+      "id": "realdesed-000561",
+      "samples": 471958
+    },
+    {
+      "after": [
+        [
+          "knock",
+          false,
+          13750
+        ]
+      ],
+      "before": [
+        [
+          "knock",
+          false,
+          13750
+        ]
+      ],
+      "id": "realdesed-000954",
+      "samples": 376770
+    },
+    {
+      "after": [],
+      "before": [],
+      "id": "realdesed-003901",
+      "samples": 363776
+    },
+    {
+      "after": [
+        [
+          "knock",
+          false,
+          14500
+        ]
+      ],
+      "before": [
+        [
+          "knock",
+          false,
+          14500
+        ]
+      ],
+      "id": "realdesed-004676",
+      "samples": 482880
+    },
+    {
+      "after": [
+        [
+          "knock",
+          false,
+          9000
+        ]
+      ],
+      "before": [
+        [
+          "knock",
+          false,
+          9000
+        ]
+      ],
+      "id": "realdesed-004562",
+      "samples": 286976
+    },
+    {
+      "after": [
+        [
+          "knock",
+          false,
+          2250
+        ]
+      ],
+      "before": [
+        [
+          "knock",
+          false,
+          2250
+        ]
+      ],
+      "id": "realdesed-004105",
+      "samples": 561408
+    },
+    {
+      "after": [],
+      "before": [],
+      "id": "realdesed-001756",
+      "samples": 401626
+    },
+    {
+      "after": [
+        [
+          "doorbell",
+          false,
+          2250
+        ]
+      ],
+      "before": [
+        [
+          "doorbell",
+          false,
+          2250
+        ]
+      ],
+      "id": "realdesed-001815",
+      "samples": 297899
+    },
+    {
+      "after": [
+        [
+          "knock",
+          false,
+          20750
+        ]
+      ],
+      "before": [
+        [
+          "knock",
+          false,
+          20750
+        ]
+      ],
+      "id": "realdesed-004070",
+      "samples": 552512
+    },
+    {
+      "after": [
+        [
+          "knock",
+          false,
+          13250
+        ]
+      ],
+      "before": [
+        [
+          "knock",
+          false,
+          13250
+        ]
+      ],
+      "id": "realdesed-004300",
+      "samples": 336128
+    },
+    {
+      "after": [
+        [
+          "knock",
+          false,
+          4750
+        ]
+      ],
+      "before": [
+        [
+          "knock",
+          false,
+          4750
+        ]
+      ],
+      "id": "realdesed-005578",
+      "samples": 405056
+    },
+    {
+      "after": [],
+      "before": [],
+      "id": "realdesed-003637",
+      "samples": 353536
+    },
+    {
+      "after": [],
+      "before": [],
+      "id": "realdesed-005460",
+      "samples": 290646
+    },
+    {
+      "after": [
+        [
+          "doorbell",
+          false,
+          6750
+        ]
+      ],
+      "before": [
+        [
+          "doorbell",
+          false,
+          6750
+        ]
+      ],
+      "id": "realdesed-003378",
+      "samples": 292770
+    },
+    {
+      "after": [
+        [
+          "alarm",
+          false,
+          5250
+        ]
+      ],
+      "before": [
+        [
+          "alarm",
+          false,
+          5250
+        ]
+      ],
+      "id": "realdesed-003992",
+      "samples": 517014
+    },
+    {
+      "after": [
+        [
+          "alarm",
+          false,
+          9000
+        ]
+      ],
+      "before": [
+        [
+          "alarm",
+          false,
+          9000
+        ]
+      ],
+      "id": "realdesed-002152",
+      "samples": 365142
+    },
+    {
+      "after": [],
+      "before": [],
+      "id": "realdesed-001479",
+      "samples": 284246
+    },
+    {
+      "after": [
+        [
+          "knock",
+          false,
+          5500
+        ]
+      ],
+      "before": [
+        [
+          "knock",
+          false,
+          5500
+        ]
+      ],
+      "id": "realdesed-001080",
+      "samples": 312869
+    },
+    {
+      "after": [],
+      "before": [],
+      "id": "realdesed-005699",
+      "samples": 528512
+    },
+    {
+      "after": [
+        [
+          "doorbell",
+          false,
+          6000
+        ]
+      ],
+      "before": [
+        [
+          "doorbell",
+          false,
+          6000
+        ]
+      ],
+      "id": "realdesed-001629",
+      "samples": 403691
+    },
+    {
+      "after": [],
+      "before": [],
+      "id": "realdesed-003508",
+      "samples": 391260
+    },
+    {
+      "after": [],
+      "before": [],
+      "id": "realdesed-003722",
+      "samples": 354219
+    },
+    {
+      "after": [],
+      "before": [],
+      "id": "realdesed-003853",
+      "samples": 582230
+    },
+    {
+      "after": [],
+      "before": [],
+      "id": "realdesed-003186",
+      "samples": 435842
+    },
+    {
+      "after": [],
+      "before": [],
+      "id": "realdesed-005186",
+      "samples": 305387
+    },
+    {
+      "after": [
+        [
+          "knock",
+          false,
+          15000
+        ]
+      ],
+      "before": [
+        [
+          "knock",
+          false,
+          15000
+        ]
+      ],
+      "id": "realdesed-002931",
+      "samples": 349440
+    },
+    {
+      "after": [
+        [
+          "knock",
+          false,
+          15000
+        ]
+      ],
+      "before": [
+        [
+          "knock",
+          false,
+          15000
+        ]
+      ],
+      "id": "realdesed-002178",
+      "samples": 346347
+    },
+    {
+      "after": [
+        [
+          "doorbell",
+          false,
+          6750
+        ]
+      ],
+      "before": [
+        [
+          "doorbell",
+          false,
+          6750
+        ]
+      ],
+      "id": "realdesed-002991",
+      "samples": 476054
+    },
+    {
+      "after": [
+        [
+          "doorbell",
+          false,
+          22000
+        ]
+      ],
+      "before": [
+        [
+          "doorbell",
+          false,
+          22000
+        ]
+      ],
+      "id": "realdesed-005690",
+      "samples": 458304
+    },
+    {
+      "after": [],
+      "before": [],
+      "id": "realdesed-004164",
+      "samples": 333739
+    },
+    {
+      "after": [],
+      "before": [],
+      "id": "realdesed-001908",
+      "samples": 426923
+    },
+    {
+      "after": [],
+      "before": [],
+      "id": "realdesed-000315",
+      "samples": 355243
+    },
+    {
+      "after": [],
+      "before": [],
+      "id": "realdesed-004185",
+      "samples": 286272
+    },
+    {
+      "after": [
+        [
+          "knock",
+          false,
+          10250
+        ]
+      ],
+      "before": [
+        [
+          "knock",
+          false,
+          10250
+        ]
+      ],
+      "id": "realdesed-001457",
+      "samples": 449566
+    },
+    {
+      "after": [
+        [
+          "doorbell",
+          false,
+          5750
+        ]
+      ],
+      "before": [
+        [
+          "doorbell",
+          false,
+          5750
+        ]
+      ],
+      "id": "realdesed-005631",
+      "samples": 422400
+    },
+    {
+      "after": [
+        [
+          "doorbell",
+          false,
+          3000
+        ]
+      ],
+      "before": [
+        [
+          "doorbell",
+          false,
+          3000
+        ]
+      ],
+      "id": "realdesed-000609",
+      "samples": 346306
+    },
+    {
+      "after": [
+        [
+          "doorbell",
+          false,
+          8250
+        ]
+      ],
+      "before": [
+        [
+          "doorbell",
+          false,
+          8250
+        ]
+      ],
+      "id": "realdesed-003113",
+      "samples": 350806
+    },
+    {
+      "after": [
+        [
+          "doorbell",
+          false,
+          11750
+        ]
+      ],
+      "before": [
+        [
+          "doorbell",
+          false,
+          11750
+        ]
+      ],
+      "id": "realdesed-002628",
+      "samples": 415659
+    },
+    {
+      "after": [],
+      "before": [],
+      "id": "realdesed-000396",
+      "samples": 315990
+    },
+    {
+      "after": [],
+      "before": [],
+      "id": "realdesed-003427",
+      "samples": 496896
+    },
+    {
+      "after": [],
+      "before": [],
+      "id": "realdesed-004476",
+      "samples": 328598
+    },
+    {
+      "after": [
+        [
+          "knock",
+          false,
+          2250
+        ]
+      ],
+      "before": [
+        [
+          "knock",
+          false,
+          2250
+        ]
+      ],
+      "id": "realdesed-005567",
+      "samples": 380480
+    },
+    {
+      "after": [],
+      "before": [],
+      "id": "realdesed-004420",
+      "samples": 284587
+    },
+    {
+      "after": [],
+      "before": [],
+      "id": "realdesed-005255",
+      "samples": 327916
+    },
+    {
+      "after": [
+        [
+          "knock",
+          false,
+          28500
+        ]
+      ],
+      "before": [
+        [
+          "knock",
+          false,
+          28500
+        ]
+      ],
+      "id": "realdesed-003581",
+      "samples": 566912
+    },
+    {
+      "after": [
+        [
+          "doorbell",
+          false,
+          3500
+        ]
+      ],
+      "before": [
+        [
+          "doorbell",
+          false,
+          3500
+        ]
+      ],
+      "id": "realdesed-001434",
+      "samples": 453547
+    },
+    {
+      "after": [
+        [
+          "alarm",
+          false,
+          14750
+        ],
+        [
+          "knock",
+          false,
+          16250
+        ]
+      ],
+      "before": [
+        [
+          "alarm",
+          false,
+          14750
+        ],
+        [
+          "knock",
+          false,
+          16250
+        ]
+      ],
+      "id": "realdesed-004802",
+      "samples": 575723
+    },
+    {
+      "after": [
+        [
+          "doorbell",
+          false,
+          16250
+        ]
+      ],
+      "before": [
+        [
+          "doorbell",
+          false,
+          16250
+        ]
+      ],
+      "id": "realdesed-001487",
+      "samples": 459008
+    }
+  ]
+}

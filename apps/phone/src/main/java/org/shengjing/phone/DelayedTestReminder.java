@@ -24,6 +24,7 @@ final class DelayedTestReminder {
     }
     void schedule(Policy.Kind kind) {
         clear();
+        app.watchCheck.invalidate();
         generation++;sentId=-1;
         try {
             PowerManager power=app.getSystemService(PowerManager.class);
@@ -33,6 +34,7 @@ final class DelayedTestReminder {
                 try {
                     Alerts.show(app,app.policy.simulate(kind,SystemClock.elapsedRealtime()));
                     sentId=app.latestId;
+                    app.watchCheck.start(app,kind,sentId);
                     EventHistory.Entry entry=app.history.find(sentId);
                     status="模拟"+kind.title+"："+HistoryActivity.deliveryText(entry.delivery);
                 } catch(RuntimeException e) {

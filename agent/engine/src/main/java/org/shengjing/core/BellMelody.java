@@ -11,8 +11,18 @@ public final class BellMelody {
 
     private final BellLayers layers;
     private final BellPhrase phrase;
+    private final BellResonance resonance;
+    private BellMelody(BellResonance resonance) {
+        this.resonance = resonance;
+        bins = new int[]{resonance.anchor,resonance.partner};
+        early = late = sustain = null;
+        layers = null;
+        phrase = null;
+    }
+
     private BellMelody(BellPhrase phrase) {
         this.phrase = phrase;
+        resonance = null;
         bins = phrase.bins;
         early = late = sustain = null;
         layers = null;
@@ -23,6 +33,7 @@ public final class BellMelody {
     private BellMelody(int length, BellLayers layers) {
         this.layers = layers;
         phrase = null;
+        resonance = null;
         bins = new int[length];
         early = new int[length];
         if (layers != null) {
@@ -34,6 +45,8 @@ public final class BellMelody {
     }
 
     public boolean shortNotes() { return phrase != null; }
+    public boolean needsRoomCheck() { return resonance != null; }
+    public boolean fading() { return resonance != null && resonance.fading; }
     public boolean layered() { return layers != null; }
     public boolean pulsing() { return layered() && layers.pulse; }
     public int size() { return bins.length; }
@@ -47,6 +60,7 @@ public final class BellMelody {
     /** A rolling causal tokenizer. Retain only stable note onsets and the last seven bins. */
     public static final class Track {
         private final BellLayers.Stream layers = new BellLayers.Stream();
+        private final BellResonance.Stream resonance = new BellResonance.Stream();
         private final int[] recent = new int[7], notes = new int[32], times = new int[32];
         private final int[] support = new int[32];
         private int count, lastHit, tick;
@@ -55,6 +69,7 @@ public final class BellMelody {
 
         public void reset() {
             layers.reset();
+            resonance.reset();
             phraseActive = false;
             Arrays.fill(recent,0);
             tick = count = lastHit = 0;
@@ -81,7 +96,10 @@ public final class BellMelody {
             last = now;
             boolean hit = false;
             for (int i=start; i<WINDOW; i++) {
-                if (layers.add(pitch[i],model == null ? null : model.layers)) hit = true;
+                // Earlier profiles must see exactly their original pair of nine-bit bins.
+                if (layers.add(pitch[i] & 0x3ffff,model == null ? null : model.layers)) hit = true;
+                if (resonance.add(pitch[i],model == null ? null : model.resonance)) hit = true;
+                if (model != null && model.needsRoomCheck()) continue;
                 if (model != null && model.shortNotes()) {
                     boolean found = model.phrase.matches(layers);
                     if (found && !phraseActive) hit = true;
@@ -175,6 +193,11 @@ public final class BellMelody {
     }
 
     public static BellMelody learn(Track a, Track b, Track c, boolean includeShort) {
+        return learn(a,b,c,includeShort,includeShort);
+    }
+
+    /** A separate switch lets the replay compare both learners on the same audio. */
+    public static BellMelody learn(Track a, Track b, Track c, boolean includeShort, boolean includeRoom) {
         if (a == null || b == null || c == null || a == b || a == c || b == c ||
                 !a.audible() || !b.audible() || !c.audible()) return null;
         BellLayers overlap = BellLayers.learn(a.layers,b.layers,c.layers);
@@ -182,7 +205,10 @@ public final class BellMelody {
         BellMelody sustained = sustained(a,b,c);
         if (sustained != null || !includeShort) return sustained;
         BellPhrase phrase = BellPhrase.learn(a.layers,b.layers,c.layers);
-        return phrase == null ? null : new BellMelody(phrase);
+        if (phrase != null) return new BellMelody(phrase);
+        if (!includeRoom) return null;
+        BellResonance echo = BellResonance.learn(a.resonance,b.resonance,c.resonance);
+        return echo == null ? null : new BellMelody(echo);
     }
 
     private static BellMelody sustained(Track a, Track b, Track c) {
@@ -230,6 +256,7 @@ public final class BellMelody {
     }
 
     public String encode() {
+        if (needsRoomCheck()) return resonance.encode();
         if (shortNotes()) return phrase.encode();
         if (layered()) return (pulsing() ? "pulse1," : "join1,") + bins[0] + "," + bins[1];
         StringBuilder out = new StringBuilder("v1");
@@ -241,6 +268,10 @@ public final class BellMelody {
     public static BellMelody decode(String data) {
         if (data == null || data.length() > 80) return null;
         String[] parts = data.split(",",-1);
+        if ("rise1".equals(parts[0]) || "fade1".equals(parts[0])) {
+            BellResonance echo = BellResonance.decode(parts);
+            return echo == null ? null : new BellMelody(echo);
+        }
         if ("short1".equals(parts[0])) {
             BellPhrase p = BellPhrase.decode(parts);
             return p == null ? null : new BellMelody(p);

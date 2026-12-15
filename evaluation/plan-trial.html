@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>声境 · 家庭任务对照试用</title>
+<style>
+:root{color-scheme:light;--ink:#15312f;--muted:#435f5a;--green:#095b4d;--line:#c8d9d3;--sun:#805123}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 10% 0,#dbede6,transparent 44rem),#f4f6f2;color:var(--ink);font:18px/1.62 system-ui,"Microsoft YaHei",sans-serif}
+main{max-width:850px;padding:1.4rem max(1rem,3vw) 3rem;margin:auto}
+header,.row,.space{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+header,.space{justify-content:space-between}
+header{border-bottom:1px solid #bccfc8;padding-bottom:.8rem;font-size:1rem}
+.brand{display:flex;align-items:center;gap:9px;font-weight:700;letter-spacing:.12em}
+i{background:var(--green);height:11px;width:4px;border-radius:4px;box-shadow:7px 0 var(--green),-7px 0 var(--green);margin:0 13px}
+i:before{content:"";display:block;background:var(--green);height:25px;width:4px;border-radius:4px;transform:translateY(-7px)}
+h1{font-size:clamp(1.7rem,5.6vw,2.35rem);line-height:1.3;letter-spacing:.02em;margin:1.5rem 0 .55rem}
+h2,legend{font-size:1.22rem;font-weight:700;margin:0 0 8px;padding:0}
+p{margin:.35rem 0 .9rem}
+small,.meta,.note{color:var(--muted);font-size:1rem}
+section,article{background:#ffffffed;padding:clamp(16px,3.3vw,26px);border:1px solid #cedfd8;border-radius:22px;margin:18px 0;box-shadow:0 12px 28px #112e2406}
+article{background:#f0f8f3;box-shadow:none}
+.prompt{font-size:clamp(1.4rem,5vw,1.85rem);line-height:1.58;margin:.6rem 0;font-weight:650}
+button,input,select{font:inherit;color:inherit}
+button,select,input[type=number]{border-radius:13px;border:1px solid #92afa6;background:white;min-height:50px;padding:9px 16px;max-width:100%}
+button{font-weight:650;cursor:pointer}
+button:hover:not(:disabled),label:hover{background:#e0efe8}
+button.primary{color:white;background:var(--green);border-color:transparent}
+button.primary:hover:not(:disabled){background:#02493f}
+button:disabled{opacity:.55;cursor:default}
+button.warn,#notice{color:#8a3918}
+:focus-visible{outline:3px solid #a65520;outline-offset:4px}
+fieldset{margin:18px 0;border:0;padding:0;min-width:0}
+label{display:flex;align-items:center;gap:.65rem;padding:11px 12px;border:1px solid var(--line);border-radius:13px;cursor:pointer;min-height:52px}
+label:has(input:checked){background:#e5f4eb;border-color:#317d67}
+input[type=radio],input[type=checkbox]{flex:none;width:21px;height:21px;accent-color:var(--green);margin:0}
+label+label{margin-top:9px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(193px,100%),1fr));gap:9px}
+.grid label{margin:0}
+select{width:100%}
+details{padding:.6rem 0}
+summary{cursor:pointer;font-weight:bold;padding:.4rem 0}
+[hidden]{display:none!important}
+.timing{font-variant-numeric:tabular-nums;font-size:1.55rem;color:var(--green)}
+.tag{color:var(--sun);font-size:.95rem;letter-spacing:.07em;font-weight:bold}
+.progress{height:6px;border-radius:5px;background:#e0ece6;margin-top:10px}
+.progress span{display:block;height:100%;border-radius:5px;background:#16806b}
+dt,dd{margin:0}
+dl{margin:5px 0 0}
+dl>div{display:flex;gap:1rem;justify-content:space-between;align-items:baseline;border-top:1px solid var(--line);padding:.45rem 0}
+dd{font-weight:bold;font-variant-numeric:tabular-nums}
+aside{border-left:4px solid #c4833a;padding:4px 0 4px 15px;color:#6d441b;margin:1rem 0}
+#notice{font-weight:bold;margin-top:8px}
+footer{margin-top:24px;border-top:1px solid var(--line);padding-top:15px}
+@media(max-width:460px){.row button{width:100%}header{gap:5px}main{padding-top:14px}body{font-size:17px}.grid{grid-template-columns:1fr}.row{gap:8px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+@media print{body{background:white}button,footer,#notice,.noprint{display:none}article{break-inside:avoid}main{padding:0}section{border:0}}
+</style>
+<main>
+<header><span class="brand"><i></i>声境</span><span class="meta">家庭任务对照试用 · 观察员用</span></header>
+<div id="body"></div>
+<div id="notice" role="alert"></div>
+<footer class="meta">此页只在当前窗口计算。无录音、文本输入、自动上报或后台存储。退出本页或刷新将清空本轮全部数据。试用结束后请本人停止监听，移除本轮测试任务。</footer>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const routes={button:'点选任务',local:'本机理解',model:'可选模型'};
+const groups={hearing:'听障人士',older:'听力下降的长者',peer:'内部走查',other:'不披露类别'};
+const tasks=[
+ {cue:'我在阳台晾衣服，外卖小哥到了麻烦提醒我一声',target:'只等快递或外卖，时长用默认值'},
+ {cue:'等家人半小时',target:'只等家人，时长 30 分钟'},
+ {cue:'等家人和快递',target:'同时等家人、等快递或外卖，各用默认时长'}
+];
+const tips={button:'只用页面的任务按钮，可以在草稿里修改时长。',local:'按原句输入并点「生成家庭计划」。不要改用联网或快捷按钮。',model:'只输入屏幕上的虚构句子，点「试试云端规划」。本人核对后决定是否单次发送。拒绝或不方便时跳过，不要重发。'};
+const modes={yes:'直接正确',edit:'对象或时长有误',clarify:'请本人补充',none:'没有草稿'};
+const outcomes={correct:'已按要求开始',wrong:'启动了错误任务',stop:'有尝试，未启动',fault:'设备或服务失败',timeout:'超出时限'};
+let people=[], current=null, order=[], index=0, pending=null, timer=0, page='', round=0;
+function show(html,key){
+ const changing=!!page;
+ clearInterval(timer); page=key; $('notice').textContent='';
+ $('body').innerHTML=html;
+ const heading=document.querySelector('h1');heading.tabIndex=-1;if(changing)heading.focus({preventScroll:true});window.scrollTo(0,0);
+}
+function complain(text){$('notice').textContent=text;$('notice').scrollIntoView({block:'nearest'})}
+function btn(id,text,css=''){return '<button id="'+id+'" class="'+css+'">'+text+'</button>'}
+function checks(name,values){
+ return '<div class="grid">'+Object.entries(values).map(([k,v])=>'<label><input type="radio" name="'+name+'" value="'+k+'">'+v+'</label>').join('')+'</div>';
+}
+function read(name){return document.querySelector('input[name="'+name+'"]:checked')?.value}
+function options(name,title,values){return '<fieldset><legend>'+title+'</legend>'+checks(name,values)+'</fieldset>'}
+function bind(id,fn){$(id).onclick=fn}
+function home(){
+ current=pending=null;order=[];index=0;
+ show('<h1>家里的事，一次安排对了吗？</h1><p>让同一个人用不同入口安排三件家事。观察能否独立选对任务、时长和对象。请用另一台设备打开此页。</p>'+
+ '<section><h2>新一轮试用</h2><p class="note">每人只做一轮。事先说明可以休息、拒绝或随时撤回。只勾选本人愿意提供的大类，不记录身份或听力数值。</p>'+
+ options('group','本轮归入哪一组',groups)+
+ '<label><input id="consent" type="checkbox">已说明用途，本人与同处空间的人同意本轮操作和匿名汇总</label>'+
+ '<label><input id="online" type="checkbox">可选。本人同意使用联调版的在线入口，已了解每次都会另行确认。评审版请留空</label>'+
+ '<aside id="scope">默认两种本机入口，共 6 次。参加本机试用无需同意联网。</aside>'+
+ '<details><summary>观察前的统一准备</summary><p>同一部手机、同一字号、同一输入法。关闭组合学习，清除本轮演练留下的任务，等近期线索消退。保持实际监听条件一致，不做声音回放。只用试验设备，不删除参与者原有记录。</p><p>先用无关场景熟悉一次界面。每次从同一个家庭助手页面开始，开始后不提示答案。计时包括输入、修改、确认和等待，排除观察员填表用时。每次单独计时，180 秒后记超时。相同的句子会重复，顺序会轮换，仍可能有练习效应。</p><p>每次结束只清理试验任务，恢复相同起点。选择点选路线时也要核对草稿，不能改用文字入口。在线入口可随时拒绝，拒绝时不把任务记为失败。</p></details>'+
+ '<div class="row">'+btn('start','开始这一轮','primary')+btn('stats','查看汇总（'+people.length+' 人）')+'</div></section>','home');
+ $('online').onchange=()=>{$('scope').textContent=$('online').checked?'三种入口，共 9 次。只允许发送本页虚构示例，不输入私人消息，随时可以退出在线部分。':'默认两种本机入口，共 6 次。参加本机试用无需同意联网。'};
+ bind('start',()=>{
+  if(!read('group')||!$('consent').checked)return complain('请先确认本人意愿并选择一组。不愿提供类别时选「不披露类别」。');
+  const cloud=$('online').checked;
+  const group=read('group');
+  const n=people.filter(p=>p.group===group&&p.cloud===cloud).length;
+  current={group,cloud,results:[],skipModel:false,slot:++round};order=schedule(cloud,n);index=0;
+  before();
+ });
+ bind('stats',report);
+}
+function schedule(cloud,n){
+ const names=cloud?['button','local','model']:['button','local'];
+ const result=[];
+ // Every six participants, each prompt sees all six online permutations
+ // or exactly three of each offline order. Each person starts with a different prompt.
+ const turn=n%6<3?1:-1;
+ for(let block=0;block<3;block++){
+   const task=(n+turn*block+6)%3;
+   for(let k=0;k<names.length;k++){
+     const route=names[(n+task+names.length+turn*k)%names.length];
+     result.push({task,route});
+   }
+ }
+ return result;
+}
+function strip(t){
+ return '<div class="space"><strong>'+routes[t.route]+'</strong><span class="meta">第 '+(index+1)+' / '+order.length+' 次</span></div><div class="progress"><span style="width:'+Math.round(100*(index+1)/order.length)+'%"></span></div>';
+}
+function block(t){return '<article><div class="tag">请照这句话安排</div><div class="prompt">'+tasks[t.task].cue+'</div><p>'+tips[t.route]+'</p></article>'}
+function persist(result){
+ current.results.push({...order[index],...result});index++;pending=null;before();
+}
+function before(){
+ while(index<order.length&&current.skipModel&&order[index].route==='model'){
+  current.results.push({...order[index++],outcome:'declined'});
+ }
+ if(index===order.length){end(false);return}
+ const t=order[index];
+ show('<h1>准备下一次</h1><section>'+strip(t)+'<p>请确认手机回到同一起点，当前没有进行中的任务。可以先休息，准备好再开始。</p><p class="note">'+tips[t.route]+'</p><div class="row">'+btn('go','显示任务并开始计时','primary')+
+ (t.route==='model'?btn('decline','跳过本轮余下的联网项'):'')+'</div></section><div class="row">'+btn('end','提前结束并保留已完成项')+btn('withdraw','撤回本轮数据','warn')+'</div>','before');
+ bind('go',run);
+ if($('decline'))bind('decline',()=>{current.skipModel=true;before()});
+ bind('end',()=>{if(current.results.some(started)){if(confirm('仅保留已完成记录，剩余项目单列未开始。'))end(true)}else home()});
+ bind('withdraw',withdraw);
+}
+function withdraw(){if(confirm('撤回这一位的全部试用记录？已汇总的其他参与者不受影响。'))home()}
+function run(){
+ const t=order[index];const seq=index,cycle=round;
+ show('<h1>请在手机上完成</h1><section>'+strip(t)+block(t)+'<div class="space"><span class="note">计时中 · 上限 180 秒</span><span id="time" class="timing">0 秒</span></div><p>出现最终任务或决定停止时，观察员立即停表。请留意第一份草稿是否正确。</p><div class="row">'+btn('stop','停表，记录结果','primary')+(t.route==='model'?btn('decline','本人拒绝发送'):'')+btn('withdraw','撤回本轮数据','warn')+'</div></section>','run');
+ const start=performance.now();
+ const stop=()=>{
+    if(page!=='run'||cycle!==round||seq!==index)return;
+    const duration=performance.now()-start;
+    pending={ms:Math.min(180000,Math.max(0,Math.round(duration))),timeout:duration>=180000};
+    mark();
+ };
+ timer=setInterval(()=>{
+   if(page!=='run'||cycle!==round||seq!==index)return;
+   const elapsed=performance.now()-start;
+   if(elapsed>=180000)return stop();
+   $('time').textContent=Math.floor(elapsed/1000)+' 秒';
+ },250);
+ bind('stop',stop);bind('withdraw',withdraw);
+ if($('decline'))bind('decline',()=>{current.skipModel=true;persist({outcome:'declined'})});
+}
+function mark(){
+ const t=order[index];
+ show('<h1>对照手机上的实际结果</h1><section>'+strip(t)+'<article><div class="tag">观察员核对 · '+(pending.ms/1000).toFixed(1)+' 秒</div><h2>'+tasks[t.task].target+'</h2><p class="note">第一份草稿按修改前记录。最终结果以确认后出现的任务为准，多一项、少一项都算错。</p></article>'+
+ options('first','第一份草稿',modes)+
+ (pending.timeout?'<aside>已经到达 180 秒，计为超时。请本人停止这次尝试。</aside>':options('outcome','最终结果',{correct:outcomes.correct,wrong:outcomes.wrong,stop:outcomes.stop,fault:outcomes.fault}))+
+ options('help','是否得到他人提示',{no:'独立操作',yes:'有提示或代操作'})+
+ options('retry','是否修改或重试',{no:'没有',yes:'至少一次'})+
+ '<label>操作次数（选填）<input aria-label="操作次数" id="taps" type="number" inputmode="numeric" min="0" max="999" step="1" placeholder="未记"></label><p class="note">只算手机页面的点按，不含键盘单字。漏记请留空，不要填零。</p>'+
+ '<div class="row">'+btn('save','保存本次','primary')+btn('withdraw','撤回本轮数据','warn')+'</div></section>','mark');
+ bind('withdraw',withdraw);bind('save',()=>{
+  const first=read('first'),outcome=pending.timeout?'timeout':read('outcome'),help=read('help'),retry=read('retry');
+  const taps=$('taps').value===''?null:Number($('taps').value);
+  if(!first||!outcome||!help||!retry)return complain('请补齐草稿、最终结果、帮助和重试记录。');
+  if(!$('taps').validity.valid||(taps!==null&&!Number.isInteger(taps)))return complain('操作次数应为 0 至 999 的整数，也可以不填。');
+  if(first==='none'&&['correct','wrong'].includes(outcome)&&retry!=='yes')return complain('初次未生成草稿、后来启动了任务时，请勾选修改或重试。');
+  if(first!=='yes'&&outcome==='correct'&&retry==='no')return complain('草稿经修正才正确时，请记录修改或重试。');
+  persist({first,outcome,help,retry,ms:pending.ms,taps});
+ });
+}
+function remaining(items,skipModel){
+ return items.map(t=>({...t,outcome:skipModel&&t.route==='model'?'declined':'unstarted'}));
+}
+function end(early){
+ current.results.push(...remaining(order.slice(index),current.skipModel));
+ index=order.length;
+ current.early=early;
+ show('<h1>这轮到这里</h1><section><h2>请交还手机并确认退出</h2><p>只清除刚才安排的测试任务，停止监听。本人决定是否保留记录。</p><p>本次是第 '+current.slot+' 轮。当前窗口可以按轮次撤回。轮次不会导出，刷新后无法逐人撤回已导出的汇总，请观察员在离场前确认意愿。</p><div class="row">'+btn('keep','本人同意，加入汇总','primary')+btn('withdraw','撤回本轮数据','warn')+'</div></section>','end');
+ bind('withdraw',withdraw);bind('keep',()=>{if(!current)return;people.push(current);current=null;report()});
+}
+function median(a){
+ if(!a.length)return null;
+ const x=a.slice().sort((a,b)=>a-b),m=Math.floor(x.length/2);
+ return (x[m]+x[(x.length-1)>>1])/2;
+}
+function started(r){return !['declined','unstarted'].includes(r.outcome)}
+function correct(r){return r.outcome==='correct'&&r.help==='no'}
+function summary(entries){
+ const attempts=entries.filter(started),success=attempts.filter(correct),tapped=attempts.filter(r=>r.taps!==null);
+ const num=(a,fn)=>a.filter(fn).length;
+ return {assigned:entries.length,attempts:attempts.length,declined:num(entries,r=>r.outcome==='declined'),
+ unstarted:num(entries,r=>r.outcome==='unstarted'),firstCorrect:num(attempts,r=>r.first==='yes'),
+ noDraft:num(attempts,r=>r.first==='none'),clarification:num(attempts,r=>r.first==='clarify'),
+ independent:success.length,help:num(attempts,r=>r.help==='yes'),revised:num(attempts,r=>r.retry==='yes'),
+ wrong:num(attempts,r=>r.outcome==='wrong'),stopped:num(attempts,r=>r.outcome==='stop'),fault:num(attempts,r=>r.outcome==='fault'),
+ timeout:num(attempts,r=>r.outcome==='timeout'),timeMedianMs:median(success.map(r=>r.ms)),
+ tapsRecorded:tapped.length,tapsMedian:median(tapped.map(r=>r.taps))};
+}
+function compare(subset,base,other){
+ let pairs=0,gained=0,lost=0,both=0,neither=0;
+ const times=[],personTimes=[];
+ for(const p of subset){
+  const own=[];
+  for(let i=0;i<tasks.length;i++){
+   const get=route=>p.results.find(r=>r.route===route&&r.task===i&&started(r));
+   const a=get(base),b=get(other);if(!a||!b)continue;
+   pairs++;
+   if(correct(a)&&correct(b)){both++;times.push(b.ms-a.ms);own.push(b.ms-a.ms)}
+   else if(correct(b))gained++;else if(correct(a))lost++;else neither++;
+  }
+  if(own.length)personTimes.push(median(own));
+ }
+ return {base,other,pairs,gained,lost,both,neither,successTimePairs:times.length,peopleWithTimes:personTimes.length,
+         medianOfPersonTimeDifferencesMs:median(personTimes)};
+}
+function aggregate(){
+ const blocks=[];
+ for(const [key,title] of Object.entries(groups))for(const cloud of [false,true]){
+  const subset=people.filter(p=>p.group===key&&p.cloud===cloud);if(!subset.length)continue;
+  const names=cloud?Object.keys(routes):['button','local'],records=subset.flatMap(p=>p.results);
+  const stats=Object.fromEntries(names.map(name=>[name,summary(records.filter(r=>r.route===name))]));
+  const comparisons=[compare(subset,'button','local')];
+  if(cloud)comparisons.push(compare(subset,'local','model'),compare(subset,'button','model'));
+  blocks.push({group:title,cloud,participants:subset.length,early:subset.filter(p=>p.early).length,stats,comparisons});
+ }
+ return {schema:'plan-trial-v1',unit:'同一人同一句在两个入口均开始才配对。只在两边都独立正确时按人取时间差中位数，再取组内中位数。时间差为后者减前者。',blocks};
+}
+const seconds=ms=>ms===null?'—':(ms/1000).toFixed(1)+' 秒';
+const line=(k,v)=>'<div><dt>'+k+'</dt><dd>'+v+'</dd></div>';
+function report(){
+ const data=aggregate();
+ let html='<h1>只看已经观察到的结果</h1><p>按人群和是否选择联网分组。独立正确以已开始次数为分母，保留超时、错误和故障。每人多次尝试，不等于多位参与者。</p>';
+ if(!data.blocks.length)html+='<section>还没有保留的试用结果。</section>';
+ for(const block of data.blocks){
+  html+='<section><h2>'+block.group+' · '+(block.cloud?'含可选模型':'仅本机')+'</h2><p>'+block.participants+' 人，其中提前结束 '+block.early+' 人。</p>';
+  for(const [name,s] of Object.entries(block.stats)){
+   html+='<article><h2>'+routes[name]+'</h2><dl>'+
+    line('独立正确 / 已开始',s.independent+' / '+s.attempts)+line('首份草稿正确 / 已开始',s.firstCorrect+' / '+s.attempts)+
+    line('无草稿 / 需追问',s.noDraft+' / '+s.clarification)+line('有帮助 / 有修改',s.help+' / '+s.revised)+
+    line('错启 / 未启 / 故障 / 超时',[s.wrong,s.stopped,s.fault,s.timeout].join(' / '))+
+    line('拒绝发送 / 未开始',s.declined+' / '+s.unstarted)+line('独立成功用时中位数',seconds(s.timeMedianMs))+
+    line('点按中位数（记录数）',(s.tapsMedian??'—')+'（'+s.tapsRecorded+'）')+'</dl></article>';
+  }
+  for(const x of block.comparisons){
+   html+='<h2>'+routes[x.base]+' → '+routes[x.other]+'</h2><p>可比 '+x.pairs+' 对。仅后者独立完成 '+x.gained+' 对，仅前者完成 '+x.lost+' 对，两边均完成 '+x.both+' 对。两边都独立成功时，按人汇总耗时差 '+seconds(x.medianOfPersonTimeDifferencesMs)+'（'+x.peopleWithTimes+' 人）。</p>';
+  }
+  html+='</section>';
+ }
+ html+='<aside>负值表示后者用时更短。没有配对成功时显示横线。小组结果只供内部复核，公开展示前需再次征得同意，避免从稀少类别识别个人。</aside><div class="row">'+btn('new','继续下一位','primary')+(people.length?btn('download','导出分组汇总')+btn('undo','撤回最近一位')+btn('clear','清空本页','warn'):'')+'</div>';
+ if(people.length>1)html+='<details><summary>撤回其他轮次</summary><label>本窗口的轮次<select id="prior"><option value="">请本人指明轮次</option>'+people.slice(0,-1).map(p=>'<option value="'+p.slot+'">第 '+p.slot+' 轮</option>').join('')+'</select></label>'+btn('remove','撤回所选轮次','warn')+'</details>';
+ show(html,'report');bind('new',home);
+ if(!people.length)return;
+ bind('undo',()=>{if(confirm('撤回最近保留的一位？已下载的文件请同步销毁。')){people.pop();report()}});
+ if($('remove'))bind('remove',()=>{
+   const slot=Number($('prior').value);
+   if(!slot)return complain('请先核对所选轮次。');
+   if(confirm('撤回第 '+slot+' 轮并重新汇总？已下载的旧文件请同步销毁。')){people=people.filter(p=>p.slot!==slot);report()}
+ });
+ bind('clear',()=>{if(confirm('清空当前窗口内所有试用结果？')){people=[];home()}});
+ bind('download',()=>{
+   const a=document.createElement('a');a.download='声境-任务入口对照-分组汇总.json';
+   a.href=URL.createObjectURL(new Blob([JSON.stringify(aggregate(),null,2)],{type:'application/json'}));
+   document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1200);
+ });
+}
+window.addEventListener('pagehide',()=>{clearInterval(timer);people=[];round=0;home()});
+home();
+</script>
+</html>

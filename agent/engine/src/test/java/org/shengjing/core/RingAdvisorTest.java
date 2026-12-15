@@ -272,6 +272,8 @@ public final class RingAdvisorTest {
         e[337] = e[924] = 40;
         float[] cues = new float[RingAdvisor.labels().length];
         set(cues, "Bell", .32f);
+        set(cues, "Ding", .25f);
+        set(cues, "Bicycle bell", .32f);
         set(cues, "Chime", .12f);
         for (int i = 0; i < 5; i++) {
             Advice reviewed = advisor.review(advisor.observe(pcm, cues, e, i * 250L));
@@ -316,7 +318,105 @@ public final class RingAdvisorTest {
         check(advisor.recover(Advice.NONE, false) == Advice.NONE, "room scores alone are insufficient");
     }
 
+    private static void temporalVerifierTests() {
+        var advisor = RingAdvisor.room(RingAdvisor.labels());
+        float[] pcm = new float[15600];
+        float[] embedding = new float[AcousticModel.DIMENSIONS];
+        for (int i : new int[]{648,343,60,952,820,245}) embedding[i] = 40;
+        float[] cues = new float[RingAdvisor.labels().length];
+        set(cues, "Doorbell", .06f);
+        set(cues, "Ding-dong", .06f);
+        set(cues, "Buzzer", .32f);
+        for (int i = 0; i < 5; i++) {
+            Advice reviewed = advisor.review(advisor.observe(pcm, cues, embedding, i*250L));
+            check(advisor.recoverLegacy(reviewed, false) == Advice.NONE, "legacy detector abstains");
+            if (i < 4) check(advisor.recoverTemporal(Advice.NONE, false) == Advice.NONE, "no partial context");
+        }
+        check(advisor.recoverTemporal(Advice.CONFLICT, false) == Advice.CONFLICT, "preserve dispute");
+        check(advisor.recoverTemporal(Advice.ROOM_CLOCK, false) == Advice.ROOM_CLOCK, "preserve clock");
+        check(advisor.recoverTemporal(Advice.NONE, true) == Advice.NONE, "defer to knock");
+        check(advisor.recover(Advice.NONE, false) == Advice.ROOM_BELL, "recover weak cues");
+        check(advisor.recover(Advice.NONE, false) == Advice.NONE, "cool down");
+        for (int i = 0; i < 5; i++) {
+            Advice reviewed = advisor.review(advisor.observe(pcm, cues, embedding, 2000 + i*250L));
+            check(advisor.recover(reviewed, false) == (i == 4 ? Advice.ROOM_BELL : Advice.NONE),
+                    "gap clears prior scores and cooldown");
+        }
+        advisor.reset();
+        check(advisor.recoverTemporal(Advice.NONE, false) == Advice.NONE, "explicit reset");
+        for (String label : new String[]{"Alarm clock", "Ringtone", "Telephone", "Telephone bell ringing",
+                "Beep, bleep", "Church bell", "Wind chime", "Music", "Speech"}) {
+            float[] competing = cues.clone();
+            set(competing, label, .8f);
+            double cut = TemporalBell.minimum(competing, 5, .95, 4, 3, -3);
+            check(!Double.isFinite(cut), "competing evidence veto " + label);
+        }
+        var verifier = new TemporalBell();
+        RoomEvidence room = new RoomEvidence();
+        double[] heads = new double[17];
+        float[][] frames = new float[17][cues.length];
+        for (int i = 0; i < 5; i++) {
+            room.append(embedding);
+            frames[i] = cues.clone();
+            heads[i] = .70;
+        }
+        check(verifier.accepts(cues, frames, heads, 5, 5, 5, .70, room, false), "explicit buzzer support");
+        for (int k : new int[]{7, 8, 9, 11, 12, 14, 17, 18, 19, 22, 23}) {
+            float[] competing = cues.clone();
+            competing[k] = .8f;
+            check(!verifier.accepts(competing, frames, heads, 5, 5, 5, .70, room, false),
+                    "buzzer veto " + RingAdvisor.labels()[k]);
+        }
+        heads[1] = heads[3] = .49;
+        check(!verifier.accepts(cues, frames, heads, 5, 5, 5, .70, room, true),
+                "isolated supporting frames cannot combine");
+        Arrays.fill(heads, .70);
+        float[] musical = cues.clone();
+        musical[13] = 0;
+        musical[5] = .32f;
+        for (int i = 0; i < 5; i++) frames[i] = musical.clone();
+        check(!verifier.accepts(musical, frames, heads, 5, 5, 5, .70, room, true),
+                "sustained generic chime alone cannot promote");
+        float[][] spike = new float[17][cues.length];
+        spike[0][13] = .15f;
+        spike[3][0] = spike[3][1] = .01f;
+        spike[4][0] = spike[4][1] = .06f;
+        float[] peak = spike[4].clone();
+        peak[13] = .15f;
+        check(verifier.logit(spike, 5, 5) > 2, "isolated buzzer appears convincing");
+        check(!verifier.accepts(peak, spike, heads, 5, 5, 2, .70, room, false),
+                "masking the strongest frame exposes an unsupported buzzer");
+        check(spike[0][13] == .15f, "masking must never mutate ring history");
+        float[][] ring = new float[17][cues.length];
+        for (int i = 0; i < 7; i++) {
+            ring[i][i] = (i + 1) * .09f;
+            ring[i][20] = (7 - i) * .08f;
+        }
+        double z = verifier.logit(ring, 7, 7);
+        // Python's 2+2+3 means and 5-hop peak with the exported integer weights.
+        check(Math.abs(z - (-1.284433059920219)) < 1.e-6, "training and Java inference agree");
+        float[][] wrapped = new float[17][cues.length];
+        for (int i = 0; i < 7; i++) wrapped[(i + 13) % 17] = ring[i].clone();
+        Arrays.fill(wrapped[12], .9f);
+        check(z == verifier.logit(wrapped, 3, 17), "exactly seven recent hops across wrap");
+        check(z == verifier.logit(ring, 7, 7), "scratch state independent");
+        float[] swap = ring[0];
+        ring[0] = ring[6];
+        ring[6] = swap;
+        check(Math.abs(z - verifier.logit(ring, 7, 7)) > .01, "learned score depends on order");
+        float[] tube = new float[cues.length];
+        set(tube, "Doorbell", .2f);
+        set(tube, "Tubular bells", .4f);
+        set(tube, "Clock", .15f);
+        check(TemporalBell.minimum(tube, 2, .85, 3, -.75, -3) == 1, "tubular needs a margin");
+        check(!Double.isFinite(TemporalBell.minimum(tube, 2, .85, 3, -2, -3)),
+                "strong opposing room evidence");
+        set(tube, "Clang", .3f);
+        check(!Double.isFinite(TemporalBell.minimum(tube, 2, .85, 3, -.75, -3)), "metallic nuisance");
+    }
+
     public static void main(String[] args) {
+        temporalVerifierTests();
         genericBellTests();
         roomTests();
         spectralTests();

@@ -85,5 +85,6 @@ public final class PlanReviewTest {
         check(!another.current(p.home,null,p.now()),"history wipe invalidates proposals");
         check(r.review(p.home,tip,p.now(),example,pair)==null,"late reply");
         System.out.println("Plan review checks passed: "+checks);
+        TaskFollowUpTest.main(args);
     }
 }

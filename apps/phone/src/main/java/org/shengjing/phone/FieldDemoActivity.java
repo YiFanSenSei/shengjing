@@ -14,7 +14,7 @@ import org.shengjing.core.Policy;
 
 public final class FieldDemoActivity extends PhoneScreen {
     private TextView readiness, result;
-    private Button listen, begin, finish, copy, channel, options, setup;
+    private Button listen, begin, finish, copy, channel, options;
     private LinearLayout wrist;
     private Button export;
     private String pendingRound;
@@ -27,7 +27,7 @@ public final class FieldDemoActivity extends PhoneScreen {
         LinearLayout device=card();
         heading(device,"设备准备",22);
         readiness=text(device,"",18);
-        setup=button(device,"设置手机权限与手表",()->go(SetupActivity.class));
+        button(device,"设置手机权限与手表",()->go(SetupActivity.class));
         options=button(device,"调整场景与关注声音",()->go(OptionsActivity.class));
         channel=button(device,"打开受阻声音的通知设置",()->channelSettings(blockedChannel));
         listen=button(device,"开始监听",this::toggleListening);
@@ -49,33 +49,28 @@ public final class FieldDemoActivity extends PhoneScreen {
         button(layout,"返回首页",this::finish);
     }
     @Override void refresh(){
-        boolean permissions=microphone() && notifications();
-        boolean quiet=app.policy.isQuiet();
-        int enabled=0;
+        ListeningHealth health=new ListeningHealth(app);
+        boolean permissions=health.mic && health.notify;
         blockedChannel=null;
-        StringBuilder check=new StringBuilder(app.status);
+        StringBuilder check=new StringBuilder(app.listening && !health.headline.isEmpty()?
+                health.headline+"\n"+health.detail:app.status);
         if(!permissions)check.append("\n请开启麦克风和手机通知权限。");
-        if(quiet)check.append("\n真实声音提醒已暂停。");
-        for(Policy.Kind kind:Policy.Kind.values()){
-            if(!app.policy.isEnabled(kind))continue;
-            enabled++;
-            String id=TouchSignals.resolve(this,Alerts.channel(kind,app.policy.getScene()));
-            if(permissions && !Alerts.available(this,id)){
-                check.append("\n").append(kind.title).append("的系统通知已关闭。");
-                if(blockedChannel==null)blockedChannel=id;
-            }
+        if(!app.listening && health.quiet)check.append("\n真实声音提醒已暂停。");
+        for(Policy.Kind kind:health.enabled){
+            if(!permissions || health.available(kind))continue;
+            if(!app.listening)check.append("\n").append(kind.title).append("的系统通知已关闭。");
+            if(blockedChannel==null)blockedChannel=TouchSignals.resolve(this,Alerts.channel(kind,app.policy.getScene()));
         }
-        if(enabled==0)check.append("\n请至少关注一种声音。");
+        if(health.enabled.isEmpty())check.append("\n请至少关注一种声音。");
         PowerManager power=getSystemService(PowerManager.class);
         if(power.isPowerSaveMode())check.append("\n系统处于省电模式，请在锁屏测试后核对监听连续性。");
-        if(app.store.watchConfirmedAt()==0)check.append("\n手表尚未手动核对，可先发送一次测试提醒。");
+        check.append("\n").append(WatchCheck.summary(app));
         show(readiness,check.toString());
-        setup.setVisibility(!permissions || app.store.watchConfirmedAt()==0?Button.VISIBLE:Button.GONE);
-        options.setVisibility(quiet || enabled==0?Button.VISIBLE:Button.GONE);
+        options.setVisibility(health.quiet || health.enabled.isEmpty()?Button.VISIBLE:Button.GONE);
         channel.setVisibility(blockedChannel==null?Button.GONE:Button.VISIBLE);
         show(listen,app.listening?"停止监听":"开始监听");
         boolean active=app.fieldRound.active();
-        begin.setEnabled(app.listening && !quiet && enabled>0 && permissions);
+        begin.setEnabled(app.listening && !health.noDelivery() && permissions && !health.blank && !health.stalled);
         begin.setVisibility(active?Button.GONE:Button.VISIBLE);
         wrist.setVisibility(active?Button.VISIBLE:Button.GONE);
         finish.setVisibility(active?Button.VISIBLE:Button.GONE);

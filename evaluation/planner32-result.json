@@ -1,0 +1,87 @@
+{
+  "mode": "campus",
+  "cases_sha256": "011a2620ea39687b1d658605a96d58f4b4bf91490d8c142061caf6c7938ae6a9",
+  "metrics": {
+    "plan_cases": 6,
+    "local_exact": 0,
+    "local_wrong_draft": 0,
+    "checked_exact": 6,
+    "checked_wrong_draft": 0,
+    "checked_only": 6,
+    "local_only": 0,
+    "attempted": 7,
+    "not_sent": 0,
+    "unavailable": 1,
+    "limited": 1,
+    "phone_rejections": 0,
+    "ambiguous": 1,
+    "ambiguous_local_draft": 0,
+    "ambiguous_checked_draft": 0,
+    "clarification_returned": 0
+  },
+  "results": [
+    {
+      "id": "meal",
+      "expected": "DELIVERY:0:AUTO",
+      "local": "",
+      "status": "PLAN",
+      "proposed": "DELIVERY:0:AUTO",
+      "checked": "DELIVERY:0:AUTO",
+      "request_ms": 1571
+    },
+    {
+      "id": "partner",
+      "expected": "FAMILY:30:AUTO",
+      "local": "",
+      "status": "PLAN",
+      "proposed": "FAMILY:30:AUTO",
+      "checked": "FAMILY:30:AUTO",
+      "request_ms": 999
+    },
+    {
+      "id": "repair",
+      "expected": "GUEST:0:AUTO",
+      "local": "",
+      "status": "PLAN",
+      "proposed": "GUEST:0:AUTO",
+      "checked": "GUEST:0:AUTO",
+      "request_ms": 1782
+    },
+    {
+      "id": "kitchen",
+      "expected": "CLOCK:0:AUTO,DELIVERY:0:AUTO",
+      "local": "",
+      "status": "PLAN",
+      "proposed": "CLOCK:0:AUTO,DELIVERY:0:AUTO",
+      "checked": "CLOCK:0:AUTO,DELIVERY:0:AUTO",
+      "request_ms": 2095
+    },
+    {
+      "id": "already",
+      "expected": "DELIVERY:0:AUTO",
+      "local": "",
+      "status": "PLAN",
+      "proposed": "DELIVERY:0:AUTO",
+      "checked": "DELIVERY:0:AUTO",
+      "request_ms": 1491
+    },
+    {
+      "id": "recall",
+      "expected": "VISIT:0:AUTO,CLOCK:0:AUTO",
+      "local": "",
+      "status": "PLAN",
+      "proposed": "VISIT:0:AUTO,CLOCK:0:AUTO",
+      "checked": "VISIT:0:AUTO,CLOCK:0:AUTO",
+      "request_ms": 4939
+    },
+    {
+      "id": "ambiguous",
+      "expected": "CLARIFY",
+      "local": "",
+      "status": "HTTP_429",
+      "proposed": "",
+      "checked": "",
+      "request_ms": 111
+    }
+  ]
+}

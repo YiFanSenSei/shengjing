@@ -26,9 +26,12 @@ public final class HouseholdReplay {
     private final RingAdvisor advisor;
 
     private final boolean lessons, melody;
+    private final boolean currentDetector;
+    private final boolean melodyOnly = Boolean.getBoolean("shengjing.melodyOnly");
 
     private HouseholdReplay(boolean beta4, boolean lessons, boolean melody) {
         this.melody = melody;
+        currentDetector = melody && !Boolean.getBoolean("shengjing.historicalDetector");
         this.lessons = lessons;
         advisor = lessons ? RingAdvisor.room(RingAdvisor.labels()) : beta4 ? RingAdvisor.wideband(RingAdvisor.labels()) :
                 RingAdvisor.specialist(RingAdvisor.labels());
@@ -108,7 +111,8 @@ public final class HouseholdReplay {
             boolean installed = lesson.selfMatches(draft) > 0 && lesson.install(profile.calibrated);
             if (melody) {
                 profile.motif = BellMelody.learn(captures[0],captures[1],captures[2],
-                        !Boolean.getBoolean("shengjing.sustainedOnly"));
+                        !Boolean.getBoolean("shengjing.sustainedOnly"),
+                        !Boolean.getBoolean("shengjing.legacyMelody"));
                 System.out.print("{\"melody\":" + (profile.motif == null ? "null" : "\"" + profile.motif.encode() + "\"") + ",\"base\":");
             }
             System.out.println("{\"beta7\":" + saved + ",\"saved\":" + installed +
@@ -180,18 +184,23 @@ public final class HouseholdReplay {
             for (int end=16000; end<=count; end+=4000) {
                 System.arraycopy(pcm, end-window.length, window, 0, window.length);
                 readFrame();
-                boolean pair = impacts.matches(window, raw[0], raw[3], raw[4]);
+                boolean pair = currentDetector
+                        ? impacts.matches(window, raw[0], raw[3], raw[4],
+                                raw[0] > 0 ? AcousticModel.knockConfidence(embedding) : 0)
+                        : impacts.matches(window, raw[0], raw[3], raw[4]);
                 float[] scores = Arrays.copyOf(raw, 3);
                 AcousticModel.enhance(scores, embedding);
                 int now = end/16;
                 RingAdvisor.Advice advice = advisor.observe(window,cues,embedding,now);
+                if (currentDetector)
+                    advice = advisor.recover(advisor.review(advice), pair || raw[0]!=0);
                 // Doorbells only. A saved alarm would require ListeningService's alarm override.
                 runs[0].step(now, scores, pair, raw[5], advice, null);
                 int[] pitches = melody ? advisor.pitches() : null;
                 for (int i=0; i<phones.length; i++) {
                     if (melody) {
                         Profile p = phones[i];
-                        Policy.Kind base = p.calibrated.match(embedding,raw);
+                        Policy.Kind base = melodyOnly ? null : p.calibrated.match(embedding,raw);
                         boolean hit = p.stream.add(now,pitches,p.motif) && BellMelody.eligible(scores,advice);
                         if (hit && p.firstHit == 0) p.firstHit = now;
                         runs[2*i+1].step(now,scores,pair,raw[5],advice,base);

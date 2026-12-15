@@ -359,6 +359,8 @@ public final class HomeActivityTest {
         app.endWait();
         assertTrue(app.home.has(Goal.CLOCK));
         app.setQuiet(true);
-        assertEquals(0,app.home.count());
+        assertEquals(1,app.home.count());
+        app.setQuiet(false);
+        assertTrue(app.home.has(Goal.CLOCK));
     }
 }

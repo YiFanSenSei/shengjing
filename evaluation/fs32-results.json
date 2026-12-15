@@ -1,0 +1,498 @@
+{
+  "by_label": {
+    "alarm": {
+      "after": {
+        "alarm": 7,
+        "alarm_request": 7,
+        "clips": 8,
+        "doorbell": 1,
+        "doorbell_request": 1,
+        "first_correct": 6,
+        "knock": 0,
+        "notified": 7,
+        "requests": 9,
+        "uncertain": 1
+      },
+      "before": {
+        "alarm": 7,
+        "alarm_request": 7,
+        "clips": 8,
+        "doorbell": 1,
+        "doorbell_request": 1,
+        "first_correct": 6,
+        "knock": 0,
+        "notified": 7,
+        "requests": 9,
+        "uncertain": 1
+      }
+    },
+    "control": {
+      "after": {
+        "alarm": 5,
+        "alarm_request": 5,
+        "clips": 14,
+        "doorbell": 0,
+        "doorbell_request": 0,
+        "first_correct": 0,
+        "knock": 0,
+        "notified": 5,
+        "requests": 5,
+        "uncertain": 0
+      },
+      "before": {
+        "alarm": 5,
+        "alarm_request": 5,
+        "clips": 14,
+        "doorbell": 0,
+        "doorbell_request": 0,
+        "first_correct": 0,
+        "knock": 0,
+        "notified": 5,
+        "requests": 5,
+        "uncertain": 0
+      }
+    },
+    "doorbell": {
+      "after": {
+        "alarm": 0,
+        "alarm_request": 0,
+        "clips": 5,
+        "doorbell": 3,
+        "doorbell_request": 3,
+        "first_correct": 3,
+        "knock": 0,
+        "notified": 3,
+        "requests": 3,
+        "uncertain": 0
+      },
+      "before": {
+        "alarm": 0,
+        "alarm_request": 0,
+        "clips": 5,
+        "doorbell": 3,
+        "doorbell_request": 3,
+        "first_correct": 3,
+        "knock": 0,
+        "notified": 3,
+        "requests": 3,
+        "uncertain": 0
+      }
+    }
+  },
+  "changed_sources": 0,
+  "changes": {},
+  "clips": [
+    {
+      "after": [],
+      "before": [],
+      "id": "fs-150441",
+      "label": "doorbell",
+      "subgroup": "doorbell"
+    },
+    {
+      "after": [
+        [
+          "doorbell",
+          false,
+          1500
+        ]
+      ],
+      "before": [
+        [
+          "doorbell",
+          false,
+          1500
+        ]
+      ],
+      "id": "fs-167620",
+      "label": "doorbell",
+      "subgroup": "doorbell"
+    },
+    {
+      "after": [
+        [
+          "doorbell",
+          false,
+          4250
+        ]
+      ],
+      "before": [
+        [
+          "doorbell",
+          false,
+          4250
+        ]
+      ],
+      "id": "fs-31774",
+      "label": "doorbell",
+      "subgroup": "doorbell"
+    },
+    {
+      "after": [],
+      "before": [],
+      "id": "fs-620444",
+      "label": "doorbell",
+      "subgroup": "doorbell"
+    },
+    {
+      "after": [
+        [
+          "doorbell",
+          false,
+          27500
+        ]
+      ],
+      "before": [
+        [
+          "doorbell",
+          false,
+          27500
+        ]
+      ],
+      "id": "fs-85293",
+      "label": "doorbell",
+      "subgroup": "doorbell"
+    },
+    {
+      "after": [
+        [
+          "alarm",
+          false,
+          5000
+        ],
+        [
+          "doorbell",
+          false,
+          15000
+        ]
+      ],
+      "before": [
+        [
+          "alarm",
+          false,
+          5000
+        ],
+        [
+          "doorbell",
+          false,
+          15000
+        ]
+      ],
+      "id": "fs-132340",
+      "label": "alarm",
+      "subgroup": "alarm"
+    },
+    {
+      "after": [
+        [
+          "alarm",
+          false,
+          2750
+        ]
+      ],
+      "before": [
+        [
+          "alarm",
+          false,
+          2750
+        ]
+      ],
+      "id": "fs-169508",
+      "label": "alarm",
+      "subgroup": "alarm"
+    },
+    {
+      "after": [
+        [
+          "alarm",
+          false,
+          1500
+        ]
+      ],
+      "before": [
+        [
+          "alarm",
+          false,
+          1500
+        ]
+      ],
+      "id": "fs-172366",
+      "label": "alarm",
+      "subgroup": "alarm"
+    },
+    {
+      "after": [
+        [
+          "alarm",
+          false,
+          1500
+        ]
+      ],
+      "before": [
+        [
+          "alarm",
+          false,
+          1500
+        ]
+      ],
+      "id": "fs-198841",
+      "label": "alarm",
+      "subgroup": "alarm"
+    },
+    {
+      "after": [],
+      "before": [],
+      "id": "fs-209536",
+      "label": "alarm",
+      "subgroup": "alarm"
+    },
+    {
+      "after": [
+        [
+          "uncertain_ring",
+          false,
+          1500
+        ],
+        [
+          "alarm",
+          true,
+          6500
+        ],
+        [
+          "alarm",
+          false,
+          40750
+        ]
+      ],
+      "before": [
+        [
+          "uncertain_ring",
+          false,
+          1500
+        ],
+        [
+          "alarm",
+          true,
+          6500
+        ],
+        [
+          "alarm",
+          false,
+          40750
+        ]
+      ],
+      "id": "fs-219242",
+      "label": "alarm",
+      "subgroup": "alarm"
+    },
+    {
+      "after": [
+        [
+          "alarm",
+          false,
+          1500
+        ]
+      ],
+      "before": [
+        [
+          "alarm",
+          false,
+          1500
+        ]
+      ],
+      "id": "fs-223176",
+      "label": "alarm",
+      "subgroup": "alarm"
+    },
+    {
+      "after": [
+        [
+          "alarm",
+          false,
+          1250
+        ]
+      ],
+      "before": [
+        [
+          "alarm",
+          false,
+          1250
+        ]
+      ],
+      "id": "fs-72195",
+      "label": "alarm",
+      "subgroup": "alarm"
+    },
+    {
+      "after": [],
+      "before": [],
+      "id": "fs-190582",
+      "label": "control",
+      "subgroup": "kitchen"
+    },
+    {
+      "after": [],
+      "before": [],
+      "id": "fs-210308",
+      "label": "control",
+      "subgroup": "kitchen"
+    },
+    {
+      "after": [
+        [
+          "alarm",
+          false,
+          2500
+        ]
+      ],
+      "before": [
+        [
+          "alarm",
+          false,
+          2500
+        ]
+      ],
+      "id": "fs-219506",
+      "label": "control",
+      "subgroup": "kitchen"
+    },
+    {
+      "after": [],
+      "before": [],
+      "id": "fs-233496",
+      "label": "control",
+      "subgroup": "kitchen"
+    },
+    {
+      "after": [
+        [
+          "alarm",
+          false,
+          3250
+        ]
+      ],
+      "before": [
+        [
+          "alarm",
+          false,
+          3250
+        ]
+      ],
+      "id": "fs-242006",
+      "label": "control",
+      "subgroup": "kitchen"
+    },
+    {
+      "after": [],
+      "before": [],
+      "id": "fs-264152",
+      "label": "control",
+      "subgroup": "kitchen"
+    },
+    {
+      "after": [
+        [
+          "alarm",
+          false,
+          3500
+        ]
+      ],
+      "before": [
+        [
+          "alarm",
+          false,
+          3500
+        ]
+      ],
+      "id": "fs-389214",
+      "label": "control",
+      "subgroup": "kitchen"
+    },
+    {
+      "after": [],
+      "before": [],
+      "id": "fs-95122",
+      "label": "control",
+      "subgroup": "kitchen"
+    },
+    {
+      "after": [
+        [
+          "alarm",
+          false,
+          2000
+        ]
+      ],
+      "before": [
+        [
+          "alarm",
+          false,
+          2000
+        ]
+      ],
+      "id": "fs-1032",
+      "label": "control",
+      "subgroup": "call"
+    },
+    {
+      "after": [],
+      "before": [],
+      "id": "fs-241360",
+      "label": "control",
+      "subgroup": "call"
+    },
+    {
+      "after": [],
+      "before": [],
+      "id": "fs-245445",
+      "label": "control",
+      "subgroup": "call"
+    },
+    {
+      "after": [],
+      "before": [],
+      "id": "fs-342166",
+      "label": "control",
+      "subgroup": "call"
+    },
+    {
+      "after": [],
+      "before": [],
+      "id": "fs-432810",
+      "label": "control",
+      "subgroup": "call"
+    },
+    {
+      "after": [
+        [
+          "alarm",
+          false,
+          3750
+        ]
+      ],
+      "before": [
+        [
+          "alarm",
+          false,
+          3750
+        ]
+      ],
+      "id": "fs-79568",
+      "label": "control",
+      "subgroup": "call"
+    }
+  ],
+  "doorbell_conditions": {
+    "clean": {
+      "clips": 5,
+      "silent_after": 2,
+      "silent_before": 2
+    }
+  },
+  "earlier_conditions": {},
+  "passed": true,
+  "recovered_conditions": {},
+  "recovered_sources": 0,
+  "regressions": {},
+  "unit": "clip, 1000 ms leading and trailing silence, no onset truth"
+}

@@ -260,6 +260,25 @@ abstract class PhoneScreen extends Activity {
     boolean requestListening(){
         if(app.listening)return true;
         if(!microphone() || !notifications())return false;
+        ListeningHealth health=new ListeningHealth(app);
+        if(health.noDelivery()){
+            long session=app.audioSession;
+            new android.app.AlertDialog.Builder(this).setTitle("当前没有可用的声音提醒")
+                    .setMessage(health.detail+"继续会使用麦克风，可在本机学习声音。开启提醒后才能收到后续通知。")
+                    .setPositiveButton("检查设置",(d,i)->{
+                        if(health.quiet || health.enabled.isEmpty())go(OptionsActivity.class);
+                        else systemSettings(true);
+                    })
+                    .setNeutralButton("继续收音",(d,i)->{
+                        if(isFinishing() || isDestroyed() || app.audioSession!=session)return;
+                        if(startRecorder() && this instanceof SetupActivity)finish();
+                    }).setNegativeButton("取消",null).show();
+            return false;
+        }
+        return startRecorder();
+    }
+    private boolean startRecorder(){
+        if(app.listening || !microphone() || !notifications())return false;
         try{startForegroundService(new Intent(this,ListeningService.class));return true;}
         catch(RuntimeException e){
             app.status="无法启动监听，请检查权限后重试";
@@ -289,7 +308,7 @@ abstract class PhoneScreen extends Activity {
         scroll.addView(body);
         heading(body,"麦克风与通知",20);
         text(body,"监听时在本机识别声音，锁屏后也可能继续收音。暂停提醒仍在收音，请在首页点“停止监听”关闭麦克风。",17);
-        text(body,"手机通知可同步到手表。连接辅助设备时，蓝牙默认传三类声音分数和时效，可选同步已看到回执，仅对本次连接有效。不传录音。可在“连接辅助设备”里断开。",17);
+        text(body,"手机通知可同步到手表。每类声音只保留最近一次手表核对的时间、节奏设置标记和你的选择，可在手表测试页清除。连接辅助设备时，蓝牙默认传三类声音分数和时效，可选同步已看到回执，仅对本次连接有效。不传录音。可在“连接辅助设备”里断开。",17);
         text(body,"“刚才没提醒”只查看近 30 秒的线索，不写入文件。家人协助只在这台设备进行，退出协助前可放弃草稿。",17);
         button(body,"管理系统权限",()->systemSettings(false));
         heading(body,"本机保存的数据",20);

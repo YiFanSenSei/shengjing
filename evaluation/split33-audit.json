@@ -1,0 +1,26 @@
+{
+  "development": {
+    "creators": 116,
+    "recordings": 126,
+    "without_unique_creator": 6
+  },
+  "development_seen_in_previous": 1,
+  "first": {
+    "creators": 104,
+    "recordings": 114,
+    "without_unique_creator": 6
+  },
+  "first_seen_in_development": 6,
+  "first_seen_in_previous": 2,
+  "previous": {
+    "creators": 170,
+    "recordings": 225,
+    "without_unique_creator": 8
+  },
+  "second": {
+    "creators": 106,
+    "recordings": 106,
+    "without_unique_creator": 0
+  },
+  "second_seen_in_previous_or_first_or_development": 0
+}

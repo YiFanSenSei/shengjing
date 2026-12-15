@@ -53,7 +53,7 @@ public final class HomeAgent {
             int usual = memory.minutes(goal);
             learnedTime = !item.specifiedDuration && usual > 0;
             minutes = learnedTime ? usual : item.minutes;
-            learnedMode = item.mode == Mode.AUTO && memory.mode(goal) != Mode.AUTO;
+            learnedMode = !item.specifiedMode && memory.mode(goal) != Mode.AUTO;
             mode = learnedMode ? memory.mode(goal) : item.mode;
         }
     }
@@ -194,6 +194,11 @@ public final class HomeAgent {
     }
 
     public List<Task> tasks() { return Collections.unmodifiableList(new ArrayList<>(tasks)); }
+    public List<Goal> activeGoals() {
+        List<Goal> goals=new ArrayList<>();
+        for (Task task:tasks) if (task.active()) goals.add(task.goal());
+        return Collections.unmodifiableList(goals);
+    }
     public long revision() { return revision; }
     public List<String> trail() { return Collections.unmodifiableList(new ArrayList<>(trail)); }
     public String latest() { return trail.isEmpty() ? "" : trail.get(trail.size()-1); }

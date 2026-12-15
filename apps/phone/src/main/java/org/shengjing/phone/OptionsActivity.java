@@ -22,7 +22,7 @@ public final class OptionsActivity extends PhoneScreen {
             });
         }
         quiet=toggle(sounds,"暂停声音提醒",app.policy.isQuiet(),(view,on)->app.setQuiet(on));
-        text(sounds,"若想关闭麦克风，请回到首页停止监听。",17);
+        text(sounds,"暂停提醒仍在收音，任务按原时间到期，恢复后不会补发。调整声音设置会断开辅助连接。要关闭麦克风和结束任务，请回到首页停止监听。",17);
 
         LinearLayout display=card();
         heading(display,"显示与动效",22);
