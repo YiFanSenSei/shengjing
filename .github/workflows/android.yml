@@ -46,7 +46,9 @@ jobs:
           path: ${{ runner.temp }}/shengjing-ui/
           if-no-files-found: error
       - name: Join Android test output with a real browser observation form
-        run: python3 -m evaluation.verify_field_handoff google-chrome "$RUNNER_TEMP/field-device-test.json"
+        run: |
+          npm ci --prefix evaluation/browser --ignore-scripts --no-fund --no-audit --include=dev
+          python3 -m evaluation.verify_field_handoff google-chrome "$RUNNER_TEMP/field-device-test.json"
       - name: Verify 16 KB native library alignment
         run: |
           python3 scripts/check_apk_pages.py apps/phone/build/outputs/apk/debug/phone-debug.apk

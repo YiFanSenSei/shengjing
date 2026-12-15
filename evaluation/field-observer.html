@@ -14,7 +14,7 @@ output{font:2rem monospace;display:block}li{margin:.35em 0}label{display:block;m
 <main>
 <h1>现场观察</h1>
 <section><h2>同一场次，同步开始</h2>
-<p>在电脑上打开本页。A 点「开始新一轮」的同时，D 点「开始计时」。观察期间保持页面打开、电脑不休眠。不要刷新。</p>
+<p>在电脑上打开本页。手机点「开始新一轮」的同时，观察者点「开始计时」。观察期间保持页面打开、电脑不休眠。不要刷新。</p>
 <output id="clock">0.0 秒</output>
 <button id="start" class="primary">开始计时</button><button id="stop" disabled>结束观察</button>
 <label>手机显示的场次编号 <input id="round" maxlength="8" size="10" autocomplete="off" placeholder="8 位编号"></label>
@@ -28,10 +28,10 @@ output{font:2rem monospace;display:block}li{margin:.35em 0}label{display:block;m
 <button id="undo" disabled>撤销上一次标记</button>
 </section>
 <section><h2>结束后核对腕上观察</h2>
-<p>先让 A 结束本轮，再结束 D 的观察。载入 A 保存的 JSON，在每条手机事件旁选择实际结果。</p>
+<p>先在手机结束本轮，再结束观察。载入手机保存的同场次 JSON，在每条已请求的提醒旁选择实际结果。待确认铃声不算门铃或闹钟命中。</p>
 <input id="file" aria-label="手机事件文件" type="file" accept=".json,application/json" disabled>
 <div id="rows"></div>
-<label><input type="checkbox" id="complete"> 我已核对计时起点、全程真实事件和观察覆盖范围</label>
+<label><input type="checkbox" id="complete" disabled> 我已核对计时起点、全程真实事件和观察覆盖范围</label>
 <button id="save" class="primary">保存观察文件</button><p id="message" role="status"></p>
 <small>数据仅在本页内存中处理。结束前也可保存草稿。草稿保留当前记录，但不能用于计分。</small>
 </section></main>
@@ -39,6 +39,8 @@ output{font:2rem monospace;display:block}li{margin:.35em 0}label{display:block;m
 'use strict';
 const el=id=>document.getElementById(id);
 const labels={knock:'敲门',doorbell:'门铃',alarm:'闹钟'};
+const phoneLabels={...labels,uncertain_ring:'待确认铃声'};
+const deliveryNames={requested:'已请求',blocked:'受阻',failed:'发送失败'};
 const opened=new Map(), truth=[],marks=[],selections=new Map(),undo=[];
 const visitBouts=[];
 const wearerChoices=new Map();
@@ -104,15 +106,47 @@ el('stop').onclick=()=>{end=performance.now();clearInterval(timer);tick();contro
 function showMarks(){el('marks').textContent='腕上观察时刻（秒） '+marks.map(t=>t.toFixed(1)).join('、')}
 el('watch').onclick=()=>{marks.push(elapsed());showMarks();undo.push(()=>{marks.pop();showMarks()});controls()};
 el('undo').onclick=()=>{if(running()&&undo.length)undo.pop()();controls()};
-el('file').onchange=async()=>{
+function resetImport(){
   el('rows').replaceChildren();phone=null;selections.clear();
+  el('complete').checked=false;el('complete').disabled=true;
+}
+let importNumber=0;
+el('round').oninput=()=>{
+  if(!phone&&!el('file').files.length)return;
+  importNumber++;resetImport();el('file').value='';
+  message('场次编号有变化，请重新核对并载入手机文件。');
+};
+function checkPhone(data,round){
+  if(!data||data.schema!=='shengjing.phone.v1'||!Array.isArray(data.phone)||data.phone.length>100)
+    throw Error('不支持的手机文件。请使用本轮手机导出的 JSON。');
+  if(typeof data.round!=='string'||!/^[0-9a-f]{8}$/.test(data.round)||data.round!==round)
+    throw Error('请先核对手机场次编号，再载入文件。');
+  if(!Number.isFinite(data.duration_s)||data.duration_s<=0||
+     !Number.isSafeInteger(data.simulated_excluded)||data.simulated_excluded<0)
+    throw Error('场次时长或模拟提醒数量无效，请从手机重新导出。');
+  let last=0;
+  for(const [index,row] of data.phone.entries()){
+    if(!row||row.n!==index+1||!Number.isFinite(row.at_s)||row.at_s<last||row.at_s>data.duration_s)
+      throw Error('手机事件序号或时间异常，请从手机重新导出。');
+    if(typeof row.label!=='string'||!Object.hasOwn(phoneLabels,row.label)||
+       typeof row.delivery!=='string'||!Object.hasOwn(deliveryNames,row.delivery))
+      throw Error('无法识别手机事件类别或通知状态，请核对版本。');
+    last=row.at_s;
+  }
+}
+el('file').onchange=async()=>{
+  const ticket=++importNumber,file=el('file').files[0];
+  resetImport();
+  if(!file){message('请选择本场次的手机文件。');return}
+  message('正在核对手机文件。');
   try{
-    const data=JSON.parse(await el('file').files[0].text());
-    if(!/^[0-9a-f]{8}$/.test(data.round)||data.round!==el('round').value.trim().toLowerCase())throw Error('请先核对手机场次编号，再载入文件。');
-    if(data.schema!=='shengjing.phone.v1'||!Array.isArray(data.phone)||data.phone.length>100)throw Error('不支持的手机文件。');
+    let data;
+    try{data=JSON.parse(await file.text())}catch{throw Error('无法读取文件，请重新选择手机导出的 JSON。')}
+    if(ticket!==importNumber)return;
+    checkPhone(data,el('round').value.trim().toLowerCase());
     for(const row of data.phone){
       const line=document.createElement('label');
-      line.textContent='#'+row.n+' · '+Number(row.at_s).toFixed(1)+' 秒 · '+labels[row.label]+' · '+({requested:'已请求',blocked:'受阻',failed:'发送失败'}[row.delivery]??'未知');
+      line.textContent='#'+row.n+' · '+row.at_s.toFixed(1)+' 秒 · '+phoneLabels[row.label]+' · '+deliveryNames[row.delivery];
       if(row.delivery==='requested'){
         const choice=document.createElement('select');choice.setAttribute('aria-label','第 '+row.n+' 条的腕上观察');
         for(const [value,title] of [['unknown','未观察或无法配对'],['missed','观察完整，未看到'],['seen','已看到，时刻不详'],...marks.map((t,i)=>[String(i),'已看到 · '+t.toFixed(1)+' 秒'])]){
@@ -123,11 +157,13 @@ el('file').onchange=async()=>{
       el('rows').append(line);
     }
     phone=data;
+    el('complete').disabled=end===null||elapsed()<phone.duration_s;
     if(el('wearer').checked){
       for(const select of wearerChoices.values())select.disabled=true;
     }
-    message('已载入 '+data.phone.length+' 条真实提醒，另排除 '+data.simulated_excluded+' 条模拟提醒。'+(el('wearer').checked?'佩戴者观察已锁定。':''));
-  }catch(error){el('rows').replaceChildren();el('file').value='';message(error.message)}
+    message('已载入 '+data.phone.length+' 条手机记录，其中 '+selections.size+' 条已请求通知。另排除 '+data.simulated_excluded+' 条模拟提醒。'+
+      (el('wearer').checked?'佩戴者观察已锁定。':'')+(el('complete').disabled?'观察时长不足，只能保存草稿。':''));
+  }catch(error){if(ticket===importNumber){resetImport();el('file').value='';message(error.message)}}
 };
 el('save').onclick=()=>{
   const round=el('round').value.trim().toLowerCase();

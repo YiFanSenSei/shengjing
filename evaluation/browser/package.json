@@ -1,0 +1,7 @@
+{
+  "name": "shengjing-observer-checks",
+  "private": true,
+  "version": "1.0.0",
+  "engines": { "node": ">=20" },
+  "devDependencies": { "playwright-core": "1.62.1" }
+}

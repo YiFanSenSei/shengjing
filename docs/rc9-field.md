@@ -45,3 +45,16 @@
 | 锁屏与耗电 | 连续至少 30 分钟，记录起止电量、亮屏与中断 | 状态可核对，停止后释放麦克风。耗电只报告当前设备本次观察 |
 
 达不到最低记录量就写「样本不足」。临时小样本即便达到门槛，也不用于承诺安全性或长期可用性。
+
+## 观察表自检
+
+观察表只接受同场次的手机文件。提醒序号必须从 1 连续递增，时间按顺序落在手机场次内。待确认铃声可以记录腕上是否出现，不能作为现场真值，也不算门铃或闹钟命中。换编号或换文件会清除旧配对和完整性确认。观察时长不足只能保存草稿。
+
+开发时可复现浏览器测试。使用 Node.js 20 以上版本和本机 Chrome 或 Edge。先按 [Android 检查](../.github/workflows/android.yml)设置 `FIELD_EXPORT_FIXTURE`，用 `FieldExportTest` 导出合成场次。请勿把真实试用文件送进测试流程。
+
+```sh
+npm ci --prefix evaluation/browser --ignore-scripts --no-fund --no-audit --include=dev
+python -m evaluation.verify_field_handoff google-chrome FIXTURE_FILE
+```
+
+安装依赖需要联网，日常使用观察表不需要这些工具。测试打开原页面，加载合成手机文件，验证待确认铃声、时长不足和异常文件，等待浏览器实际下载，再把下载内容和合成场次配对计分。
