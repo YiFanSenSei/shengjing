@@ -12,15 +12,16 @@ public final class KnockContext {
     private final double[] db = new double[BLOCKS], diff = new double[BLOCKS], sorted = new double[BLOCKS];
     private final double[] pulse = new double[9];
     private int next;
-    private long last = -1;
+    private long last = -1, described = -1;
 
     public void reset() {
-        last = -1;
+        last = described = -1;
         next = 0;
         for (float[] v : recent) Arrays.fill(v, 0);
     }
 
     public boolean suppress(float[] pcm, float[] embedding, float raw, double support, boolean pair, long at) {
+        described = -1;
         if (pcm.length != 15600 || embedding.length != SIZE || at < 0) {
             throw new IllegalArgumentException("Invalid knock frame");
         }
@@ -47,6 +48,12 @@ public final class KnockContext {
         return evidence < -2;
     }
 
+    // Reuse the current pulse statistics only when the ambient texture is
+    // rough and the peak or attack has no distinct high-frequency contrast.
+    boolean cluttered(long at) {
+        return at >= 0 && described == at && pulse[4] > .20 && Math.min(pulse[2], pulse[3]) < 1.5 * pulse[4];
+    }
+
     private double margin(float[] pcm, float[] x) {
         int[] w = KnockContextWeights.W;
         double norm = 0, meanNorm = 0, dot = 0, meanDot = 0;
@@ -62,6 +69,7 @@ public final class KnockContext {
         double result = KnockContextWeights.BIAS + dot / Math.max(1, Math.sqrt(norm))
                 + meanDot / Math.max(1, Math.sqrt(meanNorm));
         describe(pcm);
+        described = last;
         for (int i = 0; i < pulse.length; i++) {
             double z = (Math.log(Math.max(1e-5, pulse[i])) - KnockContextWeights.MEAN[i])
                     / KnockContextWeights.STD[i];

@@ -1,0 +1,629 @@
+{
+  "detector": "rc12",
+  "enrollment": {
+    "draft": 22,
+    "groups": 24,
+    "melody": 12,
+    "ordinary": 11,
+    "quick": 17
+  },
+  "groups": {
+    "cross-000534": {
+      "group": "extra",
+      "melody": false,
+      "quick": false,
+      "regular": false,
+      "totals": {
+        "combined": 1,
+        "gained": 0,
+        "generic": 1,
+        "legacy": 1,
+        "lost": 0,
+        "matched": 0,
+        "quick": 1,
+        "trials": 1
+      }
+    },
+    "cross-002854": {
+      "group": "cross",
+      "melody": false,
+      "quick": false,
+      "regular": false,
+      "totals": {
+        "combined": 1,
+        "gained": 0,
+        "generic": 1,
+        "legacy": 1,
+        "lost": 0,
+        "matched": 0,
+        "quick": 1,
+        "trials": 1
+      }
+    },
+    "cross-003627": {
+      "group": "extra",
+      "melody": false,
+      "quick": false,
+      "regular": false,
+      "totals": {
+        "combined": 1,
+        "gained": 0,
+        "generic": 1,
+        "legacy": 1,
+        "lost": 0,
+        "matched": 0,
+        "quick": 1,
+        "trials": 1
+      }
+    },
+    "cross-004178": {
+      "group": "cross",
+      "melody": false,
+      "quick": false,
+      "regular": false,
+      "totals": {
+        "combined": 0,
+        "gained": 0,
+        "generic": 0,
+        "legacy": 0,
+        "lost": 0,
+        "matched": 0,
+        "quick": 0,
+        "trials": 1
+      }
+    },
+    "cross-005495": {
+      "group": "extra",
+      "melody": false,
+      "quick": true,
+      "regular": true,
+      "totals": {
+        "combined": 1,
+        "gained": 0,
+        "generic": 1,
+        "legacy": 1,
+        "lost": 0,
+        "matched": 1,
+        "quick": 1,
+        "trials": 1
+      }
+    },
+    "fs-376945": {
+      "group": "dev21",
+      "melody": false,
+      "quick": true,
+      "regular": true,
+      "totals": {
+        "combined": 5,
+        "gained": 3,
+        "generic": 2,
+        "legacy": 3,
+        "lost": 0,
+        "matched": 3,
+        "quick": 5,
+        "trials": 6
+      }
+    },
+    "fs-491404": {
+      "group": "replay24",
+      "melody": false,
+      "quick": true,
+      "regular": true,
+      "totals": {
+        "combined": 2,
+        "gained": 2,
+        "generic": 0,
+        "legacy": 1,
+        "lost": 0,
+        "matched": 2,
+        "quick": 2,
+        "trials": 3
+      }
+    },
+    "fs-577280": {
+      "group": "dev21",
+      "melody": false,
+      "quick": false,
+      "regular": true,
+      "totals": {
+        "combined": 5,
+        "gained": 0,
+        "generic": 2,
+        "legacy": 5,
+        "lost": 0,
+        "matched": 0,
+        "quick": 2,
+        "trials": 6
+      }
+    },
+    "fs-586409": {
+      "group": "rapid21",
+      "melody": true,
+      "quick": true,
+      "regular": true,
+      "totals": {
+        "combined": 42,
+        "gained": 0,
+        "generic": 42,
+        "legacy": 42,
+        "lost": 0,
+        "matched": 18,
+        "quick": 42,
+        "trials": 42
+      }
+    },
+    "fs-733560": {
+      "group": "replay24",
+      "melody": false,
+      "quick": true,
+      "regular": true,
+      "totals": {
+        "combined": 27,
+        "gained": 0,
+        "generic": 27,
+        "legacy": 27,
+        "lost": 0,
+        "matched": 24,
+        "quick": 27,
+        "trials": 27
+      }
+    },
+    "realdesed-000521": {
+      "group": "train",
+      "melody": true,
+      "quick": true,
+      "regular": false,
+      "totals": {
+        "combined": 1,
+        "gained": 1,
+        "generic": 0,
+        "legacy": 0,
+        "lost": 0,
+        "matched": 1,
+        "quick": 1,
+        "trials": 1
+      }
+    },
+    "realdesed-001308": {
+      "group": "train",
+      "melody": true,
+      "quick": false,
+      "regular": false,
+      "totals": {
+        "combined": 0,
+        "gained": 0,
+        "generic": 0,
+        "legacy": 0,
+        "lost": 0,
+        "matched": 0,
+        "quick": 0,
+        "trials": 1
+      }
+    },
+    "realdesed-001902": {
+      "group": "train",
+      "melody": false,
+      "quick": true,
+      "regular": false,
+      "totals": {
+        "combined": 1,
+        "gained": 1,
+        "generic": 0,
+        "legacy": 0,
+        "lost": 0,
+        "matched": 1,
+        "quick": 1,
+        "trials": 1
+      }
+    },
+    "realdesed-002234": {
+      "group": "train",
+      "melody": true,
+      "quick": true,
+      "regular": true,
+      "totals": {
+        "combined": 1,
+        "gained": 0,
+        "generic": 1,
+        "legacy": 1,
+        "lost": 0,
+        "matched": 1,
+        "quick": 1,
+        "trials": 1
+      }
+    },
+    "realdesed-002309": {
+      "group": "residential",
+      "melody": true,
+      "quick": true,
+      "regular": true,
+      "totals": {
+        "combined": 1,
+        "gained": 1,
+        "generic": 0,
+        "legacy": 1,
+        "lost": 0,
+        "matched": 1,
+        "quick": 1,
+        "trials": 1
+      }
+    },
+    "realdesed-002600": {
+      "group": "test",
+      "melody": true,
+      "quick": true,
+      "regular": false,
+      "totals": {
+        "combined": 1,
+        "gained": 1,
+        "generic": 0,
+        "legacy": 1,
+        "lost": 0,
+        "matched": 1,
+        "quick": 1,
+        "trials": 1
+      }
+    },
+    "realdesed-002818": {
+      "group": "test",
+      "melody": true,
+      "quick": true,
+      "regular": true,
+      "totals": {
+        "combined": 1,
+        "gained": 0,
+        "generic": 1,
+        "legacy": 1,
+        "lost": 0,
+        "matched": 1,
+        "quick": 1,
+        "trials": 1
+      }
+    },
+    "realdesed-003233": {
+      "group": "train",
+      "melody": true,
+      "quick": true,
+      "regular": false,
+      "totals": {
+        "combined": 1,
+        "gained": 1,
+        "generic": 0,
+        "legacy": 1,
+        "lost": 0,
+        "matched": 1,
+        "quick": 1,
+        "trials": 1
+      }
+    },
+    "realdesed-003569": {
+      "group": "train",
+      "melody": true,
+      "quick": true,
+      "regular": false,
+      "totals": {
+        "combined": 1,
+        "gained": 0,
+        "generic": 0,
+        "legacy": 1,
+        "lost": 0,
+        "matched": 0,
+        "quick": 0,
+        "trials": 1
+      }
+    },
+    "realdesed-003574": {
+      "group": "train",
+      "melody": false,
+      "quick": true,
+      "regular": false,
+      "totals": {
+        "combined": 1,
+        "gained": 1,
+        "generic": 0,
+        "legacy": 0,
+        "lost": 0,
+        "matched": 1,
+        "quick": 1,
+        "trials": 2
+      }
+    },
+    "realdesed-004124": {
+      "group": "train",
+      "melody": true,
+      "quick": true,
+      "regular": true,
+      "totals": {
+        "combined": 1,
+        "gained": 1,
+        "generic": 0,
+        "legacy": 1,
+        "lost": 0,
+        "matched": 1,
+        "quick": 1,
+        "trials": 1
+      }
+    },
+    "realdesed-004826": {
+      "group": "train",
+      "melody": false,
+      "quick": false,
+      "regular": true,
+      "totals": {
+        "combined": 2,
+        "gained": 0,
+        "generic": 2,
+        "legacy": 2,
+        "lost": 0,
+        "matched": 0,
+        "quick": 2,
+        "trials": 3
+      }
+    },
+    "realdesed-005384": {
+      "group": "residential",
+      "melody": true,
+      "quick": true,
+      "regular": false,
+      "totals": {
+        "combined": 1,
+        "gained": 1,
+        "generic": 0,
+        "legacy": 1,
+        "lost": 0,
+        "matched": 1,
+        "quick": 1,
+        "trials": 1
+      }
+    },
+    "realdesed-005641": {
+      "group": "train",
+      "melody": true,
+      "quick": true,
+      "regular": false,
+      "totals": {
+        "combined": 1,
+        "gained": 0,
+        "generic": 0,
+        "legacy": 1,
+        "lost": 0,
+        "matched": 0,
+        "quick": 0,
+        "trials": 1
+      }
+    }
+  },
+  "input_sha256": {
+    "events": "002accafb7f07a7183eace4ca230e14d6999eea738c127bb03514d5acedf3c3c",
+    "fresh": "4d1a6557bc62202a4112d6cdc7abecef58c08c94715d644056ac96f7d87c817a",
+    "fs29": "64c1aed7fc5a07d17575856f5db26223fb7ad0044a3c7b3e6226505d694507d2",
+    "fs32": "50518ea90b58c399259f1b0f04a6b9b9ec8820b206cc7ef9645a0222bab23136",
+    "home32": "35a50a63ccca868af2d8da4de7ae83ee7adab74d05433734e8ae24aa5ce63e86",
+    "home33": "4f891ab3ae5cf34314823b5b7e86015afa3ad470422af40cadd35110235fa1f8",
+    "noise": "3c188debd74aa1ced6e945d2b59a68a1d719ba0dd0baa31fad9af8f4dfd7c05e"
+  },
+  "negative_changes": [],
+  "negative_conditions": {
+    "fresh": 51,
+    "fs29": 108,
+    "fs32": 22,
+    "home32": 69,
+    "home33": 76,
+    "lessons": 408,
+    "noise": 152
+  },
+  "negatives": {
+    "all": {
+      "changed": 0,
+      "matches": 0,
+      "pairs": 15062
+    },
+    "fresh": {
+      "changed": 0,
+      "matches": 0,
+      "pairs": 867
+    },
+    "fresh/alarm": {
+      "changed": 0,
+      "matches": 0,
+      "pairs": 153
+    },
+    "fresh/control": {
+      "changed": 0,
+      "matches": 0,
+      "pairs": 714
+    },
+    "fs29": {
+      "changed": 0,
+      "matches": 0,
+      "pairs": 1836
+    },
+    "fs29/alarm": {
+      "changed": 0,
+      "matches": 0,
+      "pairs": 51
+    },
+    "fs29/control": {
+      "changed": 0,
+      "matches": 0,
+      "pairs": 476
+    },
+    "fs29/knock": {
+      "changed": 0,
+      "matches": 0,
+      "pairs": 1309
+    },
+    "fs32": {
+      "changed": 0,
+      "matches": 0,
+      "pairs": 374
+    },
+    "fs32/alarm": {
+      "changed": 0,
+      "matches": 0,
+      "pairs": 136
+    },
+    "fs32/control": {
+      "changed": 0,
+      "matches": 0,
+      "pairs": 238
+    },
+    "home32": {
+      "changed": 0,
+      "matches": 0,
+      "pairs": 1173
+    },
+    "home32/alarm": {
+      "changed": 0,
+      "matches": 0,
+      "pairs": 255
+    },
+    "home32/control": {
+      "changed": 0,
+      "matches": 0,
+      "pairs": 918
+    },
+    "home33": {
+      "changed": 0,
+      "matches": 0,
+      "pairs": 1292
+    },
+    "home33/alarm": {
+      "changed": 0,
+      "matches": 0,
+      "pairs": 51
+    },
+    "home33/control": {
+      "changed": 0,
+      "matches": 0,
+      "pairs": 1241
+    },
+    "lessons": {
+      "changed": 0,
+      "matches": 0,
+      "pairs": 6936
+    },
+    "lessons/alarm": {
+      "changed": 0,
+      "matches": 0,
+      "pairs": 2584
+    },
+    "lessons/control": {
+      "changed": 0,
+      "matches": 0,
+      "pairs": 4233
+    },
+    "lessons/knock": {
+      "changed": 0,
+      "matches": 0,
+      "pairs": 119
+    },
+    "noise": {
+      "changed": 0,
+      "matches": 0,
+      "pairs": 2584
+    },
+    "noise/alarm": {
+      "changed": 0,
+      "matches": 0,
+      "pairs": 102
+    },
+    "noise/control": {
+      "changed": 0,
+      "matches": 0,
+      "pairs": 2482
+    }
+  },
+  "positives": {
+    "all": {
+      "combined": 99,
+      "gained": 13,
+      "generic": 81,
+      "legacy": 93,
+      "lost": 0,
+      "matched": 58,
+      "quick": 94,
+      "trials": 106
+    },
+    "cross": {
+      "combined": 1,
+      "gained": 0,
+      "generic": 1,
+      "legacy": 1,
+      "lost": 0,
+      "matched": 0,
+      "quick": 1,
+      "trials": 2
+    },
+    "dev21": {
+      "combined": 10,
+      "gained": 3,
+      "generic": 4,
+      "legacy": 8,
+      "lost": 0,
+      "matched": 3,
+      "quick": 7,
+      "trials": 12
+    },
+    "extra": {
+      "combined": 3,
+      "gained": 0,
+      "generic": 3,
+      "legacy": 3,
+      "lost": 0,
+      "matched": 1,
+      "quick": 3,
+      "trials": 3
+    },
+    "rapid21": {
+      "combined": 42,
+      "gained": 0,
+      "generic": 42,
+      "legacy": 42,
+      "lost": 0,
+      "matched": 18,
+      "quick": 42,
+      "trials": 42
+    },
+    "replay24": {
+      "combined": 29,
+      "gained": 2,
+      "generic": 27,
+      "legacy": 28,
+      "lost": 0,
+      "matched": 26,
+      "quick": 29,
+      "trials": 30
+    },
+    "residential": {
+      "combined": 2,
+      "gained": 2,
+      "generic": 0,
+      "legacy": 2,
+      "lost": 0,
+      "matched": 2,
+      "quick": 2,
+      "trials": 2
+    },
+    "test": {
+      "combined": 2,
+      "gained": 1,
+      "generic": 1,
+      "legacy": 2,
+      "lost": 0,
+      "matched": 2,
+      "quick": 2,
+      "trials": 2
+    },
+    "train": {
+      "combined": 10,
+      "gained": 5,
+      "generic": 3,
+      "legacy": 7,
+      "lost": 0,
+      "matched": 6,
+      "quick": 8,
+      "trials": 13
+    }
+  }
+}

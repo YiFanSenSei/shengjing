@@ -5,6 +5,7 @@ import java.util.Arrays;
 /** Streaming spectral classification over 30 successive 50 ms FFT blocks.
  * One instance per microphone stream. No raw waveform or recording is kept. */
 final class BellSpectrum {
+    final PulseBands pulse = new PulseBands();
     private static final int[] EDGES = {15,19,23,27,31,35,40,45,50,56,63,71,80,
             90,101,113,127,143,160,180,202,227,255,286,320};
     private static final int[] LAGS = {1,4,8,12,16};
@@ -18,11 +19,13 @@ final class BellSpectrum {
     private int next;
 
     void reset() {
+        pulse.reset();
         next = 0;
         Arrays.fill(amplitude, 0);
     }
 
     void append(double[] power, int bin, double max, double total) {
+        pulse.append(power, bin, max, total);
         double[] row = bands[next];
         double scale = Math.max(1e-12, total);
         for (int i = 0; i < EDGES.length-1; i++) {

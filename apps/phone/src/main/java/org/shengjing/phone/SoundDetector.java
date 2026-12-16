@@ -147,13 +147,16 @@ final class SoundDetector implements AutoCloseable {
         if (analyzeTemporal && dual) {
             RingAdvisor.Advice observed = rings.observeProjected(samples, output[0], frame.projection, at);
             boolean knock = frame.pair || frame.raw[0] != 0;
-            frame.ring = rings.recoverResidence(rings.review(observed), knock);
+            frame.ring = rings.refine(rings.recoverResidence(rings.review(observed), knock), knock);
             if (rings.focusReady(focus) && frame.ring == RingAdvisor.Advice.NONE &&
-                    rings.supplementVisit(frame.ring, knock) == RingAdvisor.Advice.ROOM_BELL) {
+                    rings.refineVisit(rings.supplementVisit(frame.ring, knock), knock) == RingAdvisor.Advice.ROOM_BELL) {
                 frame.visitCandidate = focus;
             }
             frame.suppressKnock = knocks.suppress(samples, frame.embedding, frame.raw[0],
                     frame.projection.knock, frame.pair, at);
+            frame.pair = rings.reviewPair(knocks, frame.pair, frame.suppressKnock, frame.raw,
+                    frame.projection.knock, at, focus,
+                    frame.ring != RingAdvisor.Advice.NONE || frame.visitCandidate >= 0);
             frame.pitches = rings.pitches();
         } else restartEvidence();
         if (collectProbe) frame.probe = probe.compare(output[0]);

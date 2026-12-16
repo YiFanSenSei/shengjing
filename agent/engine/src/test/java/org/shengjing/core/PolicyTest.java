@@ -180,5 +180,6 @@ public final class PolicyTest {
         KnockContextTest.main(args);
         VisitFocusTest.main(args);
         ResidenceBellTest.main(args);
+        DuplexBellTest.main(args);
     }
 }
