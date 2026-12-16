@@ -67,6 +67,7 @@ public final class DailyAssistanceTest {
 
     @Test @Config(sdk=35,qualifiers="night")
     public void nightProfileUsesReadableInkOnItsActualGlass(){
+        app.store.visual("follow_system",true);
         try(var activity=Robolectric.buildActivity(PersonalActivity.class).setup()){
             PersonalActivity page=activity.get();
             assertTrue(page.night);

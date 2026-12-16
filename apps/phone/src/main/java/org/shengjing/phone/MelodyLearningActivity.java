@@ -111,6 +111,7 @@ public final class MelodyLearningActivity extends PhoneScreen {
         if (recording != wasCapturing) {
             scroller.scrollTo(0,0);
             wasCapturing = recording;
+            revealContent(stage);
         }
         String issue = issue();
         boolean ok = issue.isEmpty();

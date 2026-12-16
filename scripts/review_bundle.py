@@ -41,7 +41,7 @@ BASE = {
 }
 JAVA = re.compile(r'(?:apps/phone/src/(?:test|main)/java/org/shengjing/phone|'
                   r'agent/engine/src/(?:test|main)/java/org/shengjing/core)/[A-Za-z][A-Za-z0-9]*\.java')
-RESOURCE = re.compile(r'apps/phone/src/main/res/(?:drawable|mipmap-[a-z0-9-]+|xml|values)/[a-z0-9_]+\.xml')
+RESOURCE = re.compile(r'apps/phone/src/main/res/(?:anim|drawable|mipmap-[a-z0-9-]+|xml|values)/[a-z0-9_]+\.xml')
 FORBIDDEN = re.compile(
     r'武汉大学|武大|Wuhan\s*University|(?<![A-Za-z])whu(?![A-Za-z])|\.edu\.cn|校内|'
     r'YiFanSenSei|shengjing704|sj_w_|[A-Z]:[\\/](?:Users|软创赛)[\\/]|\.git(?:[\\/]|$)', re.I)

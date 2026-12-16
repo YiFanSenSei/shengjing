@@ -80,6 +80,7 @@ public final class AppointmentActivity extends PhoneScreen {
         zone=ZoneId.systemDefault();
         if(input!=null){input.setText("");input=null;}
         body.removeAllViews();
+        revealContent(body);
         scroller.scrollTo(0,0);
         heading(body,title,28);
         if(android.os.Build.VERSION.SDK_INT>=28)body.setAccessibilityPaneTitle(title);
@@ -191,6 +192,7 @@ public final class AppointmentActivity extends PhoneScreen {
         input.setMinLines(2);
         input.setMaxLines(6);
         input.setFilters(new InputFilter[]{new InputFilter.LengthFilter(AppointmentText.LIMIT+1)});
+        fieldStyle(input);
         type(input,19,60);
         box.addView(input);
         primary(action(box,"在本机提取",()->{

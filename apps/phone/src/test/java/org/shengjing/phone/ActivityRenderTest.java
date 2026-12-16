@@ -154,6 +154,29 @@ public class ActivityRenderTest {
                 HomeActivityTest.input(activity.layout).setText("等快递20分钟，等家人半小时，留意闹钟15分钟");
                 HomeActivityTest.click(activity,"生成家庭计划");
             }
+            if (name.endsWith("helper-draft")) {
+                HomeActivityTest.input(activity.layout).setText("等快递20分钟，等家人半小时");
+                HomeActivityTest.click(activity,"生成家庭计划");
+                assertTrue(PlanPanelTest.shows(activity.layout,"确认并开始"));
+                assertEquals(0,app.home.count());
+            }
+            if (name.endsWith("helper-bell") || name.endsWith("helper-receipt")) {
+                assertTrue(PlanPanelTest.shows(activity.layout,"可能听到门铃"));
+                assertTrue(PlanPanelTest.shows(activity.layout,"家人到了"));
+                assertTrue(PlanPanelTest.shows(activity.layout,"快递或外卖到了"));
+                assertEquals(2,app.home.count());
+                if (name.endsWith("helper-receipt")) {
+                    var family=app.home.tasks().stream().filter(t->t.goal()==
+                            org.shengjing.core.HomeRequest.Goal.FAMILY).findFirst().get();
+                    long deadline=family.endsAt();
+                    HomeActivityTest.click(activity,"快递或外卖到了");
+                    assertTrue(PlanPanelTest.shows(activity.layout,"已确认快递或外卖到达"));
+                    assertFalse(PlanPanelTest.shows(activity.layout,"是哪一项来访"));
+                    assertEquals(1,app.home.count());
+                    assertTrue(family.active());
+                    assertEquals(deadline,family.endsAt());
+                }
+            }
             if (name.endsWith("appointment-draft")) HomeActivityTest.click(activity,"试一条预约");
             if (name.endsWith("review-queue") || name.endsWith("review-ring")) {
                 HomeActivityTest.click(activity,"不接设备，先演练");
@@ -197,8 +220,16 @@ public class ActivityRenderTest {
             // Settle one-off entrance effects without trying to drain periodic refresh timers.
             shadowOf(Looper.getMainLooper()).idleFor(550, TimeUnit.MILLISECONDS);
             assertEquals(scale, activity.getResources().getConfiguration().fontScale, .01f);
-            if ("listening".equals(name)) {
+            if ("listening".equals(name) || name.endsWith("window-live")) {
                 assertNotNull(app.levelListener);
+                if(name.endsWith("window-live")){
+                    // A short deterministic amplitude history, not a recording.
+                    for(double db:new double[]{-57,-52,-42,-23,-32,-49,-54,-36,-19,-15,-26,-45,-51,-27,-36,-50}){
+                        app.levelListener.accept(db);
+                        shadowOf(Looper.getMainLooper()).idleFor(235,TimeUnit.MILLISECONDS);
+                        app.sessionReport.completedWindow(SystemClock.elapsedRealtime());
+                    }
+                }
                 app.levelListener.accept(-20);
                 shadowOf(Looper.getMainLooper()).idleFor(270, TimeUnit.MILLISECONDS);
             }
@@ -417,6 +448,38 @@ public class ActivityRenderTest {
 
     @Test public void familyDashboard() throws Exception { houseScreens("",390,844,1f); }
 
+    private void helperFlow(String prefix,int width,int height,float scale) throws Exception {
+        org.junit.Assume.assumeTrue(OUTPUT!=null && !OUTPUT.isEmpty());
+        listen();
+        preview(HomeActivity.class,prefix+"helper-draft",width,height,scale,true);
+        var service=Robolectric.buildService(ListeningService.class).create();
+        try {
+            var request=org.shengjing.core.HomeRequest.parse("等快递20分钟，等家人半小时");
+            assertTrue(app.startHome(app.home.draft(request.items)));
+            HomeActivityTest.frame(service.get(),500,Policy.Kind.DOORBELL);
+            assertEquals(2,app.home.candidates(app.latestId));
+            preview(HomeActivity.class,prefix+"helper-bell",width,height,scale,true);
+            preview(HomeActivity.class,prefix+"helper-receipt",width,height,scale,true);
+        } finally { service.destroy(); }
+    }
+
+    @Test public void doorbellConfirmation() throws Exception {
+        helperFlow("",390,844,1f);
+    }
+
+    @Test @Config(sdk=35, qualifiers="zh-rCN-w320dp-h600dp-port-xhdpi")
+    public void largeDoorbellConfirmation() throws Exception {
+        RuntimeEnvironment.setFontScale(2f);
+        try { helperFlow("large-",320,600,2f); }
+        finally { RuntimeEnvironment.setFontScale(1f); }
+    }
+
+    @Test public void highContrastDoorbellConfirmation() throws Exception {
+        app.store.visual("high_contrast",true);
+        try { helperFlow("night-",390,844,1f); }
+        finally { app.store.visual("high_contrast",false); }
+    }
+
     @Test @Config(sdk=35, qualifiers="zh-rCN-w320dp-h600dp-port-xhdpi")
     public void compactFamilyDashboard() throws Exception {
         RuntimeEnvironment.setFontScale(2f);
@@ -459,10 +522,27 @@ public class ActivityRenderTest {
         assertNull(shadowOf(app).getNextStartedService());
     }
 
+    @Test public void bothHomeThemesWithActiveTasks() throws Exception {
+        org.junit.Assume.assumeTrue(OUTPUT!=null && !OUTPUT.isEmpty());
+        listen();
+        var request=org.shengjing.core.HomeRequest.parse("等快递20分钟，等家人半小时");
+        assertTrue(app.startHome(app.home.draft(request.items)));
+        for(boolean contrast:new boolean[]{false,true}){
+            app.store.visual("high_contrast",contrast);
+            String prefix=contrast?"contrast-":"day-";
+            preview(MainActivity.class,prefix+"window-live",390,844,1f,true);
+            preview(OptionsActivity.class,prefix+"settings",390,844,1f,true);
+            preview(SoundLearningActivity.class,prefix+"sounds",390,844,1f,true);
+            assertEquals(2,app.home.count());
+        }
+        assertNull(shadowOf(app).getNextStartedService());
+    }
+
     @Test public void dailyAssistance() throws Exception {dailyTools("",390,844,1f);}
 
     @Test @Config(sdk=35,qualifiers="zh-rCN-w390dp-h844dp-port-night-xhdpi")
     public void darkAssistance() throws Exception {
+        app.store.visual("follow_system",true);
         dailyTools("night-",390,844,1f);
         app.store.profile("standard");
         preview(HomeActivity.class,"night-house",390,844,1f,true);

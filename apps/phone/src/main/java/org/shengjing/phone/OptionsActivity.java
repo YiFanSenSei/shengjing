@@ -27,7 +27,9 @@ public final class OptionsActivity extends PhoneScreen {
         LinearLayout display=card();
         heading(display,"显示与动效",22);
         navigation(display,"显示模式与振动练习",R.drawable.ic_watch,AccessActivity.class);
-        text(display,"深浅颜色跟随系统。长辈模式始终使用大字、纯色和减少动效，切回标准模式可恢复下方偏好。",16);
+        contrastControl(display);
+        followSystem(display);
+        text(display,"长辈模式始终使用大字、纯色和减少动效，切回标准模式可恢复下方偏好。",16);
         toggle(display,"加大正文和按钮",app.store.visual("readable"),(view,on)->{
             app.store.visual("readable",on);appearance();
         });

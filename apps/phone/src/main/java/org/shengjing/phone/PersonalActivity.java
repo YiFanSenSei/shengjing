@@ -17,18 +17,11 @@ public final class PersonalActivity extends PhoneScreen {
         LinearLayout access=card();
         access.setBackground(new Glass.Surface(this,Glass.ACCENT,26));
         profile=heading(access,"",23);
-        text(access,"选择适合你的字号和节奏，也可以请家人当面协助。",18);
+        contrastControl(access);
         primary(button(access,"显示模式与振动练习",()->go(AccessActivity.class)));
         navigation(access,"场景与提醒设置",R.drawable.ic_tune,OptionsActivity.class);
-        String number=AppFiling.read(this).number();
-        if (!number.isEmpty()) {
-            LinearLayout filing=card();
-            heading(filing,"应用备案",22);
-            text(filing,number,19).setTextIsSelectable(true);
-            button(filing,"工信部备案查询",this::openRegistry);
-        }
         LinearLayout devices=card();
-        heading(devices,"提醒与设备",22);
+        mark(heading(devices,"提醒与设备",22),R.drawable.ic_watch);
         watch=text(devices,"",17);
         navigation(devices,"检查权限与手表",R.drawable.ic_watch,SetupActivity.class);
         navigation(devices,"连接辅助设备",R.drawable.ic_devices,CompanionActivity.class);
@@ -37,10 +30,17 @@ public final class PersonalActivity extends PhoneScreen {
         navigation(devices,"刚才没提醒？",R.drawable.ic_bell,MissedActivity.class);
         navigation(devices,"提醒记录与反馈",R.drawable.ic_history,HistoryActivity.class);
         LinearLayout data=card();
-        heading(data,"数据与帮助",22);
+        mark(heading(data,"数据与帮助",22),R.drawable.ic_devices);
         text(data,"声音在本机处理，不保存录音。声境不能替代紧急报警设备。",17);
         button(data,"隐私与数据管理",this::privacy);
         button(data,"诊断与测试工具",()->go(DiagnosticsActivity.class));
+        String number=AppFiling.read(this).number();
+        if (!number.isEmpty()) {
+            LinearLayout filing=card();
+            heading(filing,"应用备案",22);
+            text(filing,number,19).setTextIsSelectable(true);
+            button(filing,"工信部备案查询",this::openRegistry);
+        }
     }
     private void openRegistry(){
         Uri registry=Uri.parse("https://beian.miit.gov.cn/");
@@ -53,7 +53,7 @@ public final class PersonalActivity extends PhoneScreen {
         }
     }
     @Override void refresh(){
-        show(profile,(elder && hearing?"长辈模式＋醒目提醒":elder?"长辈模式":hearing?"听障模式":"标准模式")+(night?" · 深色":" · 浅色"));
+        show(profile,(elder && hearing?"长辈模式＋醒目提醒":elder?"长辈模式":hearing?"听障模式":"标准模式")+(night?" · 夜航深色":" · 晴窗浅色"));
         show(watch,(microphone() && notifications()?"手机权限已开启":"手机权限待设置")+"\n"+WatchCheck.summary(app));
     }
 }

@@ -4,6 +4,8 @@ import android.view.View;
 import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.function.LongSupplier;
 import org.shengjing.core.HomeAgent;
 import org.shengjing.core.HomeAgent.Adjustment;
@@ -22,6 +24,7 @@ final class TaskAdjustmentPanel {
     private Adjustment proposal;
     private int delta;
     private Mode mode;
+    private final List<Button> choices=new ArrayList<>();
 
     TaskAdjustmentPanel(HomeActivity page,HomeAgent owner,Task task,LongSupplier clock) {
         this.page=page;
@@ -46,14 +49,17 @@ final class TaskAdjustmentPanel {
     }
 
     void render(LinearLayout parent) {
+        choices.clear();
         LinearLayout top=page.card(parent);
-        top.setBackground(new Glass.Surface(page,Glass.ACCENT,26));
-        page.heading(top,"调整 · "+HomeAgent.title(task.goal()),22);
+        top.setBackground(new Glass.Surface(page,Glass.ACCENT,page.night?16:21));
+        AssistantUi.labelled(page,page.heading(top,"调整 · "+HomeAgent.title(task.goal()),22),
+                AssistantUi.icon(task.goal()));
         summary=page.text(top,"",18);
+        summary.setTextColor(page.INK);
         summary.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
         accept=page.button(top,"确认调整",()->page.finishAdjustment(this,proposal));
         page.primary(accept);
-        page.button(top,"保持原样",()->page.finishAdjustment(this,null));
+        AssistantUi.quiet(page,page.button(top,"保持原样",()->page.finishAdjustment(this,null)));
         LinearLayout duration=page.card(parent);
         page.heading(duration,"相对原结束时间",20);
         page.text(duration,"每次选择都从原时间计算，不会叠加。总时长最多 120 分钟。",16);
@@ -61,15 +67,32 @@ final class TaskAdjustmentPanel {
             if (minutes!=0 && (task.totalMinutes()+minutes>120 || task.remaining(clock.getAsLong())+minutes<=0))
                 continue;
             String label=minutes==0 ? "保留原时间" : (minutes>0 ? "延长 " : "缩短 ")+Math.abs(minutes)+" 分钟";
-            page.button(duration,label,()->select(minutes,mode));
+            choice(page.button(duration,label,()->select(minutes,mode)),minutes);
         }
         if (!task.clock()) {
             LinearLayout policy=page.card(parent);
             page.heading(policy,"这次来访如何提醒",20);
             for (Mode m:new Mode[]{Mode.AUTO,Mode.ONCE,Mode.RECHECK})
-                page.button(policy,HomeAgent.policy(m),()->select(delta,m));
+                choice(page.button(policy,HomeAgent.policy(m),()->select(delta,m)),m);
         }
+        markSelection();
         update(clock.getAsLong());
+    }
+
+    private void choice(Button button,Object value) {
+        button.setTag(value);
+        choices.add(button);
+    }
+
+    private void markSelection() {
+        for (Button button:choices) {
+            Object value=button.getTag();
+            boolean selected=value instanceof Integer minutes ? minutes==delta : value==mode;
+            button.setSelected(selected);
+            button.setCompoundDrawablePadding(page.dp(8));
+            button.setCompoundDrawablesRelativeWithIntrinsicBounds(selected?R.drawable.ic_helper_check:0,0,0,0);
+            button.setBackground(Glass.control(page,selected?Glass.CONTROL:Glass.ROW,16));
+        }
     }
 
     private void select(int minutes,Mode selected) {
@@ -80,7 +103,9 @@ final class TaskAdjustmentPanel {
         proposal=owner.adjust(task,delta,mode,now);
         if (!current(owner,now)) { page.refresh();return; }
         update(now);
-        page.scroller.scrollTo(0,0);
+        markSelection();
+        if (page.motionEnabled()) page.scroller.smoothScrollTo(0,0);
+        else page.scroller.scrollTo(0,0);
     }
 
     void update(long now) {

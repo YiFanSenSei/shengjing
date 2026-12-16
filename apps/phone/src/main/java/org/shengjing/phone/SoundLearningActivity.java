@@ -109,10 +109,12 @@ public final class SoundLearningActivity extends PhoneScreen {
         primary(saveIgnore);
         cancel = button(task, "放弃本次学习", () -> { app.sounds.cancel(); refresh(); });
         listen = button(task, "开始监听", this::toggleListening);
+        primary(listen);
         checkNote = text(task, "核对只比较这一次与已存声音的相似性，不会改动示例。日常提醒仍按设置发送，手表是否收到请在腕上确认。", 16);
         melody = button(task,"学习门铃旋律",() -> go(MelodyLearningActivity.class));
         quickTools=card();
-        heading(quickTools,"门铃快速学习",21);
+        quickTools.setBackground(new Glass.Surface(this,Glass.ACCENT,20));
+        AssistantUi.labelled(this,heading(quickTools,"门铃快速学习",21),R.drawable.ic_bell);
         quickHelp=text(quickTools,"",17);
         quickStart=button(quickTools,"采集一次门铃 · 4 秒",this::quickLearn);
         primary(quickStart);
@@ -166,8 +168,12 @@ public final class SoundLearningActivity extends PhoneScreen {
                 }
                 refresh();
             });
-            learn[index].setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.ic_sound, 0, 0, 0);
-            learn[index].setCompoundDrawablePadding(dp(8));
+            int icon=switch(kind){
+                case KNOCK -> R.drawable.ic_door;
+                case DOORBELL -> R.drawable.ic_bell;
+                case ALARM -> R.drawable.ic_helper_clock;
+            };
+            AssistantUi.row(this,learn[index],icon,false);
             forget[index] = button(group, "删除已保存的" + kind.title, () ->
                     new AlertDialog.Builder(this).setTitle("删除" + kind.title + "特征？")
                         .setMessage(kind == Kind.DOORBELL
@@ -335,6 +341,7 @@ public final class SoundLearningActivity extends PhoneScreen {
             wasCapturing = sound.capturing();
             // A timed prompt must stay in view even when the start button was below the fold.
             scroller.scrollTo(0, 0);
+            revealContent(progress);
         }
         intro.setVisibility(busy ? View.GONE : View.VISIBLE);
         showQuick(sound,busy);

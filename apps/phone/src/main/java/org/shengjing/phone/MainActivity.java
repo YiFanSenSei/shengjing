@@ -12,6 +12,7 @@ import android.os.Bundle;
 import android.os.SystemClock;
 import android.view.View;
 import android.widget.Button;
+import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import java.text.DateFormat;
@@ -51,6 +52,10 @@ public final class MainActivity extends PhoneScreen {
     private boolean showingWait;
     private long displayedWaitId;
     private SoundLens lens;
+    private FrameLayout panorama;
+    private LinearLayout foreground,hero,signal,houseTitle,pauseSlot,pauseFooter,pauseGroup;
+    private int panelMode=-1, titleStyle=-1;
+    private static final int PLAIN=0, WAVE=1, WINDOW=2;
     private LinearLayout recent,arrival,house,priority,usual,placement,shortcuts;
     private TextView deliveryHint, latestMeta, recentTitle;
     private boolean pendingReminder, promotedHouse;
@@ -68,26 +73,46 @@ public final class MainActivity extends PhoneScreen {
     @Override protected void onPause(){
         if(app.levelListener==onLevel)app.levelListener=null;
         lens.rest();
+        settleEntry(recent);
+        settleEntry(status);
         openingVisits=false;
-        settleVisits();
+        settleEntry(visitOptions);
         super.onPause();
     }
 
     @Override public void onCreate(Bundle state){
         super.onCreate(state);
+        int gutter=layout.getPaddingLeft();
+        layout.setPadding(gutter,0,gutter,dp(28));
+        layout.setClipToPadding(false);
+        panorama=new FrameLayout(this);
+        // Cancel only the handset gutter. On a large tablet retain the page's reading width.
+        int bleed=Math.min(gutter,dp(24));
+        var panel=new LinearLayout.LayoutParams(-1,-2);
+        panel.setMargins(-bleed,0,-bleed,0);
+        layout.addView(panorama,panel);
+        foreground=new LinearLayout(this);
+        foreground.setOrientation(LinearLayout.VERTICAL);
+        int side=bleed+dp(largeType()?0:5);
+        foreground.setPadding(side,0,side,0);
+        panorama.addView(foreground,new FrameLayout.LayoutParams(-1,-2));
         buildHeader();
-        priority=stack();
+        priority=stack(foreground);
         buildMonitor();
-        activeVisit=stack();
-        usual=stack();
-        house=card(usual);
-        homeStatus=titled(house,"",20,R.drawable.ic_assist);
+        activeVisit=stack(layout);
+        usual=stack(layout);
+        house=stack(usual);
+        houseTitle=stack(house);
+        houseTitle.setGravity(Gravity.CENTER_VERTICAL);
+        homeStatus=heading(houseTitle,"",night?23:21);
         homeStatus.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
+        houseButton=button(houseTitle,"一句话安排",this::openHome);
+        houseButton.setCompoundDrawablePadding(dp(6));
+        if(!largeType())houseButton.setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.ic_helper_spark,0,0,0);
+        houseButton.addOnLayoutChangeListener((v,l,t,r,b,ol,ot,or,ob)->centerIcon(houseButton));
         taskRows=new HomeTaskRows(this,house);
-        houseButton=button(house,"一句话安排",this::openHome);
-        primary(houseButton);
         recent=card(usual);
-        recentTitle=titled(recent,"最近提醒",22,R.drawable.ic_history);
+        recentTitle=heading(recent,"最近提醒",night?23:21);
         latest=text(recent,"",19);
         latestMeta=text(recent,"",16);
         latest.setCompoundDrawablePadding(dp(10));
@@ -100,6 +125,7 @@ public final class MainActivity extends PhoneScreen {
         detail=button(recent,"查看这条提醒",()->startActivity(new Intent(this,HistoryActivity.class)
             .putExtra("eventId",displayedId)));
         linkStyle(detail,0);
+        pauseFooter=stack(layout);
         LinearLayout tools=card();
         moreVisits=button(tools,"更多来访安排",this::toggleVisits);
         linkStyle(moreVisits,R.drawable.ic_door);
@@ -148,14 +174,13 @@ public final class MainActivity extends PhoneScreen {
         }
         startActivity(new Intent(this,HomeActivity.class).addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
                 .putExtra("composeHome",true));
-        if(motionEnabled())overridePendingTransition(android.R.anim.fade_in,android.R.anim.fade_out);
-        else overridePendingTransition(0,0);
+        if(motionEnabled())overridePendingTransition(R.anim.page_tab_in,R.anim.page_tab_out);
     }
 
-    private LinearLayout stack(){
+    private LinearLayout stack(LinearLayout parent){
         LinearLayout group=new LinearLayout(this);
         group.setOrientation(LinearLayout.VERTICAL);
-        layout.addView(group,new LinearLayout.LayoutParams(-1,-2));
+        parent.addView(group,new LinearLayout.LayoutParams(-1,-2));
         return group;
     }
 
@@ -184,63 +209,73 @@ public final class MainActivity extends PhoneScreen {
         LinearLayout bar=new LinearLayout(this);
         bar.setGravity(Gravity.CENTER_VERTICAL);
         bar.setOrientation(LinearLayout.HORIZONTAL);
-        layout.addView(bar,new LinearLayout.LayoutParams(-1,-2));
-        TextView name=titled(bar,"声境",28,R.drawable.ic_sound);
+        foreground.addView(bar,new LinearLayout.LayoutParams(-1,-2));
+        bar.setMinimumHeight(dp(56));
+        TextView name=titled(bar,"声境",largeType()?21:24,largeType()?0:R.drawable.ic_sound);
+        name.setCompoundDrawableTintList(android.content.res.ColorStateList.valueOf(BLUE));
         name.setLayoutParams(new LinearLayout.LayoutParams(0,-2,1));
         Button watchLink=button(bar,"手表",()->go(SetupActivity.class));
         watchLink.setContentDescription("手表核对与手机权限");
-        watchLink.setBackground(Glass.control(this,Glass.SHEET,26));
+        watchLink.setTextColor(INK);
+        watchLink.setBackground(Glass.control(this,Glass.ROW,22));
+        watchLink.setPadding(dp(6),dp(5),dp(6),dp(5));
+        watchLink.setMinWidth(dp(48));
+        watchLink.setMinimumWidth(dp(48));
         if(!largeType()){
             Drawable glyph=getDrawable(R.drawable.ic_watch).mutate();
-            glyph.setTint(BLUE);
+            glyph.setTint(INK);
+            watchLink.setCompoundDrawableTintList(android.content.res.ColorStateList.valueOf(INK));
             watchLink.setCompoundDrawablesRelativeWithIntrinsicBounds(glyph,null,null,null);
             watchLink.setCompoundDrawablePadding(dp(5));
         }
         type(watchLink,17,48);
         LinearLayout.LayoutParams watchSize=new LinearLayout.LayoutParams(-2,-2);
-        watchSize.setMarginEnd(dp(8));
+        watchSize.setMarginEnd(dp(2));
         watchLink.setLayoutParams(watchSize);
         settings=new ImageButton(this);
         settings.setContentDescription("场景与提醒设置");
         settings.setImageResource(R.drawable.ic_tune);
-        if(night)settings.setImageTintList(android.content.res.ColorStateList.valueOf(BLUE));
-        settings.setBackground(Glass.control(this,Glass.SHEET,25));
+        settings.setImageTintList(android.content.res.ColorStateList.valueOf(INK));
+        settings.setBackground(Glass.control(this,Glass.ROW,24));
         settings.setOnClickListener(v->go(OptionsActivity.class));
         bar.addView(settings,new LinearLayout.LayoutParams(dp(48),dp(48)));
     }
 
     private void buildMonitor(){
-        lens=new SoundLens(this,layout);
-        int height=getResources().getConfiguration().screenHeightDp;
-        lens.getLayoutParams().height=dp(largeType()?78:height<700?110:height>=870?174:150);
-        LinearLayout monitor=new LinearLayout(this);
-        monitor.setOrientation(LinearLayout.VERTICAL);
-        monitor.setGravity(Gravity.CENTER_HORIZONTAL);
-        monitor.setPadding(dp(4),0,dp(4),dp(10));
-        layout.addView(monitor,new LinearLayout.LayoutParams(-1,-2));
-        status=heading(monitor,"",27);
-        status.setGravity(Gravity.CENTER);
+        hero=stack(foreground);
+        lens=new SoundLens(this);
+        status=heading(hero,"",27);
         status.setPadding(0,0,0,0);
+        status.setIncludeFontPadding(false);
         status.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
-        mode=text(monitor,"",17);
-        mode.setGravity(Gravity.CENTER);
-        deliveryHint=text(monitor,"",16);
-        deliveryHint.setGravity(Gravity.CENTER);
-        deliveryHint.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
-        listen=button(monitor,"开始监听",this::toggleListening);
+        pauseSlot=stack(hero);
+        mode=text(hero,"",night?18:16);
+        mode.setPadding(0,dp(4),0,0);
+        mode.setIncludeFontPadding(false);
+        signal=stack(hero);
+        listen=button(hero,"开始监听",this::toggleListening);
         primary(listen);
-        type(listen,21);
-        listen.setElevation(dp(3));
-        listen.setLayoutParams(new LinearLayout.LayoutParams(
-                largeType() || getResources().getConfiguration().screenWidthDp<340?-1:dp(254),-2));
+        type(listen,21,night?56:52);
+        listen.setPadding(dp(16),dp(7),dp(18),dp(7));
+        listen.setCompoundDrawableTintList(android.content.res.ColorStateList.valueOf(onAccent()));
+        listen.setCompoundDrawablePadding(dp(6));
+        listen.addOnLayoutChangeListener((v,l,t,r,b,ol,ot,or,ob)->centerIcon(listen));
+        LinearLayout monitor=stack(layout);
+        monitor.setPadding(0,0,0,dp(4));
+        deliveryHint=text(monitor,"",16);
+        deliveryHint.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
         accessStart=button(monitor,"大字、听障模式与家人协助",()->go(AccessActivity.class));
+        pauseGroup=stack(pauseSlot);
         pauseControls=new LinearLayout(this);
         pauseControls.setGravity(Gravity.CENTER);
         pauseControls.setOrientation(LinearLayout.VERTICAL);
-        monitor.addView(pauseControls,new LinearLayout.LayoutParams(-1,-2));
-        quiet=button(pauseControls,"暂停真实提醒",()->{app.setQuiet(!app.policy.isQuiet());refresh();});
+        pauseGroup.addView(pauseControls,new LinearLayout.LayoutParams(-1,-2));
+        quiet=button(pauseControls,"暂停真实提醒",()->{
+            app.setQuiet(!app.policy.isQuiet());
+            refreshAfterPause();
+        });
         timed=button(pauseControls,"限时暂停",this::choosePause);
-        pauseNotice=text(monitor,"",16);
+        pauseNotice=text(pauseGroup,"",16);
         pauseNotice.setGravity(Gravity.CENTER);
         recovery=button(monitor,"检查设备设置",()->go(SetupActivity.class));
         notificationsHelp=button(monitor,"开启手机通知",()->go(SetupActivity.class));
@@ -271,10 +306,94 @@ public final class MainActivity extends PhoneScreen {
         else channelSettings(id);
     }
 
-    private void settleVisits(){
-        visitOptions.animate().cancel();
-        visitOptions.setAlpha(1f);
-        visitOptions.setTranslationY(0);
+    // TextView centers its label but leaves a start drawable at the far edge.
+    // Translate only the glyph through the unused space, preserving the full touch
+    // target, the native button label and the intrinsic width for future wraps.
+    private static void centerIcon(Button button){
+        Drawable glyph=button.getCompoundDrawablesRelative()[0];
+        var label=button.getLayout();
+        if(glyph==null || label==null)return;
+        int spare=button.getWidth()-button.getCompoundPaddingLeft()-button.getCompoundPaddingRight();
+        int x=label.getLineCount()==1?Math.max(0,Math.round((spare-label.getLineWidth(0))*.5f)):0;
+        if(button.getLayoutDirection()==View.LAYOUT_DIRECTION_RTL)x=-x;
+        glyph.setBounds(x,0,x+glyph.getIntrinsicWidth(),glyph.getIntrinsicHeight());
+    }
+
+    // Use the full backdrop only when the headline and choices fit to the left of the sun.
+    // Warnings, a waiting response and large type always take precedence over artwork.
+    private void monitorLayout(ListeningHealth health) {
+        place(pauseGroup,health.quiet?pauseSlot:pauseFooter,false);
+        var config=getResources().getConfiguration();
+        boolean urgent=pendingReminder || promotedHouse || health.quiet || health.stalled
+                || health.blank || app.sessionReport.state.needsAttention()
+                || (app.listening && !health.headline.isEmpty());
+        boolean expanded=elder || largeType() || app.store.visual("readable");
+        int kind;
+        if(urgent || expanded || config.screenHeightDp<530)kind=PLAIN;
+        else if(night || config.screenHeightDp<660 || config.screenWidthDp<355 || solid
+                || app.companion.active() || status.length()>6 || config.fontScale>1.10f)kind=WAVE;
+        else kind=WINDOW;
+        if(kind==panelMode)return;
+        panelMode=kind;
+        boolean window=kind==WINDOW, wave=kind==WAVE;
+        if(lens.getParent() instanceof android.view.ViewGroup old)old.removeView(lens);
+        lens.compact(!window);
+        if(window){
+            panorama.addView(lens,0,new FrameLayout.LayoutParams(-1,-1));
+        }else if(wave){
+            int size=config.screenHeightDp<690?64:100;
+            var area=new LinearLayout.LayoutParams(-1,dp(size));
+            area.setMargins(0,dp(15),0,dp(4));
+            signal.addView(lens,area);
+        }else lens.rest();
+        // Let the banner grow with font metrics rather than pinning labels to a fixed height.
+        hero.setPadding(0,dp(kind==PLAIN?4:14),0,dp(window?100:6));
+        foreground.setMinimumHeight(window?dp(310):0);
+        type(status,kind==PLAIN?(largeType()?24:27):night?35:32);
+        mode.setTextColor(window?INK:muted);
+        var size=new LinearLayout.LayoutParams(window?-2:-1,-2);
+        size.topMargin=dp(kind==PLAIN?7:12);
+        listen.setLayoutParams(size);
+    }
+
+    private void familyLayout(boolean promote,boolean limited){
+        var config=getResources().getConfiguration();
+        boolean inline=!promote && !limited && !elder && !app.store.visual("readable")
+                && config.screenWidthDp>=362 && config.fontScale<=1.1f;
+        int style=promote?2:inline?1:0;
+        if(titleStyle==style)return;
+        titleStyle=style;
+        int inset=dp(promote?13:5);
+        house.setPadding(inset,dp(promote?10:7),inset,dp(promote?10:5));
+        house.setBackground(promote?new Glass.Surface(this,Glass.ACCENT,20):null);
+        houseTitle.setOrientation(inline?LinearLayout.HORIZONTAL:LinearLayout.VERTICAL);
+        homeStatus.setLayoutParams(new LinearLayout.LayoutParams(inline?0:-1,-2,inline?1f:0f));
+        houseButton.setLayoutParams(new LinearLayout.LayoutParams(inline?-2:-1,-2));
+        houseButton.setPadding(dp(12),dp(7),dp(12),dp(7));
+        if(inline){
+            type(houseButton,night?17:16,48);
+            houseButton.setTextColor(BLUE);
+            houseButton.setBackground(Glass.control(this,night?Glass.ROW:Glass.CONTROL,24));
+        }else{
+            type(houseButton,18,56);
+            primary(houseButton);
+        }
+        houseButton.setCompoundDrawableTintList(android.content.res.ColorStateList.valueOf(inline?BLUE:onAccent()));
+    }
+
+    private static void settleEntry(View view){
+        view.animate().cancel();
+        view.setAlpha(1f);
+        view.setTranslationY(0);
+    }
+
+    private void reveal(View view,int distance){
+        settleEntry(view);
+        if(!motionEnabled() || !view.isShown() || view.getWindowVisibility()!=View.VISIBLE)return;
+        view.setAlpha(.78f);
+        view.setTranslationY(dp(distance));
+        view.animate().alpha(1f).translationY(0).setDuration(185)
+                .setInterpolator(Glass.EASE).start();
     }
 
     private void toggleVisits(){
@@ -282,12 +401,7 @@ public final class MainActivity extends PhoneScreen {
         visitsExpanded=!visitsExpanded;
         openingVisits=visitsExpanded;
         refresh();
-        if(visitsExpanded && motionEnabled() && moreVisits.isShown()){
-            visitOptions.setAlpha(.6f);
-            visitOptions.setTranslationY(-dp(6));
-            visitOptions.animate().alpha(1f).translationY(0).setDuration(165)
-                    .setInterpolator(Glass.EASE).start();
-        }
+        if(visitsExpanded && moreVisits.isShown())reveal(visitOptions,-6);
     }
 
     // Reveal the opening choices only in response to a tap. Never move a user who is
@@ -318,7 +432,7 @@ public final class MainActivity extends PhoneScreen {
             if(!state.equals(moreVisits.getStateDescription()))moreVisits.setStateDescription(state);
         }
         if(reveal!=(visitOptions.getVisibility()==View.VISIBLE)){
-            settleVisits();
+            settleEntry(visitOptions);
             if(!reveal && visitOptions.hasFocus())moreVisits.requestFocus();
             visitOptions.setVisibility(reveal?View.VISIBLE:View.GONE);
         }
@@ -347,8 +461,19 @@ public final class MainActivity extends PhoneScreen {
             .setNegativeButton("取消",null).show();
     }
     private void pause(long active,int minutes){
-        if(app.audioSession==active)app.pauseFor(minutes);
+        if(app.audioSession!=active)return;
+        app.pauseFor(minutes);
+        refreshAfterPause();
+    }
+
+    // A user-initiated pause moves the resume control next to the headline. Bring it
+    // into view once, never scroll in response to the background countdown.
+    private void refreshAfterPause(){
         refresh();
+        if(app.policy.isQuiet() && scroller.getScrollY()>0){
+            if(motionEnabled())scroller.smoothScrollTo(0,0);
+            else scroller.scrollTo(0,0);
+        }
     }
     @Override void refresh(){
         app.checkPause(SystemClock.elapsedRealtime());
@@ -357,7 +482,9 @@ public final class MainActivity extends PhoneScreen {
         shortcuts.setVisibility(elder?View.GONE:View.VISIBLE);
         if(wasListening==null || wasListening!=app.listening){
             wasListening=app.listening;
-            listen.setBackground(Glass.control(this,app.listening?Glass.STOP:Glass.PRIMARY,30));
+            listen.setBackground(Glass.control(this,app.listening?Glass.STOP:Glass.PRIMARY,night?15:28));
+            listen.setCompoundDrawablesRelativeWithIntrinsicBounds(
+                    app.listening?R.drawable.ic_front_stop:R.drawable.ic_front_play,0,0,0);
         }
         show(listen,app.listening?"停止监听":"开始监听");
         quiet.setVisibility(app.listening || app.policy.isQuiet()?View.VISIBLE:View.GONE);
@@ -400,7 +527,9 @@ public final class MainActivity extends PhoneScreen {
         String link=app.companion.active()?"\n"+app.companion.status():"";
         boolean warning=app.listening && !health.headline.isEmpty();
         boolean running=app.listening && mic && app.sessionReport.windows>0 && !health.stalled && !health.blank;
+        CharSequence before=status.getText();
         show(status,warning?health.headline:running?"正在监听":app.listening?"正在准备监听":app.status);
+        if(before.length()>0 && !android.text.TextUtils.equals(before,status.getText()))reveal(status,4);
         if(status.getCurrentTextColor()!=(warning?WARNING:INK))status.setTextColor(warning?WARNING:INK);
         lens.state(running,health.quiet);
         String prefix=app.policy.getScene().title+(largeType()?"\n":" · ");
@@ -409,7 +538,8 @@ public final class MainActivity extends PhoneScreen {
         deliveryHint.setVisibility(delivery.isEmpty()?View.GONE:View.VISIBLE);
         if(deliveryHint.getCurrentTextColor()!=(warning?WARNING:muted))
             deliveryHint.setTextColor(warning?WARNING:muted);
-        updateWait(visitorSounds.toString(),mic && notify,health.stalled || health.blank);
+        if(!houseButton.isPressed() && !taskRows.pressed())
+            updateWait(visitorSounds.toString(),mic && notify,health.stalled || health.blank);
         boolean linked=app.companion.active();
         boolean busy=app.home.count()>0 || app.events.isWaiting(SystemClock.elapsedRealtime());
         pauseNotice.setVisibility(app.listening && !health.quiet?View.VISIBLE:View.GONE);
@@ -428,11 +558,12 @@ public final class MainActivity extends PhoneScreen {
         // Keep a finger-down confirmation tied to the item the person actually saw.
         if(!acknowledge.isPressed() && !detail.isPressed() && !pendingList.isPressed()
                 && !listen.isPressed() && !quiet.isPressed() && !timed.isPressed()
-                && !history.isPressed() && !houseButton.isPressed()){
+                && !history.isPressed() && !houseButton.isPressed() && !taskRows.pressed()){
+            long previous=displayedId;
             if(displayedRevision!=app.historyRevision || wallTime.getAsLong()>=refreshRecentAt) updateRecent();
             arrangeCards();
-            lens.setVisibility(elder || pendingReminder || promotedHouse || (largeType() && app.listening)
-                    ? View.GONE : View.VISIBLE);
+            monitorLayout(health);
+            if(pendingReminder && previous!=displayedId)reveal(recent,-7);
         }
     }
 
@@ -486,11 +617,9 @@ public final class MainActivity extends PhoneScreen {
                 promote=true;
             }
         }
-        if(promotedHouse!=promote) {
-            promotedHouse=promote;
-            house.setBackground(new Glass.Surface(this,promote?Glass.ACCENT:Glass.SHEET,26));
-        }
-        show(homeStatus,problem.isEmpty()?summary:problem);
+        promotedHouse=promote;
+        familyLayout(promote,!problem.isEmpty());
+        show(homeStatus,!problem.isEmpty()?problem:titleStyle==1 && count>0?"正在留意":summary);
         show(houseButton,label);
         composeHome=count==0 && !promote;
         taskRows.update(app.home,now);
@@ -559,17 +688,18 @@ public final class MainActivity extends PhoneScreen {
         pendingList.setVisibility(unanswered>(pending?1:0)?View.VISIBLE:View.GONE);
         show(pendingList,"待反馈的真实提醒（"+unanswered+" 条）");
         recentTitle.setVisibility(pending?View.GONE:View.VISIBLE);
-        latest.setCompoundDrawablesRelativeWithIntrinsicBounds(pending?R.drawable.ic_bell:0,0,0,0);
+        latest.setCompoundDrawablesRelativeWithIntrinsicBounds(0,0,0,0);
+        if(e!=null){
+            int symbol=e.kind==Policy.Kind.KNOCK?R.drawable.ic_door:
+                    e.kind==Policy.Kind.ALARM && !e.uncertainRing?R.drawable.ic_helper_clock:R.drawable.ic_bell;
+            AssistantUi.labelled(this,latest,symbol);
+        }
         if(android.os.Build.VERSION.SDK_INT>=28)latest.setAccessibilityHeading(pending);
         acknowledge.setVisibility(pending?View.VISIBLE:View.GONE);
-        recent.setBackground(new Glass.Surface(this,pending?Glass.ACCENT:Glass.SHEET,26));
+        recent.setBackground(new Glass.Surface(this,pending?Glass.ACCENT:Glass.SHEET,20));
         type(latest,e==null?17:pending?(hearing && !largeType()?34:27):22);
-        if(hearing && pending){
-            latest.setCompoundDrawablesRelativeWithIntrinsicBounds(
-                e.kind==Policy.Kind.KNOCK?R.drawable.ic_door:e.kind==Policy.Kind.ALARM && !e.uncertainRing?
-                R.drawable.ic_watch:R.drawable.ic_bell,0,0,0);
-            latest.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_ASSERTIVE);
-        }else latest.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
+        latest.setAccessibilityLiveRegion(hearing && pending?
+                View.ACCESSIBILITY_LIVE_REGION_ASSERTIVE:View.ACCESSIBILITY_LIVE_REGION_POLITE);
         latest.setTextColor(e==null?muted:e.uncertainRing?WARNING:INK);
         latest.setTypeface(Typeface.DEFAULT,pending?Typeface.BOLD:Typeface.NORMAL);
         show(latest,hearing && pending && !e.uncertainRing ? "请留意 · "+e.title() : e==null?"还没有提醒记录":(e.simulated?"测试提醒 · ":"")+e.title());

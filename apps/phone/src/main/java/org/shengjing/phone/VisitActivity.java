@@ -56,6 +56,7 @@ public final class VisitActivity extends PhoneScreen {
         rendered = "";
         refresh();
         scroller.scrollTo(0,0);
+        revealContent(body);
     }
 
     @Override void refresh() {
@@ -121,12 +122,10 @@ public final class VisitActivity extends PhoneScreen {
         text(box,"写一句话，或直接选择下方的大按钮。",17);
         input = new EditText(this);
         input.setHint("等家人半小时");
-        input.setTextSize(19);
+        type(input,19,60);
         input.setTextColor(INK);
         input.setHintTextColor(muted);
-        input.setPadding(dp(12),dp(12),dp(12),dp(12));
-        input.setMinHeight(dp(60));
-        input.setBackground(new Glass.Surface(this,Glass.ROW,18));
+        fieldStyle(input);
         input.setSaveEnabled(false);
         input.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS);
         input.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS

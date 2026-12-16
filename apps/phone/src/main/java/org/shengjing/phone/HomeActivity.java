@@ -80,6 +80,8 @@ public final class HomeActivity extends PhoneScreen {
     private String shown="", tipKey="", message="";
     private final List<TextView> times=new ArrayList<>();
     private final List<Task> clocks=new ArrayList<>();
+    // A receipt lives only for the board reached through the current successful tap.
+    private Goal receipt;
 
     private long now() { return demo==null ? SystemClock.elapsedRealtime() : demo.now(); }
     private RoutineMemory habits() { return demo==null ? app.routines : demo.memory; }
@@ -142,6 +144,12 @@ public final class HomeActivity extends PhoneScreen {
         shown=tipKey="";
         refresh();
         scroller.scrollTo(0,0);
+        for (int i=0;i<content.getChildCount();i++) {
+            View target=content.getChildAt(i);
+            if (target.getVisibility()!=View.VISIBLE) continue;
+            AssistantUi.reveal(this,target);
+            break;
+        }
     }
     private void discardPanel() {
         if (panel!=null) panel.close();
@@ -409,7 +417,7 @@ public final class HomeActivity extends PhoneScreen {
             else if (draft!=null) preview();
             else if (adding) compose(true);
             else {
-                boolean showReview=agent.needsReview() || agent.unclassified()>0;
+                boolean showReview=receipt!=null || agent.needsReview() || agent.unclassified()>0;
                 if (demo!=null && !showReview) practiceControls();
                 if (agent.tasks().isEmpty()) compose(false);
                 else {
@@ -485,16 +493,14 @@ public final class HomeActivity extends PhoneScreen {
         boolean full=agent.count()>=HomeAgent.LIMIT;
         boolean cloud=assisted && demo==null && !full;
         boolean direct=cloud && service.direct();
-        heading(box,full ? "调整正在等的事" : extra ? "还想留意什么？" : "帮你一起留意",22);
+        AssistantUi.labelled(this,heading(box,full ? "调整正在等的事" : extra ?
+                "还想留意什么？" : "想留意什么？",23),R.drawable.ic_helper_spark);
         text(box,agent.count()>0 ? "可以写「再等她二十分钟」。有多项来访时，请点选要调整的那项。" :
-                "写下要等的事，或直接选择。最多同时三项。",17);
+                "输入或点选，最多同时安排三项。",17);
         input=new EditText(this);
         input.setHint(full ? "再等十分钟" : "等家人半小时，留意闹钟20分钟");
+        fieldStyle(input);
         type(input,19,60);
-        input.setPadding(dp(12),dp(12),dp(12),dp(12));
-        input.setTextColor(INK);
-        input.setHintTextColor(muted);
-        input.setBackground(new Glass.Surface(this,Glass.ROW,18));
         input.setSaveEnabled(false);
         input.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS);
         input.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS|
@@ -502,7 +508,9 @@ public final class HomeActivity extends PhoneScreen {
         input.setHorizontallyScrolling(false);
         input.setMaxLines(5);
         input.setImeOptions(EditorInfo.IME_ACTION_DONE|EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING);
-        box.addView(input,new LinearLayout.LayoutParams(-1,-2));
+        LinearLayout.LayoutParams editorSpace=new LinearLayout.LayoutParams(-1,-2);
+        editorSpace.setMargins(0,dp(8),0,dp(7));
+        box.addView(input,editorSpace);
         if (!direct) text(box,"有近期声音线索时，可写「继续留意刚才的动静」，在本机核对还需要等什么。",16);
         TextView error=text(box,"",17);
         composeError=error;
@@ -546,6 +554,8 @@ public final class HomeActivity extends PhoneScreen {
         } else if (!cloud) text(box,"仅在本机理解文字。请用称呼，不用写姓名地址。",16);
         if (extra) button(box,"返回任务",this::dashboard);
         else if (demo==null) practiceButton(box);
+        AssistantUi.line(this,box);
+        heading(box,full ? "调整说明" : "快捷安排",20);
         if (agent.count()==0) {
             shortcut(box,"等家人 ＋ 留意闹钟",Arrays.asList(item(Goal.FAMILY),item(Goal.CLOCK)),error,null);
             shortcut(box,"等家人 ＋ 等快递",Arrays.asList(item(Goal.FAMILY),item(Goal.DELIVERY)),error,null);
@@ -558,7 +568,7 @@ public final class HomeActivity extends PhoneScreen {
     }
 
     private void shortcut(LinearLayout parent,String label,List<Item> items,TextView error,String phrase) {
-        button(parent,label,()->{
+        Button choice=button(parent,label,()->{
             if (panel!=null || input==null || draft!=null || parent.getVisibility()!=View.VISIBLE) return;
             if (input.length()>0) {
                 show(error,"已保留你写的话。点「"+localAction.getText()+"」，或清空输入框后再点选。");
@@ -568,6 +578,7 @@ public final class HomeActivity extends PhoneScreen {
             }
             prepare(items,error,phrase);
         });
+        AssistantUi.row(this,choice,items.size()==1?AssistantUi.icon(items.get(0).goal):R.drawable.ic_helper_spark,false);
     }
 
     private void combinations(LinearLayout box,TextView error) {
@@ -587,6 +598,7 @@ public final class HomeActivity extends PhoneScreen {
                 if (panel!=null || input==null || input.length()!=0) return;
                 boolean expand=options.getVisibility()!=View.VISIBLE;
                 options.setVisibility(expand ? View.VISIBLE : View.GONE);
+                if (expand) AssistantUi.reveal(HomeActivity.this,options);
                 show(toggle,expand ? "收起常用组合" : open);
             }
             @Override public void afterTextChanged(Editable text) {
@@ -598,6 +610,7 @@ public final class HomeActivity extends PhoneScreen {
             @Override public void onTextChanged(CharSequence s,int start,int before,int count) {}
         }
         Picker picker=new Picker();
+        mark(picker.toggle,R.drawable.ic_helper_spark);
         picker.toggle.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
         input.addTextChangedListener(picker);
         box.addView(options,new LinearLayout.LayoutParams(-1,-2));
@@ -757,12 +770,21 @@ public final class HomeActivity extends PhoneScreen {
     private void preview() {
         Plan p=draft;
         LinearLayout box=card(content);
-        box.setBackground(new Glass.Surface(this,Glass.ACCENT,26));
-        heading(box,routineDraft!=null ? "常用组合 · 请核对" : localFollowUp!=null ? "本机建议 · 根据刚才的声音" :
+        TextView sourceLabel=heading(box,routineDraft!=null ? "常用组合 · 请核对" : localFollowUp!=null ? "本机建议 · 根据刚才的声音" :
                 exampleDraft ? "长句演练 · 核对两项安排" : assistedDraft!=null ?
-                "云端建议 · 请逐项核对" : source>0 ? "根据刚才的声音建议" : "确认这次安排",22);
-        if (exampleDraft) text(box,"本机固定示例，未联网。\n“"+PlanReview.EXAMPLE+"”",17);
-        if (combination!=null) text(box,"本机组合 · 可逐项修改\n“"+combination+"”",17);
+                "云端建议 · 请逐项核对" : source>0 ? "根据刚才的声音建议" : "确认这次安排",17);
+        sourceLabel.setTextColor(BLUE);
+        mark(sourceLabel,R.drawable.ic_helper_spark);
+        if (!largeType()) heading(box,"这样安排可以吗？",26);
+        // Only fixed, public examples are displayed again. Don't keep a user's typed text here.
+        if (exampleDraft) {
+            text(box,"本机固定示例，未联网。",17);
+            AssistantUi.quote(this,box,PlanReview.EXAMPLE);
+        }
+        if (combination!=null) {
+            text(box,"本机组合 · 可逐项修改",17);
+            AssistantUi.quote(this,box,combination);
+        }
         if (assistedDraft!=null) text(box,draftProvider.label+"给出了草稿，本机已检查任务范围。可修改或取消，确认前不会执行。",17);
         if (agent.count()>0) {
             for (Goal goal:agent.activeGoals()) text(box,"继续原计划 · "+HomeAgent.title(goal)+"，结束时间不变。",17);
@@ -776,19 +798,27 @@ public final class HomeActivity extends PhoneScreen {
             text(box,"组合学习已开启。确认开始后，本机会记住这组任务和时长。",16);
         if (source>0 || localFollowUp!=null)
             text(box,"只留意确认后新发生的声音。之前的提醒请在记录里核对。",17);
+        // A common visitor policy belongs once below the task list. Distinct
+        // per-task rules must still be visible before the user starts anything.
+        boolean commonPolicy=p.visitors>1 && p.add.stream().filter(c->c.goal!=Goal.CLOCK)
+                .allMatch(c->c.mode==p.shared);
         for (Choice c:p.add) {
-            heading(box,HomeAgent.title(c.goal)+" · "+c.minutes+" 分钟",20);
+            AssistantUi.line(this,box);
+            AssistantUi.labelled(this,heading(box,HomeAgent.title(c.goal)+" · "+c.minutes+" 分钟",19),
+                    AssistantUi.icon(c.goal));
             if (c.learnedTime || c.learnedMode) text(box,habits().explain(c.goal,c.learnedTime,c.learnedMode),16);
             if (!c.requested.specifiedDuration && !c.learnedTime) text(box,"没写时长，建议先留意 30 分钟。",16);
-            if (c.goal!=Goal.CLOCK) text(box,HomeAgent.policy(c.mode)+"。",17);
+            if (c.goal!=Goal.CLOCK && !commonPolicy) text(box,HomeAgent.policy(c.mode)+"。",17);
         }
+        AssistantUi.line(this,box);
         if (p.needsDoor && p.visitors>1) {
-            text(box,"门口只发一份提醒。不能判断来人身份，请你选择完成哪一项。",17);
-            text(box,"等候重叠时优先少打扰。"+HomeAgent.policy(p.shared)+"。",17);
+            text(box,"来访共用一条提醒，来人由你确认。",17);
+            text(box,commonPolicy ? HomeAgent.policy(p.shared)+"。" :
+                    "同时等候时，"+HomeAgent.policy(p.shared)+"。",16);
         }
-        if (p.needsClock) text(box,"只留意附近已有闹钟或计时器的响声。不会设闹钟，到期也不代替设备响铃。",17);
+        if (p.needsClock) text(box,"只留意已有闹钟或计时器的响声，不设闹钟，也不会到期响铃。",16);
         if (p.needsDoor && demo==null) {
-            text(box, SoundDetector.VISIT_HINT, 17);
+            text(box, SoundDetector.VISIT_HINT, 16);
             for (Kind kind:new Kind[]{Kind.KNOCK,Kind.DOORBELL}) {
                 if (!app.policy.isEnabled(kind) || !Alerts.available(this,Alerts.channel(kind,app.policy.getScene())))
                     text(box,kind.title+"通知未开启。",16).setTextColor(WARNING);
@@ -832,7 +862,8 @@ public final class HomeActivity extends PhoneScreen {
             } else rebuild();
         });
         primary(start);
-        for (Choice c:p.add) button(box,"修改 · "+HomeAgent.title(c.goal),()->edit(p,c));
+        for (Choice c:p.add) AssistantUi.row(this,button(box,"修改 · "+HomeAgent.title(c.goal),
+                ()->edit(p,c)),AssistantUi.icon(c.goal),false);
         if (combination!=null) button(box,"改写这句话",()->{
             if (draft!=p || !agent.valid(p)) return;
             String phrase=combination;
@@ -846,10 +877,10 @@ public final class HomeActivity extends PhoneScreen {
         if (routineDraft!=null)
             text(box,demo==null ? "取消后，组合建议暂停 30 分钟，可手动恢复。" : "取消后，本轮收起组合建议。",16);
         else if (source>0) text(box,"取消后，这类声音建议暂停 10 分钟。普通提醒照常。",16);
-        button(box,"取消这份计划",()->{
+        AssistantUi.quiet(this,button(box,"取消这份计划",()->{
             cancelSuggestion();
             dashboard();
-        });
+        }));
         text(content,"每项单独计时，超时自动结束。原有的普通提醒不变。",16);
     }
 
@@ -929,9 +960,20 @@ public final class HomeActivity extends PhoneScreen {
     }
 
     private void board(Guidance guide,NextStep next,boolean undo) {
+        // A second sound awaiting review always takes precedence over a success receipt.
+        if (receipt!=null && !agent.needsReview() && agent.unclassified()<=0 &&
+                (guide.step==Step.WAIT || agent.count()==0)) {
+            LinearLayout success=card(content);
+            AssistantUi.confirmation(this,success,receipt);
+            if (agent.count()>0)
+                text(success,"其他任务按原定时间继续。",17).setGravity(android.view.Gravity.CENTER);
+        }
         if (agent.count()>0) {
-            LinearLayout header=card(content);
-            guidance(header,guide);
+            // A single fresh event already contains the sound, time and available actions.
+            // Keep explicit priority and seen-state guidance for multi-event or deferred reviews.
+            boolean directCheck=guide.step==Step.REVIEW && guide.reason.isEmpty();
+            LinearLayout header=directCheck ? content : card(content);
+            if (!directCheck) guidance(header,guide);
             prompt(header);
             if (guide.step==Step.REVIEW) {
                 boolean first=agent.candidates(fromEvent)>0 ?
@@ -956,12 +998,12 @@ public final class HomeActivity extends PhoneScreen {
                     else dashboard();
                 });
             }
-            button(content,agent.count()<HomeAgent.LIMIT ? "再加一项任务" : "用一句话调整",()->{
-                adding=true;fromEvent=-1;rebuild();
-            });
             for (Task t:agent.tasks()) if (t.active()) {
                 LinearLayout tile=card(content);
-                times.add(heading(tile,"",20));clocks.add(t);
+                TextView time=heading(tile,"",19);
+                AssistantUi.labelled(this,time,AssistantUi.icon(t.goal()));
+                times.add(time);
+                clocks.add(t);
                 if (t.blockedEvent()>0) {
                     text(tile,"听到了可能的声音，但通知未发出。",17).setTextColor(WARNING);
                     EventHistory.Entry e=history().find(t.blockedEvent());
@@ -969,26 +1011,35 @@ public final class HomeActivity extends PhoneScreen {
                 } else if (t.state()==State.CHECK) {
                     text(tile,t.seen() ? "已看到，等你核对。" : "等待核对。",17);
                 } else text(tile,t.clock() ? "留意已有设备的铃声。" : HomeAgent.policy(agent.shared())+"。",17);
-                button(tile,"调整 · "+name(t),()->{
+                LinearLayout actions=taskActions(tile,t.goal());
+                Button adjust=button(actions,"调整 · "+name(t),()->{
                     if (!t.active() || !agent.tasks().contains(t)) { rebuild();return; }
                     fromEvent=-1;
                     message="";
                     adjustment=new TaskAdjustmentPanel(this,agent,t,this::now);
                     rebuild();
                 });
-                button(tile,"停止 · "+name(t),()->{
+                Button stop=button(actions,"停止 · "+name(t),()->{
                     if (demo==null) app.stopHome(t.id);else agent.stop(t.id,now());
                     dashboard();
                 });
+                AssistantUi.quiet(this,stop);
+                if (actions!=tile) {
+                    splitAction(adjust,true);
+                    splitAction(stop,false);
+                }
             }
+            button(content,agent.count()<HomeAgent.LIMIT ? "再加一项任务" : "用一句话调整",()->{
+                adding=true;fromEvent=-1;rebuild();
+            });
         } else primary(button(content,"安排新的家庭任务",()->{adding=true;fromEvent=-1;rebuild();}));
         List<Task> tasks=agent.tasks();
         for (int i=tasks.size()-1;i>=0;i--) {
             Task t=tasks.get(i);
             if (t.active()) continue;
             LinearLayout box=card(content);
-            heading(box,name(t)+" · "+(t.state()==State.DONE ? "已确认" :
-                    t.state()==State.EXPIRED ? "已到期" : "已停止"),20);
+            AssistantUi.labelled(this,heading(box,name(t)+" · "+(t.state()==State.DONE ? "已确认" :
+                    t.state()==State.EXPIRED ? "已到期" : "已停止"),20),AssistantUi.icon(t.goal()));
             if (t.state()!=State.DONE) continue;
             if (t.learned()) { text(box,"已记下选择。"+habits().explain(t.goal()),17);continue; }
             text(box,"下次也用 "+t.rememberMinutes()+" 分钟吗？不选就不学习。",17);
@@ -1005,6 +1056,25 @@ public final class HomeActivity extends PhoneScreen {
         text(log,"声音只能提供线索。提醒已请求也不能证明手表已收到。",16);
     }
 
+    private LinearLayout taskActions(LinearLayout tile,Goal goal) {
+        // At large type, keep both native controls full width including their task names.
+        int minWidth=goal==Goal.CLOCK ? 500 : goal==Goal.DELIVERY ? 424 : 384;
+        if (elder || app.store.visual("readable") || getResources().getConfiguration().fontScale>1.05f ||
+                getResources().getConfiguration().screenWidthDp<minWidth) return tile;
+        LinearLayout actions=new LinearLayout(this);
+        actions.setOrientation(LinearLayout.HORIZONTAL);
+        tile.addView(actions,new LinearLayout.LayoutParams(-1,-2));
+        return actions;
+    }
+
+    private void splitAction(Button action,boolean leading) {
+        type(action,16,52);
+        action.setPadding(dp(4),dp(9),dp(4),dp(9));
+        LinearLayout.LayoutParams params=new LinearLayout.LayoutParams(0,-2,1f);
+        params.setMargins(leading?0:dp(4),dp(6),leading?dp(4):0,dp(3));
+        action.setLayoutParams(params);
+    }
+
     private String heardAt(EventHistory.Entry event) {
         if (demo!=null) return "演练第 "+(event.time/1000)+" 秒";
         return java.text.DateFormat.getTimeInstance(java.text.DateFormat.MEDIUM).format(new java.util.Date(event.time));
@@ -1017,11 +1087,15 @@ public final class HomeActivity extends PhoneScreen {
         EventHistory.Entry event=history().find(id);
         if (event==null) return;
         LinearLayout box=card(content);
-        box.setBackground(new Glass.Surface(this,Glass.ACCENT,26));
-        heading(box,alarm ? "是要等的闹钟吗？" : "是哪一项来访？",22);
-        text(box,heardAt(event)+(events.size()>1 ? " · 第 "+(events.size()-index)+" 条，共 "+events.size()+" 条" : ""),18);
+        Kind displayed=event.uncertainRing && !alarm ? Kind.DOORBELL : event.kind;
+        String title=event.uncertainRing ? "已核对为"+event.review.title : "可能听到"+event.title();
+        String time=heardAt(event)+" · "+event.scene.title+
+                (events.size()>1 ? " · 第 "+(events.size()-index)+" 条，共 "+events.size()+" 条" : "");
+        AssistantUi.alert(this,box,displayed,title,time);
+        heading(box,alarm ? "是要等的闹钟吗？" : "是哪一项来访？",21);
         if (event.uncertainRing) text(box,"最初判断为"+event.title()+"，本人核对为"+event.review.title+"。",17);
-        else text(box,"可能听到"+event.title()+"。"+event.basis.explanation,17);
+        else if (!event.basis.explanation.isEmpty()) text(box,event.basis.explanation,16);
+        if (!alarm && agent.candidates(id)>1) text(box,"只结束你选中的任务，其他任务继续。",16);
         String kind=alarm?"闹钟":"门口";
         if (index+1<events.size()) button(box,"较早的"+kind+"提醒",()->{fromEvent=events.get(index+1);rebuild();});
         if (index>0) button(box,"较新的"+kind+"提醒",()->{fromEvent=events.get(index-1);rebuild();});
@@ -1030,13 +1104,13 @@ public final class HomeActivity extends PhoneScreen {
         for (Task t:agent.tasks()) if (t.accepts(id)) {
             if (first<0) first=t.id;
             String answer=alarm ? "是的，已处理" : t.goal()==Goal.VISIT ? "已确认来访" : name(t).substring(1)+"到了";
-            button(box,answer,()->answer(t.id,id,true));
+            AssistantUi.row(this,button(box,answer,()->answer(t.id,id,true)),AssistantUi.icon(t.goal()),true);
         }
         long candidate=first;
         button(box,"都不符合，继续留意",()->answer(candidate,id,false));
         if (event.feedback==EventHistory.Feedback.PENDING) {
             button(box,"已看到，稍后确认",()->feedback(id,EventHistory.Feedback.ACK));
-            button(box,"声音认错了",()->feedback(id,EventHistory.Feedback.FALSE_ALARM));
+            AssistantUi.quiet(this,button(box,"声音认错了",()->feedback(id,EventHistory.Feedback.FALSE_ALARM)));
         }
     }
     private void feedback(long id,EventHistory.Feedback value) {
@@ -1047,9 +1121,15 @@ public final class HomeActivity extends PhoneScreen {
         dashboard();
     }
     private void answer(long task,long event,boolean yes) {
-        if (demo==null) app.answerHome(task,event,yes);
-        else agent.answer(task,event,yes,now());
-        dashboard();
+        boolean accepted=demo==null ? app.answerHome(task,event,yes) : agent.answer(task,event,yes,now());
+        if (accepted && yes) {
+            for (Task t:agent.tasks()) if (t.id==task && t.state()==State.DONE) receipt=t.goal();
+        }
+        try {
+            dashboard(accepted ? "" : "提醒已变化，请重新核对。");
+        } finally {
+            receipt=null;
+        }
     }
     private void remember(Task task,boolean recheck) {
         if (agent.remember(task.id,recheck) && demo==null) app.store.saveRoutines(app.routines);

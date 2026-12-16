@@ -1,0 +1,38 @@
+<resources>
+    <style name="Sunny" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">#FFFCF6</item>
+        <item name="android:colorBackground">#FFFCF6</item>
+        <item name="android:colorAccent">#15543F</item>
+        <item name="android:textColorPrimary">#162F28</item>
+        <item name="android:textColorSecondary">#52615A</item>
+        <item name="android:statusBarColor">#FFFCF6</item>
+        <item name="android:navigationBarColor">#FFFCF6</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
+        <item name="android:alertDialogTheme">@style/SunnyDialog</item>
+    </style>
+    <style name="Night" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">#101110</item>
+        <item name="android:colorBackground">#101110</item>
+        <item name="android:colorAccent">#FFCA55</item>
+        <item name="android:textColorPrimary">#FFFCF3</item>
+        <item name="android:textColorSecondary">#C4C5BC</item>
+        <item name="android:statusBarColor">#101110</item>
+        <item name="android:navigationBarColor">#101110</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
+        <item name="android:alertDialogTheme">@style/NightDialog</item>
+    </style>
+    <style name="SunnyDialog" parent="@android:style/Theme.Material.Light.Dialog.Alert">
+        <item name="android:colorAccent">#15543F</item>
+        <item name="android:colorBackground">#FFFCF6</item>
+        <item name="android:textColorPrimary">#162F28</item>
+        <item name="android:windowBackground">@drawable/dialog_sunny</item>
+    </style>
+    <style name="NightDialog" parent="@android:style/Theme.Material.Dialog.Alert">
+        <item name="android:colorAccent">#FFCA55</item>
+        <item name="android:colorBackground">#1C1E1B</item>
+        <item name="android:textColorPrimary">#FFFCF3</item>
+        <item name="android:windowBackground">@drawable/dialog_night</item>
+    </style>
+</resources>
