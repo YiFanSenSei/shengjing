@@ -24,6 +24,15 @@ final class ListeningNotice {
         catch(RuntimeException unavailable){ /* A disabled channel must not interrupt listening. */ }
     }
 
+    // Poll Android channel and vibration settings less often during uneventful listening.
+    // Local state changes, a lost input and fresh audio still update the notice immediately.
+    int nextCheckMs(long now){
+        if(app.sessionReport.windows==0 || app.sessionReport.sinceLastWindow(now)>ListeningMeter.EXPIRY_MS
+                || app.sessionReport.recovering() || app.blankInput || app.policy.isQuiet()
+                || app.home.count()>0 || app.assistant.active() || app.events.isWaiting(now))return 2000;
+        return 5000;
+    }
+
     void refresh(){
         if(!app.listening)return;
         try {

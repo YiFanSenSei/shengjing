@@ -1,0 +1,1462 @@
+{
+  "knock_weights_sha256": "d6034f8287961e755d2418b4d38fef5b8cf7533baa1717e3c4722af7b82fa4d9",
+  "panels": {
+    "existing": {
+      "clips": 160,
+      "groups": {
+        "alarm": {
+          "normal": {
+            "clips": 3,
+            "first_alarm": 1,
+            "first_correct": 1,
+            "first_uncertain": 1,
+            "requests": 2,
+            "triggered": 2
+          },
+          "rc11": {
+            "clips": 3,
+            "first_alarm": 1,
+            "first_correct": 1,
+            "first_uncertain": 1,
+            "requests": 2,
+            "triggered": 2
+          },
+          "visit": {
+            "clips": 3,
+            "first_alarm": 1,
+            "first_correct": 1,
+            "first_uncertain": 1,
+            "requests": 2,
+            "triggered": 2
+          }
+        },
+        "control": {
+          "normal": {
+            "clips": 28,
+            "first_alarm": 1,
+            "first_correct": 0,
+            "first_uncertain": 0,
+            "requests": 10,
+            "triggered": 9
+          },
+          "rc11": {
+            "clips": 28,
+            "first_alarm": 1,
+            "first_correct": 0,
+            "first_uncertain": 0,
+            "requests": 11,
+            "triggered": 10
+          },
+          "visit": {
+            "clips": 28,
+            "first_alarm": 1,
+            "first_correct": 0,
+            "first_uncertain": 0,
+            "requests": 10,
+            "triggered": 9
+          }
+        },
+        "doorbell": {
+          "normal": {
+            "clips": 52,
+            "first_alarm": 7,
+            "first_correct": 19,
+            "first_uncertain": 1,
+            "requests": 39,
+            "triggered": 33
+          },
+          "rc11": {
+            "clips": 52,
+            "first_alarm": 7,
+            "first_correct": 17,
+            "first_uncertain": 1,
+            "requests": 42,
+            "triggered": 35
+          },
+          "visit": {
+            "clips": 52,
+            "first_alarm": 7,
+            "first_correct": 20,
+            "first_uncertain": 1,
+            "requests": 40,
+            "triggered": 34
+          }
+        },
+        "knock": {
+          "normal": {
+            "clips": 77,
+            "first_alarm": 0,
+            "first_correct": 72,
+            "first_uncertain": 0,
+            "requests": 72,
+            "triggered": 72
+          },
+          "rc11": {
+            "clips": 77,
+            "first_alarm": 0,
+            "first_correct": 72,
+            "first_uncertain": 0,
+            "requests": 72,
+            "triggered": 72
+          },
+          "visit": {
+            "clips": 77,
+            "first_alarm": 0,
+            "first_correct": 72,
+            "first_uncertain": 0,
+            "requests": 72,
+            "triggered": 72
+          }
+        }
+      },
+      "timed": {
+        "normal": {
+          "fs29/alarm": [
+            1,
+            1
+          ],
+          "fs29/knock": [
+            68,
+            68
+          ],
+          "realdesed/doorbell": [
+            16,
+            18
+          ],
+          "regressions": {
+            "added_after_or_between": 1
+          }
+        },
+        "visit": {
+          "fs29/alarm": [
+            1,
+            1
+          ],
+          "fs29/knock": [
+            68,
+            68
+          ],
+          "realdesed/doorbell": [
+            16,
+            19
+          ],
+          "regressions": {
+            "added_after_or_between": 1
+          }
+        }
+      }
+    },
+    "extra": {
+      "clips": 11,
+      "groups": {
+        "call/control": {
+          "normal": {
+            "clips": 9,
+            "first_alarm": 0,
+            "first_correct": 0,
+            "first_uncertain": 0,
+            "requests": 2,
+            "triggered": 2
+          },
+          "rc11": {
+            "clips": 9,
+            "first_alarm": 0,
+            "first_correct": 0,
+            "first_uncertain": 0,
+            "requests": 2,
+            "triggered": 2
+          },
+          "visit": {
+            "clips": 9,
+            "first_alarm": 0,
+            "first_correct": 0,
+            "first_uncertain": 0,
+            "requests": 2,
+            "triggered": 2
+          }
+        },
+        "door_weak/doorbell": {
+          "normal": {
+            "clips": 2,
+            "first_alarm": 0,
+            "first_correct": 0,
+            "first_uncertain": 0,
+            "requests": 0,
+            "triggered": 0
+          },
+          "rc11": {
+            "clips": 2,
+            "first_alarm": 0,
+            "first_correct": 0,
+            "first_uncertain": 0,
+            "requests": 1,
+            "triggered": 1
+          },
+          "visit": {
+            "clips": 2,
+            "first_alarm": 0,
+            "first_correct": 0,
+            "first_uncertain": 0,
+            "requests": 0,
+            "triggered": 0
+          }
+        }
+      }
+    },
+    "fresh_0": {
+      "clips": 24,
+      "groups": {
+        "call/control": {
+          "normal": {
+            "clips": 5,
+            "first_alarm": 1,
+            "first_correct": 0,
+            "first_uncertain": 0,
+            "requests": 2,
+            "triggered": 1
+          },
+          "rc11": {
+            "clips": 5,
+            "first_alarm": 1,
+            "first_correct": 0,
+            "first_uncertain": 0,
+            "requests": 2,
+            "triggered": 1
+          },
+          "visit": {
+            "clips": 5,
+            "first_alarm": 1,
+            "first_correct": 0,
+            "first_uncertain": 0,
+            "requests": 2,
+            "triggered": 1
+          }
+        },
+        "door/doorbell": {
+          "normal": {
+            "clips": 4,
+            "first_alarm": 3,
+            "first_correct": 1,
+            "first_uncertain": 0,
+            "requests": 4,
+            "triggered": 4
+          },
+          "rc11": {
+            "clips": 4,
+            "first_alarm": 3,
+            "first_correct": 1,
+            "first_uncertain": 0,
+            "requests": 4,
+            "triggered": 4
+          },
+          "visit": {
+            "clips": 4,
+            "first_alarm": 3,
+            "first_correct": 1,
+            "first_uncertain": 0,
+            "requests": 4,
+            "triggered": 4
+          }
+        },
+        "door_weak/doorbell": {
+          "normal": {
+            "clips": 3,
+            "first_alarm": 0,
+            "first_correct": 1,
+            "first_uncertain": 0,
+            "requests": 1,
+            "triggered": 1
+          },
+          "rc11": {
+            "clips": 3,
+            "first_alarm": 0,
+            "first_correct": 1,
+            "first_uncertain": 0,
+            "requests": 1,
+            "triggered": 1
+          },
+          "visit": {
+            "clips": 3,
+            "first_alarm": 0,
+            "first_correct": 1,
+            "first_uncertain": 0,
+            "requests": 1,
+            "triggered": 1
+          }
+        },
+        "oven/control": {
+          "normal": {
+            "clips": 8,
+            "first_alarm": 2,
+            "first_correct": 0,
+            "first_uncertain": 0,
+            "requests": 3,
+            "triggered": 2
+          },
+          "rc11": {
+            "clips": 8,
+            "first_alarm": 2,
+            "first_correct": 0,
+            "first_uncertain": 0,
+            "requests": 4,
+            "triggered": 3
+          },
+          "visit": {
+            "clips": 8,
+            "first_alarm": 2,
+            "first_correct": 0,
+            "first_uncertain": 0,
+            "requests": 3,
+            "triggered": 2
+          }
+        },
+        "small_bell/control": {
+          "normal": {
+            "clips": 1,
+            "first_alarm": 0,
+            "first_correct": 0,
+            "first_uncertain": 0,
+            "requests": 1,
+            "triggered": 1
+          },
+          "rc11": {
+            "clips": 1,
+            "first_alarm": 0,
+            "first_correct": 0,
+            "first_uncertain": 0,
+            "requests": 1,
+            "triggered": 1
+          },
+          "visit": {
+            "clips": 1,
+            "first_alarm": 0,
+            "first_correct": 0,
+            "first_uncertain": 0,
+            "requests": 1,
+            "triggered": 1
+          }
+        },
+        "wake/alarm": {
+          "normal": {
+            "clips": 3,
+            "first_alarm": 2,
+            "first_correct": 2,
+            "first_uncertain": 0,
+            "requests": 4,
+            "triggered": 3
+          },
+          "rc11": {
+            "clips": 3,
+            "first_alarm": 2,
+            "first_correct": 2,
+            "first_uncertain": 0,
+            "requests": 4,
+            "triggered": 3
+          },
+          "visit": {
+            "clips": 3,
+            "first_alarm": 2,
+            "first_correct": 2,
+            "first_uncertain": 0,
+            "requests": 4,
+            "triggered": 3
+          }
+        }
+      }
+    },
+    "fresh_10": {
+      "clips": 24,
+      "groups": {
+        "call/control": {
+          "normal": {
+            "clips": 5,
+            "first_alarm": 0,
+            "first_correct": 0,
+            "first_uncertain": 1,
+            "requests": 1,
+            "triggered": 1
+          },
+          "rc11": {
+            "clips": 5,
+            "first_alarm": 0,
+            "first_correct": 0,
+            "first_uncertain": 1,
+            "requests": 1,
+            "triggered": 1
+          },
+          "visit": {
+            "clips": 5,
+            "first_alarm": 0,
+            "first_correct": 0,
+            "first_uncertain": 1,
+            "requests": 1,
+            "triggered": 1
+          }
+        },
+        "door/doorbell": {
+          "normal": {
+            "clips": 4,
+            "first_alarm": 2,
+            "first_correct": 1,
+            "first_uncertain": 1,
+            "requests": 4,
+            "triggered": 4
+          },
+          "rc11": {
+            "clips": 4,
+            "first_alarm": 2,
+            "first_correct": 1,
+            "first_uncertain": 1,
+            "requests": 4,
+            "triggered": 4
+          },
+          "visit": {
+            "clips": 4,
+            "first_alarm": 2,
+            "first_correct": 1,
+            "first_uncertain": 1,
+            "requests": 4,
+            "triggered": 4
+          }
+        },
+        "door_weak/doorbell": {
+          "normal": {
+            "clips": 3,
+            "first_alarm": 0,
+            "first_correct": 1,
+            "first_uncertain": 0,
+            "requests": 1,
+            "triggered": 1
+          },
+          "rc11": {
+            "clips": 3,
+            "first_alarm": 0,
+            "first_correct": 1,
+            "first_uncertain": 0,
+            "requests": 1,
+            "triggered": 1
+          },
+          "visit": {
+            "clips": 3,
+            "first_alarm": 0,
+            "first_correct": 1,
+            "first_uncertain": 0,
+            "requests": 1,
+            "triggered": 1
+          }
+        },
+        "oven/control": {
+          "normal": {
+            "clips": 8,
+            "first_alarm": 2,
+            "first_correct": 0,
+            "first_uncertain": 0,
+            "requests": 3,
+            "triggered": 2
+          },
+          "rc11": {
+            "clips": 8,
+            "first_alarm": 2,
+            "first_correct": 0,
+            "first_uncertain": 0,
+            "requests": 4,
+            "triggered": 3
+          },
+          "visit": {
+            "clips": 8,
+            "first_alarm": 2,
+            "first_correct": 0,
+            "first_uncertain": 0,
+            "requests": 3,
+            "triggered": 2
+          }
+        },
+        "small_bell/control": {
+          "normal": {
+            "clips": 1,
+            "first_alarm": 0,
+            "first_correct": 0,
+            "first_uncertain": 0,
+            "requests": 1,
+            "triggered": 1
+          },
+          "rc11": {
+            "clips": 1,
+            "first_alarm": 0,
+            "first_correct": 0,
+            "first_uncertain": 0,
+            "requests": 1,
+            "triggered": 1
+          },
+          "visit": {
+            "clips": 1,
+            "first_alarm": 0,
+            "first_correct": 0,
+            "first_uncertain": 0,
+            "requests": 1,
+            "triggered": 1
+          }
+        },
+        "wake/alarm": {
+          "normal": {
+            "clips": 3,
+            "first_alarm": 1,
+            "first_correct": 1,
+            "first_uncertain": 0,
+            "requests": 4,
+            "triggered": 3
+          },
+          "rc11": {
+            "clips": 3,
+            "first_alarm": 1,
+            "first_correct": 1,
+            "first_uncertain": 0,
+            "requests": 4,
+            "triggered": 3
+          },
+          "visit": {
+            "clips": 3,
+            "first_alarm": 1,
+            "first_correct": 1,
+            "first_uncertain": 0,
+            "requests": 4,
+            "triggered": 3
+          }
+        }
+      }
+    },
+    "fresh_clean": {
+      "clips": 24,
+      "groups": {
+        "call/control": {
+          "normal": {
+            "clips": 5,
+            "first_alarm": 0,
+            "first_correct": 0,
+            "first_uncertain": 1,
+            "requests": 1,
+            "triggered": 1
+          },
+          "rc11": {
+            "clips": 5,
+            "first_alarm": 0,
+            "first_correct": 0,
+            "first_uncertain": 1,
+            "requests": 1,
+            "triggered": 1
+          },
+          "visit": {
+            "clips": 5,
+            "first_alarm": 0,
+            "first_correct": 0,
+            "first_uncertain": 1,
+            "requests": 1,
+            "triggered": 1
+          }
+        },
+        "door/doorbell": {
+          "normal": {
+            "clips": 4,
+            "first_alarm": 1,
+            "first_correct": 1,
+            "first_uncertain": 2,
+            "requests": 4,
+            "triggered": 4
+          },
+          "rc11": {
+            "clips": 4,
+            "first_alarm": 1,
+            "first_correct": 1,
+            "first_uncertain": 2,
+            "requests": 4,
+            "triggered": 4
+          },
+          "visit": {
+            "clips": 4,
+            "first_alarm": 1,
+            "first_correct": 1,
+            "first_uncertain": 2,
+            "requests": 4,
+            "triggered": 4
+          }
+        },
+        "door_weak/doorbell": {
+          "normal": {
+            "clips": 3,
+            "first_alarm": 0,
+            "first_correct": 1,
+            "first_uncertain": 0,
+            "requests": 1,
+            "triggered": 1
+          },
+          "rc11": {
+            "clips": 3,
+            "first_alarm": 0,
+            "first_correct": 1,
+            "first_uncertain": 0,
+            "requests": 1,
+            "triggered": 1
+          },
+          "visit": {
+            "clips": 3,
+            "first_alarm": 0,
+            "first_correct": 1,
+            "first_uncertain": 0,
+            "requests": 1,
+            "triggered": 1
+          }
+        },
+        "oven/control": {
+          "normal": {
+            "clips": 8,
+            "first_alarm": 2,
+            "first_correct": 0,
+            "first_uncertain": 0,
+            "requests": 6,
+            "triggered": 4
+          },
+          "rc11": {
+            "clips": 8,
+            "first_alarm": 2,
+            "first_correct": 0,
+            "first_uncertain": 0,
+            "requests": 7,
+            "triggered": 4
+          },
+          "visit": {
+            "clips": 8,
+            "first_alarm": 2,
+            "first_correct": 0,
+            "first_uncertain": 0,
+            "requests": 6,
+            "triggered": 4
+          }
+        },
+        "small_bell/control": {
+          "normal": {
+            "clips": 1,
+            "first_alarm": 0,
+            "first_correct": 0,
+            "first_uncertain": 0,
+            "requests": 1,
+            "triggered": 1
+          },
+          "rc11": {
+            "clips": 1,
+            "first_alarm": 0,
+            "first_correct": 0,
+            "first_uncertain": 0,
+            "requests": 1,
+            "triggered": 1
+          },
+          "visit": {
+            "clips": 1,
+            "first_alarm": 0,
+            "first_correct": 0,
+            "first_uncertain": 0,
+            "requests": 1,
+            "triggered": 1
+          }
+        },
+        "wake/alarm": {
+          "normal": {
+            "clips": 3,
+            "first_alarm": 1,
+            "first_correct": 1,
+            "first_uncertain": 0,
+            "requests": 3,
+            "triggered": 3
+          },
+          "rc11": {
+            "clips": 3,
+            "first_alarm": 1,
+            "first_correct": 1,
+            "first_uncertain": 0,
+            "requests": 4,
+            "triggered": 3
+          },
+          "visit": {
+            "clips": 3,
+            "first_alarm": 1,
+            "first_correct": 1,
+            "first_uncertain": 0,
+            "requests": 3,
+            "triggered": 3
+          }
+        }
+      }
+    },
+    "fs32": {
+      "clips": 27,
+      "groups": {
+        "alarm": {
+          "normal": {
+            "clips": 8,
+            "first_alarm": 6,
+            "first_correct": 6,
+            "first_uncertain": 1,
+            "requests": 9,
+            "triggered": 7
+          },
+          "rc11": {
+            "clips": 8,
+            "first_alarm": 6,
+            "first_correct": 6,
+            "first_uncertain": 1,
+            "requests": 9,
+            "triggered": 7
+          },
+          "visit": {
+            "clips": 8,
+            "first_alarm": 6,
+            "first_correct": 6,
+            "first_uncertain": 1,
+            "requests": 9,
+            "triggered": 7
+          }
+        },
+        "control": {
+          "normal": {
+            "clips": 14,
+            "first_alarm": 5,
+            "first_correct": 0,
+            "first_uncertain": 0,
+            "requests": 5,
+            "triggered": 5
+          },
+          "rc11": {
+            "clips": 14,
+            "first_alarm": 5,
+            "first_correct": 0,
+            "first_uncertain": 0,
+            "requests": 5,
+            "triggered": 5
+          },
+          "visit": {
+            "clips": 14,
+            "first_alarm": 5,
+            "first_correct": 0,
+            "first_uncertain": 0,
+            "requests": 5,
+            "triggered": 5
+          }
+        },
+        "doorbell": {
+          "normal": {
+            "clips": 5,
+            "first_alarm": 0,
+            "first_correct": 4,
+            "first_uncertain": 0,
+            "requests": 4,
+            "triggered": 4
+          },
+          "rc11": {
+            "clips": 5,
+            "first_alarm": 0,
+            "first_correct": 3,
+            "first_uncertain": 0,
+            "requests": 3,
+            "triggered": 3
+          },
+          "visit": {
+            "clips": 5,
+            "first_alarm": 0,
+            "first_correct": 4,
+            "first_uncertain": 0,
+            "requests": 4,
+            "triggered": 4
+          }
+        }
+      }
+    },
+    "history": {
+      "clips": 4879,
+      "groups": {
+        "alarm": {
+          "normal": {
+            "clips": 305,
+            "first_alarm": 215,
+            "first_correct": 215,
+            "first_uncertain": 6,
+            "requests": 259,
+            "triggered": 227
+          },
+          "rc11": {
+            "clips": 305,
+            "first_alarm": 215,
+            "first_correct": 215,
+            "first_uncertain": 6,
+            "requests": 259,
+            "triggered": 227
+          },
+          "visit": {
+            "clips": 305,
+            "first_alarm": 215,
+            "first_correct": 215,
+            "first_uncertain": 6,
+            "requests": 259,
+            "triggered": 227
+          }
+        },
+        "control": {
+          "normal": {
+            "clips": 2231,
+            "first_alarm": 35,
+            "first_correct": 0,
+            "first_uncertain": 6,
+            "requests": 141,
+            "triggered": 127
+          },
+          "rc11": {
+            "clips": 2231,
+            "first_alarm": 35,
+            "first_correct": 0,
+            "first_uncertain": 6,
+            "requests": 143,
+            "triggered": 129
+          },
+          "visit": {
+            "clips": 2231,
+            "first_alarm": 35,
+            "first_correct": 0,
+            "first_uncertain": 6,
+            "requests": 142,
+            "triggered": 128
+          }
+        },
+        "doorbell": {
+          "normal": {
+            "clips": 522,
+            "first_alarm": 14,
+            "first_correct": 307,
+            "first_uncertain": 21,
+            "requests": 389,
+            "triggered": 346
+          },
+          "rc11": {
+            "clips": 522,
+            "first_alarm": 14,
+            "first_correct": 303,
+            "first_uncertain": 21,
+            "requests": 385,
+            "triggered": 342
+          },
+          "visit": {
+            "clips": 522,
+            "first_alarm": 13,
+            "first_correct": 312,
+            "first_uncertain": 21,
+            "requests": 394,
+            "triggered": 350
+          }
+        },
+        "knock": {
+          "normal": {
+            "clips": 1821,
+            "first_alarm": 0,
+            "first_correct": 1650,
+            "first_uncertain": 0,
+            "requests": 1652,
+            "triggered": 1650
+          },
+          "rc11": {
+            "clips": 1821,
+            "first_alarm": 0,
+            "first_correct": 1650,
+            "first_uncertain": 0,
+            "requests": 1652,
+            "triggered": 1650
+          },
+          "visit": {
+            "clips": 1821,
+            "first_alarm": 0,
+            "first_correct": 1650,
+            "first_uncertain": 0,
+            "requests": 1652,
+            "triggered": 1650
+          }
+        }
+      }
+    },
+    "home33": {
+      "clips": 106,
+      "groups": {
+        "call/control": {
+          "normal": {
+            "clips": 18,
+            "first_alarm": 0,
+            "first_correct": 0,
+            "first_uncertain": 1,
+            "requests": 7,
+            "triggered": 7
+          },
+          "rc11": {
+            "clips": 18,
+            "first_alarm": 0,
+            "first_correct": 0,
+            "first_uncertain": 1,
+            "requests": 8,
+            "triggered": 8
+          },
+          "visit": {
+            "clips": 18,
+            "first_alarm": 0,
+            "first_correct": 0,
+            "first_uncertain": 1,
+            "requests": 7,
+            "triggered": 7
+          }
+        },
+        "clatter/control": {
+          "normal": {
+            "clips": 45,
+            "first_alarm": 1,
+            "first_correct": 0,
+            "first_uncertain": 0,
+            "requests": 11,
+            "triggered": 10
+          },
+          "rc11": {
+            "clips": 45,
+            "first_alarm": 1,
+            "first_correct": 0,
+            "first_uncertain": 0,
+            "requests": 13,
+            "triggered": 12
+          },
+          "visit": {
+            "clips": 45,
+            "first_alarm": 1,
+            "first_correct": 0,
+            "first_uncertain": 0,
+            "requests": 11,
+            "triggered": 10
+          }
+        },
+        "door/doorbell": {
+          "normal": {
+            "clips": 12,
+            "first_alarm": 0,
+            "first_correct": 4,
+            "first_uncertain": 0,
+            "requests": 10,
+            "triggered": 10
+          },
+          "rc11": {
+            "clips": 12,
+            "first_alarm": 0,
+            "first_correct": 4,
+            "first_uncertain": 0,
+            "requests": 10,
+            "triggered": 10
+          },
+          "visit": {
+            "clips": 12,
+            "first_alarm": 0,
+            "first_correct": 4,
+            "first_uncertain": 0,
+            "requests": 10,
+            "triggered": 10
+          }
+        },
+        "entry/doorbell": {
+          "normal": {
+            "clips": 18,
+            "first_alarm": 3,
+            "first_correct": 8,
+            "first_uncertain": 0,
+            "requests": 14,
+            "triggered": 13
+          },
+          "rc11": {
+            "clips": 18,
+            "first_alarm": 3,
+            "first_correct": 8,
+            "first_uncertain": 0,
+            "requests": 14,
+            "triggered": 13
+          },
+          "visit": {
+            "clips": 18,
+            "first_alarm": 3,
+            "first_correct": 8,
+            "first_uncertain": 0,
+            "requests": 14,
+            "triggered": 13
+          }
+        },
+        "oven/control": {
+          "normal": {
+            "clips": 10,
+            "first_alarm": 0,
+            "first_correct": 0,
+            "first_uncertain": 0,
+            "requests": 4,
+            "triggered": 3
+          },
+          "rc11": {
+            "clips": 10,
+            "first_alarm": 0,
+            "first_correct": 0,
+            "first_uncertain": 0,
+            "requests": 4,
+            "triggered": 3
+          },
+          "visit": {
+            "clips": 10,
+            "first_alarm": 0,
+            "first_correct": 0,
+            "first_uncertain": 0,
+            "requests": 4,
+            "triggered": 3
+          }
+        },
+        "wake/alarm": {
+          "normal": {
+            "clips": 3,
+            "first_alarm": 1,
+            "first_correct": 1,
+            "first_uncertain": 0,
+            "requests": 2,
+            "triggered": 2
+          },
+          "rc11": {
+            "clips": 3,
+            "first_alarm": 1,
+            "first_correct": 1,
+            "first_uncertain": 0,
+            "requests": 2,
+            "triggered": 2
+          },
+          "visit": {
+            "clips": 3,
+            "first_alarm": 1,
+            "first_correct": 1,
+            "first_uncertain": 0,
+            "requests": 2,
+            "triggered": 2
+          }
+        }
+      },
+      "timed": {
+        "normal": {
+          "door/doorbell": [
+            4,
+            4
+          ],
+          "entry/doorbell": [
+            8,
+            8
+          ],
+          "regressions": {},
+          "wake/alarm": [
+            1,
+            1
+          ]
+        },
+        "visit": {
+          "door/doorbell": [
+            4,
+            4
+          ],
+          "entry/doorbell": [
+            8,
+            8
+          ],
+          "regressions": {},
+          "wake/alarm": [
+            1,
+            1
+          ]
+        }
+      }
+    },
+    "mixed_0": {
+      "clips": 106,
+      "groups": {
+        "call/control": {
+          "normal": {
+            "clips": 18,
+            "first_alarm": 0,
+            "first_correct": 0,
+            "first_uncertain": 1,
+            "requests": 3,
+            "triggered": 3
+          },
+          "rc11": {
+            "clips": 18,
+            "first_alarm": 0,
+            "first_correct": 0,
+            "first_uncertain": 1,
+            "requests": 3,
+            "triggered": 3
+          },
+          "visit": {
+            "clips": 18,
+            "first_alarm": 0,
+            "first_correct": 0,
+            "first_uncertain": 1,
+            "requests": 3,
+            "triggered": 3
+          }
+        },
+        "clatter/control": {
+          "normal": {
+            "clips": 45,
+            "first_alarm": 1,
+            "first_correct": 0,
+            "first_uncertain": 0,
+            "requests": 3,
+            "triggered": 3
+          },
+          "rc11": {
+            "clips": 45,
+            "first_alarm": 1,
+            "first_correct": 0,
+            "first_uncertain": 0,
+            "requests": 3,
+            "triggered": 3
+          },
+          "visit": {
+            "clips": 45,
+            "first_alarm": 1,
+            "first_correct": 0,
+            "first_uncertain": 0,
+            "requests": 3,
+            "triggered": 3
+          }
+        },
+        "door/doorbell": {
+          "normal": {
+            "clips": 12,
+            "first_alarm": 0,
+            "first_correct": 4,
+            "first_uncertain": 0,
+            "requests": 9,
+            "triggered": 8
+          },
+          "rc11": {
+            "clips": 12,
+            "first_alarm": 0,
+            "first_correct": 4,
+            "first_uncertain": 0,
+            "requests": 9,
+            "triggered": 8
+          },
+          "visit": {
+            "clips": 12,
+            "first_alarm": 0,
+            "first_correct": 4,
+            "first_uncertain": 0,
+            "requests": 9,
+            "triggered": 8
+          }
+        },
+        "entry/doorbell": {
+          "normal": {
+            "clips": 18,
+            "first_alarm": 1,
+            "first_correct": 4,
+            "first_uncertain": 0,
+            "requests": 5,
+            "triggered": 5
+          },
+          "rc11": {
+            "clips": 18,
+            "first_alarm": 1,
+            "first_correct": 3,
+            "first_uncertain": 0,
+            "requests": 5,
+            "triggered": 5
+          },
+          "visit": {
+            "clips": 18,
+            "first_alarm": 1,
+            "first_correct": 4,
+            "first_uncertain": 0,
+            "requests": 5,
+            "triggered": 5
+          }
+        },
+        "oven/control": {
+          "normal": {
+            "clips": 10,
+            "first_alarm": 0,
+            "first_correct": 0,
+            "first_uncertain": 0,
+            "requests": 2,
+            "triggered": 2
+          },
+          "rc11": {
+            "clips": 10,
+            "first_alarm": 0,
+            "first_correct": 0,
+            "first_uncertain": 0,
+            "requests": 2,
+            "triggered": 2
+          },
+          "visit": {
+            "clips": 10,
+            "first_alarm": 0,
+            "first_correct": 0,
+            "first_uncertain": 0,
+            "requests": 2,
+            "triggered": 2
+          }
+        },
+        "wake/alarm": {
+          "normal": {
+            "clips": 3,
+            "first_alarm": 1,
+            "first_correct": 1,
+            "first_uncertain": 0,
+            "requests": 1,
+            "triggered": 1
+          },
+          "rc11": {
+            "clips": 3,
+            "first_alarm": 1,
+            "first_correct": 1,
+            "first_uncertain": 0,
+            "requests": 1,
+            "triggered": 1
+          },
+          "visit": {
+            "clips": 3,
+            "first_alarm": 1,
+            "first_correct": 1,
+            "first_uncertain": 0,
+            "requests": 1,
+            "triggered": 1
+          }
+        }
+      },
+      "timed": {
+        "normal": {
+          "door/doorbell": [
+            4,
+            4
+          ],
+          "entry/doorbell": [
+            3,
+            4
+          ],
+          "regressions": {},
+          "wake/alarm": [
+            1,
+            1
+          ]
+        },
+        "visit": {
+          "door/doorbell": [
+            4,
+            4
+          ],
+          "entry/doorbell": [
+            3,
+            4
+          ],
+          "regressions": {},
+          "wake/alarm": [
+            1,
+            1
+          ]
+        }
+      }
+    },
+    "mixed_10": {
+      "clips": 106,
+      "groups": {
+        "call/control": {
+          "normal": {
+            "clips": 18,
+            "first_alarm": 0,
+            "first_correct": 0,
+            "first_uncertain": 1,
+            "requests": 4,
+            "triggered": 4
+          },
+          "rc11": {
+            "clips": 18,
+            "first_alarm": 0,
+            "first_correct": 0,
+            "first_uncertain": 1,
+            "requests": 4,
+            "triggered": 4
+          },
+          "visit": {
+            "clips": 18,
+            "first_alarm": 0,
+            "first_correct": 0,
+            "first_uncertain": 1,
+            "requests": 4,
+            "triggered": 4
+          }
+        },
+        "clatter/control": {
+          "normal": {
+            "clips": 45,
+            "first_alarm": 1,
+            "first_correct": 0,
+            "first_uncertain": 0,
+            "requests": 8,
+            "triggered": 7
+          },
+          "rc11": {
+            "clips": 45,
+            "first_alarm": 1,
+            "first_correct": 0,
+            "first_uncertain": 0,
+            "requests": 9,
+            "triggered": 8
+          },
+          "visit": {
+            "clips": 45,
+            "first_alarm": 1,
+            "first_correct": 0,
+            "first_uncertain": 0,
+            "requests": 8,
+            "triggered": 7
+          }
+        },
+        "door/doorbell": {
+          "normal": {
+            "clips": 12,
+            "first_alarm": 0,
+            "first_correct": 5,
+            "first_uncertain": 0,
+            "requests": 9,
+            "triggered": 8
+          },
+          "rc11": {
+            "clips": 12,
+            "first_alarm": 0,
+            "first_correct": 5,
+            "first_uncertain": 0,
+            "requests": 9,
+            "triggered": 8
+          },
+          "visit": {
+            "clips": 12,
+            "first_alarm": 0,
+            "first_correct": 5,
+            "first_uncertain": 0,
+            "requests": 9,
+            "triggered": 8
+          }
+        },
+        "entry/doorbell": {
+          "normal": {
+            "clips": 18,
+            "first_alarm": 2,
+            "first_correct": 6,
+            "first_uncertain": 0,
+            "requests": 9,
+            "triggered": 9
+          },
+          "rc11": {
+            "clips": 18,
+            "first_alarm": 2,
+            "first_correct": 5,
+            "first_uncertain": 0,
+            "requests": 8,
+            "triggered": 8
+          },
+          "visit": {
+            "clips": 18,
+            "first_alarm": 2,
+            "first_correct": 6,
+            "first_uncertain": 0,
+            "requests": 9,
+            "triggered": 9
+          }
+        },
+        "oven/control": {
+          "normal": {
+            "clips": 10,
+            "first_alarm": 0,
+            "first_correct": 0,
+            "first_uncertain": 0,
+            "requests": 2,
+            "triggered": 1
+          },
+          "rc11": {
+            "clips": 10,
+            "first_alarm": 0,
+            "first_correct": 0,
+            "first_uncertain": 0,
+            "requests": 2,
+            "triggered": 1
+          },
+          "visit": {
+            "clips": 10,
+            "first_alarm": 0,
+            "first_correct": 0,
+            "first_uncertain": 0,
+            "requests": 2,
+            "triggered": 1
+          }
+        },
+        "wake/alarm": {
+          "normal": {
+            "clips": 3,
+            "first_alarm": 1,
+            "first_correct": 1,
+            "first_uncertain": 0,
+            "requests": 2,
+            "triggered": 2
+          },
+          "rc11": {
+            "clips": 3,
+            "first_alarm": 1,
+            "first_correct": 1,
+            "first_uncertain": 0,
+            "requests": 2,
+            "triggered": 2
+          },
+          "visit": {
+            "clips": 3,
+            "first_alarm": 1,
+            "first_correct": 1,
+            "first_uncertain": 0,
+            "requests": 2,
+            "triggered": 2
+          }
+        }
+      },
+      "timed": {
+        "normal": {
+          "door/doorbell": [
+            5,
+            5
+          ],
+          "entry/doorbell": [
+            5,
+            6
+          ],
+          "regressions": {},
+          "wake/alarm": [
+            1,
+            1
+          ]
+        },
+        "visit": {
+          "door/doorbell": [
+            5,
+            5
+          ],
+          "entry/doorbell": [
+            5,
+            6
+          ],
+          "regressions": {},
+          "wake/alarm": [
+            1,
+            1
+          ]
+        }
+      }
+    }
+  },
+  "timing_tolerance_ms": 2000
+}

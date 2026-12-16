@@ -16,11 +16,13 @@ import org.shengjing.core.AcousticModel;
 import org.shengjing.core.DoorbellProbe;
 import org.shengjing.core.HomeSounds;
 import org.shengjing.core.KnockImpacts;
+import org.shengjing.core.KnockContext;
 import org.shengjing.core.RingAdvisor;
 import org.tensorflow.lite.Interpreter;
 
 /** One inference per PCM window. Inference buffers are confined to the capture worker. */
 final class SoundDetector implements AutoCloseable {
+    static final String VISIT_HINT = "开启门铃提醒、增强识别和多窗口识别后，等候时会多留意陌生门铃。其他铃声也可能触发提醒。等候结束后恢复普通识别。";
     private final ByteBuffer original;
     private final String[] labels;
     private final int[] selected;
@@ -29,6 +31,7 @@ final class SoundDetector implements AutoCloseable {
     private final Map<Integer, Object> tensors = new HashMap<>();
     private final Object[] inputs = new Object[1];
     private final KnockImpacts detector = new KnockImpacts();
+    private final KnockContext knocks = new KnockContext();
     private final DoorbellProbe probe;
     private final RingAdvisor rings;
     private Interpreter interpreter;
@@ -88,6 +91,8 @@ final class SoundDetector implements AutoCloseable {
         float[] embedding;
         AcousticModel.Projection projection;
         boolean pair;
+        boolean suppressKnock;
+        long visitCandidate = -1;
         int[] pitches;
         String topLabel;
         float topScore = -1;
@@ -95,7 +100,10 @@ final class SoundDetector implements AutoCloseable {
         RingAdvisor.Advice ring = RingAdvisor.Advice.NONE;
     }
 
-    void restartEvidence() { rings.reset(); }
+    void restartEvidence() {
+        rings.reset();
+        knocks.reset();
+    }
 
     enum Skip { NONE, PAUSED, ZERO }
 
@@ -111,7 +119,7 @@ final class SoundDetector implements AutoCloseable {
         return result;
     }
 
-    Result infer(float[] samples, boolean collectProbe, long at, boolean analyzeTemporal) {
+    Result infer(float[] samples, boolean collectProbe, long at, boolean analyzeTemporal, long focus) {
         Result frame = new Result();
         if (dual) {
             try {
@@ -138,9 +146,16 @@ final class SoundDetector implements AutoCloseable {
         }
         if (analyzeTemporal && dual) {
             RingAdvisor.Advice observed = rings.observeProjected(samples, output[0], frame.projection, at);
-            frame.ring = rings.recover(rings.review(observed), frame.pair || frame.raw[0] != 0);
+            boolean knock = frame.pair || frame.raw[0] != 0;
+            frame.ring = rings.recoverResidence(rings.review(observed), knock);
+            if (rings.focusReady(focus) && frame.ring == RingAdvisor.Advice.NONE &&
+                    rings.supplementVisit(frame.ring, knock) == RingAdvisor.Advice.ROOM_BELL) {
+                frame.visitCandidate = focus;
+            }
+            frame.suppressKnock = knocks.suppress(samples, frame.embedding, frame.raw[0],
+                    frame.projection.knock, frame.pair, at);
             frame.pitches = rings.pitches();
-        } else rings.reset();
+        } else restartEvidence();
         if (collectProbe) frame.probe = probe.compare(output[0]);
         return frame;
     }

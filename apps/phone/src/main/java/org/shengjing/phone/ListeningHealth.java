@@ -30,7 +30,8 @@ final class ListeningHealth {
         mic=permitted(app,Manifest.permission.RECORD_AUDIO);
         quiet=app.policy.isQuiet();
         blank=app.listening && app.blankInput;
-        stalled=app.stalled(SystemClock.elapsedRealtime());
+        boolean reconnecting=app.listening && app.sessionReport.recovering() && !blank;
+        stalled=reconnecting || app.stalled(SystemClock.elapsedRealtime());
         for(Kind kind:Kind.values()){
             if(!app.policy.isEnabled(kind))continue;
             enabled.add(kind);
@@ -48,11 +49,14 @@ final class ListeningHealth {
         if(quiet) {
             headline="提醒已暂停";
             String end=app.pauseLabel();
-            detail=(app.listening?(mic?"仍在收音。":"麦克风权限已关闭。"):"")+(end.isEmpty()?"需手动恢复。":end+"。")
+            detail=(app.listening?(!mic?"麦克风权限已关闭。":reconnecting?"正在恢复收音。":"仍在收音。"):"")+(end.isEmpty()?"需手动恢复。":end+"。")
                 +"任务按原时间到期，暂停期间不补发。"+(blank?"当前收到空白音频。":"");
         } else if(!mic) {
             headline="麦克风不可用";
             detail="请先允许使用麦克风。";
+        } else if(reconnecting) {
+            headline="正在恢复收音";
+            detail=app.sessionReport.recoveryDetail();
         } else if(stalled) {
             headline="声音处理已中断";
             detail="请检查麦克风占用和监听状态。";
@@ -95,7 +99,7 @@ final class ListeningHealth {
 
     // Vibration is advisory. Text-only notifications can still reach the user.
     String taskBlock(boolean door,boolean alarm) {
-        if(quiet)return "提醒已暂停。"+(mic?"仍在收音。":"")+"请先恢复真实提醒。";
+        if(quiet)return "提醒已暂停。"+(mic && !stalled && !blank?"仍在收音。":"")+"请先恢复真实提醒。";
         if(!mic)return "请先允许麦克风权限。";
         if(stalled || blank || open.isEmpty())return headline+"。"+detail;
         if(alarm && !open.contains(Kind.ALARM))return "请先开启闹钟提醒，并允许对应的系统通知。";

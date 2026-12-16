@@ -189,9 +189,10 @@ public final class VisitActivity extends PhoneScreen {
         p.setBackground(new Glass.Surface(this,Glass.ACCENT,26));
         heading(p,VisitAgent.title(shown.goal)+" · "+shown.minutes+" 分钟",23);
         if (unnamedTime) text(p,"建议先等 30 分钟，随时可以修改。",17);
-        text(p,"①  留意敲门和门铃，第一次听到时提醒你。",18);
+        text(p,"①  留意已开启的来访声，识别后提醒你。",18);
         text(p,"②  "+shown.strategy()+"。",18);
         text(p,"③  你确认到了或时间用完，结束等候。",18);
+        if (demo == null) text(p,SoundDetector.VISIT_HINT,17);
         text(p,shown.reason()+(shown.effective == Mode.ONCE ? "" : "每次来访最多补一次。")+"不会自动续时。",16);
         String coverage = coverage();
         if (!coverage.isEmpty()) text(p,coverage,17).setTextColor(WARNING);
