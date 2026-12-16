@@ -28,6 +28,9 @@ public final class RingAdvisor {
     private long corroboratedAt = -1, recoveredAt = -1, temporalAt = -1;
     private final TemporalBell temporal;
     private final ResidenceBell residence;
+    private final DuplexBell duplex;
+    private final DeferredKnock pending = new DeferredKnock();
+    private long duplexAt = -1;
     private long residenceAt = -1;
     private long visitAt = -1;
     private long focusId = -1;
@@ -84,6 +87,7 @@ public final class RingAdvisor {
         this.room = room;
         temporal = room == null ? null : new TemporalBell();
         residence = room == null ? null : new ResidenceBell();
+        duplex = room == null ? null : new DuplexBell();
         this.spectrum = spectrum;
         contour = new ChimeContour(spectrum);
         specialist = learned ? new double[HOPS] : null;
@@ -164,6 +168,36 @@ public final class RingAdvisor {
         return Advice.ROOM_BELL;
     }
 
+    /** Run after recoverResidence. This state never changes the older models' cooldowns. */
+    public Advice refine(Advice prior, boolean knock) {
+        if (!eligible(prior, knock) || !acceptDuplex(false)) return prior;
+        duplexAt = last;
+        return Advice.ROOM_BELL;
+    }
+
+    /** Called only with a live, warmed-up visit and the result of supplementVisit. */
+    public Advice refineVisit(Advice prior, boolean knock) {
+        if (focusedFrames < 5 || focusId < 0 || !eligible(prior, knock) ||
+                (visitAt >= 0 && last-visitAt < RECOVERY_GAP_MS) || !acceptDuplex(true)) return prior;
+        visitAt = last;
+        return Advice.ROOM_BELL;
+    }
+
+    private boolean acceptDuplex(boolean focus) {
+        return (duplexAt < 0 || last-duplexAt >= RECOVERY_GAP_MS) &&
+                (temporalAt < 0 || last-temporalAt >= RECOVERY_GAP_MS) &&
+                (residenceAt < 0 || last-residenceAt >= RECOVERY_GAP_MS) &&
+                duplex.accepts(peak, focus);
+    }
+
+    /** Review only a weak double impact. Do not carry a held pair across a task change. */
+    public boolean reviewPair(KnockContext context, boolean pair, boolean veto, float[] raw,
+                              double support, long at, long focus, boolean ring) {
+        if (duplex == null) return pair;
+        return pending.review(pair, veto, raw, support, context.cluttered(at),
+                duplex.wave[2], duplex.general[2], at, focus, ring);
+    }
+
     /** Only while explicitly awaiting a visitor. Supply this observation's
      * recoverResidence result. Its cooldown cannot mute ordinary recognition. */
     public Advice supplementVisit(Advice prior, boolean knock) {
@@ -195,6 +229,9 @@ public final class RingAdvisor {
         contour.reset();
         if (room != null) room.reset();
         if (residence != null) residence.reset();
+        if (duplex != null) duplex.reset();
+        pending.reset();
+        duplexAt = -1;
         residenceAt = -1;
         visitAt = -1;
         focusId = -1;
@@ -228,6 +265,7 @@ public final class RingAdvisor {
         int shape = contour.observe(pcm, now);
         if (spectrum != null) spectralScores[next] = spectrum.score();
         if (residence != null) residence.append(pcm, embedding, current, spectrum);
+        if (duplex != null) duplex.observe(spectrum.pulse, embedding, current);
         return evaluate(current, shape, contour.metallic(), confidence, now);
     }
 

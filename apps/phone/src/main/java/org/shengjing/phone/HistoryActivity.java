@@ -108,6 +108,14 @@ public final class HistoryActivity extends PhoneScreen {
                 button(item,"处理这次等候",() -> startActivity(new Intent(this,VisitActivity.class)
                         .putExtra("visitId",e.id)));
             }
+            if (e.review==EventHistory.RingReview.DOORBELL) {
+                text(item,"这次只核对了提醒，没有保存录音。想让手机记住自家门铃，可在“门铃快速学习”中重新按两次门铃。",17);
+                button(item,"去学习自家门铃",()->go(SoundLearningActivity.class));
+            } else if (e.kind==Policy.Kind.DOORBELL && e.basis==EventHistory.Basis.PERSONAL &&
+                    e.feedback==EventHistory.Feedback.FALSE_ALARM) {
+                text(item,"标记误报不会修改示例。可暂停个人门铃或检查已保存的示例。",17);
+                button(item,"管理门铃示例",()->go(SoundLearningActivity.class));
+            }
             button(item,"查看识别信息",()->new AlertDialog.Builder(this)
                 .setTitle("声音识别信息")
                 .setMessage((e.uncertainRing?"铃声":e.kind.title)+"综合判定分数 "+

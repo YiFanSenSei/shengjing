@@ -20,6 +20,7 @@ final class PersonalSounds {
     private boolean bellPaused, teachingIgnore;
     private float[] firstIgnore, pendingIgnore;
     final PersonalMelody melody;
+    final PersonalQuickBell quick;
     private boolean melodyHit;
     private final SharedPreferences storage;
     // Only the last replaced example, only until leaving this screen. No backup file.
@@ -160,7 +161,7 @@ final class PersonalSounds {
         private int windows;
         private long last = -1;
         private Kind matched;
-        private boolean interrupted, mixed, bellMatch, alarmEvidence, ignored;
+        private boolean interrupted, mixed, bellMatch, alarmEvidence, ignored, quickMatch;
         private final boolean alarmCheck;
 
         Check(boolean alarmCheck) { this.alarmCheck = alarmCheck; }
@@ -208,6 +209,7 @@ final class PersonalSounds {
     PersonalSounds(Context context) {
         storage = context.getSharedPreferences("home_yamnet_v1", Context.MODE_PRIVATE);
         melody = new PersonalMelody(storage);
+        quick = new PersonalQuickBell(storage);
         try { bellPaused = storage.getBoolean(PAUSED, false); }
         catch (ClassCastException invalid) { storage.edit().remove(PAUSED).apply(); }
         for (Kind kind : Kind.values()) {
@@ -331,15 +333,51 @@ final class PersonalSounds {
     }
 
     boolean has(Kind kind) { return profiles.has(kind); }
-    boolean hasBell() { return has(Kind.DOORBELL) || melody.has(); }
+    boolean hasBell() { return has(Kind.DOORBELL) || melody.has() || quick.has(); }
     boolean active() { return has(Kind.ALARM) || has(Kind.KNOCK) || (hasBell() && !bellPaused); }
     boolean melodyHit() { return melodyHit; }
     void forgetMelody() {
         melody.forget();
+        clearPauseIfEmpty();
+    }
+    private void clearPauseIfEmpty() {
         if (!hasBell()) {
             bellPaused = false;
             storage.edit().remove(PAUSED).apply();
         }
+    }
+    boolean beginQuick(long now) {
+        if (now<0 || melody.busy() || capturing() || (selected!=null && !quick.hasDraft())) return false;
+        if (!quick.begin(now)) return false;
+        selected=Kind.DOORBELL;
+        start=now;
+        message=quick.hasDraft() ? "请再按一次同一个门铃。试认不会加入示例。" : "现在请按一次门铃。";
+        return true;
+    }
+
+    boolean saveQuick() {
+        if (selected!=Kind.DOORBELL || !quick.canSave()) return false;
+        discardUndo();
+        quick.save();
+        cancel();
+        message="已保存快速示例。"+(bellPaused()?"个人门铃仍暂停。":"建议用另一台设备的闹钟排查误认。");
+        return true;
+    }
+
+    boolean undoQuick() {
+        if (selected!=null || melody.busy() || !quick.canUndo()) return false;
+        quick.undo();
+        clearPauseIfEmpty();
+        message=quick.has()?"已恢复替换前的快速示例。":"已撤销快速学习。";
+        return true;
+    }
+
+    boolean forgetQuick() {
+        if (selected!=null || melody.busy() || !quick.has()) return false;
+        quick.forget();
+        clearPauseIfEmpty();
+        message="已删除快速示例。其他门铃档案保留。";
+        return true;
     }
     boolean strictKnock() { return strictKnock; }
     void setStrictKnock(boolean strict) {
@@ -354,6 +392,7 @@ final class PersonalSounds {
     void setBellPaused(boolean pause) {
         if (selected != null || melody.busy() || !hasBell()) return;
         melody.restart(0);
+        quick.resetStream();
         bellPaused = pause;
         storage.edit().putBoolean(PAUSED, pause).apply();
         message = pause ? "已暂停个人门铃，示例已保留。通用识别和其他声音设置不变。" : "已恢复个人门铃。";
@@ -368,7 +407,9 @@ final class PersonalSounds {
     Kind selected() { return selected; }
 
     boolean beginCheck(Kind kind, long now) {
-        if (kind == null || now < 0 || selected != null || !has(kind)) return false;
+        if (kind == null || now < 0 || selected != null ||
+                (!has(kind) && !(kind==Kind.DOORBELL && quick.has()))) return false;
+        quick.resetStream();
         selected = kind;
         start = now;
         check = new Check(false);
@@ -378,6 +419,7 @@ final class PersonalSounds {
 
     boolean beginAlarmCheck(long now) {
         if (now < 0 || selected != null || !hasBell()) return false;
+        quick.resetStream();
         selected = Kind.DOORBELL;
         start = now;
         check = new Check(true);
@@ -386,7 +428,7 @@ final class PersonalSounds {
     }
 
     boolean begin(Kind kind, long now) {
-        if (now < 0 || teachingIgnore || capturing() || ready() || kind == null || (selected != null && selected != kind)) return false;
+        if (now < 0 || teachingIgnore || quick.busy() || capturing() || ready() || kind == null || (selected != null && selected != kind)) return false;
         selected = kind;
         start = now;
         message = "现在请让" + kind.title + "响起一次";
@@ -399,6 +441,7 @@ final class PersonalSounds {
         tones.reset();
         addingPosition=positionVerified=alarmVerified=positionMatched=false;
         melody.cancel();
+        quick.cancel();
         teachingIgnore = false;
         firstIgnore = pendingIgnore = null;
         check = null;
@@ -427,6 +470,7 @@ final class PersonalSounds {
 
     private void finishCheck(long now) {
         message = check.result(selected, Math.min(duration(), now - start), bellPaused());
+        if (check.quickMatch) message+="\n快速示例匹配了这次声音。";
         start = -1;
         check = null;
         selected = null;
@@ -435,6 +479,12 @@ final class PersonalSounds {
     void finishIfDue(long now) {
         if (tones.expire(now)) trialReport="核对已过期，请单独再放一次闹钟。";
         if (!capturing() || now < start + duration()) return;
+        if (quick.busy()) {
+            start=-1;
+            message=quick.finish();
+            if (!quick.hasDraft()) selected=null;
+            return;
+        }
         if (teachingIgnore) {
             finishIgnore(now);
             return;
@@ -471,19 +521,23 @@ final class PersonalSounds {
                  float[] scores, RingAdvisor.Advice advice) {
         melodyHit = false;
         if (embedding == null || raw == null || raw.length < 6) {
+            quick.resetStream();
             melody.observe(at,null,null,advice,true,false);
             finishIfDue(at);
             return null;
         }
         Kind matched = profiles.match(embedding, raw, bellPaused);
-        boolean fromMelody = melody.observe(at,pitches,scores,advice,
-                matched == Kind.ALARM || matched == Kind.KNOCK || profiles.ignoredBellMatches(embedding),
+        boolean blocked=matched == Kind.ALARM || matched == Kind.KNOCK || profiles.ignoredBellMatches(embedding);
+        boolean fromQuick=quick.observe(at,at-start,pitches,embedding,raw,scores,advice,blocked,
+                !bellPaused || (checking() && selected==Kind.DOORBELL && at>=start+975));
+        boolean fromMelody = melody.observe(at,pitches,scores,advice,blocked,
                 matched == Kind.ALARM || raw[2] >= .40f && validScores(raw));
         if (fromMelody && !bellPaused && matched == null) {
             matched = Kind.DOORBELL;
             melodyHit = true;
         }
-        if (capturing() && at >= start + 975 && at <= start + duration()) {
+        if (fromQuick && !bellPaused && matched==null) matched=Kind.DOORBELL;
+        if (!quick.busy() && capturing() && at >= start + 975 && at <= start + duration()) {
             if (teachingIgnore) {
                 double score = profiles.bellCandidate(embedding, raw);
                 if (score > peak) {
@@ -508,7 +562,8 @@ final class PersonalSounds {
                             ? profiles.match(embedding, raw) : matched;
                     boolean corrected = selected == Kind.DOORBELL && compared == null
                             && profiles.hasIgnoredBell() && profiles.bellCandidate(embedding,raw) > 0;
-                    if (compared == null && selected == Kind.DOORBELL && fromMelody) compared = Kind.DOORBELL;
+                    if (compared == null && selected == Kind.DOORBELL && (fromMelody || fromQuick)) compared = Kind.DOORBELL;
+                    check.quickMatch |= selected==Kind.DOORBELL && fromQuick;
                     check.accept(at - start, compared, raw[2], corrected);
                 }
             } else {
@@ -533,7 +588,7 @@ final class PersonalSounds {
                     selected==Kind.DOORBELL?storage.getString(ALTERNATE,null):null);
         }catch(ClassCastException invalid){return null;}
     }
-    void discardUndo(){previous=null;}
+    void discardUndo(){previous=null;quick.discardUndo();}
     Kind undoKind(){return previous==null?null:previous.kind;}
     boolean restorePrevious(Kind expected){
         if(expected==null || expected!=undoKind() || selected!=null || melody.busy() || !has(expected))return false;
@@ -570,6 +625,7 @@ final class PersonalSounds {
     void save() {
         if (!canSave())return;
         Previous old=snapshot();
+        quick.discardUndo();
         if(addingPosition){
             float[] next=lesson.centroid();
             if(!profiles.rememberAlternate(next))return;
@@ -601,7 +657,7 @@ final class PersonalSounds {
             edit.remove(STRICT_KNOCK);
         }
         if (kind == Kind.DOORBELL) {
-            if (!melody.has()) {
+            if (!melody.has() && !quick.has()) {
                 bellPaused = false;
                 edit.remove(PAUSED);
             }
@@ -612,7 +668,10 @@ final class PersonalSounds {
 
     void forget(Kind kind) {
         cancel();
-        if (kind == Kind.DOORBELL) melody.forget();
+        if (kind == Kind.DOORBELL) {
+            melody.forget();
+            quick.forget();
+        }
         removeProfile(kind);
         message = "已删除" + kind.title + "特征。";
     }

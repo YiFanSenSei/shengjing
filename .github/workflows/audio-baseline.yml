@@ -25,6 +25,7 @@ jobs:
           .venv/bin/python -m unittest discover -s evaluation -p 'test_temporal.py'
           .venv/bin/python -m unittest discover -s evaluation -p 'test_impact_guard.py'
           .venv/bin/python -m unittest discover -s evaluation -p 'test_rc12*.py'
+          .venv/bin/python -m unittest discover -s evaluation -p 'test_rc13*.py'
           .venv/bin/python -m unittest discover -s evaluation -p 'test_residence.py'
       - name: Verify continuous policy replay on a fixed score sequence
         run: |
