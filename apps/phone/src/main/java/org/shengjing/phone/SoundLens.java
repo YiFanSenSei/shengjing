@@ -1,177 +1,242 @@
 package org.shengjing.phone;
 
 import android.animation.ValueAnimator;
-import android.graphics.*;
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
+import android.graphics.ColorMatrix;
+import android.graphics.ColorMatrixColorFilter;
+import android.graphics.LinearGradient;
+import android.graphics.Paint;
+import android.graphics.Path;
+import android.graphics.Rect;
+import android.graphics.RectF;
+import android.graphics.Shader;
 import android.view.View;
-import android.widget.LinearLayout;
+import java.util.Arrays;
 
 /**
- * A single optical surface on top of a refracted ribbon. Draws in logical coordinates.
- * The only live input is a scalar from a completed inference window. No PCM is supplied.
+ * 晴窗 / 夜航. Only a level from an already completed analysis window reaches
+ * this view. Contours respond to loudness, not a frequency or identity estimate.
  */
 final class SoundLens extends View {
-    private static final int[] HEIGHTS={9,20,40,25,60,82,47,66,36,21,9};
-    private static final Shader.TileMode CLAMP=Shader.TileMode.CLAMP;
+    private static final int COLUMNS=65, HISTORY=17;
+    private static final float TURN=(float)(2*Math.PI);
     private final PhoneScreen screen;
-    private final Paint paint=new Paint(Paint.ANTI_ALIAS_FLAG | Paint.DITHER_FLAG);
-    private final Path band=new Path(), line=new Path(), aperture=new Path();
-    private final Path mutedBell=new Path();
     private final Rect visibleArea=new Rect();
-    private final RectF edge=new RectF(-70,-70,70,70);
-    private final Shader haze=new RadialGradient(-53,-8,84,0x96ffffff,0x00ffffff,CLAMP);
-    private final Shader shadow=new RadialGradient(0,10,81,
-        new int[]{0x3a4384cf,0x4c4b93da,0x00407bbe},new float[]{0,.7f,1},CLAMP);
-    private final Shader water=new LinearGradient(-162,0,165,18,
-        new int[]{0x0063d6ff,0xb64ccff1,0xb565aaff,0xb97c8bff,0x009f6cec},null,CLAMP);
-    private final Shader light=new LinearGradient(-166,0,166,0,
-        new int[]{0x00ffffff,0x98ffffff,0xeeffffff,0x8cffffff,0x00ffffff},null,CLAMP);
-    private final Shader glass=new RadialGradient(-12,-20,98,
-        new int[]{0xc8ffffff,0xabf5fbff,0x7ae2f3ff,0xc68fc3ff,0xefffffff},
-        new float[]{0,.43f,.71f,.91f,1},CLAMP);
-    private final Shader rim=new SweepGradient(0,0,
-        new int[]{0x96ffffff,0xfffafaff,0x866397ee,0xf8ffffff,0x99ffffff,
-                0xffffffff,0x96acdfff,0xe5ffffff,0x96ffffff},null);
-    private final Shader shine=new LinearGradient(-20,-68,3,-9,0xf8ffffff,0x00ffffff,CLAMP);
-    private final Shader signal=new LinearGradient(-48,-30,45,33,
-        new int[]{0xff007894,0xff1556d9,0xff4d49c8},null,CLAMP);
-    private final Shader arc=new SweepGradient(0,0,
-        new int[]{0xff348bdc,0xff6f7bf2,0xff2374cd,0xff02a7bb,0xff348bdc},null);
+    private final RectF bounds=new RectF();
+    private final Paint paint=new Paint(Paint.ANTI_ALIAS_FLAG | Paint.DITHER_FLAG);
+    private final Paint picture=new Paint(Paint.FILTER_BITMAP_FLAG);
+    private final ColorMatrixColorFilter idle;
+    private final Path mutedBell=new Path();
     private final ValueAnimator pulse=ValueAnimator.ofFloat(0,1);
-    private float gain=.12f,phase,fromPhase;
-    private boolean listening,quiet;
-    SoundLens(PhoneScreen owner,LinearLayout parent) {
+    private final float[] history=new float[HISTORY];
+    private final float[] previous=new float[HISTORY];
+    private final float[] dots=new float[COLUMNS*21*2];
+    private final float[] ticks=new float[COLUMNS*8];
+    private final Shader sunrise=new LinearGradient(-37,-48,37,48,
+            new int[]{0xffa65325,0xffd67b32,0xffcb6434,0xff917b41},null,Shader.TileMode.CLAMP);
+    private Bitmap scene;
+    private float gain,start,end,phase,fromPhase,progress;
+    private boolean listening,quiet,compact;
+
+    SoundLens(PhoneScreen owner) {
         super(owner);
         screen=owner;
+        // The adjacent native title carries the state. This layer must not
+        // consume a tap or announce every analysis window through TalkBack.
         setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
-        aperture.addCircle(0,0,70,Path.Direction.CW);
-        // A crossed bell means reminders are muted. The meter can still be live.
+        ColorMatrix desaturate=new ColorMatrix();
+        desaturate.setSaturation(.42f);
+        idle=new ColorMatrixColorFilter(desaturate);
+        picture.setColorFilter(idle);
         mutedBell.moveTo(-8,-6);
         mutedBell.cubicTo(-8,-17,8,-17,8,-6);
         mutedBell.lineTo(8,0);mutedBell.lineTo(11,5);
         mutedBell.lineTo(-11,5);mutedBell.lineTo(-8,0);mutedBell.close();
         mutedBell.moveTo(-3,9);mutedBell.quadTo(0,13,3,9);
-        pulse.setDuration(226);
+        for(int i=0;i<COLUMNS;i++){
+            float x=i*5.25f+3, length=i%8==0?7:3;
+            int k=i*8;
+            ticks[k]=ticks[k+2]=ticks[k+4]=ticks[k+6]=x;
+            ticks[k+1]=0;ticks[k+3]=length;
+            ticks[k+5]=120-length;ticks[k+7]=120;
+        }
+        pulse.setDuration(218);
         pulse.setInterpolator(Glass.EASE);
-        pulse.addUpdateListener(anim->{
-            gain=(float)anim.getAnimatedValue();
-            phase=fromPhase+.73f*anim.getAnimatedFraction();
+        pulse.addUpdateListener(animation->{
+            progress=animation.getAnimatedFraction();
+            gain=start+(end-start)*progress;
+            phase=fromPhase+(.09f+.17f*end)*progress;
             invalidate();
         });
-        int h=getResources().getConfiguration().screenHeightDp;
-        int height=owner.largeType()?104:h<680?132:h>880?205:184;
-        parent.addView(this,new LinearLayout.LayoutParams(-1,owner.dp(height)));
+    }
+
+    void compact(boolean value) {
+        if(value==compact)return;
+        compact=value;
+        rest();
     }
 
     void state(boolean running,boolean paused) {
         if(listening==running && quiet==paused)return;
-        listening=running;quiet=paused;
-        pulse.cancel();
-        gain=running?.24f:.12f;
-        if(!running)phase=0;
-        invalidate();
+        listening=running;
+        quiet=paused;
+        picture.setColorFilter(listening?null:idle);
+        rest();
     }
+
     void level(double dbfs) {
-        if(!listening || !screen.motionEnabled() || !isShown() || getWindowVisibility()!=VISIBLE ||
-                !getLocalVisibleRect(visibleArea))return;
+        if(!listening || !isShown() || getWindowVisibility()!=VISIBLE ||
+                !getLocalVisibleRect(visibleArea) || !screen.motionEnabled())return;
         float input=Double.isFinite(dbfs)?(float)Math.max(0,Math.min(1,(dbfs+60)/46)):0;
-        float target=input*.82f+.08f;
-        if(Math.abs(gain-target)<.02f)return;
+        if(compact || screen.night) {
+            // Interpolate from what's actually on screen even when two
+            // callbacks arrive closer together than the usual 250 ms.
+            boolean changed=false;
+            for(int i=0;i<HISTORY;i++)previous[i]+=progress*(history[i]-previous[i]);
+            for(int i=0;i<HISTORY;i++){
+                history[i]=i==HISTORY-1 ? input : history[i+1];
+                changed|=Math.abs(previous[i]-history[i])>.012f;
+            }
+            if(!changed)return;
+        } else if(Math.abs(gain-input)<.018f)return;
         pulse.cancel();
-        fromPhase=phase%(2f*(float)Math.PI);
-        pulse.setFloatValues(gain,target);
+        start=gain;
+        end=input;
+        fromPhase=phase%TURN;
+        progress=0;
         pulse.start();
     }
+
     void rest() {
         pulse.cancel();
-        phase=0;gain=listening?.24f:.12f;
+        phase=gain=progress=0;
+        Arrays.fill(history,0);
+        Arrays.fill(previous,0);
         invalidate();
     }
-    @Override protected void onDetachedFromWindow(){rest();super.onDetachedFromWindow();}
 
-    private void color(int color){
-        paint.setStyle(Paint.Style.FILL);paint.setShader(null);paint.setColor(color);
+    @Override public void onVisibilityAggregated(boolean visible) {
+        super.onVisibilityAggregated(visible);
+        if(!visible)rest();
     }
-    private void fill(Shader shader) {
-        paint.setStyle(Paint.Style.FILL);paint.setColor(Color.WHITE);paint.setShader(shader);
+
+    @Override protected void onDetachedFromWindow() {
+        rest();
+        super.onDetachedFromWindow();
     }
-    private void stroke(Shader shader,float width){
-        fill(shader);paint.setStyle(Paint.Style.STROKE);paint.setStrokeCap(Paint.Cap.ROUND);
-        paint.setStrokeWidth(width);
+
+    @Override protected void onSizeChanged(int w,int h,int oldWidth,int oldHeight) {
+        super.onSizeChanged(w,h,oldWidth,oldHeight);
+        if(!compact && !screen.night && w>0 && h>0)prepareWindow();
     }
-    private void ribbons(Canvas c) {
-        band.rewind();
-        band.moveTo(-265,5);
-        band.cubicTo(-137,-85,-69,68,55,7);
-        band.cubicTo(143,-36,195,-12,265,13);
-        band.lineTo(265,28);
-        band.cubicTo(146,-8,112,41,32,40);
-        band.cubicTo(-94,38,-141,-49,-265,18);
-        band.close();
-        fill(water);paint.setAlpha(165);c.drawPath(band,paint);
-        for(int i=0;i<19;i++){
-            float y=i*2.4f;
-            line.rewind();line.moveTo(-265,y-5);
-            line.cubicTo(-139,-93+y*1.5f,-64,63-y*.42f,49,5+y*.56f);
-            line.cubicTo(153,-48+y*1.74f,176,-8+y*.7f,265,-21+y);
-            stroke(i%4==0 ? light:water,i%4==0?1.15f:.7f);
-            paint.setAlpha(i%4==0?210:130);
-            c.drawPath(line,paint);
-        }
-        line.rewind();line.moveTo(-265,15);line.cubicTo(-149,88,-89,-39,12,-17);
-        line.cubicTo(110,6,138,74,265,4);
-        stroke(light,1.9f);c.drawPath(line,paint);
+
+    private void prepareWindow(){
+        int width=Math.max(390,Math.min(650,Math.round(getWidth()*310f/getHeight())));
+        if(scene==null || scene.getWidth()!=width*2)scene=WindowScene.create(width);
     }
-    private void muted(Canvas c) {
-        c.save();c.translate(50,49);
-        color(0xff823407);c.drawCircle(0,0,20,paint);
-        color(Color.WHITE);
-        paint.setStyle(Paint.Style.STROKE);paint.setStrokeCap(Paint.Cap.ROUND);
-        paint.setStrokeJoin(Paint.Join.ROUND);paint.setStrokeWidth(2.5f);
-        c.drawCircle(0,0,20,paint);
-        c.drawPath(mutedBell,paint);
-        paint.setColor(0xff823407);paint.setStrokeWidth(6.5f);c.drawLine(-11,-11,11,11,paint);
-        paint.setColor(Color.WHITE);paint.setStrokeWidth(2.8f);c.drawLine(-11,-11,11,11,paint);
-        c.restore();
-    }
+
     @Override protected void onDraw(Canvas c) {
         super.onDraw(c);
-        float scale=Math.min(getHeight(),getWidth())/184f;
-        if(scale<=0)return;
-        c.save();c.translate(getWidth()/2f,getHeight()/2f);c.scale(scale,scale);
-        if(!screen.solid){
-            fill(haze);c.drawCircle(-53,-8,106,paint);
-            c.save();c.scale(getWidth()/(340f*scale),1);ribbons(c);c.restore();
-            fill(shadow);c.drawCircle(0,12,86,paint);
-            c.save();c.clipPath(aperture);c.scale(1.35f,1.3f);c.rotate(-11);ribbons(c);c.restore();
-            fill(glass);c.drawCircle(0,0,70,paint);
-            stroke(rim,3.8f);c.drawCircle(0,0,70,paint);
-            stroke(light,1.1f);paint.setAlpha(180);c.drawCircle(0,0,65,paint);
-            stroke(shine,5);c.drawArc(edge,211,111,false,paint);
-            fill(shine);c.drawOval(-49,-65,45,-12,paint);
-            stroke(light,1.9f);c.drawArc(edge,32,84,false,paint);
-            if(listening && !quiet){
-                float wave=75+gain*9;
-                stroke(arc,1.65f);paint.setAlpha(142);c.drawCircle(0,0,wave,paint);
-                stroke(arc,3f);paint.setAlpha(185);
-                c.drawArc(-wave,-wave,wave,wave,202,40+gain*62,false,paint);
-                c.drawArc(-wave,-wave,wave,wave,22,40+gain*62,false,paint);
-            }
-        } else {
-            color(0xffffffff);c.drawCircle(0,0,68,paint);
-            color(0xff53779c);paint.setStrokeWidth(1.5f);paint.setStyle(Paint.Style.STROKE);c.drawCircle(0,0,68,paint);
-            if(listening && !quiet){
-                paint.setColor(0xff174b9d);paint.setStrokeWidth(3);
-                c.drawCircle(0,0,76+gain*7,paint);
+        if(getWidth()<=0 || getHeight()<=0)return;
+        if(compact || screen.night)drawMeter(c);
+        else drawWindow(c);
+        if(quiet)drawMuted(c);
+    }
+
+    private void drawWindow(Canvas c){
+        if(scene==null)prepareWindow();
+        // Extend the sky above the horizon when a translated label adds height.
+        // Keep the sill against the lower edge and clear the controls at left.
+        float width=scene.getWidth()*.5f;
+        float sx=getWidth()/width, sy=Math.min(sx,getHeight()/310f);
+        float top=getHeight()-342*sy;
+        if(top>0)c.drawColor(0xfffcf6e6);
+        bounds.set(0,top,getWidth(),getHeight());
+        c.drawBitmap(scene,null,bounds,picture);
+        if(!listening)return;
+        c.save();
+        c.translate(WindowScene.sunX(width)*sx,top+WindowScene.SUN_Y*sy);
+        c.scale(sx,sy);
+        c.rotate(phase*57.29578f);
+        float scale=1+gain*.115f;
+        c.scale(scale,scale);
+        paint.setShader(sunrise);
+        paint.setStyle(Paint.Style.STROKE);
+        paint.setStrokeWidth(.72f);
+        paint.setAlpha(Math.round(64+gain*63));
+        for(Path contour:SolarRing.LINES)c.drawPath(contour,paint);
+        paint.setShader(null);
+        c.restore();
+    }
+
+    /** Precompute a family of closed harmonic curves once. Per frame only
+     * the phase and radius change, with no tessellation loop on the UI thread. */
+    private static final class SolarRing {
+        static final Path[] LINES=new Path[15];
+        static {
+            for(int j=0;j<LINES.length;j++) {
+                double a=2*Math.PI*j/LINES.length;
+                Path line=LINES[j]=new Path();
+                for(int i=0;i<96;i++){
+                    double t=2*Math.PI*i/96;
+                    double r=40+3.8*Math.sin(a+2*t)+2.9*Math.cos(3*t-a)
+                            +1.9*Math.cos(5*t+2*a)+1.65*Math.sin(t-2*a);
+                    float x=(float)(Math.cos(t)*r),y=(float)(Math.sin(t)*r);
+                    if(i==0)line.moveTo(x,y);
+                    else line.lineTo(x,y);
+                }
+                line.close();
             }
         }
-        if(quiet)color(0xff94500a);else if(screen.solid)color(0xff174b9d);else fill(signal);
-        paint.setStrokeCap(Paint.Cap.ROUND);paint.setStrokeWidth(6);
-        for(int i=0;i<HEIGHTS.length;i++) {
-            float h=HEIGHTS[i]*(.41f+gain*(.18f+.11f*(float)Math.sin(i*1.1+phase)));
-            float x=(i-5)*9;
-            c.drawLine(x,-h,x,h,paint);
+    }
+
+    private void drawMeter(Canvas c) {
+        c.save();
+        c.scale(getWidth()/342f,getHeight()/120f);
+        paint.setColor(screen.BLUE);
+        paint.setStrokeCap(Paint.Cap.BUTT);
+        paint.setStyle(Paint.Style.STROKE);
+        paint.setStrokeWidth(1);
+        paint.setAlpha(103);
+        c.drawLines(ticks,paint);
+        // 17 real observations span four seconds of nominal capture. Four
+        // sub-columns per window smooth the travel without inventing peaks.
+        int count=0;
+        for(int i=0;i<COLUMNS;i++) {
+            int left=i/4,right=Math.min(left+1,HISTORY-1);
+            float t=(i%4)/4f;
+            float a=previous[left]+(history[left]-previous[left])*progress;
+            float b=previous[right]+(history[right]-previous[right])*progress;
+            int rows=Math.round(10*(a+(b-a)*t));
+            for(int y=-rows;y<=rows;y++){
+                dots[count++]=i*5.25f+3;
+                dots[count++]=60+y*5;
+            }
         }
-        if(quiet)muted(c);
+        paint.setAlpha(listening?255:120);
+        paint.setStrokeCap(Paint.Cap.ROUND);
+        paint.setStrokeWidth(3.65f);
+        c.drawPoints(dots,0,count,paint);
+        c.restore();
+    }
+
+    private void drawMuted(Canvas c) {
+        c.save();
+        float scale=Math.min(getResources().getDisplayMetrics().density,getHeight()/48f);
+        c.translate(getWidth()-24*scale,getHeight()-24*scale);
+        c.scale(scale,scale);
+        paint.setStyle(Paint.Style.FILL);
+        paint.setColor(0xff80411b);
+        c.drawCircle(0,0,18,paint);
+        paint.setColor(0xffffffff);
+        paint.setStyle(Paint.Style.STROKE);
+        paint.setStrokeCap(Paint.Cap.ROUND);
+        paint.setStrokeJoin(Paint.Join.ROUND);paint.setStrokeWidth(2.5f);
+        c.drawCircle(0,0,18,paint);
+        c.drawPath(mutedBell,paint);
+        paint.setColor(0xff80411b);paint.setStrokeWidth(6.5f);c.drawLine(-11,-11,11,11,paint);
+        paint.setColor(0xffffffff);paint.setStrokeWidth(2.8f);c.drawLine(-11,-11,11,11,paint);
         c.restore();
     }
 }

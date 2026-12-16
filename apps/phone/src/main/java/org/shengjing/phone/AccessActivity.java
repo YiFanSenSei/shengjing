@@ -42,6 +42,7 @@ public final class AccessActivity extends PhoneScreen {
     private void page(String title){
         generation++;
         body.removeAllViews();
+        revealContent(body);
         if(android.os.Build.VERSION.SDK_INT>=28)body.setAccessibilityPaneTitle(title);
         heading(body,title,28);
         scroller.scrollTo(0,0);
@@ -67,7 +68,7 @@ public final class AccessActivity extends PhoneScreen {
         action(start,"自定义提醒节奏",this::chooseRhythm);
         action(start,"请家人帮我设置",this::consent);
         LinearLayout display=card(body);
-        heading(display,"显示模式",22);
+        mark(heading(display,"显示模式",22),R.drawable.ic_tune);
         text(display,"点选立即生效。可在显示设置中继续微调。",18);
         for(String key:PROFILES){
             Button choice=action(display,name(key),()->{
@@ -79,7 +80,7 @@ public final class AccessActivity extends PhoneScreen {
             if(profile.equals(key))primary(choice);
         }
         LinearLayout test=card(body);
-        heading(test,"检查真实提醒",22);
+        mark(heading(test,"检查真实提醒",22),R.drawable.ic_watch);
         text(test,"手机振动受系统设置控制。手表可能使用自己的节奏，请分别核对。",18);
         action(test,"打开权限与手表测试",()->go(SetupActivity.class));
         for(Signal s:chosen)action(test,"系统设置 · "+s.title+"分明节奏",()->channelSettings(s.channel()));

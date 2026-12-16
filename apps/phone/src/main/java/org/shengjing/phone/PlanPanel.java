@@ -50,10 +50,10 @@ final class PlanPanel {
             container.removeView(panel);
             container.addView(panel,container.indexOfChild(form));
         }
-        panel.setBackground(new Glass.Surface(page,Glass.ACCENT,26));
-        page.heading(panel,service.direct() ? "这次的家庭计划" : "这次会发出什么？",22);
+        AssistantUi.labelled(page,page.heading(panel,service.direct() ?
+                "这次的家庭计划" : "这次会发出什么？",22),R.drawable.ic_helper_spark);
         if (!service.direct()) {
-            page.text(panel,sentence,19);
+            AssistantUi.quote(page,panel,sentence);
             page.text(panel,review.describe(),17);
         }
         if (service.direct()) {
@@ -101,12 +101,13 @@ final class PlanPanel {
             if (allowLocal && pending==null) page.tryLocal(this);
         });
         localFollowUp.setVisibility(View.GONE);
-        page.button(panel,"返回本机规划",()->page.leavePanel(this,"已返回本机。"));
+        AssistantUi.quiet(page,page.button(panel,"返回本机规划",()->page.leavePanel(this,"已返回本机。")));
         if (service.direct()) {
-            page.text(panel,sentence,19);
+            AssistantUi.quote(page,panel,sentence);
             page.text(panel,review.describe(),17);
         }
         page.scroller.scrollTo(0,0);
+        AssistantUi.reveal(page,panel);
     }
 
     private EditText editor(String hint,int variation) {
@@ -118,17 +119,21 @@ final class PlanPanel {
         editor.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS|variation);
         editor.setImeOptions(EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING);
         editor.setSingleLine(true);
-        editor.setTextSize(17);
-        editor.setTextColor(page.INK);
-        editor.setHintTextColor(page.muted);
-        editor.setMinHeight(page.dp(54));
-        panel.addView(editor,new LinearLayout.LayoutParams(-1,-2));
+        page.fieldStyle(editor);
+        page.type(editor,17,54);
+        LinearLayout.LayoutParams params=new LinearLayout.LayoutParams(-1,-2);
+        params.setMargins(0,page.dp(5),0,page.dp(5));
+        panel.addView(editor,params);
         return editor;
     }
 
     private void report(String message) {
         page.show(status,message);
         status.setVisibility(View.VISIBLE);
+        status.setBackground(new Glass.Surface(page,Glass.ACCENT,16));
+        status.setPadding(page.dp(14),page.dp(12),page.dp(14),page.dp(12));
+        status.setTextColor(page.INK);
+        AssistantUi.reveal(page,status);
     }
 
     boolean valid() { return !closed && page.currentReview(review) && (pair==null || pair.current(page)); }

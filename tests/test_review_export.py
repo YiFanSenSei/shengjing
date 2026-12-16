@@ -11,6 +11,8 @@ class ReviewExport(unittest.TestCase):
     def test_only_the_phone_and_core_allowlist_is_admitted(self):
         for name in ('agent/engine/src/main/java/org/shengjing/core/Policy.java',
                      'apps/phone/src/main/res/xml/backup_rules.xml',
+                     'apps/phone/src/main/res/anim/page_enter.xml',
+                     'apps/phone/src/main/res/values/styles.xml',
                      'apps/phone/src/main/res/mipmap-anydpi-v26/ic_shengjing.xml'):
             self.assertTrue(export.allowed(name, export.BASE))
         for name in ('.git/config', 'private/signing/local.txt', 'apps/phone/src/main/assets/debug.json',

@@ -1,6 +1,8 @@
 package org.shengjing.phone;
 
 import android.graphics.drawable.Drawable;
+import android.graphics.Canvas;
+import android.graphics.Paint;
 import android.graphics.Typeface;
 import android.view.Gravity;
 import android.widget.Button;
@@ -16,6 +18,8 @@ final class SectionBar extends LinearLayout {
         new Item("我的","我的",R.drawable.ic_person,PersonalActivity.class)
     };
     private final PhoneScreen page;
+    private final Paint stripe=new Paint(Paint.ANTI_ALIAS_FLAG);
+    private int active;
     static boolean contains(PhoneScreen page){return contains(page.getClass());}
     static boolean contains(Class<?> screen){
         for(Item item:ITEMS)if(item.screen==screen)return true;
@@ -26,15 +30,17 @@ final class SectionBar extends LinearLayout {
         this.page=page;
         setOrientation(HORIZONTAL);
         setGravity(Gravity.CENTER);
-        setBackground(new Glass.Surface(page,Glass.SHEET,32));
-        int gap=page.dp(4);
-        setPadding(gap,gap,gap,gap);
-        setElevation(gap);
+        setBackgroundColor(page.paper());
+        stripe.setColor(page.BLUE);
+        int gap=page.dp(5);
+        int side=Math.max(page.dp(8),(getResources().getDisplayMetrics().widthPixels-page.dp(600))/2);
+        setPadding(side,gap,side,gap);
         for(Item item:ITEMS){
             boolean here=item.screen==page.getClass();
             Button tab=new Glass.Action(page);
             tab.setBackgroundTintList(null);
-            tab.setBackground(Glass.control(page,here?Glass.PRIMARY:Glass.ROW,26));
+            if(here)active=getChildCount();
+            tab.setBackground(Glass.control(page,Glass.ROW,18));
             tab.setStateListAnimator(null);
             tab.setAllCaps(false);
             tab.setSingleLine(false);
@@ -42,10 +48,11 @@ final class SectionBar extends LinearLayout {
             tab.setMinimumWidth(0);
             tab.setSelected(here);
             tab.setContentDescription(item.title);
-            tab.setTextColor(here?PhoneScreen.WHITE:page.muted);
+            tab.setTextColor(here?page.BLUE:page.muted);
             tab.setTypeface(Typeface.DEFAULT,here?Typeface.BOLD:Typeface.NORMAL);
             tab.setGravity(Gravity.CENTER);
-            tab.setPadding(0,gap,0,gap);
+            tab.setPadding(0,page.dp(3),0,page.dp(3));
+            tab.setCompoundDrawablePadding(page.dp(3));
             tab.setOnClickListener(v->{
                 if(!here)page.go(item.screen);
                 else if(page.motionEnabled())page.scroller.smoothScrollTo(0,0);
@@ -54,6 +61,16 @@ final class SectionBar extends LinearLayout {
             addView(tab,new LayoutParams(0,-2,1f));
         }
         resize();
+    }
+    @Override protected void dispatchDraw(Canvas canvas){
+        super.dispatchDraw(canvas);
+        stripe.setColor(page.divider());
+        canvas.drawRect(0,0,getWidth(),Math.max(1,page.dp(1)),stripe);
+        var here=getChildAt(active);
+        float center=(here.getLeft()+here.getRight())*.5f;
+        stripe.setColor(page.BLUE);
+        canvas.drawRoundRect(center-page.dp(18),0,center+page.dp(18),page.dp(3),
+                page.dp(2),page.dp(2),stripe);
     }
     void resize(){
         var config=getResources().getConfiguration();
@@ -67,8 +84,11 @@ final class SectionBar extends LinearLayout {
             tab.setTextSize(compact && config.screenWidthDp<360?16:size);
             tab.setMinHeight(page.dp(size==20?60:52));
             Drawable glyph=compact?null:page.getDrawable(item.icon).mutate();
-            if(glyph!=null)glyph.setTint(tab.getCurrentTextColor());
-            tab.setCompoundDrawablesRelativeWithIntrinsicBounds(null,glyph,null,null);
+            if(glyph!=null){
+                glyph.setTint(tab.getCurrentTextColor());
+                glyph.setBounds(0,0,page.dp(24),page.dp(24));
+            }
+            tab.setCompoundDrawablesRelative(null,glyph,null,null);
         }
     }
 }

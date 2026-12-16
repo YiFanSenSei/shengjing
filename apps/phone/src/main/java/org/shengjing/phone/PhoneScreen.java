@@ -19,9 +19,44 @@ import android.widget.*;
 import java.util.WeakHashMap;
 
 abstract class PhoneScreen extends Activity {
-    static final int MUTED=0xff38516d, WHITE=0xffffffff;
-    int INK=0xff102846, BLUE=0xff154f9d, WARNING=0xff88370b, muted=MUTED;
+    static final int MUTED=0xff52615a, WHITE=0xffffffff;
+    int INK=0xff162f28, BLUE=0xff15543f, WARNING=0xff933f14, muted=MUTED;
     boolean night,elder,hearing;
+    private LinearLayout titleBar;
+    private boolean changingTheme;
+    int onAccent(){return night?0xff17160f:WHITE;}
+    int paper(){return night?0xff101110:0xfffffcf6;}
+    int soft(){return night?0xff353022:0xffe4eee3;}
+    int divider(){return night?0xff494b45:0xffdedfd5;}
+    int accentText(){return BLUE;}
+    private boolean wantsNight(){
+        if(!app.store.visual("follow_system"))return app.store.visual("high_contrast");
+        return (getResources().getConfiguration().uiMode & android.content.res.Configuration.UI_MODE_NIGHT_MASK)
+                ==android.content.res.Configuration.UI_MODE_NIGHT_YES;
+    }
+    private void syncTheme(){
+        if(changingTheme || isFinishing() || isDestroyed() || wantsNight()==night)return;
+        changingTheme=true;
+        recreate();
+    }
+    void contrastControl(LinearLayout parent){
+        toggle(parent,"夜航 · 高对比度",night,(v,on)->{
+            if(on==night)return;
+            app.store.visual("follow_system",false);
+            app.store.visual("high_contrast",on);
+            if(systemMode!=null && systemMode.isChecked())systemMode.setChecked(false);
+            syncTheme();
+        });
+    }
+    private Switch systemMode;
+    void followSystem(LinearLayout parent){
+        systemMode=toggle(parent,"跟随系统深浅色",app.store.visual("follow_system"),(v,on)->{
+            if(!on && app.store.visual("follow_system"))app.store.visual("high_contrast",night);
+            app.store.visual("follow_system",on);
+            syncTheme();
+        });
+        text(parent,"默认使用晴窗。手动切换夜航后不再跟随系统。",16);
+    }
     private LinearLayout shell;
     private SectionBar sections;
     ScrollView scroller;
@@ -55,14 +90,13 @@ abstract class PhoneScreen extends Activity {
     private final Runnable tick=new Runnable(){public void run(){refresh();handler.postDelayed(this,1000);}};
 
     @Override protected void onCreate(Bundle state){
-        night=(getResources().getConfiguration().uiMode & android.content.res.Configuration.UI_MODE_NIGHT_MASK)
-                ==android.content.res.Configuration.UI_MODE_NIGHT_YES;
+        app=(App)getApplication();
+        night=wantsNight();
+        setTheme(night?R.style.Night:R.style.Sunny);
         if(night){
-            setTheme(android.R.style.Theme_Material_NoActionBar);
-            INK=0xfff0f7ff;muted=0xffc1d6ef;BLUE=0xffa7d9ff;WARNING=0xffffca93;
+            INK=0xfffffcf3;muted=0xffc4c5bc;BLUE=0xffffca55;WARNING=0xffffbe86;
         }
         super.onCreate(state);
-        app=(App)getApplication();
         elder=app.store.visual("elder");
         hearing=app.store.visual("hearing");
         solid=elder || app.store.visual("opaque");
@@ -73,6 +107,8 @@ abstract class PhoneScreen extends Activity {
         shell.setBackground(new Glass.Surface(this,Glass.CANVAS,0));
         ScrollView scroll=scroller=new ScrollView(this);
         scroll.setFillViewport(true);
+        if(Build.VERSION.SDK_INT>=31)scroll.setEdgeEffectColor(BLUE);
+        if(Build.VERSION.SDK_INT>=29)getWindow().getDecorView().setForceDarkAllowed(false);
         scroll.setVerticalScrollBarEnabled(false);
         scroll.setOverScrollMode(View.OVER_SCROLL_IF_CONTENT_SCROLLS);
         if(Build.VERSION.SDK_INT>=30){
@@ -84,8 +120,10 @@ abstract class PhoneScreen extends Activity {
                 if(sections!=null)sections.setVisibility(insets.isVisible(android.view.WindowInsets.Type.ime())?View.GONE:View.VISIBLE);
                 return insets;
             });
-            getWindow().getDecorView().setSystemUiVisibility(night?0:View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
         }
+        // API 26 supports dark navigation icons via the view flag. The theme attribute requires 27.
+        getWindow().getDecorView().setSystemUiVisibility(night?0:
+                View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
         layout=new LinearLayout(this);
         layout.setOrientation(LinearLayout.VERTICAL);
         int side=dp(Math.max(compact()?12:16,(getResources().getConfiguration().screenWidthDp-600)/2));
@@ -95,15 +133,25 @@ abstract class PhoneScreen extends Activity {
         if(SectionBar.contains(this)){
             sections=new SectionBar(this);
             LinearLayout.LayoutParams bar=new LinearLayout.LayoutParams(-1,-2);
-            bar.setMargins(side,dp(3),side,dp(7));
             shell.addView(sections,bar);
         }
         setContentView(shell);
+        if(state!=null && state.containsKey("themeScroll")){
+            int y=state.getInt("themeScroll");
+            scroller.post(()->scroller.scrollTo(0,y));
+        }
         if(!(this instanceof MainActivity)) {
-            Button back=button(layout,"返回",this::finish);
+            titleBar=new LinearLayout(this);
+            titleBar.setGravity(Gravity.CENTER_VERTICAL);
+            titleBar.setOrientation(compact()?LinearLayout.VERTICAL:LinearLayout.HORIZONTAL);
+            layout.addView(titleBar,new LinearLayout.LayoutParams(-1,-2));
+            Button back=button(titleBar,"返回",this::finish);
             back.setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.ic_back,0,0,0);
             back.setCompoundDrawablePadding(dp(3));
-            back.setBackground(Glass.control(this,Glass.SHEET,28));
+            back.setBackground(Glass.control(this,Glass.ROW,16));
+            back.setPadding(dp(2),dp(6),dp(9),dp(6));
+            back.setMinWidth(dp(60));
+            back.setMinimumWidth(dp(60));
             type(back,18,48);
             back.setLayoutParams(new LinearLayout.LayoutParams(-2,-2));
         }
@@ -134,12 +182,7 @@ abstract class PhoneScreen extends Activity {
         box.setOrientation(LinearLayout.VERTICAL);
         int inset=dp(compact()?13:18);
         box.setPadding(inset,dp(13),inset,dp(14));
-        box.setBackground(new Glass.Surface(this,Glass.SHEET,26));
-        box.setElevation(dp(2));
-        if(Build.VERSION.SDK_INT>=28){
-            box.setOutlineAmbientShadowColor(0xff87a6d2);
-            box.setOutlineSpotShadowColor(0xff6d8ebb);
-        }
+        box.setBackground(new Glass.Surface(this,Glass.SHEET,night?16:21));
         LinearLayout.LayoutParams params=new LinearLayout.LayoutParams(-1,-2);
         params.setMargins(0,dp(8),0,dp(6));
         parent.addView(box,params);
@@ -148,14 +191,22 @@ abstract class PhoneScreen extends Activity {
     TextView text(LinearLayout parent,String value,int size){
         TextView view=new TextView(this);
         view.setText(value);type(view,size);view.setTextColor(size<19?muted:INK);
-        if(night)view.setCompoundDrawableTintList(ColorStateList.valueOf(BLUE));
-        view.setLineSpacing(0,1.10f);
+        view.setCompoundDrawableTintList(ColorStateList.valueOf(BLUE));
+        view.setLineSpacing(0,1.12f);
         view.setTextDirection(View.TEXT_DIRECTION_LOCALE);
         view.setPadding(0,dp(5),0,dp(5));view.setTextIsSelectable(false);
         parent.addView(view);return view;
     }
     TextView heading(LinearLayout parent,String value,int size){
-        TextView view=text(parent,value,size);
+        boolean pageTitle=parent==layout && titleBar!=null && titleBar.getChildCount()==1
+                && size>=26 && layout.getChildCount()==1;
+        TextView view=text(pageTitle?titleBar:parent,value,size);
+        if(pageTitle && !compact()){
+            view.setLayoutParams(new LinearLayout.LayoutParams(0,-2,1f));
+            view.setGravity(Gravity.START|Gravity.CENTER_VERTICAL);
+            view.setPadding(dp(6),dp(5),0,dp(5));
+            type(view,24);
+        }
         view.setTypeface(Typeface.DEFAULT,Typeface.BOLD);
         if(Build.VERSION.SDK_INT>=28)view.setAccessibilityHeading(true);
         return view;
@@ -164,19 +215,46 @@ abstract class PhoneScreen extends Activity {
         Button b=new Glass.Action(this);b.setText(title);b.setAllCaps(false);b.setSingleLine(false);
         type(b,18,52);
         b.setTextColor(new ColorStateList(new int[][]{{-android.R.attr.state_enabled},{}},new int[]{muted,BLUE}));
-        if(night)b.setCompoundDrawableTintList(ColorStateList.valueOf(BLUE));
+        b.setCompoundDrawableTintList(ColorStateList.valueOf(BLUE));
         b.setBackgroundTintList(null);
         b.setGravity(Gravity.CENTER);b.setPadding(dp(12),dp(10),dp(12),dp(10));
         b.setStateListAnimator(null);
-        b.setBackground(Glass.control(this,Glass.CONTROL,23));
+        b.setBackground(Glass.control(this,Glass.CONTROL,night?13:16));
         LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2);p.setMargins(0,dp(4),0,dp(4));
         parent.addView(b,p);b.setOnClickListener(v->action.run());return b;
     }
     void primary(Button b){
         b.setTypeface(Typeface.DEFAULT,Typeface.BOLD);
-        b.setTextColor(new ColorStateList(new int[][]{{-android.R.attr.state_enabled},{}},new int[]{muted,WHITE}));
-        b.setBackground(Glass.control(this,Glass.PRIMARY,30));
+        b.setTextColor(new ColorStateList(new int[][]{{-android.R.attr.state_enabled},{}},new int[]{muted,onAccent()}));
+        b.setBackground(Glass.control(this,Glass.PRIMARY,night?15:19));
+        b.setCompoundDrawableTintList(b.getTextColors());
         type(b,typeSpecs.get(b).sp(),56);
+    }
+    // Animate only the incoming content, never its measured height or the scroll position.
+    // The prompt for a timed recording has to be readable immediately.
+    void revealContent(View target){
+        if(target==null || target instanceof Button || !target.isAttachedToWindow())return;
+        target.animate().cancel();
+        boolean label=target instanceof TextView;
+        boolean run=motionEnabled() && target.getWindowVisibility()==View.VISIBLE;
+        target.setTranslationY(run?dp(6):0);
+        if(label)target.setAlpha(run?.82f:1f);
+        if(!run)return;
+        if(label)target.animate().alpha(1);
+        target.animate().translationY(0).setDuration(190).setInterpolator(Glass.EASE).start();
+    }
+    void fieldStyle(EditText input){
+        input.setBackground(new Glass.Surface(this,Glass.FIELD,16));
+        input.setTextColor(INK);
+        input.setHintTextColor(muted);
+        input.setHighlightColor(night?0x66ffca55:0x4015543f);
+        input.setPadding(dp(14),dp(13),dp(14),dp(13));
+        input.setMinHeight(dp(54));
+    }
+    void mark(TextView label,int icon){
+        label.setCompoundDrawablesRelativeWithIntrinsicBounds(icon,0,0,0);
+        label.setCompoundDrawableTintList(ColorStateList.valueOf(BLUE));
+        label.setCompoundDrawablePadding(dp(10));
     }
     void navigation(LinearLayout parent,String title,int icon,Class<? extends Activity> target) {
         linkStyle(button(parent,title,()->go(target)),icon);
@@ -203,10 +281,10 @@ abstract class PhoneScreen extends Activity {
         android.graphics.drawable.GradientDrawable thumb=new android.graphics.drawable.GradientDrawable();
         thumb.setShape(android.graphics.drawable.GradientDrawable.OVAL);
         ColorStateList rail=new ColorStateList(new int[][]{{android.R.attr.state_checked},{}},
-                new int[]{0xff1557c4,0xff62738b});
-        thumb.setColor(WHITE);
+                new int[]{BLUE,night?0xffb6bcb3:0xff707c75});
+        thumb.setColor(onAccent());
         thumb.setSize(dp(28),dp(28));
-        // A matching rim keeps the white thumb visible on a white sheet.
+        // A matching rim keeps the thumb visible against the page.
         // An InsetDrawable would also shrink Switch's track via its optical insets.
         thumb.setStroke(dp(3),rail);
         view.setThumbDrawable(thumb);
@@ -245,8 +323,23 @@ abstract class PhoneScreen extends Activity {
         else if(SectionBar.contains(this) && SectionBar.contains(screen))
             intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
         startActivity(intent);
+        if(motionEnabled() && SectionBar.contains(screen) && sections!=null)
+            overridePendingTransition(R.anim.page_tab_in,R.anim.page_tab_out);
+    }
+    @SuppressWarnings("deprecation")
+    @Override public void startActivityForResult(Intent intent,int request,Bundle options){
+        super.startActivityForResult(intent,request,options);
+        if(options!=null || intent.getComponent()==null ||
+                !getPackageName().equals(intent.getComponent().getPackageName()))return;
+        if(motionEnabled())overridePendingTransition(R.anim.page_enter,R.anim.page_leave);
+        else overridePendingTransition(0,0);
+    }
+    @SuppressWarnings("deprecation")
+    @Override public void finish(){
+        super.finish();
         if(!motionEnabled())overridePendingTransition(0,0);
-        else if(SectionBar.contains(screen))overridePendingTransition(android.R.anim.fade_in,android.R.anim.fade_out);
+        else if(sections!=null)overridePendingTransition(R.anim.page_tab_in,R.anim.page_tab_out);
+        else overridePendingTransition(R.anim.page_back,R.anim.page_close);
     }
     void toggleListening(){
         if(app.listening){startService(Alerts.listeningAction(this,"STOP"));return;}
@@ -335,6 +428,16 @@ abstract class PhoneScreen extends Activity {
     }
 
     void refresh(){}
-    @Override protected void onResume(){super.onResume();appearance();tick.run();}
+    @Override protected void onSaveInstanceState(Bundle state){
+        super.onSaveInstanceState(state);
+        if(changingTheme)state.putInt("themeScroll",scroller.getScrollY());
+    }
+    @Override protected void onResume(){
+        super.onResume();
+        syncTheme();
+        if(changingTheme)return;
+        appearance();
+        tick.run();
+    }
     @Override protected void onPause(){handler.removeCallbacks(tick);super.onPause();}
 }

@@ -40,20 +40,20 @@ final class HomeNextStepCard {
     static void render(HomeActivity page,LinearLayout parent,NextStep step,boolean undo,
                        Runnable proceed,Runnable decline) {
         LinearLayout box=page.card(parent);
-        box.setBackground(new Glass.Surface(page,Glass.ACCENT,26));
+        box.setBackground(new Glass.Surface(page,Glass.ACCENT,page.night?16:21));
         if (undo) {
             String subject="「"+HomeAgent.title(step.task.goal())+"」";
-            page.heading(box,subject+(step.extendsTime() ?
-                    "已延长 "+step.extraMinutes+" 分钟" : "这轮只提醒一次"),20);
+            AssistantUi.labelled(page,page.heading(box,subject+(step.extendsTime() ?
+                    "已延长 "+step.extraMinutes+" 分钟" : "这轮只提醒一次"),20),R.drawable.ic_helper_check);
             page.text(box,step.extendsTime() ? "原定时间到期前可撤销。新提醒或任务变化会结束撤销。" :
                     "一分钟内可撤销。新提醒或任务变化会结束撤销。",16);
             page.button(box,"撤销这次调整",proceed);
             return;
         }
-        page.heading(box,question(step),20);
+        AssistantUi.labelled(page,page.heading(box,question(step),20),R.drawable.ic_helper_spark);
         page.text(box,step.reason,17);
-        page.button(box,step.extendsTime() ? "核对延长时间" : "核对提醒方式",proceed);
-        page.button(box,step.extendsTime() ? "这轮不再建议延长" : "这轮保留原提醒方式",decline);
+        page.primary(page.button(box,step.extendsTime() ? "核对延长时间" : "核对提醒方式",proceed));
+        AssistantUi.quiet(page,page.button(box,step.extendsTime() ? "这轮不再建议延长" : "这轮保留原提醒方式",decline));
     }
 
     /** Run the same event pipeline as a live reminder with an isolated practice household. */
