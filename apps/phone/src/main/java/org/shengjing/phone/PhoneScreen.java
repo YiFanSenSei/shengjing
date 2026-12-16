@@ -120,8 +120,10 @@ abstract class PhoneScreen extends Activity {
                 if(sections!=null)sections.setVisibility(insets.isVisible(android.view.WindowInsets.Type.ime())?View.GONE:View.VISIBLE);
                 return insets;
             });
-            getWindow().getDecorView().setSystemUiVisibility(night?0:View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
         }
+        // API 26 supports dark navigation icons via the view flag. The theme attribute requires 27.
+        getWindow().getDecorView().setSystemUiVisibility(night?0:
+                View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
         layout=new LinearLayout(this);
         layout.setOrientation(LinearLayout.VERTICAL);
         int side=dp(Math.max(compact()?12:16,(getResources().getConfiguration().screenWidthDp-600)/2));

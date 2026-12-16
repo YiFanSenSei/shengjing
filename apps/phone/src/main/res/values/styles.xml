@@ -8,7 +8,6 @@
         <item name="android:statusBarColor">#FFFCF6</item>
         <item name="android:navigationBarColor">#FFFCF6</item>
         <item name="android:windowLightStatusBar">true</item>
-        <item name="android:windowLightNavigationBar">true</item>
         <item name="android:alertDialogTheme">@style/SunnyDialog</item>
     </style>
     <style name="Night" parent="@android:style/Theme.Material.NoActionBar">
@@ -20,7 +19,6 @@
         <item name="android:statusBarColor">#101110</item>
         <item name="android:navigationBarColor">#101110</item>
         <item name="android:windowLightStatusBar">false</item>
-        <item name="android:windowLightNavigationBar">false</item>
         <item name="android:alertDialogTheme">@style/NightDialog</item>
     </style>
     <style name="SunnyDialog" parent="@android:style/Theme.Material.Light.Dialog.Alert">
