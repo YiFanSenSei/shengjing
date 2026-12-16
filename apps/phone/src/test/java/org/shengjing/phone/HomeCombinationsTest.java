@@ -123,7 +123,8 @@ public final class HomeCombinationsTest {
             click(s,OPEN);
             Button old=findButton(s.layout,GUEST);
             input(s.layout).setText("等快递30分钟");
-            click(s,"试试云端规划");
+            s.plannerExecutor=ignored->{};
+            click(s,AppFiling.read(s).direct()?"发送给 DeepSeek 规划":"试试云端规划");
             old.performClick();
             assertFalse(shows(s.layout,GUEST));
             assertFalse(shows(s.layout,OPEN));

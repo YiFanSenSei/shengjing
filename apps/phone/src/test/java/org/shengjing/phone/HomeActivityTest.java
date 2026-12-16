@@ -57,6 +57,9 @@ public final class HomeActivityTest {
     }
 
     static void click(PhoneScreen page,String title) {
+        // The same local-only action has a more explicit label next to the installed service.
+        if ("生成家庭计划".equals(title) && findButton(page.layout,"仅用本机规划")!=null)
+            title="仅用本机规划";
         Button button=findButton(page.layout,title);
         assertNotNull(title,button);
         assertTrue(title,button.isEnabled());

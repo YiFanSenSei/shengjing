@@ -37,8 +37,9 @@ public class DailyScreenTest {
             assertTrue(PlanPanelTest.shows(body,"单独删除"));
             assertEquals(BuildConfig.CLOUD_PLANS,PlanPanelTest.shows(body,"无法撤回"));
             assertEquals(BuildConfig.CLOUD_PLANS,PlanPanelTest.shows(body,"DeepSeek"));
-            assertEquals(BuildConfig.CLOUD_PLANS,PlanPanelTest.shows(body,"校内模型服务"));
-            assertEquals(BuildConfig.CLOUD_PLANS && BuildConfig.DEBUG,PlanPanelTest.shows(body,"忘记电脑配对"));
+            boolean manual=BuildConfig.CLOUD_PLANS && !AppFiling.read(home).direct();
+            assertEquals(manual,PlanPanelTest.shows(body,"校内模型服务"));
+            assertEquals(manual && BuildConfig.DEBUG,PlanPanelTest.shows(body,"忘记电脑配对"));
             assertNotNull(findButton(body,"管理提醒记录"));
             assertNotNull(findButton(body,"管理声音特征"));
             assertNotNull(findButton(body,"查看家庭助手与习惯"));

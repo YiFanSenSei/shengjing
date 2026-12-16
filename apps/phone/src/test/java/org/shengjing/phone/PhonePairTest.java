@@ -153,6 +153,7 @@ public final class PhonePairTest {
 
     @Test public void campusPairShowsRecipientAndChangingItRevokesPendingConsent() throws Exception {
         org.junit.Assume.assumeTrue(PhonePair.enabled());
+        AppFilingTest.preset(false);
         Context context=RuntimeEnvironment.getApplication();
         Path target=context.getFilesDir().toPath().resolve("phone-session.json");
         Files.write(target,data(sample().replace("\"mock\"","\"whu\"")));
@@ -169,6 +170,35 @@ public final class PhonePairTest {
             Files.write(target,data(sample().replace("\"mock\"","\"live\"")));
             HomeActivityTest.click(home,"同意并发送这一次");
             assertFalse(PlanPanelTest.shows(home.layout,"同意并发送这一次"));
+        } finally { Files.deleteIfExists(target); }
+    }
+
+    @Test public void installedServiceIgnoresAStillValidLegacyPair() throws Exception {
+        org.junit.Assume.assumeTrue(PhonePair.enabled());
+        AppFilingTest.preset(true);
+        Context context=RuntimeEnvironment.getApplication();
+        Path target=context.getFilesDir().toPath().resolve("phone-session.json");
+        Files.write(target,data(sample()));
+        try (var page=org.robolectric.Robolectric.buildActivity(HomeActivity.class).setup()) {
+            assertNotNull(PhonePair.read(context));
+            HomeActivity home=page.get();
+            assertFalse(PlanPanelTest.shows(home.layout,"电脑"));
+            boolean[] requested={false};
+            home.plannerExecutor=Runnable::run;
+            home.wireFactory=()->new PlanWire() {
+                @Override Reply direct(AppFiling service,String text,
+                                       java.util.List<org.shengjing.core.HomeRequest.Goal> active,
+                                       String scene) throws IOException {
+                    requested[0]=true;
+                    assertTrue(service.direct());
+                    assertNotEquals(ORIGIN,service.teamOrigin());
+                    throw new IOException();
+                }
+            };
+            HomeActivityTest.input(home.layout).setText("等家人半小时");
+            HomeActivityTest.click(home,"发送给 DeepSeek 规划");
+            assertTrue(requested[0]);
+            assertFalse(PlanPanelTest.shows(home.layout,"电脑"));
         } finally { Files.deleteIfExists(target); }
     }
 

@@ -1,6 +1,7 @@
 """Local-only team invitation administration. Use python -m relay.access --help."""
 
 import argparse
+from collections import deque
 from contextlib import closing
 from datetime import datetime, timedelta, timezone
 from hashlib import sha256
@@ -9,7 +10,8 @@ import re
 import secrets
 import sqlite3
 import sys
-from time import time
+from threading import Lock
+from time import monotonic, time
 
 
 DB = Path(__file__).resolve().parents[1] / "private" / "relay" / "usage.sqlite3"
@@ -29,6 +31,94 @@ class Denied(Exception):
         self.status = status
         self.reason = {401: "auth", 403: "expired", 429: "limit"}[status]
         super().__init__(self.reason)
+
+
+class PublicDemo:
+    """One process, short-lived in-memory capabilities and a persistent shared daily cap."""
+
+    DAILY_LIMIT = 500
+    TTL = 120
+    ISSUES_PER_MINUTE = 30
+    PLANS_PER_MINUTE = 12
+
+    def __init__(self, budget):
+        if budget is None or budget.limit != self.DAILY_LIMIT:
+            raise ValueError("public demo requires its fixed daily limit")
+        self.budget = budget
+        self._lock = Lock()
+        self._issued = deque()
+        self._attempted = deque()
+        self._pending = {}  # digest -> monotonic expiry, bounded by the issue window and TTL
+
+    @staticmethod
+    def _allow(window, limit, now):
+        while window and window[0] <= now - 60:
+            window.popleft()
+        if len(window) >= limit:
+            raise Denied(429)
+
+    def issue(self):
+        with self._lock:
+            self._allow(self._issued, self.ISSUES_PER_MINUTE, monotonic())
+            with closing(self.budget.connect()) as db:
+                if self.budget.remaining(db, day_at(time())) <= 0:
+                    raise Denied(429)
+            now = monotonic()
+            self._pending = {digest: expiry for digest, expiry in self._pending.items() if expiry > now}
+            token = "sj_d_" + secrets.token_urlsafe(24)
+            self._pending[sha256(token.encode("ascii")).digest()] = now + self.TTL
+            self._issued.append(now)
+        return {"source": "deepseek", "remaining": 1, "expiresIn": self.TTL, "token": token}
+
+    def authenticate(self, header):
+        match = re.fullmatch(r"Bearer (sj_d_[A-Za-z0-9_-]{32})", header)
+        if not match:
+            raise Denied(401)
+        digest = sha256(match[1].encode("ascii")).digest()
+        with self._lock:
+            expires = self._pending.get(digest)
+            if expires is None:
+                raise Denied(401)
+            if expires <= monotonic():
+                del self._pending[digest]
+                raise Denied(403)
+        return DemoGrant(self, digest, expires)
+
+    def consume(self, digest, expires):
+        # Two simultaneous HTTP requests can both authenticate before either
+        # finishes reading JSON. Only one can reserve a paid call for this token.
+        with self._lock:
+            if self._pending.get(digest) != expires or expires <= monotonic():
+                raise Denied(403)
+            self._allow(self._attempted, self.PLANS_PER_MINUTE, monotonic())
+            with closing(self.budget.connect()) as db:
+                db.execute("BEGIN IMMEDIATE")
+                if expires <= monotonic():
+                    raise Denied(403)
+                day = day_at(time())
+                if not self.budget.reserve_in(db, day):
+                    raise Denied(429)
+                db.commit()
+            del self._pending[digest]
+            self._attempted.append(monotonic())
+            return day
+
+
+class DemoGrant:
+    source = "deepseek"
+
+    def __init__(self, pool, digest, expires):
+        self.pool, self.digest, self.expires = pool, digest, expires
+        self.budget = pool.budget
+
+    def reserve(self):
+        return self.pool.consume(self.digest, self.expires)
+
+    def check(self):
+        # After consume(), the token is gone. An already running call must
+        # still respect its original expiry, even while receiving a reply.
+        if self.expires <= monotonic():
+            raise Denied(403)
 
 
 class Invites:

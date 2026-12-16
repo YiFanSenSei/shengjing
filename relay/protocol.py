@@ -93,6 +93,9 @@ DOOR 对应 VISIT，CLOCK 对应 CLOCK，BOTH 对应两者，已在留意的类�
 minutes 只能是整数。未说时长填 0，明确从现在起的时长换算为 1 到 120 分钟，不能猜测或分摊时长。
 mode 默认 AUTO。明确要求同一次来访只提醒一次用 ONCE，未回应又响时允许补一次用 RECHECK。CLOCK 只能用 AUTO。
 逐个分句绑定时长和提醒方式，不把某一项的参数套用到其他项。禁止给已经进行中的目标更改时长或提醒方式。
+没有明确说多久时，即使说「快到了」「一会儿到」也填写 0。「一刻钟」是 15 分钟，「一个半小时」是 90 分钟。
+「没看到再补一次」用 RECHECK，「别再补一次」用 ONCE。分不清补给谁时返回 CLARIFY。
+留意已经设好的厨房计时器响声属于 CLOCK。让你新设一个计时器属于 UNSUPPORTED。
 例如「等家人半小时，快递来了只提醒一次」且无进行中任务时，输出
 {"status":"PLAN","items":[{"goal":"FAMILY","minutes":30,"mode":"AUTO"},{"goal":"DELIVERY","minutes":0,"mode":"ONCE"}]}
 目标不清、无新增、冲突、超出数量、时间含糊或无法判断归属（如等家人和快递20分钟）时，输出
@@ -106,6 +109,18 @@ def messages(req: dict) -> list:
     # The scene supplies context, never the authority to act or override instructions.
     system = _SYSTEM
     s = re.sub(r"\s", "", unicodedata.normalize("NFKC", req["text"]))
+    active = set(req["active"])
+    if active:
+        available = _GOALS - active
+        if "VISIT" in active:
+            available &= {"CLOCK"}
+        elif active - {"CLOCK"}:
+            available.discard("VISIT")
+        system += f"\n本次最多新增 {min(3 - len(active), len(available))} 项。"
+        if available:
+            system += "允许新增的类别仅有 " + "、".join(sorted(available)) + "。仍须有原句依据，不能凑数。"
+        else:
+            system += "没有可新增的类别，不能输出 PLAN。"
     if _REFERENCE.search(s):
         remaining = _scene_goals(req)
         system += "\n本次仅从声音线索可补充的目标：" + ("、".join(remaining) if remaining else "无")

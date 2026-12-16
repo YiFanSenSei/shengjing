@@ -24,6 +24,7 @@ final class PlanPanel {
     private final Button send, probe, localFollowUp;
     private final PlanReview review;
     private final PhonePair pair;
+    private final AppFiling service;
     private String sentence;
     private volatile PlanWire pending;
     private final Runnable timeout=()->failed("等候超时。可以继续使用本机计划。");
@@ -33,19 +34,34 @@ final class PlanPanel {
     private PlanProvider provider;
     private long validUntil;
 
-    PlanPanel(HomeActivity page, LinearLayout form, String sentence, PlanReview review, PhonePair pair) {
-        this.pair=pair;
+    PlanPanel(HomeActivity page, LinearLayout form, String sentence, PlanReview review, PhonePair pair,
+              AppFiling service) {
+        this.service=service;
+        this.pair=service.direct() ? null : pair;
         this.page=page;
         this.form=form;
         this.review=review;
         this.sentence=sentence;
         form.setVisibility(View.GONE);
-        panel=page.card((LinearLayout)form.getParent());
+        LinearLayout container=(LinearLayout)form.getParent();
+        panel=page.card(container);
+        if (service.direct()) {
+            // Keep progress and local recovery above the optional habit cards at large font sizes.
+            container.removeView(panel);
+            container.addView(panel,container.indexOfChild(form));
+        }
         panel.setBackground(new Glass.Surface(page,Glass.ACCENT,26));
-        page.heading(panel,"这次会发出什么？",22);
-        page.text(panel,sentence,19);
-        page.text(panel,review.describe(),17);
-        if (pair!=null) {
+        page.heading(panel,service.direct() ? "这次的家庭计划" : "这次会发出什么？",22);
+        if (!service.direct()) {
+            page.text(panel,sentence,19);
+            page.text(panel,review.describe(),17);
+        }
+        if (service.direct()) {
+            server=null;
+            code=null;
+            probe=null;
+            provider=PlanProvider.DEEPSEEK;
+        } else if (pair!=null) {
             server=null;
             code=null;
             probe=null;
@@ -61,27 +77,23 @@ final class PlanPanel {
                     "只将上面的内容经配对电脑交给"+provider.label+"。它会生成草稿，执行前还要由你确认。",17);
         } else {
             page.heading(panel,"连接你的团队服务",19);
-            String origin=AppFiling.read(page).teamOrigin();
-            page.text(panel,origin.isEmpty()
-                    ? "只填写可信团队的 HTTPS 地址和邀请码。请勿填写模型密钥。离开页面会清空。"
-                    : "已填入团队服务地址，可以修改。请核对地址，只填邀请码。请勿填写模型密钥。离开后不保留你的输入。",16);
+            page.text(panel,"只填写可信团队的 HTTPS 地址和邀请码。请勿填写模型密钥。离开页面会清空。",16);
             server=editor("服务地址",InputType.TYPE_TEXT_VARIATION_URI);
             // Let the whole destination wrap at large font sizes before an invitation is sent.
             server.setHorizontallyScrolling(false);
             server.setMaxLines(Integer.MAX_VALUE);
-            server.setText(origin);
             code=editor("邀请码",InputType.TYPE_TEXT_VARIATION_PASSWORD);
             page.text(panel,"检查只向该地址发送邀请码，不发送上面的内容，不调用模型。",16);
             probe=page.button(panel,"检查邀请码",this::checkAccess);
             page.primary(probe);
         }
-        page.text(panel,"请先删去姓名、地址等隐私。不会上传录音、提醒记录或习惯。已经发出的内容无法撤回。",16);
+        if (!service.direct()) page.text(panel,"请先删去姓名、地址等隐私。不会上传录音、提醒记录或习惯。已经发出的内容无法撤回。",16);
         status=page.text(panel,"",17);
         status.setVisibility(View.GONE);
         status.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
-        send=page.button(panel,"同意并发送这一次",this::start);
-        page.primary(send);
-        if (pair==null) {
+        send=service.direct() ? null : page.button(panel,"同意并发送这一次",this::sendOnce);
+        if (send!=null) page.primary(send);
+        if (send!=null && pair==null) {
             send.setVisibility(View.GONE);
             send.setEnabled(false);
         }
@@ -90,6 +102,10 @@ final class PlanPanel {
         });
         localFollowUp.setVisibility(View.GONE);
         page.button(panel,"返回本机规划",()->page.leavePanel(this,"已返回本机。"));
+        if (service.direct()) {
+            page.text(panel,sentence,19);
+            page.text(panel,review.describe(),17);
+        }
         page.scroller.scrollTo(0,0);
     }
 
@@ -207,32 +223,37 @@ final class PlanPanel {
         send.setVisibility(View.VISIBLE);
     }
 
-    private void start() {
-        if (closed || attempted || pending!=null || provider==null || (pair==null && verifiedCode.isEmpty())) return;
+    void sendOnce() {
+        if (closed || attempted || pending!=null || provider==null ||
+                (!service.direct() && pair==null && verifiedCode.isEmpty())) return;
         if (!valid()) { page.leavePanel(this,"情况已变化，请重新核对。"); return; }
         String endpoint=pair!=null ? pair.origin : verifiedOrigin;
         String pairing=pair!=null ? pair.token : verifiedCode;
-        if (pair==null && (SystemClock.elapsedRealtime()>=validUntil ||
+        if (!service.direct() && pair==null && (SystemClock.elapsedRealtime()>=validUntil ||
                 !endpoint.equals(server.getText().toString().trim()))) {
             page.leavePanel(this,"邀请已到期或地址已变化，未发送。请重新检查。");
             return;
         }
         verifiedCode="";
         attempted=true;
-        send.setEnabled(false);
-        send.setAlpha(.5f);
+        if (send!=null) {
+            send.setEnabled(false);
+            send.setAlpha(.5f);
+        }
         page.getSystemService(InputMethodManager.class).hideSoftInputFromWindow(panel.getWindowToken(),0);
         report("正在整理这次计划。本机提醒照常工作。");
         PlanWire call=pair==null ? page.wireFactory.get() : new PlanWire(pair);
         pending=call;
-        page.handler.postDelayed(timeout,14000);
+        page.handler.postDelayed(timeout,service.direct() ? 17000 : 14000);
         // Capture only immutable request values for the worker. The microphone and event
         // engine are neither consulted on this thread nor blocked waiting for the result.
         String request=sentence;
         page.plannerExecutor.execute(()->{
             PlanWire.Reply output=null;
             try {
-                if (pending==call && (pair==null ? SystemClock.elapsedRealtime()<validUntil : pair.current(page)))
+                if (pending==call && service.direct())
+                    output=call.direct(service,request,review.active,review.scene);
+                else if (pending==call && (pair==null ? SystemClock.elapsedRealtime()<validUntil : pair.current(page)))
                     output=call.request(endpoint,pairing,request,review.active,review.scene);
             }
             catch (IOException | RuntimeException ignored) { /* no secret-bearing messages */ }
@@ -244,6 +265,13 @@ final class PlanPanel {
     // Reparse the user's words locally only after a separate tap. Never reuse any returned item.
     private void offerLocal(PlanProvider source) {
         if (closed || pending!=null || source==null || source==PlanProvider.MOCK || !valid()) return;
+        if (service.direct()) {
+            allowLocal=true;
+            localFollowUp.setText("改用本机规划");
+            page.primary(localFollowUp);
+            localFollowUp.setVisibility(View.VISIBLE);
+            return;
+        }
         boolean scene=SceneFollowUp.matches(sentence) &&
                 ("DOOR".equals(review.scene) || "CLOCK".equals(review.scene) || "BOTH".equals(review.scene));
         boolean clarifyTime=HomeRequest.timeQuestion(sentence,review.active)!=null;
@@ -262,19 +290,32 @@ final class PlanPanel {
         if (attempted) offerLocal(provider);
     }
 
+    private static String directProblem(PlanWire.Failure failure) {
+        return switch (failure) {
+            case LIMIT -> "今天可用次数已用完或请求过于频繁。";
+            case BUSY -> "云端暂时繁忙。";
+            case TIMEOUT -> "等候超时。";
+            case CODE, EXPIRED, MODE, VERSION -> "暂时无法验证云端服务。";
+            default -> "未取得可用计划，请检查网络。";
+        };
+    }
+
     private void complete(PlanWire call,PlanWire.Reply result) {
         if (closed || pending!=call) return;
         pending=null;
         page.handler.removeCallbacks(timeout);
         if (!valid()) { page.leavePanel(this,"任务或线索已变，未采用旧建议。"); return; }
         if (result==null) {
-            report(problem(call.failure(),pair!=null,pair==null ? "未取得可用的计划。请检查网络或服务。" :
-                    "未取得结果。请检查电脑服务窗口和连接。")+"本机提醒仍可使用。");
+            String message=service.direct() ? directProblem(call.failure()) :
+                    problem(call.failure(),pair!=null,pair==null ? "未取得可用的计划。请检查网络或服务。" :
+                    "未取得结果。请检查电脑服务窗口和连接。");
+            report(message+"本机提醒仍可使用。");
             offerLocal(provider);
             return;
         }
         if (provider==null || !provider.source.equals(result.source)) {
             report("服务模式已变化，未采用建议。请返回本机规划。");
+            if (service.direct()) offerLocal(provider);
             return;
         }
         if (provider==PlanProvider.MOCK && !"PLAN".equals(result.status)) {
@@ -285,7 +326,7 @@ final class PlanPanel {
         if (!"PLAN".equals(result.status)) {
             report("CLARIFY".equals(result.status) ? "还需要核对等候对象或时长。没有开始任务。" :
                     "只能留意来访或已有铃声。没有开始任务。");
-            if ("CLARIFY".equals(result.status)) offerLocal(provider);
+            if (service.direct() || "CLARIFY".equals(result.status)) offerLocal(provider);
             return;
         }
         HomeAgent.Plan plan=page.checkReply(review,sentence,result.items);

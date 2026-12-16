@@ -52,6 +52,7 @@ public final class HomeActivity extends PhoneScreen {
     private String combination;
     private HomePractice demo;
     boolean assisted=BuildConfig.CLOUD_PLANS;
+    private AppFiling service;
     java.util.function.Supplier<PlanWire> wireFactory=PlanWire::new;
     java.util.concurrent.Executor plannerExecutor=job->new Thread(job,"household-plan").start();
     private PlanPanel panel;
@@ -88,6 +89,7 @@ public final class HomeActivity extends PhoneScreen {
 
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
+        service=AppFiling.read(this);
         agent=app.home;
         fromEvent=getIntent().getLongExtra("homeEvent",-1);
         getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN
@@ -284,7 +286,7 @@ public final class HomeActivity extends PhoneScreen {
         else agent.tick(at);
         if (inputScene==null || !current(inputScene,at)) {
             inputScene=snapshot();
-            show(error,"输入期间任务或声音线索已变化。请再点一次「生成家庭计划」，按当前线索核对。");
+            show(error,"输入期间任务或声音线索已变化。请再点一次「"+localAction.getText()+"」，按当前线索核对。");
         } else if (inputScene.plan==null) {
             show(error,inputScene.explanation);
         } else {
@@ -304,7 +306,7 @@ public final class HomeActivity extends PhoneScreen {
         long at=now();
         if (demo==null) app.tickAgents(at);
         else agent.tick(at);
-        if (panel!=null && !panel.valid()) leavePanel(panel,"任务、配对或线索已变化，请重新核对。");
+        if (panel!=null && !panel.valid()) leavePanel(panel,"任务或线索已变化，请重新核对。");
         SceneAdvisor.Tip t=tip(at);
         if (adjustment!=null && !adjustment.current(agent,at)) {
             adjustment=null;
@@ -442,6 +444,8 @@ public final class HomeActivity extends PhoneScreen {
     private void compose(boolean extra) {
         LinearLayout box=card(content);
         boolean full=agent.count()>=HomeAgent.LIMIT;
+        boolean cloud=assisted && demo==null && !full;
+        boolean direct=cloud && service.direct();
         heading(box,full ? "调整正在等的事" : extra ? "还想留意什么？" : "帮你一起留意",22);
         text(box,agent.count()>0 ? "可以写「再等她二十分钟」。有多项来访时，请点选要调整的那项。" :
                 "写下要等的事，或直接选择。最多同时三项。",17);
@@ -460,7 +464,7 @@ public final class HomeActivity extends PhoneScreen {
         input.setMaxLines(5);
         input.setImeOptions(EditorInfo.IME_ACTION_DONE|EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING);
         box.addView(input,new LinearLayout.LayoutParams(-1,-2));
-        text(box,"有近期声音线索时，可写「继续留意刚才的动静」，在本机核对还需要等什么。",16);
+        if (!direct) text(box,"有近期声音线索时，可写「继续留意刚才的动静」，在本机核对还需要等什么。",16);
         TextView error=text(box,"",17);
         composeError=error;
         error.setTextColor(WARNING);
@@ -480,33 +484,27 @@ public final class HomeActivity extends PhoneScreen {
                 error.setVisibility(View.GONE);
             }
         });
-        Button prepare=localAction=button(box,"生成家庭计划",() -> {
+        if (direct) {
+            text(box,"点下方发送，本句、任务类别和相关声音线索会经声境转给 DeepSeek。请隐去个人信息。不发录音，计划由你确认。",16);
+            primary(button(box,"发送给 DeepSeek 规划",()->cloudPlan(box,error)));
+        }
+        Button prepare=localAction=button(box,direct ? "仅用本机规划" : "生成家庭计划",() -> {
             if (panel!=null || input==null || draft!=null) return;
             String text=input.getText().toString();
             if (SceneFollowUp.matches(text)) { follow(error);return; }
             if (!changes.handle(text)) prepareLocal(text,error);
         });
-        primary(prepare);
+        if (!direct) primary(prepare);
         input.setOnEditorActionListener((v,a,e)-> {
             if (a!=EditorInfo.IME_ACTION_DONE) return false;
             prepare.performClick();return true;
         });
         if (demo==null && agent.count()+2<=HomeAgent.LIMIT) combinations(box,error);
-        if (assisted && demo==null && !full) {
+        if (cloud && !direct) {
             pairControls(box);
             text(box,"默认在本机处理。长句有困难时，可先核对内容，再选择是否发送。",16);
-            button(box,"试试云端规划",()->{
-                if (panel!=null || input==null || demo!=null || draft!=null) return;
-                String text=input.getText().toString().trim();
-                String issueText=PlanReview.issue(text);
-                if (!issueText.isEmpty() || !PlanWire.validText(text)) {
-                    show(error,issueText.isEmpty() ? "请简化描述，移除个人信息。" : issueText);
-                    error.setVisibility(View.VISIBLE);
-                    return;
-                }
-                showReview(box,text,PhonePair.enabled() ? PhonePair.read(this) : null);
-            });
-        } else text(box,"仅在本机理解文字。请用称呼，不用写姓名地址。",16);
+            button(box,"试试云端规划",()->cloudPlan(box,error));
+        } else if (!cloud) text(box,"仅在本机理解文字。请用称呼，不用写姓名地址。",16);
         if (extra) button(box,"返回任务",this::dashboard);
         else if (demo==null) practiceButton(box);
         if (agent.count()==0) {
@@ -524,7 +522,7 @@ public final class HomeActivity extends PhoneScreen {
         button(parent,label,()->{
             if (panel!=null || input==null || draft!=null || parent.getVisibility()!=View.VISIBLE) return;
             if (input.length()>0) {
-                show(error,"已保留你写的话。点「生成家庭计划」，或清空输入框后再点选。");
+                show(error,"已保留你写的话。点「"+localAction.getText()+"」，或清空输入框后再点选。");
                 error.setVisibility(View.VISIBLE);
                 scroller.scrollTo(0,0);
                 return;
@@ -566,6 +564,19 @@ public final class HomeActivity extends PhoneScreen {
         box.addView(options,new LinearLayout.LayoutParams(-1,-2));
     }
 
+    private void cloudPlan(LinearLayout box,TextView error) {
+        if (panel!=null || input==null || demo!=null || draft!=null || !assisted) return;
+        String text=input.getText().toString().trim();
+        String issueText=PlanReview.issue(text);
+        if (!issueText.isEmpty() || !PlanWire.validText(text)) {
+            show(error,issueText.isEmpty() ? "请简化描述，移除个人信息。" :
+                    issueText.replace("生成家庭计划",localAction.getText()));
+            error.setVisibility(View.VISIBLE);
+            return;
+        }
+        showReview(box,text,!service.direct() && PhonePair.enabled() ? PhonePair.read(this) : null);
+    }
+
     private void showReview(LinearLayout box,String text,PhonePair pair) {
         if (panel!=null || demo!=null || draft!=null || input==null || !assisted) return;
         long at=now();
@@ -573,12 +584,13 @@ public final class HomeActivity extends PhoneScreen {
         if (agent.count()>=HomeAgent.LIMIT) { dashboard();return; }
         getSystemService(InputMethodManager.class).hideSoftInputFromWindow(input.getWindowToken(),0);
         input.setEnabled(false);
-        panel=new PlanPanel(this,box,text,new PlanReview(agent,tip(at),text,at),pair);
+        panel=new PlanPanel(this,box,text,new PlanReview(agent,tip(at),text,at),pair,service);
+        if (service.direct()) panel.sendOnce();
         refresh();
     }
 
     private void pairControls(LinearLayout parent) {
-        if (!PhonePair.enabled()) return;
+        if (service.direct() || !PhonePair.enabled()) return;
         pairTools=new LinearLayout(this);
         pairTools.setOrientation(LinearLayout.VERTICAL);
         parent.addView(pairTools);
@@ -586,7 +598,7 @@ public final class HomeActivity extends PhoneScreen {
     }
 
     private void updatePairTools() {
-        if (!PhonePair.enabled() || pairTools==null || panel!=null || demo!=null || !assisted) return;
+        if (service.direct() || !PhonePair.enabled() || pairTools==null || panel!=null || demo!=null || !assisted) return;
         pairTools.removeAllViews();
         LinearLayout p=pairTools;
         PhonePair pair=PhonePair.read(this);

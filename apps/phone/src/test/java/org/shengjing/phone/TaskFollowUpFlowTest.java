@@ -187,7 +187,8 @@ public final class TaskFollowUpFlowTest {
             Button choose=findButton(s.layout,"选择 · 等快递或外卖");
             assertNotNull(choose);
             if (s.assisted) {
-                click(s,"试试云端规划");
+                s.plannerExecutor=job->{throw new AssertionError("local edit must stay local");};
+                click(s,AppFiling.read(s).direct()?"发送给 DeepSeek 规划":"试试云端规划");
                 assertTrue(shows(s.layout,"调整等候只在本机处理"));
                 assertNull(findButton(s.layout,"同意并发送这一次"));
             }
