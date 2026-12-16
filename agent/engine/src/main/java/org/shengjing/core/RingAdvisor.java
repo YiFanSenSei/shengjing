@@ -229,6 +229,12 @@ public final class RingAdvisor {
     /** Call at most once per valid dual-head observation, after pair verification. */
     public Choice choose(Advice prior, float[] raw, double knock, boolean pair, long now, long focus,
                          float[] scene) {
+        return choose(prior, raw, knock, pair, now, focus, scene, null);
+    }
+
+    /** Live stream path. PCM is consumed synchronously for impact verification only. */
+    public Choice choose(Advice prior, float[] raw, double knock, boolean pair, long now, long focus,
+                         float[] scene, float[] pcm) {
         if (duplex == null || raw == null || raw.length != 6 || now < 0 || last != now) {
             if (reviewer != null) reviewer.reset();
             return Choice.KEEP;
@@ -245,7 +251,7 @@ public final class RingAdvisor {
             for (int j = 0; j < WIDTH; j++) reviewPeak[j] = Math.max(reviewPeak[j], history[i][j]);
         }
         Choice result = reviewer.step(duplex, reviewPeak, raw, knock, pair, prior, available, now, focus,
-                scene, spectrum.pulse);
+                scene, spectrum.pulse, pcm);
         if (result == Choice.BELL || result == Choice.CLOCK) decisionAt = now;
         if (result == Choice.VISIT) {
             if (visitAt >= 0 && now-visitAt < RECOVERY_GAP_MS) return Choice.KEEP;

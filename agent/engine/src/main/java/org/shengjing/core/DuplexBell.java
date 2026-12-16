@@ -100,6 +100,8 @@ final class DuplexBell {
 
     void pool(EventWindow window) { window.step(transfer.input); }
 
+    void project(StreamStudent student, FrequencyMap bands) { student.step(transfer.input, bands); }
+
     boolean accepts(float[] peak, boolean focus) {
         if (frames < 5 || peak[7] >= .32f || peak[18] >= .4f || peak[14] >= .55f ||
                 peak[9] >= .75f || peak[17] >= .24f) return false;
