@@ -5,8 +5,17 @@ import android.content.pm.PackageManager;
 import android.os.Bundle;
 
 /** Public metadata from this installed build. Never infer a service number or a host. */
-record AppFiling(String number, String teamOrigin) {
+final class AppFiling {
     private static final AppFiling NONE=new AppFiling("","");
+    private final String number, teamOrigin;
+
+    private AppFiling(String number, String teamOrigin) {
+        this.number=number;
+        this.teamOrigin=teamOrigin;
+    }
+    String number() { return number; }
+    String teamOrigin() { return teamOrigin; }
+    boolean direct() { return BuildConfig.CLOUD_PLANS && !teamOrigin.isEmpty(); }
 
     static AppFiling read(Context context) {
         if (!BuildConfig.CLOUD_PLANS) return NONE;

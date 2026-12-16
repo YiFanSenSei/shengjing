@@ -320,7 +320,10 @@ abstract class PhoneScreen extends Activity {
         heading(body,"家庭计划",20);
         text(body,"分享预约文字时只在本机提取，保存后只保留类别、时间和提醒状态。重启后恢复预约提醒，不开启麦克风。可在“来访预约”中删除。",17);
         button(body,"管理来访预约",()->go(AppointmentActivity.class));
-        if(BuildConfig.CLOUD_PLANS){
+        if(AppFiling.read(this).direct()){
+            text(body,"点“发送给 DeepSeek 规划”时，声境会把本次文字、正在等的任务类别和相关声音线索类别转给 DeepSeek 生成草稿。请先删去个人信息。录音、提醒记录和家庭习惯不上传。",17);
+            text(body,"草稿由你确认后才开始。返回本机或离开页面会取消等待，已发送的内容无法撤回。点“仅用本机规划”不会发送。",17);
+        } else if(BuildConfig.CLOUD_PLANS){
             text(body,"检查团队邀请码时，只向你核对的服务地址发送邀请码，不发送任务，不调用模型。",17);
             text(body,"默认在本机规划。每次点“同意并发送这一次”，才会将核对的原句、任务类别和场景线索发给所选服务。真实规划会经配对电脑或团队服务转交校内模型服务或 DeepSeek，以发送前显示的名称为准。不上传录音、提醒记录或家庭习惯。",17);
             text(body,"发送前可点“返回本机规划”取消。已经发出的内容无法撤回。下次仍需单独同意。",17);

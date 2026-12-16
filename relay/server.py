@@ -312,13 +312,20 @@ class Handler(BaseHTTPRequestHandler):
 
     def _post(self):
         invites = self.server.invites
-        info = invites is not None and self.path == "/v1/access"
+        demo = self.server.demo
+        info = (invites is not None or demo is not None) and self.path == "/v1/access"
         if self.path != "/v1/plan" and not info:
             return 404, {"error": "route"}
         auth = self.headers.get_all("Authorization", [])
-        if len(auth) != 1:
+        if demo is not None and info:
+            # The gateway may rebuild an absent Authorization header as one empty header.
+            if auth not in ([], [""]):
+                return 401, {"error": "auth"}
+        elif len(auth) != 1:
             return 401, {"error": "auth"}
-        if invites is not None:
+        elif demo is not None:
+            grant = demo.authenticate(auth[0])
+        elif invites is not None:
             planner = self.server.planner
             grant = invites.authenticate(auth[0], planner.budget, provider=planner.source)
         elif not hmac.compare_digest(auth[0].encode(), self.server.auth):
@@ -342,22 +349,29 @@ class Handler(BaseHTTPRequestHandler):
         if info:
             if raw != b"{}":
                 return 400, {"error": "request"}
-            return 200, grant.info()
-        if invites is not None:
+            return 200, demo.issue() if demo is not None else grant.info()
+        if invites is not None or demo is not None:
             return self.server.planner.handle(raw, grant=grant)
         return self.server.planner.handle(raw, self.server.session, self.server.expired)
 
 
 class Relay(ThreadingHTTPServer):
-    def __init__(self, port, token, planner, *, invites=None):
-        if invites is not None:
+    def __init__(self, port, token, planner, *, invites=None, demo_public=False):
+        self.demo = None
+        if demo_public:
+            if (token is not None or invites is not None or planner.source != "deepseek"
+                    or not planner.key or planner.budget is None):
+                raise ValueError("the public demo only accepts direct planning and one-use tokens")
+            self.demo = access.PublicDemo(planner.budget)
+            self.auth = None
+        elif invites is not None:
             if token is not None or (planner.budget is not None
                                      and invites.path.resolve() != planner.budget.path.resolve()):
                 raise ValueError("team mode requires one private database and no shared token")
             self.auth = None
         else:
             if (not isinstance(token, str) or not re.fullmatch("[A-Za-z0-9_-]{16,64}", token)
-                    or re.fullmatch(r"sj_[mlw]_[A-Za-z0-9_-]{32}", token)
+                    or re.fullmatch(r"sj_[mlwd]_[A-Za-z0-9_-]{32}", token)
                     or token.lower().startswith("sk-") or token == planner.key):
                 raise ValueError("invalid session code")
             self.auth = ("Bearer " + token).encode()
@@ -393,6 +407,28 @@ class Relay(ThreadingHTTPServer):
         pass  # Fail closed on malformed transport or interrupted clients.
 
 
+def _service_credential_acl(fd, info, directory):
+    """systemd can grant the service UID read access using the POSIX ACL mask."""
+    if (sys.platform != "linux" or info.st_uid != 0 or info.st_gid != 0 or
+            not stat.S_ISREG(info.st_mode) or stat.S_IMODE(info.st_mode) != 0o440 or
+            directory.parent != Path("/run/credentials") or
+            not re.fullmatch(r"[a-zA-Z0-9_.@-]+\.service", directory.name)):
+        return False
+    import struct
+    try:
+        uid = os.geteuid()
+        if not 0 < uid < 0xffffffff:
+            return False
+        acl = os.getxattr(fd, "system.posix_acl_access")
+    except (AttributeError, OSError, ValueError, NotImplementedError):
+        return False
+    # Linux v2 ACL. Owner and the single named service UID may read. The
+    # owning group and other users have no rights. Reject extra entries.
+    empty = 0xffffffff
+    entries = [(1, 4, empty), (2, 4, uid), (4, 0, empty), (16, 4, empty), (32, 0, empty)]
+    return acl == struct.pack("<I", 2) + b"".join(struct.pack("<HHI", *e) for e in entries)
+
+
 def _provider_key(systemd_key, provider):
     """Only called in live mode. Never fall back from a service credential to an ambient key."""
     if provider not in ("whu", "deepseek"):
@@ -409,8 +445,9 @@ def _provider_key(systemd_key, provider):
         if path.is_symlink() or not path.is_file():
             raise ValueError("invalid credential")
         with path.open("rb") as source:
-            mode = os.fstat(source.fileno()).st_mode
-            if not stat.S_ISREG(mode) or (os.name == "posix" and mode & 0o077):
+            info = os.fstat(source.fileno())
+            if not stat.S_ISREG(info.st_mode) or (os.name == "posix" and info.st_mode & 0o077
+                    and not _service_credential_acl(source.fileno(), info, directory)):
                 raise ValueError("invalid credential permissions")
             key = source.read(515).decode("ascii")
         key = re.sub(r"\r?\n\Z", "", key)
@@ -427,7 +464,9 @@ def main(argv=None):
     mode.add_argument("--stats", action="store_true", help="show today's live totals and failure counts and exit")
     parser.add_argument("--port", type=int, default=8787)
     parser.add_argument("--daily-limit", type=int, default=100)
-    parser.add_argument("--team", action="store_true", help="accept only local relay.access invitations")
+    parser.add_argument("--team", action="store_true", help="use team mode (private invitations by default)")
+    parser.add_argument("--demo-public", action="store_true",
+                        help="allow anonymous one-use DeepSeek plans at the fixed daily cap")
     parser.add_argument("--provider", choices=("whu", "deepseek"),
                         help="whu (campus) or deepseek (paid direct service), requires --live")
     parser.add_argument("--systemd-key", action="store_true",
@@ -436,6 +475,9 @@ def main(argv=None):
     args = parser.parse_args(argv)
     if not 1 <= args.daily_limit <= 10_000 or not 1 <= args.port <= 65535:
         parser.error("port must be 1..65535, daily limit must be 1..10000")
+    if args.demo_public and not (args.team and args.live and args.provider == "deepseek"
+                                 and args.systemd_key and args.daily_limit == access.PublicDemo.DAILY_LIMIT):
+        parser.error("--demo-public requires --team --live --provider deepseek --systemd-key --daily-limit 500")
     if args.systemd_key and not (args.team and args.live):
         parser.error("--systemd-key requires --team --live")
     if args.provider and not args.live:
@@ -463,11 +505,13 @@ def main(argv=None):
                 parser.error("set SHENGJING_RELAY_TOKEN for non-interactive use")
             token = "sj_" + secrets.token_urlsafe(18)
         planner = Planner(key, Usage(args.db, args.daily_limit) if args.live else None, provider=provider)
-        invites = access.Invites(args.db) if args.team else None
-        with Relay(args.port, token, planner, invites=invites) as server:
+        invites = access.Invites(args.db) if args.team and not args.demo_public else None
+        with Relay(args.port, token, planner, invites=invites, demo_public=args.demo_public) as server:
             name = f"campus / {campus.MODEL}" if provider == "whu" else "direct DeepSeek, paid"
             label = f"LIVE ({name}, daily cap {args.daily_limit})" if args.live else "MOCK (offline)"
-            if invites is not None:
+            if args.demo_public:
+                label += " [public demo, one-use plans]"
+            elif invites is not None:
                 label += " [team]"
             print(f"{label} http://{HOST}:{args.port}/v1/plan", flush=True)
             if generate:

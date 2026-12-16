@@ -1,6 +1,6 @@
-# 声境 2.0 RC8 · 家庭组合与邀请试用
+# 声境 · 家庭组合与手动邀请试用
 
-同一台电脑连接自己的开发手机时，按 [USB 配对说明](phone-service.md)操作即可。这里的团队邀请码用于手动连接可信 HTTPS 服务。现有云端仍在模拟模式，本机保存校内凭据不会改变它的服务来源。
+本页的邀请步骤适用于未预设团队地址的联网包和私有团队服务。使用 [RC10 正式配置版](connected.md)时，在「助手」中手动点「发送给 DeepSeek 规划」即可，无需邀请码。两种[服务协议](../relay/README.md)不能混用。开发者使用未预设地址的调试包时也可按 [USB 配对说明](phone-service.md)操作。
 
 ## 不打字设置多项等候
 
@@ -37,7 +37,7 @@ python -m relay.server --team --mock
 | WHU 校内 `whu` · `sj_w_` | `--team --live --daily-limit 5` | `--live --hours 1 --daily-limit 1` |
 | DeepSeek 直连 `deepseek` · `sj_l_` | `--team --live --provider deepseek --daily-limit 5` | `--live --provider deepseek --hours 1 --daily-limit 1` |
 
-RC8 启动真实服务和签发真实邀请码时，`--live` 默认选择 WHU，也可显式加 `--provider whu`。旧直连码仍绑定 DeepSeek。切换到校内服务时需要新发校内码，旧码不会迁移。校内服务不可用时不会自动改走直连。校内模式需要 RC8 联网版。
+私有团队模式启动真实服务和签发真实邀请码时，`--live` 默认选择 WHU，也可显式加 `--provider whu`。旧直连码仍绑定 DeepSeek。切换到校内服务时需要新发校内码，旧码不会迁移。校内服务不可用时不会自动改走直连。校内模式需要 RC8 或更新、未预设团队地址的联网版。
 
 服务仍限本机回环。正式联调前需另行准备受信任的 HTTPS 入口、限制访问、关闭含认证头和正文的日志及重试，并核对适用备案与数据说明。不可直接暴露内部端口。两条路径都需原样转发认证头和正文。
 

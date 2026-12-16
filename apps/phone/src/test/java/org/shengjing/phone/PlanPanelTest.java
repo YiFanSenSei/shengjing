@@ -34,6 +34,7 @@ import org.shengjing.core.VisitIntent.Mode;
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk=35)
 public final class PlanPanelTest {
+    @org.junit.Before public void legacySetup() { AppFilingTest.preset(false); }
     private final App app=(App)RuntimeEnvironment.getApplication();
     private static final String CLOUD="试试云端规划", SEND="同意并发送这一次";
     private static final String CHECK="检查邀请码";

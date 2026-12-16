@@ -3,6 +3,7 @@ package org.shengjing.phone;
 import android.util.JsonReader;
 import android.util.JsonToken;
 import android.util.JsonWriter;
+import android.os.SystemClock;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
@@ -26,6 +27,7 @@ import java.util.regex.Pattern;
 import javax.net.ssl.HttpsURLConnection;
 import org.shengjing.core.HomeRequest.Goal;
 import org.shengjing.core.HomeRequest.Item;
+import org.shengjing.core.PlanReview;
 import org.shengjing.core.TaskFollowUp;
 import org.shengjing.core.VisitIntent.Mode;
 
@@ -82,7 +84,8 @@ class PlanWire {
 
     static boolean validToken(String code) {
         return code != null && code.matches("[A-Za-z0-9_-]{16,64}")
-                && !code.regionMatches(true, 0, "sk-", 0, 3);
+                && !code.regionMatches(true, 0, "sk-", 0, 3)
+                && !code.regionMatches(true, 0, "sj_d_", 0, 5);
     }
 
     static String invitationMode(String code) {
@@ -127,8 +130,7 @@ class PlanWire {
                 (pair!=null && (!PhonePair.enabled() || !pair.validNow()))) throw invalid();
     }
 
-    private void checkSource(String token, String actual) throws IOException {
-        String expected = pair==null ? invitationMode(token) : pair.expectedSource();
+    private void checkSource(String expected, String actual) throws IOException {
         if (expected==null || !expected.equals(actual)) {
             failure=Failure.MODE;
             throw invalid();
@@ -156,7 +158,7 @@ class PlanWire {
                 if (json.peek()!=JsonToken.END_DOCUMENT || source==null || remaining<0 || expires<0)
                     throw invalid();
             }
-            checkSource(token,source);
+            checkSource(invitationMode(token),source);
             check();
             return new Access(source,remaining,expires);
         } catch (IOException | RuntimeException rejected) {
@@ -187,12 +189,63 @@ class PlanWire {
             byte[] body = encode(text, active, scene, goals);
             Reply result=decode(post(endpoint,token,"/v1/plan",body),goals);
             check();
-            checkSource(token,result.source);
+            checkSource(pair==null ? invitationMode(token) : pair.expectedSource(),result.source);
             return result;
         } catch (IOException | RuntimeException rejected) {
             // Never propagate transport details, URLs, or untrusted JSON.
             throw invalid();
         }
+    }
+
+    // A single consent covers both requests to the same installed origin. The temporary
+    // capability never leaves this worker, the invitation parser, UI and disk never see it.
+    Reply direct(AppFiling filing,String text,List<Goal> active,String scene) throws IOException {
+        if (!started.compareAndSet(false,true)) throw invalid();
+        try {
+            check();
+            if (pair!=null || filing==null || !filing.direct() || !validText(text) ||
+                    !PlanReview.issue(text).isEmpty() || active==null || active.size()>2 ||
+                    scene==null || !scene.matches("NONE|DOOR|CLOCK|BOTH|UNCERTAIN")) throw invalid();
+            String origin=filing.teamOrigin();
+            EnumSet<Goal> goals=EnumSet.noneOf(Goal.class);
+            byte[] body=encode(text,active,scene,goals);
+            long startedAt=SystemClock.elapsedRealtime();
+            String token=oneTimeAccess(origin);
+            check();
+            if (SystemClock.elapsedRealtime()-startedAt>=120_000) {
+                failure=Failure.EXPIRED;
+                throw invalid();
+            }
+            Reply reply=decode(post(origin,token,"/v1/plan",body),goals);
+            check();
+            checkSource(PlanProvider.DEEPSEEK.source,reply.source);
+            return reply;
+        } catch (IOException | RuntimeException rejected) {
+            throw invalid();
+        }
+    }
+
+    private String oneTimeAccess(String origin) throws IOException {
+        String body=post(origin,null,"/v1/access",new byte[]{'{','}'});
+        String source=null,token=null;
+        int expires=-1,remaining=-1;
+        try (JsonReader json=new JsonReader(new StringReader(body))) {
+            json.beginObject();
+            while (json.hasNext()) {
+                String key=json.nextName();
+                if ("source".equals(key) && source==null) source=string(json);
+                else if ("token".equals(key) && token==null) token=string(json);
+                else if ("expiresIn".equals(key) && expires<0) expires=integer(json,120);
+                else if ("remaining".equals(key) && remaining<0) remaining=integer(json,1);
+                else throw invalid();
+            }
+            json.endObject();
+            if (json.peek()!=JsonToken.END_DOCUMENT || token==null ||
+                    !token.matches("sj_d_[A-Za-z0-9_-]{32}") || expires!=120 || remaining!=1)
+                throw invalid();
+        }
+        checkSource(PlanProvider.DEEPSEEK.source,source);
+        return token;
     }
 
     private String post(String endpoint,String token,String path,byte[] body) throws IOException {
@@ -214,7 +267,7 @@ class PlanWire {
             c.setRequestProperty("Accept", "application/json");
             c.setRequestProperty("Accept-Encoding", "identity");
             c.setRequestProperty("Cache-Control", "no-store");
-            c.setRequestProperty("Authorization", "Bearer " + token);
+            if (token!=null) c.setRequestProperty("Authorization", "Bearer " + token);
             check();
             try (OutputStream out = c.getOutputStream()) {
                 check();

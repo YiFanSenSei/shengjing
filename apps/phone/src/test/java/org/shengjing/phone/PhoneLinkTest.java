@@ -32,6 +32,7 @@ public final class PhoneLinkTest {
     }
 
     private static void install(App app,String variable,String mode) throws Exception {
+        AppFilingTest.preset(false);
         String path=System.getenv(variable);
         Assume.assumeTrue(BuildConfig.CLOUD_PLANS && BuildConfig.DEBUG && path!=null);
         byte[] bytes=Files.readAllBytes(Path.of(path));
@@ -140,6 +141,7 @@ public final class PhoneLinkTest {
 
     @Test public void damagedPairCanAlwaysBeForgotten() throws Exception {
         Assume.assumeTrue(BuildConfig.CLOUD_PLANS && BuildConfig.DEBUG);
+        AppFilingTest.preset(false);
         Path path=app.getFilesDir().toPath().resolve("phone-session.json");
         Files.write(path,new byte[]{1,2,3});
         try (var page=Robolectric.buildActivity(HomeActivity.class).setup()) {

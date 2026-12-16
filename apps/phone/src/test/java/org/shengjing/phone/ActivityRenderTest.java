@@ -106,6 +106,14 @@ public class ActivityRenderTest {
         try (var page=Robolectric.buildActivity(type).setup()) {
             T activity=page.get();
             activity.refresh();
+            if (name.endsWith("direct-wait")) {
+                HomeActivity home=(HomeActivity)activity;
+                home.plannerExecutor=ignored->{};
+                HomeActivityTest.input(home.layout).setText(org.shengjing.core.PlanReview.EXAMPLE);
+                HomeActivityTest.click(home,"发送给 DeepSeek 规划");
+                View panel=(View)PreferenceFlowTest.findButton(home.layout,"返回本机规划").getParent();
+                assertEquals(0,((ViewGroup)panel.getParent()).indexOfChild(panel));
+            }
             if(name.endsWith("drill")){
                 HomeActivityTest.click(activity,"节奏辨认练习");
                 HomeActivityTest.click(activity,"开始看节奏");
@@ -363,12 +371,14 @@ public class ActivityRenderTest {
     }
 
     @Test public void assistedConsent() throws Exception {
+        AppFilingTest.preset(false);
         org.junit.Assume.assumeTrue(BuildConfig.CLOUD_PLANS && OUTPUT!=null && !OUTPUT.isEmpty());
         preview(HomeActivity.class,"house-consent",390,844,1f,true);
         preview(HomeActivity.class,"house-invited",390,844,1f,true);
     }
     @Test @Config(sdk=35, qualifiers="zh-rCN-w320dp-h600dp-port-xhdpi")
     public void assistedConsentLarge() throws Exception {
+        AppFilingTest.preset(false);
         org.junit.Assume.assumeTrue(BuildConfig.CLOUD_PLANS && OUTPUT!=null && !OUTPUT.isEmpty());
         RuntimeEnvironment.setFontScale(2f);
         try {
@@ -376,6 +386,17 @@ public class ActivityRenderTest {
             preview(HomeActivity.class,"large-house-invited",320,600,2f,true);
         }
         finally { RuntimeEnvironment.setFontScale(1f); }
+    }
+
+    @Test @Config(sdk=35, qualifiers="zh-rCN-w320dp-h600dp-port-xhdpi")
+    public void installedServiceLarge() throws Exception {
+        org.junit.Assume.assumeTrue(BuildConfig.CLOUD_PLANS && OUTPUT!=null && !OUTPUT.isEmpty());
+        AppFilingTest.preset(true);
+        RuntimeEnvironment.setFontScale(2f);
+        try {
+            preview(HomeActivity.class,"large-direct-form",320,600,2f,true);
+            preview(HomeActivity.class,"large-direct-wait",320,600,2f,true);
+        } finally { RuntimeEnvironment.setFontScale(1f); }
     }
 
     @Test public void familyDashboard() throws Exception { houseScreens("",390,844,1f); }

@@ -88,6 +88,100 @@ public final class PlanWireTest {
         }
     }
 
+    private static final String SINGLE="sj_d_"+"aZ0-_xX9".repeat(4);
+    private static final String GRANT="{\"source\":\"deepseek\",\"token\":\""+SINGLE
+            +"\",\"remaining\":1,\"expiresIn\":120}";
+
+    private static final class DirectWire extends PlanWire {
+        final Connection grant,plan;
+        final AppFiling service;
+        int count;
+        DirectWire() throws IOException {
+            AppFilingTest.preset(true);
+            service=AppFiling.read(org.robolectric.RuntimeEnvironment.getApplication());
+            grant=new Connection(new URL("https://api.example.org/v1/access"));
+            grant.bytes=GRANT.getBytes(StandardCharsets.UTF_8);
+            plan=new Connection(new URL("https://api.example.org/v1/plan"));
+        }
+        @Override HttpsURLConnection open(URL url) {
+            assertTrue("no retry",++count<=2);
+            Connection next=count==1?grant:plan;
+            assertEquals(next.getURL().toString(),url.toString());
+            return next;
+        }
+        Reply send() throws IOException { return direct(service,QUERY,EMPTY,"NONE"); }
+    }
+
+    @Test public void onlyOneEmptyGrantThenTheApprovedPlanAtTheInstalledOrigin() throws IOException {
+        DirectWire wire=new DirectWire();
+        if (!BuildConfig.CLOUD_PLANS) {
+            assertThrows(IOException.class,wire::send);
+            assertEquals(0,wire.count);
+            return;
+        }
+        assertEquals("deepseek",wire.send().source);
+        assertNull(wire.grant.getRequestProperty("Authorization"));
+        assertEquals("{}",wire.grant.out.toString(StandardCharsets.UTF_8));
+        assertEquals("Bearer "+SINGLE,wire.plan.getRequestProperty("Authorization"));
+        assertEquals("{\"text\":\""+QUERY+"\",\"active\":[],\"scene\":\"NONE\"}",
+                wire.plan.out.toString(StandardCharsets.UTF_8));
+        for (Connection c:new Connection[]{wire.grant,wire.plan}) {
+            assertEquals("POST",c.getRequestMethod());
+            assertTrue(c.closed);
+            assertFalse(c.getInstanceFollowRedirects());
+            assertFalse(c.getUseCaches());
+        }
+        assertThrows(IOException.class,wire::send);
+        assertEquals(2,wire.count);
+    }
+
+    @Test public void malformedGrantOrCancellationNeverSendsTheSentence() throws IOException {
+        org.junit.Assume.assumeTrue(BuildConfig.CLOUD_PLANS);
+        for (String value:new String[]{GRANT+GRANT,"{}",GRANT.replace("deepseek","mock"),
+                GRANT.replace(SINGLE,MOCK),GRANT.replace(SINGLE,SINGLE+"-"),GRANT.replace(SINGLE,SINGLE.substring(1)),
+                GRANT.replace("120","119"),GRANT.replace("120","121"),GRANT.replace("120","\"120\""),
+                GRANT.replace("120","120,\"another\":0"),GRANT.replace("120","120,\"remaining\":1"),
+                GRANT.replace(":1,",":2,"),GRANT.replace(":1,",":0,")}) {
+            DirectWire wire=new DirectWire();
+            wire.grant.bytes=value.getBytes(StandardCharsets.UTF_8);
+            assertThrows(IOException.class,wire::send);
+            assertEquals(1,wire.count);
+            assertEquals(0,wire.plan.out.size());
+        }
+        DirectWire cancelled=new DirectWire();
+        cancelled.grant.onRead=cancelled::cancel;
+        assertThrows(IOException.class,cancelled::send);
+        assertEquals(1,cancelled.count);
+    }
+
+    @Test public void neitherStageRetriesOrSwitchesProvidersOnFailure() throws IOException {
+        org.junit.Assume.assumeTrue(BuildConfig.CLOUD_PLANS);
+        for (int status:new int[]{401,403,429}) for (int stage:new int[]{1,2}) {
+            DirectWire wire=new DirectWire();
+            (stage==1?wire.grant:wire.plan).status=status;
+            assertThrows(IOException.class,wire::send);
+            assertEquals(stage,wire.count);
+            assertEquals(status==401?"CODE":status==403?"EXPIRED":"LIMIT",wire.failure().name());
+        }
+        DirectWire switched=new DirectWire();
+        switched.plan.bytes=BODY.replace("deepseek","whu").getBytes(StandardCharsets.UTF_8);
+        assertThrows(IOException.class,switched::send);
+        assertEquals(PlanWire.Failure.MODE,switched.failure());
+    }
+
+    @Test public void missingOriginSensitiveTextAndReusedGrantFailBeforeAnyConnection() throws IOException {
+        DirectWire missing=new DirectWire();
+        assertThrows(IOException.class,()->missing.direct(AppFiling.parse(null),QUERY,EMPTY,"NONE"));
+        assertEquals(0,missing.count);
+        DirectWire privateText=new DirectWire();
+        assertThrows(IOException.class,()->privateText.direct(privateText.service,SINGLE,EMPTY,"NONE"));
+        assertEquals(0,privateText.count);
+        assertFalse(PlanWire.validToken(SINGLE));
+        Wire legacy=new Wire();
+        assertThrows(IOException.class,()->legacy.request(HOST,SINGLE,QUERY,EMPTY,"NONE"));
+        assertEquals(0,legacy.opened);
+    }
+
     @Test public void checkingInviteOnlyPostsEmptyObjectWithoutConsentOrPlan() throws IOException {
         Wire w=new Wire("/v1/access").body(ACCESS);
         PlanWire.Access a=w.access(HOST,MOCK);
