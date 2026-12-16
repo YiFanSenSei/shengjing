@@ -211,7 +211,7 @@ def run(model, streams, replacements=None, *, arms=ARMS, skip_zero=False):
         subprocess.run(['javac', '-encoding', 'utf8', '-d', work, *sources,
                         HERE / 'ResidenceReplay.java', HERE / 'AcousticReplay13.java'], check=True)
         path = work / 'stream.bin'
-        if 'rc14' in arms:
+        if 'rc14' in arms or 'rc15' in arms:
             with (work/'scene.bin').open('wb') as scene:
                 metadata = ring_replay.prepare(model, [streams], path, scene=scene)
         else:
@@ -222,7 +222,7 @@ def run(model, streams, replacements=None, *, arms=ARMS, skip_zero=False):
             for arm in arms:
                 command = ['java', '-Xmx256m', '-cp', work, 'AcousticReplay13',
                            arm, mode, 'home32' if replacements else 'full']
-                if arm == 'rc14':
+                if arm in ('rc14', 'rc15'):
                     command.append(work/'scene.bin')
                 if skip_zero:
                     command.append('--skip-zero')

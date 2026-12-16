@@ -70,7 +70,7 @@ def report(panels, folder):
     return dict(event_weights_sha256_lf=weights, tolerance_ms=base.timed_replay.TOLERANCE_MS, panels=scores)
 
 
-def home_replay(downloads, model, folds, *, skip_zero=False):
+def home_replay(downloads, model, folds, *, skip_zero=False, arms=ARMS, extra_weights=()):
     homes = [r for r in base.train_residence.sources() if r['author_group'].startswith('home/')]
     noise = [base.room_audio.read_background(downloads, n) for n in base.room_audio.DEMAND]
 
@@ -86,8 +86,9 @@ def home_replay(downloads, model, folds, *, skip_zero=False):
     for i in range(4):
         path = folds / f'fold{i}'
         weights = base.weights(path)
-        weights[WEIGHT] = (path / WEIGHT).read_text(encoding='utf8')
-        rows.extend(base.run(model, samples(i), weights, arms=ARMS, skip_zero=skip_zero))
+        for name in (WEIGHT, *extra_weights):
+            weights[name] = (path / name).read_text(encoding='utf8')
+        rows.extend(base.run(model, samples(i), weights, arms=arms, skip_zero=skip_zero))
     return rows
 
 

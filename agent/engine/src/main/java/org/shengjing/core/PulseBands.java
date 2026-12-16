@@ -15,7 +15,10 @@ final class PulseBands {
     private final double[][] values = new double[5][94];
     private int next, count, position;
 
+    final FrequencyMap map = new FrequencyMap();
+
     void reset() {
+        map.reset();
         next = count = position = 0;
         for (double[] row : values) Arrays.fill(row, 0);
         for (double[] row : colour) Arrays.fill(row, 0);
@@ -26,6 +29,7 @@ final class PulseBands {
     }
 
     void append(double[] power, int bin, double maximum, double total) {
+        map.append(power, total);
         double[] row = values[position];
         double e = energy[next] = Math.max(1e-10, total);
         double concentration = peak[next] = maximum/e;

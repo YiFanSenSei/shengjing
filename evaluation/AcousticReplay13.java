@@ -25,15 +25,16 @@ public final class AcousticReplay13 {
     public static void main(String[] args) throws IOException {
         boolean skipZero = args.length > 3 && "--skip-zero".equals(args[args.length - 1]);
         int positional = args.length - (skipZero ? 1 : 0);
-        if (positional < 3 || positional != ("rc14".equals(args[0]) ? 4 : 3)
+        boolean live = positional > 0 && "rc15".equals(args[0]);
+        if (positional < 3 || positional != (live || "rc14".equals(args[0]) ? 4 : 3)
                 || (skipZero && "rc12".equals(args[0]))
-                || !List.of("rc12", "rc13", "rc14").contains(args[0])
+                || !List.of("rc12", "rc13", "rc14", "rc15").contains(args[0])
                 || !List.of("normal", "visit").contains(args[1])
                 || !List.of("full", "home32").contains(args[2])) {
-            throw new IllegalArgumentException("Expected rc12|rc13|rc14 normal|visit full|home32"
-                    + " [scene.bin for rc14] [--skip-zero for rc13/rc14]");
+            throw new IllegalArgumentException("Expected rc12|rc13|rc14|rc15 normal|visit full|home32"
+                    + " [scene.bin for rc14/rc15] [--skip-zero for rc13 and later]");
         }
-        boolean review = args[0].equals("rc14");
+        boolean review = live || args[0].equals("rc14");
         boolean candidate = review || args[0].equals("rc13");
         boolean visit = args[1].equals("visit");
         // The fixed RC12 knock veto trained on part of Home32. Exclude it
@@ -97,7 +98,8 @@ public final class AcousticReplay13 {
                             advice != RingAdvisor.Advice.NONE || visitCandidate);
                 }
                 if (review) {
-                    var choice = rings.choose(ordinary, raw, projection.knock, pair && !veto, now, focus, scene);
+                    var choice = rings.choose(ordinary, raw, projection.knock, pair && !veto, now, focus,
+                            scene, live ? window : null);
                     if (choice == RingAdvisor.Choice.REJECT_PAIR) pair = false;
                     if (choice == RingAdvisor.Choice.BELL) advice = RingAdvisor.Advice.ROOM_BELL;
                     if (choice == RingAdvisor.Choice.CLOCK && !visitCandidate)

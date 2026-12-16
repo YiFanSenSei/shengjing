@@ -6,6 +6,8 @@ package org.shengjing.core;
  */
 final class EventReview {
     private final EventWindow window = new EventWindow();
+    private final Impact15 impact = new Impact15();
+    private final StreamGate stream = new StreamGate();
     private final float[] votes = new float[3];
     private int age;
     private long owner = -1;
@@ -27,6 +29,8 @@ final class EventReview {
 
     void reset() {
         window.reset();
+        impact.reset();
+        stream.reset();
         age = masking = 0;
         owner = last = -1;
         previousBell = previousClock = false;
@@ -34,7 +38,7 @@ final class EventReview {
 
     RingAdvisor.Choice step(DuplexBell duplex, float[] peak, float[] raw, double knock,
                             boolean pair, RingAdvisor.Advice prior, boolean eligible,
-                            long now, long focus, float[] scene, PulseBands spectrum) {
+                            long now, long focus, float[] scene, PulseBands spectrum, float[] pcm) {
         if (owner != focus || last < 0 || now-last < 125 || now-last > 375) reset();
         last = now;
         owner = focus;
@@ -43,6 +47,16 @@ final class EventReview {
         masking = competing(scene) ? 6 : Math.max(0, masking-1);
         RingAdvisor.Choice choice = decide(duplex.wave, duplex.general, window.scores, peak, raw, knock, pair, prior,
                 age >= 5 && eligible, focus >= 0 && age >= 8);
+        if (pcm != null) {
+            boolean free = eligible && prior == RingAdvisor.Advice.NONE
+                    && choice == RingAdvisor.Choice.KEEP && !pair;
+            RingAdvisor.Choice extra = stream.observe(duplex, spectrum, peak, raw, knock, scene, age, free,
+                    focus >= 0 && age >= 8);
+            if (choice == RingAdvisor.Choice.KEEP && eligible && prior == RingAdvisor.Advice.NONE &&
+                    impact.reject(pcm, age, raw, knock, duplex.wave[2], duplex.general[2],
+                            window.scores[2], now, pair, stream.unlikelyKnock())) choice = RingAdvisor.Choice.REJECT_PAIR;
+            if (extra != RingAdvisor.Choice.KEEP) return extra;
+        }
         if (choice == RingAdvisor.Choice.KEEP || choice == RingAdvisor.Choice.REJECT_PAIR)
             return choice;
         if (masking > 0 || !spectrum.steadyTone()) return RingAdvisor.Choice.KEEP;
