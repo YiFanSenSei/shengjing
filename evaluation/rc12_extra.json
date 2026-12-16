@@ -1,0 +1,358 @@
+[
+  {
+    "id": "realdesed-003332",
+    "label": "doorbell",
+    "subgroup": "door_weak",
+    "role": "holdout",
+    "license": "CC0-1.0",
+    "file": "rc12/16k/realdesed-003332.wav",
+    "source": "https://zenodo.org/records/20056072",
+    "url": "https://zenodo.org/records/20056072/files/train.zip?download=1",
+    "onsets_ms": [],
+    "split": "train",
+    "offset": 1395622465,
+    "compressed": 1947640,
+    "intervals_ms": [
+      [
+        1262,
+        2170
+      ]
+    ],
+    "crc32": 3045373489,
+    "size": 2747064,
+    "evidence": "Creator reports doorbell and labels bell_ringing. A second listener labels the same interval phone_ringing. Disputed, secondary only.",
+    "activity_ms": [
+      1300,
+      27480
+    ],
+    "duration_ms": 28614,
+    "sha256": "52bba6ab8bfe5aa38ec0e81070111d84cdfcd904e5782574f7e35364055381f8",
+    "pcm_sha256": "c5ed9e108d92b8da4a2a94266edfb59413ed822f1fc3dcc489df87d6394fc38b",
+    "wav_sha256": "58c7b48427e7dd8249168afd7383af7bc39562671d4d43165523f63f10609afe"
+  },
+  {
+    "id": "realdesed-005232",
+    "label": "doorbell",
+    "subgroup": "door_weak",
+    "role": "holdout",
+    "license": "CC0-1.0",
+    "file": "rc12/16k/realdesed-005232.wav",
+    "source": "https://zenodo.org/records/20056072",
+    "url": "https://zenodo.org/records/20056072/files/train.zip?download=1",
+    "onsets_ms": [],
+    "split": "train",
+    "offset": 3898920897,
+    "compressed": 1327134,
+    "intervals_ms": [
+      [
+        19236,
+        21372
+      ]
+    ],
+    "crc32": 944879602,
+    "size": 2058190,
+    "evidence": "Creator describes going outside to call neighbours. Two annotations mark bell_ringing. Entry bell inferred, secondary only.",
+    "activity_ms": [
+      5880,
+      20960
+    ],
+    "duration_ms": 21439,
+    "sha256": "a60a6d0cfd8c88df15b31b9e0a34f1769b5bb653c78a1207b1d4d14000e8431e",
+    "pcm_sha256": "3705839305d03752e891273d8578b13ce448a0b1dfae72a358daa5c37415d6c2",
+    "wav_sha256": "4fd0a1734d180103d70f641b5d655bceda9a921b3ec7594cc1df7c8ee8b4fddf"
+  },
+  {
+    "id": "realdesed-004622",
+    "label": "control",
+    "subgroup": "call",
+    "role": "holdout",
+    "license": "CC0-1.0",
+    "file": "rc12/16k/realdesed-004622.wav",
+    "source": "https://zenodo.org/records/20056072",
+    "url": "https://zenodo.org/records/20056072/files/train.zip?download=1",
+    "onsets_ms": [],
+    "split": "train",
+    "offset": 491433806,
+    "compressed": 1571541,
+    "intervals_ms": [
+      [
+        10880,
+        20458
+      ]
+    ],
+    "crc32": 1207301873,
+    "size": 1964030,
+    "activity_ms": [
+      900,
+      20440
+    ],
+    "duration_ms": 20458,
+    "sha256": "8c6079dc5fa57294b9ccca2df2ee2bbb2a9c098d4f1750b3ad04797f530e1ccf",
+    "pcm_sha256": "a2f7e45c0329057f1d7de3103b9cdc7aa0438e846bd5dd7e6dcc4a0ac4b862bd",
+    "wav_sha256": "e52021461602a70b05670bfa67b62aeb15286d154bf13848eaa981f086e02f6f"
+  },
+  {
+    "id": "realdesed-000372",
+    "label": "control",
+    "subgroup": "call",
+    "role": "holdout",
+    "license": "CC0-1.0",
+    "file": "rc12/16k/realdesed-000372.wav",
+    "source": "https://zenodo.org/records/20056072",
+    "url": "https://zenodo.org/records/20056072/files/train.zip?download=1",
+    "onsets_ms": [],
+    "split": "train",
+    "offset": 474311464,
+    "compressed": 800699,
+    "intervals_ms": [
+      [
+        1475,
+        4589
+      ],
+      [
+        5828,
+        9689
+      ]
+    ],
+    "crc32": 1058659402,
+    "size": 1310814,
+    "activity_ms": [
+      1580,
+      10420
+    ],
+    "duration_ms": 13654,
+    "sha256": "524250909d80250dbd30b151e2ce681c071e7886fd9dfe25b4bb7bc83dc70098",
+    "pcm_sha256": "48ae28d2ea23e568cc2816e852c11cea2ad67b194c98f68e46e2e1873ba192d0",
+    "wav_sha256": "d921c657e8d287a9c461e3a47d4511231fc9255e54632c95f0668648fb3bb6fb"
+  },
+  {
+    "id": "realdesed-002208",
+    "label": "control",
+    "subgroup": "call",
+    "role": "holdout",
+    "license": "CC0-1.0",
+    "file": "rc12/16k/realdesed-002208.wav",
+    "source": "https://zenodo.org/records/20056072",
+    "url": "https://zenodo.org/records/20056072/files/train.zip?download=1",
+    "onsets_ms": [],
+    "split": "train",
+    "offset": 683408313,
+    "compressed": 1586532,
+    "intervals_ms": [
+      [
+        383,
+        14180
+      ]
+    ],
+    "crc32": 3858092677,
+    "size": 1963086,
+    "activity_ms": [
+      500,
+      20400
+    ],
+    "duration_ms": 22256,
+    "sha256": "0853dc7bbe0aa4e34ec466e7a78ab0b7dd42089b2438294fa93c5b8ee95a6b6e",
+    "pcm_sha256": "cd9d587918d8ad5474ec5d6e9974abbd282a7a18b4f1274f74c6546a0b7a65c6",
+    "wav_sha256": "7ff45698ae4587defaf611632d683e859b4a03e2380b06950753c67dbd15c9bd"
+  },
+  {
+    "id": "realdesed-000443",
+    "label": "control",
+    "subgroup": "call",
+    "role": "holdout",
+    "license": "CC0-1.0",
+    "file": "rc12/16k/realdesed-000443.wav",
+    "source": "https://zenodo.org/records/20056072",
+    "url": "https://zenodo.org/records/20056072/files/train.zip?download=1",
+    "onsets_ms": [],
+    "split": "train",
+    "offset": 763807182,
+    "compressed": 1859047,
+    "intervals_ms": [
+      [
+        12803,
+        20874
+      ]
+    ],
+    "crc32": 4204613576,
+    "size": 2482254,
+    "activity_ms": [
+      820,
+      25840
+    ],
+    "duration_ms": 25856,
+    "sha256": "3070eb4c06f161bd89bef8b746bd4944b81869f0ca5f97489a5444e3c0fd678f",
+    "pcm_sha256": "71b31dd2f3d86a7c6467d2bb6a57681dc541947d97a643ba7c0f61aa11dfb6e9",
+    "wav_sha256": "f025e4b2389c66b5d12b0fc70bbdf6cfa5df440081f42cde29aee0fdb8b7de08"
+  },
+  {
+    "id": "realdesed-000826",
+    "label": "control",
+    "subgroup": "call",
+    "role": "holdout",
+    "license": "CC0-1.0",
+    "file": "rc12/16k/realdesed-000826.wav",
+    "source": "https://zenodo.org/records/20056072",
+    "url": "https://zenodo.org/records/20056072/files/train.zip?download=1",
+    "onsets_ms": [],
+    "split": "train",
+    "offset": 1104852283,
+    "compressed": 1662551,
+    "intervals_ms": [
+      [
+        4186,
+        18594
+      ]
+    ],
+    "crc32": 4178570621,
+    "size": 2068558,
+    "activity_ms": [
+      1260,
+      19860
+    ],
+    "duration_ms": 21547,
+    "sha256": "8596a55114a9cc41bcf9c2abf1916420ee9785d337ca5c8c39b04a19fd481947",
+    "pcm_sha256": "ed2d340a60ecf8a11d9a61b073513757494b11e9d64fb61e2e07e10d92d24379",
+    "wav_sha256": "1b975b5375764313f8383b1d2f6e1ce6eea6dbc0bddc1e79860c2e1d02b80940"
+  },
+  {
+    "id": "realdesed-002290",
+    "label": "control",
+    "subgroup": "call",
+    "role": "holdout",
+    "license": "CC0-1.0",
+    "file": "rc12/16k/realdesed-002290.wav",
+    "source": "https://zenodo.org/records/20056072",
+    "url": "https://zenodo.org/records/20056072/files/train.zip?download=1",
+    "onsets_ms": [],
+    "split": "train",
+    "offset": 952453047,
+    "compressed": 960787,
+    "intervals_ms": [
+      [
+        4804,
+        16660
+      ]
+    ],
+    "crc32": 110314684,
+    "size": 1599438,
+    "activity_ms": [
+      3300,
+      11240
+    ],
+    "duration_ms": 16660,
+    "sha256": "f2fdc1f2e346e42e5cbf81f4d25da4dc129972f9ad752b5c07f0d289bf0d1dc5",
+    "pcm_sha256": "e0b7fcdbd30538870858542b76f6ae6855192acac647bcc5edf63d104b2e6105",
+    "wav_sha256": "4736482531d561b070b35cd9bebfc3a0c996a47e92fd193e203ce8390f82c0db"
+  },
+  {
+    "id": "realdesed-001548",
+    "label": "control",
+    "subgroup": "call",
+    "role": "holdout",
+    "license": "CC0-1.0",
+    "file": "rc12/16k/realdesed-001548.wav",
+    "source": "https://zenodo.org/records/20056072",
+    "url": "https://zenodo.org/records/20056072/files/validation.zip?download=1",
+    "onsets_ms": [],
+    "split": "validation",
+    "offset": 754823990,
+    "compressed": 1471734,
+    "intervals_ms": [
+      [
+        3963,
+        16750
+      ]
+    ],
+    "crc32": 2061682255,
+    "size": 2410446,
+    "activity_ms": [
+      1820,
+      23960
+    ],
+    "duration_ms": 25108,
+    "sha256": "499144224340e475b5da91d27b91e164040cb17c70d933222a5b8e8f0965d96f",
+    "pcm_sha256": "89d6ad756d6c742396f0584e6afd5ffa61459fc5532e7d7b641ba854bac85b78",
+    "wav_sha256": "57b73b125fcabd94218d085ef80893e7178accf69083388e3023ba6731e47053"
+  },
+  {
+    "id": "realdesed-004490",
+    "label": "control",
+    "subgroup": "call",
+    "role": "holdout",
+    "license": "CC0-1.0",
+    "file": "rc12/16k/realdesed-004490.wav",
+    "source": "https://zenodo.org/records/20056072",
+    "url": "https://zenodo.org/records/20056072/files/validation.zip?download=1",
+    "onsets_ms": [],
+    "split": "validation",
+    "offset": 1029032198,
+    "compressed": 2289594,
+    "intervals_ms": [
+      [
+        1793,
+        5053
+      ],
+      [
+        6520,
+        10041
+      ],
+      [
+        19463,
+        22658
+      ],
+      [
+        24646,
+        27319
+      ],
+      [
+        28526,
+        31590
+      ]
+    ],
+    "crc32": 1142696636,
+    "size": 3549134,
+    "activity_ms": [
+      1940,
+      32540
+    ],
+    "duration_ms": 36969,
+    "sha256": "2ef10d2ea4e46396ff49d61be20b7803562c74ff31c24fa3c568d83bf2f8c0d9",
+    "pcm_sha256": "7a123d4f20071e01dd6bead0cdab1278c9af526cbbda99d2d08dec6f036b16c4",
+    "wav_sha256": "b8785774179416f26f9914f8d0966bf3547a2ca73908af53146da4f038b1682a"
+  },
+  {
+    "id": "realdesed-002390",
+    "label": "control",
+    "subgroup": "call",
+    "role": "holdout",
+    "license": "CC0-1.0",
+    "file": "rc12/16k/realdesed-002390.wav",
+    "source": "https://zenodo.org/records/20056072",
+    "url": "https://zenodo.org/records/20056072/files/validation.zip?download=1",
+    "onsets_ms": [],
+    "split": "validation",
+    "offset": 105562460,
+    "compressed": 2532694,
+    "intervals_ms": [
+      [
+        9469,
+        19117
+      ],
+      [
+        21128,
+        23688
+      ]
+    ],
+    "crc32": 3819170296,
+    "size": 3033166,
+    "activity_ms": [
+      0,
+      31580
+    ],
+    "duration_ms": 31595,
+    "sha256": "8f02945b33a7c154f708eb188e9a46e5675045f043bd8605d0aa4d9841aae3ce",
+    "pcm_sha256": "efa4789aa092fa2efeba8596a32f7b56f417bb93808d31469011040c4214ea9f",
+    "wav_sha256": "5c4949858ba92a7c7d53c81ee0fb1ff67a38d523b58c2a2f93312f4243fda900"
+  }
+]

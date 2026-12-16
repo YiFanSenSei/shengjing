@@ -177,5 +177,8 @@ public final class PolicyTest {
         BellMelodyTest.main(args);
         RingAdvisorTest.main(args);
         ImpactGuardTest.main(args);
+        KnockContextTest.main(args);
+        VisitFocusTest.main(args);
+        ResidenceBellTest.main(args);
     }
 }

@@ -141,6 +141,18 @@ public final class EventEngine {
         return now >= waitingFrom && now < waitingUntil;
     }
 
+    /** Only extra visit-specific evidence is gated. Ordinary alerts remain independent. */
+    public synchronized long bellFocus(long now) {
+        return planned && isWaiting(now) && !corrected.contains(Kind.DOORBELL)
+                && policy.isTemporal() && policy.isEnhanced() && policy.isEnabled(Kind.DOORBELL)
+                && !policy.isQuiet() ? task : -1;
+    }
+
+    /** Confirm the same task still owns this observation when the main queue consumes it. */
+    public synchronized boolean acceptsBellFocus(long id, long at, long now) {
+        return id >= 0 && now >= at && task == id && isWaiting(at) && bellFocus(now) == id;
+    }
+
     /** Scores are in Policy.Kind order. Ignore stale windows before examining their scores. */
     public synchronized Frame observe(long now, float[] scores, boolean pairedKnock, float bellHint) {
         return observe(now, scores, pairedKnock, bellHint, false);

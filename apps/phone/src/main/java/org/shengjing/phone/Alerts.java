@@ -195,7 +195,12 @@ final class Alerts {
                 PendingIntent.getBroadcast(c,0,intent,PendingIntent.FLAG_IMMUTABLE|PendingIntent.FLAG_UPDATE_CURRENT)).build());
         }
         app.tickAgents(at);
-        if (app.home.matches(action)) {
+        if (entry.uncertainRing && action != null &&
+                app.events.acceptsBellFocus(action.waitId(), alert.detectedAt, at)) {
+            b.setContentText("等候中，请核对门口和闹钟。等候会继续。");
+            b.addAction(new Notification.Action.Builder(null,"核对铃声",PendingIntent.getActivity(
+                    c,0,detail,PendingIntent.FLAG_IMMUTABLE)).build());
+        } else if (app.home.matches(action)) {
             b.setContentText(entry.kind==Policy.Kind.ALARM ? "请核对这次铃声，其他任务继续。" :
                     "门口有动静，请核对本次来访。");
             Intent tasks=new Intent(c,HomeActivity.class).putExtra("homeEvent",entry.id)

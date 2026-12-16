@@ -27,6 +27,11 @@ public final class RingAdvisor {
     private int previousShape;
     private long corroboratedAt = -1, recoveredAt = -1, temporalAt = -1;
     private final TemporalBell temporal;
+    private final ResidenceBell residence;
+    private long residenceAt = -1;
+    private long visitAt = -1;
+    private long focusId = -1;
+    private int focusedFrames;
     private final boolean[] sustained = new boolean[HOPS];
     private long lastClock = -1;
 
@@ -78,6 +83,7 @@ public final class RingAdvisor {
                         BellSpectrum spectrum, RoomEvidence room) {
         this.room = room;
         temporal = room == null ? null : new TemporalBell();
+        residence = room == null ? null : new ResidenceBell();
         this.spectrum = spectrum;
         contour = new ChimeContour(spectrum);
         specialist = learned ? new double[HOPS] : null;
@@ -144,6 +150,43 @@ public final class RingAdvisor {
         return Advice.ROOM_BELL;
     }
 
+    /** Apply once per observation, instead of recover(), after reviewing the frame. */
+    public Advice recoverResidence(Advice reviewed, boolean knock) {
+        return supplementResidence(recover(reviewed, knock), knock);
+    }
+
+    /** The replay path supplies the already evaluated legacy result to avoid a second recovery. */
+    public Advice supplementResidence(Advice prior, boolean knock) {
+        if (!eligible(prior, knock) || (temporalAt >= 0 && last - temporalAt < RECOVERY_GAP_MS) ||
+                (residenceAt >= 0 && last - residenceAt < RECOVERY_GAP_MS) ||
+                !residence.accepts(peak, room)) return prior;
+        residenceAt = last;
+        return Advice.ROOM_BELL;
+    }
+
+    /** Only while explicitly awaiting a visitor. Supply this observation's
+     * recoverResidence result. Its cooldown cannot mute ordinary recognition. */
+    public Advice supplementVisit(Advice prior, boolean knock) {
+        if (!eligible(prior, knock) || (temporalAt >= 0 && last - temporalAt < RECOVERY_GAP_MS) ||
+                (residenceAt >= 0 && last - residenceAt < RECOVERY_GAP_MS) ||
+                (visitAt >= 0 && last - visitAt < RECOVERY_GAP_MS) ||
+                !residence.awaited(peak, room)) return prior;
+        visitAt = last;
+        return Advice.ROOM_BELL;
+    }
+
+    /** Called once per captured frame. Do not reuse another task's extra cooldown
+     * or let a newly started visit take ownership of its predecessor's evidence. */
+    public boolean focusReady(long id) {
+        if (id < 0 || focusId != id) {
+            visitAt = -1;
+            focusId = id;
+            focusedFrames = 0;
+        }
+        if (id >= 0 && focusedFrames < 5) focusedFrames++;
+        return focusedFrames >= 5;
+    }
+
     public void reset() {
         count = next = 0;
         last = windAt = metalAt = -1;
@@ -151,6 +194,11 @@ public final class RingAdvisor {
         corroboratedAt = recoveredAt = temporalAt = lastClock = -1;
         contour.reset();
         if (room != null) room.reset();
+        if (residence != null) residence.reset();
+        residenceAt = -1;
+        visitAt = -1;
+        focusId = -1;
+        focusedFrames = 0;
     }
 
     public Advice observe(float[] pcm, float[] raw, float[] embedding, long now) {
@@ -179,6 +227,7 @@ public final class RingAdvisor {
         if (room != null) room.append(embedding);
         int shape = contour.observe(pcm, now);
         if (spectrum != null) spectralScores[next] = spectrum.score();
+        if (residence != null) residence.append(pcm, embedding, current, spectrum);
         return evaluate(current, shape, contour.metallic(), confidence, now);
     }
 

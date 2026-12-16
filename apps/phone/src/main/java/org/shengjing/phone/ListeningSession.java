@@ -31,6 +31,9 @@ final class ListeningSession {
     State state;
     long windows, lastWindowMs, largestGapMs, elapsedMs;
     private long startedAt, savedAt;
+    private long retryAt=-1;
+    private int attempt;
+    private boolean startup, failedStart;
 
     ListeningSession(Context context) {
         prefs = context.getSharedPreferences("listening_session", Context.MODE_PRIVATE);
@@ -50,6 +53,8 @@ final class ListeningSession {
 
     void begin(long now) {
         startedAt = savedAt = now;
+        retryAt=-1;
+        startup=true;
         previousMetrics = "";
         meter.reset();
         initialCpu = cpuTime();
@@ -86,9 +91,48 @@ final class ListeningSession {
 
     void finish(State result, long now) {
         if (state != State.RUNNING) return;
+        endRecovery(now);
         elapsedMs = now - startedAt;
         state = result;
         save();
+    }
+
+    boolean recovering(){return retryAt>=0;}
+
+    void retry(State reason,int number,long at){
+        if(state!=State.RUNNING)return;
+        if(!recovering())retryAt=at;
+        failedStart=reason==State.MICROPHONE;
+        attempt=number;
+        meter.retries++;
+        savedAt=at;
+        elapsedMs=at-startedAt;
+        save();
+    }
+
+    String recoveryDetail(){
+        if(!recovering())return "";
+        return (failedStart?"麦克风未启动。":"收音中断。")+"第 "+attempt+" 次重试，期间可能漏掉声音。";
+    }
+
+    private void endRecovery(long now){
+        if(!recovering())return;
+        meter.recoveryMs+=Math.max(0,now-retryAt);
+        retryAt=-1;
+    }
+
+    // Successful construction, stale queued results and digital silence do not establish recovery.
+    boolean inputReady(long now){
+        if(state!=State.RUNNING)return false;
+        boolean first=startup;
+        startup=false;
+        if(!recovering())return first;
+        meter.recovered++;
+        endRecovery(now);
+        savedAt=now;
+        elapsedMs=now-startedAt;
+        save();
+        return true;
     }
 
     long sinceLastWindow(long now) {
@@ -100,7 +144,7 @@ final class ListeningSession {
         String duration = state == State.RUNNING ? "已启动 " : state == State.INTERRUPTED ? "最近记录到 " : "本次历时 ";
         long elapsed = state == State.RUNNING ? now - startedAt : elapsedMs;
         String gap = windows < 2 ? "尚无两次处理结果" : largestGapMs + " 毫秒";
-        return state.title + "\n" + duration + elapsed / 60000 + " 分 " + elapsed / 1000 % 60 + " 秒"
+        return (recovering()?"正在恢复收音。"+recoveryDetail():state.title) + "\n" + duration + elapsed / 60000 + " 分 " + elapsed / 1000 % 60 + " 秒"
             + " · 已处理 " + windows + " 个声音窗口"
             + (windows == 0 ? "" : "\n最后一个窗口在启动后 " + lastWindowMs / 1000 + " 秒")
             + "\n相邻处理结果最长间隔：" + gap;

@@ -8,6 +8,7 @@ final class ListeningMeter {
     private final long[] latency = new long[EXPIRY_MS + 2];
     long frames, inferenceTotal, inferenceMax, lagMax, slow, expired, gaps;
     long paused, zero, discarded;
+    long retries, recovered, recoveryMs;
     long cpuMs = -1;
     int batteryChange;
     boolean batteryKnown, charging;
@@ -22,6 +23,7 @@ final class ListeningMeter {
         Arrays.fill(latency, 0);
         frames = inferenceTotal = inferenceMax = lagMax = slow = expired = gaps = 0;
         paused = zero = discarded = 0;
+        retries = recovered = recoveryMs = 0;
         batteryKnown = charging = false;
         batteryChange = 0;
         cpuMs = -1;
@@ -47,8 +49,10 @@ final class ListeningMeter {
     }
 
     String summary() {
-        if (frames + paused + zero + discarded == 0) return "有识别结果后将显示耗时与停顿。";
+        if (frames + paused + zero + discarded + retries == 0) return "有识别结果后将显示耗时与停顿。";
         StringBuilder text = new StringBuilder();
+        if(retries>0)text.append("收音重试 ").append(retries).append(" 次，恢复输入 ").append(recovered)
+                .append(" 次，已结束的恢复过程共 ").append(recoveryMs).append(" 毫秒。\n");
         if (expired > 0 || discarded > 0) text.append("部分声音因积压未判定。请关闭高负载应用后复测。\n");
         else if (gaps > 0) text.append("处理结果曾有间隔。切换设置、重新填充音频或系统调度都可能造成间隔。\n");
         text.append("推理 ").append(frames).append(" 次，暂停省略 ").append(paused)

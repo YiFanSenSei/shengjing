@@ -788,6 +788,7 @@ public final class HomeActivity extends PhoneScreen {
         }
         if (p.needsClock) text(box,"只留意附近已有闹钟或计时器的响声。不会设闹钟，到期也不代替设备响铃。",17);
         if (p.needsDoor && demo==null) {
+            text(box, SoundDetector.VISIT_HINT, 17);
             for (Kind kind:new Kind[]{Kind.KNOCK,Kind.DOORBELL}) {
                 if (!app.policy.isEnabled(kind) || !Alerts.available(this,Alerts.channel(kind,app.policy.getScene())))
                     text(box,kind.title+"通知未开启。",16).setTextColor(WARNING);

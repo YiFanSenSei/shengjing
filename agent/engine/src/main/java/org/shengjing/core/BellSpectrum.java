@@ -38,12 +38,16 @@ final class BellSpectrum {
         next = (next+1)%BLOCKS;
     }
 
+    void copyFeatures(double[] target) {
+        System.arraycopy(features, 0, target, 0, features.length);
+    }
+
     double score() {
         double max = 1e-6;
         for (double a : amplitude) max = Math.max(max, a);
+        Arrays.fill(features, 0);
         if (max == 1e-6) return 0;
         for (double[] row : groups) Arrays.fill(row, 0);
-        Arrays.fill(features, 0);
         // Six 250 ms slices preserve the envelope regardless of overall gain.
         double mean = 0, square = 0;
         double rise = -1, fall = -1, movement = 0;
