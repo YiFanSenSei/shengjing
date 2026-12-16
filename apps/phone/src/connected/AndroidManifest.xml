@@ -3,5 +3,8 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <application android:label="声境"
                  android:usesCleartextTraffic="false"
-                 tools:replace="android:label" />
+                 tools:replace="android:label">
+        <meta-data android:name="shengjing.appFiling" android:value="${shengjingAppFiling}" />
+        <meta-data android:name="shengjing.teamOrigin" android:value="${shengjingTeamOrigin}" />
+    </application>
 </manifest>

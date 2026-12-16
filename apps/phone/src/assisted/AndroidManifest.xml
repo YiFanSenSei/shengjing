@@ -1,4 +1,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.INTERNET" />
-    <application android:usesCleartextTraffic="false" />
+    <application android:usesCleartextTraffic="false">
+        <meta-data android:name="shengjing.appFiling" android:value="${shengjingAppFiling}" />
+        <meta-data android:name="shengjing.teamOrigin" android:value="${shengjingTeamOrigin}" />
+    </application>
 </manifest>

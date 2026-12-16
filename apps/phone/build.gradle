@@ -26,6 +26,23 @@ android {
             signingConfig = null
             buildConfigField 'boolean', 'CLOUD_PLANS', 'true'
         }
+        // Only the two online manifests have these placeholders. Never derive an
+        // app number from a subject number or package credentials in either field.
+        def filing = project.providers.gradleProperty('shengjingAppFiling').orNull
+        def origin = project.providers.gradleProperty('shengjingTeamOrigin').orNull
+        if (filing != null && !(filing ==~ /[京津冀晋蒙辽吉黑沪苏浙皖闽赣鲁豫鄂湘粤桂琼渝川贵云藏陕甘青宁新]ICP备[0-9]{6,12}号-[1-9][0-9]{0,4}A/)) {
+            throw new GradleException('Use the full App ICP filing number.')
+        }
+        if (origin != null && (!filing || !(origin ==~ /https:\/\/[A-Za-z0-9.-]+\.[A-Za-z]{2,63}/) ||
+                !URI.create(origin).host || URI.create(origin).host.length() > 253)) {
+            throw new GradleException('An App filing and a bare HTTPS domain are required for the team preset.')
+        }
+        [assisted, connected].each { variant ->
+            variant.manifestPlaceholders = [
+                shengjingAppFiling: filing ?: 'unconfigured',
+                shengjingTeamOrigin: origin ?: 'unconfigured'
+            ]
+        }
     }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
     androidResources { noCompress += 'tflite' }
