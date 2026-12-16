@@ -61,8 +61,15 @@ final class PlanPanel {
                     "只将上面的内容经配对电脑交给"+provider.label+"。它会生成草稿，执行前还要由你确认。",17);
         } else {
             page.heading(panel,"连接你的团队服务",19);
-            page.text(panel,"只填写可信团队的 HTTPS 地址和邀请码。请勿填写模型密钥。离开页面会清空。",16);
+            String origin=AppFiling.read(page).teamOrigin();
+            page.text(panel,origin.isEmpty()
+                    ? "只填写可信团队的 HTTPS 地址和邀请码。请勿填写模型密钥。离开页面会清空。"
+                    : "已填入团队服务地址，可以修改。请核对地址，只填邀请码。请勿填写模型密钥。离开后不保留你的输入。",16);
             server=editor("服务地址",InputType.TYPE_TEXT_VARIATION_URI);
+            // Let the whole destination wrap at large font sizes before an invitation is sent.
+            server.setHorizontallyScrolling(false);
+            server.setMaxLines(Integer.MAX_VALUE);
+            server.setText(origin);
             code=editor("邀请码",InputType.TYPE_TEXT_VARIATION_PASSWORD);
             page.text(panel,"检查只向该地址发送邀请码，不发送上面的内容，不调用模型。",16);
             probe=page.button(panel,"检查邀请码",this::checkAccess);

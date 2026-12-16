@@ -148,7 +148,7 @@ public final class PlanPanelTest {
             assertEquals(0,fake.calls);
             click(s,CLOUD);
             assertEquals(0,field(s.layout,"邀请码").length());
-            assertEquals(0,field(s.layout,"服务地址").length());
+            assertEquals(AppFiling.read(s).teamOrigin(),field(s.layout,"服务地址").getText().toString());
             field(s.layout,"服务地址").setText("https://example.org");
             field(s.layout,"邀请码").setText(MOCK);
             fake.reply=new PlanWire.Reply("mock","CLARIFY",Collections.emptyList());
