@@ -49,6 +49,11 @@ public class ListeningStabilityTest {
         throw new AssertionError("Missing foreground notice");
     }
     private String title(){return notification().extras.getString(Notification.EXTRA_TITLE);}
+    private Notification warning(){
+        for(var item:app.getSystemService(NotificationManager.class).getActiveNotifications())
+            if(item.getId()==ListeningNotice.INPUT_ID)return item.getNotification();
+        return null;
+    }
     private void frame(ListeningService s,long lag,double db,SoundDetector.Skip skip){
         SystemClock.sleep(250);
         SoundDetector.Result frame=new SoundDetector.Result();
@@ -202,5 +207,194 @@ public class ListeningStabilityTest {
         assertEquals(5000,notice.nextCheckMs(now()));
         session.retry(INPUT,1,now());
         assertEquals(2000,notice.nextCheckMs(now()));
+    }
+
+    @Test public void blankStartupCannotArmAWaitBeforeTheFirstRealInput(){
+        var controller=Robolectric.buildService(ListeningService.class).create();
+        try{
+            start(controller.get());
+            session.begin(now());
+            frame(controller.get(),0,Double.NEGATIVE_INFINITY,SoundDetector.Skip.ZERO);
+            assertEquals(1,session.windows);
+            assertTrue(session.awaitingSignal());
+            assertTrue(session.summary(now()).startsWith("正在等待声音输入"));
+            assertTrue(title().contains("正在等待声音输入"));
+            assertTrue(app.waitIssue().contains("空白音频"));
+            app.beginWait();
+            assertEquals(0,app.waitRemainingMs());
+            assertNull(warning());
+            frame(controller.get(),1100,-58,SoundDetector.Skip.NONE);
+            assertTrue(session.awaitingSignal());
+            frame(controller.get(),0,-90,SoundDetector.Skip.NONE);
+            assertFalse(session.awaitingSignal());
+            assertEquals("",app.waitIssue());
+            assertFalse(title().contains("等待声音输入"));
+            assertNull(warning());
+        }finally{controller.destroy();}
+    }
+
+    @Test public void sustainedStallWarnsOnLockScreenAndOnlyRealInputClearsTheWarning(){
+        var controller=Robolectric.buildService(ListeningService.class).create();
+        try{
+            start(controller.get());
+            app.beginWait();
+            long end=app.events.waitingUntil(), waitId=app.events.waitId();
+            Runnable monitor=ReflectionHelpers.getField(controller.get(),"healthCheck");
+            SystemClock.sleep(ListeningNotice.OUTAGE_MS-1);
+            monitor.run();
+            assertTrue(title().contains("声音处理已中断"));
+            assertTrue(session.summary(now()).startsWith("声音处理已中断"));
+            assertNull(warning());
+            SystemClock.sleep(1);
+            monitor.run();
+            assertNotNull(warning());
+            assertEquals(Alerts.INTERRUPTED,warning().getChannelId());
+            assertEquals(Notification.VISIBILITY_PRIVATE,warning().visibility);
+            assertTrue(warning().extras.getString(Notification.EXTRA_TEXT).contains("回到首页"));
+            assertEquals(MainActivity.class.getName(),
+                    shadowOf(warning().contentIntent).getSavedIntent().getComponent().getClassName());
+            frame(controller.get(),1300,-32,SoundDetector.Skip.NONE);
+            frame(controller.get(),0,Double.NEGATIVE_INFINITY,SoundDetector.Skip.ZERO);
+            app.refreshOngoing.run();
+            assertNotNull(warning());
+            assertTrue(new ListeningHealth(app).stalled);
+            assertTrue(app.waitIssue().contains("等待声音输入"));
+            frame(controller.get(),0,-99,SoundDetector.Skip.NONE);
+            assertNull(warning());
+            assertFalse(new ListeningHealth(app).stalled);
+            assertEquals(waitId,app.events.waitId());
+            assertEquals(end,app.events.waitingUntil());
+            assertEquals(0,session.meter.retries);
+            assertTrue(app.history.snapshot().isEmpty());
+            assertNull(shadowOf(app).getNextStartedService());
+        }finally{controller.destroy();}
+    }
+
+    @Test public void pauseAndChannelChangesDoNotRepeatOneContinuousOutage(){
+        var controller=Robolectric.buildService(ListeningService.class).create();
+        try{
+            start(controller.get());
+            assertTrue(app.pauseFor(10));
+            SystemClock.sleep(ListeningNotice.OUTAGE_MS);
+            app.refreshOngoing.run();
+            assertNull(warning());
+            assertTrue(title().contains("提醒已暂停"));
+            String detail=notification().extras.getString(Notification.EXTRA_TEXT);
+            assertTrue(detail.contains("声音处理已中断"));
+            assertFalse(detail.contains("仍在收音"));
+            NotificationManager manager=app.getSystemService(NotificationManager.class);
+            manager.deleteNotificationChannel(Alerts.INTERRUPTED);
+            app.setQuiet(false);
+            assertNull(warning());
+            Alerts.channels(app);
+            app.refreshOngoing.run();
+            assertNotNull(warning());
+            app.setQuiet(true);
+            assertNull(warning());
+            SystemClock.sleep(61_000);
+            app.setQuiet(false);
+            assertNull(warning());
+            frame(controller.get(),0,-65,SoundDetector.Skip.NONE);
+            SystemClock.sleep(ListeningNotice.OUTAGE_MS);
+            app.refreshOngoing.run();
+            assertNotNull(warning());
+            manager.cancel(ListeningNotice.INPUT_ID);
+            SystemClock.sleep(61_000);
+            app.refreshOngoing.run();
+            assertNull(warning());
+        }finally{controller.destroy();}
+    }
+
+    @Test public void lockedScreenOutageDoesNotExtendOrReviveAHouseholdPlan(){
+        var controller=Robolectric.buildService(ListeningService.class).create();
+        try{
+            start(controller.get());
+            assertTrue(app.startHome(app.home.draft(HomeRequest.parse("等家人半小时，留意闹钟20分钟").items)));
+            Runnable monitor=ReflectionHelpers.getField(controller.get(),"healthCheck");
+            SystemClock.sleep(20*60_000+1);
+            monitor.run();
+            assertNotNull(warning());
+            assertEquals(1,app.home.count());
+            assertTrue(app.home.has(HomeRequest.Goal.FAMILY));
+            SystemClock.sleep(10*60_000);
+            monitor.run();
+            assertEquals(0,app.home.count());
+            assertFalse(app.events.isWaiting(now()));
+            frame(controller.get(),0,-35,SoundDetector.Skip.NONE);
+            assertEquals(0,app.home.count());
+            assertTrue(app.history.snapshot().isEmpty());
+            assertNull(warning());
+        }finally{controller.destroy();}
+    }
+
+    @Test public void separateOutagesRespectTheMinuteLimitAndStopWithdrawsTheNotice(){
+        var controller=Robolectric.buildService(ListeningService.class).create();
+        try{
+            start(controller.get());
+            SystemClock.sleep(ListeningNotice.OUTAGE_MS);
+            app.refreshOngoing.run();
+            assertNotNull(warning());
+            long first=now();
+            frame(controller.get(),0,-78,SoundDetector.Skip.NONE);
+            assertNull(warning());
+            SystemClock.sleep(first+59_999-now());
+            app.refreshOngoing.run();
+            assertNull(warning());
+            SystemClock.sleep(1);
+            app.refreshOngoing.run();
+            assertNotNull(warning());
+            controller.get().onStartCommand(Alerts.listeningAction(app,"STOP"),0,1);
+        }finally{controller.destroy();}
+        assertNull(warning());
+        assertFalse(app.listening);
+        assertEquals(STOPPED,session.state);
+    }
+
+    @Test public void oldPauseButtonsCannotUndoANewerTimedPauseButStopAlwaysWorks(){
+        var controller=Robolectric.buildService(ListeningService.class).create();
+        ListeningService service=controller.get();
+        try{
+            start(service);
+            app.refreshOngoing.run();
+            var oldPause=notification().actions[0].actionIntent;
+            var originalStop=notification().actions[1].actionIntent;
+            service.onStartCommand(shadowOf(oldPause).getSavedIntent(),0,1);
+            assertTrue(app.policy.isQuiet());
+            var oldResume=notification().actions[0].actionIntent;
+            app.setQuiet(false);
+            assertNotEquals(oldPause,notification().actions[0].actionIntent);
+            service.onStartCommand(shadowOf(oldPause).getSavedIntent(),0,2);
+            assertFalse(app.policy.isQuiet());
+            assertTrue(app.pauseFor(10));
+            assertNotEquals(oldResume,notification().actions[0].actionIntent);
+            service.onStartCommand(shadowOf(oldResume).getSavedIntent(),0,3);
+            assertTrue(app.policy.isQuiet());
+            assertFalse(app.pauseLabel().isEmpty());
+            service.onStartCommand(shadowOf(originalStop).getSavedIntent(),0,4);
+            assertFalse((Boolean)ReflectionHelpers.getField(service,"running"));
+        }finally{controller.destroy();}
+        assertEquals(STOPPED,session.state);
+        assertFalse(app.policy.isQuiet());
+    }
+
+    @Test public void setupSeparatesPermissionFromSystemMuteAndDoesNotStartOnUnmute(){
+        permissions();
+        AudioManager audio=app.getSystemService(AudioManager.class);
+        audio.setMicrophoneMute(true);
+        var intent=new Intent(app,SetupActivity.class).putExtra(SetupActivity.START_REQUEST,true);
+        try(var screen=Robolectric.buildActivity(SetupActivity.class,intent).setup()){
+            SetupActivity page=screen.get();
+            android.widget.TextView status=ReflectionHelpers.getField(page,"permissionStatus");
+            assertEquals(android.view.View.ACCESSIBILITY_LIVE_REGION_POLITE,status.getAccessibilityLiveRegion());
+            assertTrue(status.getText().toString().contains("麦克风权限：已允许"));
+            assertTrue(status.getText().toString().contains("系统已将麦克风静音"));
+            var button=PreferenceFlowTest.findButton(page.layout,"权限就绪，开始监听");
+            assertFalse(button.isShown());
+            audio.setMicrophoneMute(false);
+            page.refresh();
+            assertFalse(status.getText().toString().contains("静音"));
+            assertTrue(button.isShown());
+            assertNull(shadowOf(app).getNextStartedService());
+        }finally{audio.setMicrophoneMute(false);}
     }
 }

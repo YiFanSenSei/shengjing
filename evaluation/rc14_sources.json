@@ -1,0 +1,898 @@
+[
+  {
+    "id": "fs-342456",
+    "label": "doorbell",
+    "subgroup": "door",
+    "role": "holdout",
+    "file": "rc14/16k/fs-342456.wav",
+    "onsets_ms": [],
+    "license": "CC-BY-4.0",
+    "source": "https://freesound.org/s/342456/",
+    "url": "https://cdn.freesound.org/previews/342/342456_4700562-hq.ogg",
+    "intervals_ms": [],
+    "author": "markkuyp",
+    "title": "Doorbell - interior - different  variations - ovikello - sisa - eri versioita",
+    "activity_ms": [
+      320,
+      50800
+    ],
+    "duration_ms": 51756,
+    "sha256": "4bfc8e7da86e5c6f9cdbed657a94c31eac9f5fc1b058a0cb579e509c2d66955f",
+    "pcm_sha256": "04b27e880da62d25fda71169a75b5880d7b8ee4b0eaba05d547f9bebe26651d8",
+    "wav_sha256": "1e00a6eca65ddd47bf983c5bd2643607bdb24f9ee0ae926ac6bb63d5c3f691f1"
+  },
+  {
+    "id": "fs-85994",
+    "label": "doorbell",
+    "subgroup": "door_weak",
+    "role": "holdout",
+    "file": "rc14/16k/fs-85994.wav",
+    "onsets_ms": [],
+    "license": "CC-BY-NC-3.0",
+    "source": "https://freesound.org/s/85994/",
+    "url": "https://cdn.freesound.org/previews/85/85994_1275452-hq.ogg",
+    "intervals_ms": [],
+    "author": "harpoyume",
+    "title": "sound of the bell",
+    "activity_ms": [
+      560,
+      1580
+    ],
+    "duration_ms": 4046,
+    "sha256": "334f0fed1ec46732b7bffda86c3988c54105848744222b89651e2cfc7b1fad6c",
+    "pcm_sha256": "6df1c5d448fd0d41b44e9dba30a9bcfeec9a7f2b2550ad82045cd5ab1f5181f8",
+    "wav_sha256": "d7835f0dcfe3c96cf106bff2b122f8291e4cfd2211c472138422bd091a7fb44c"
+  },
+  {
+    "id": "realdesed-000638",
+    "label": "doorbell",
+    "subgroup": "same_creator",
+    "role": "holdout",
+    "file": "rc14/16k/realdesed-000638.wav",
+    "onsets_ms": [],
+    "license": "CC0-1.0",
+    "source": "https://zenodo.org/records/20056072",
+    "url": "https://zenodo.org/records/20056072/files/train.zip?download=1",
+    "split": "train",
+    "offset": 5281025596,
+    "compressed": 2294655,
+    "intervals_ms": [
+      [
+        10632,
+        13341
+      ]
+    ],
+    "crc32": 1106632154,
+    "size": 3278926,
+    "activity_ms": [
+      480,
+      34140
+    ],
+    "duration_ms": 34155,
+    "sha256": "23d7c3c7698c4ef67299654f95d0136ba7cb4c7709fbaec56217a3857cbdf138",
+    "pcm_sha256": "b242ab86d5287d3ec19e9f59c8057486f0f9da00640f399ace9a65ec965a0f5a",
+    "wav_sha256": "1b6142d42ee384cad6ecd272e1ab86162d0232c099d11cf71ca209f26b9d46d1"
+  },
+  {
+    "id": "realdesed-001378",
+    "label": "doorbell",
+    "subgroup": "same_creator",
+    "role": "holdout",
+    "file": "rc14/16k/realdesed-001378.wav",
+    "onsets_ms": [],
+    "license": "CC0-1.0",
+    "source": "https://zenodo.org/records/20056072",
+    "url": "https://zenodo.org/records/20056072/files/train.zip?download=1",
+    "split": "train",
+    "offset": 2746623761,
+    "compressed": 990621,
+    "intervals_ms": [
+      [
+        1023,
+        4621
+      ]
+    ],
+    "crc32": 3945040943,
+    "size": 1814606,
+    "activity_ms": [
+      5900,
+      17520
+    ],
+    "duration_ms": 18901,
+    "sha256": "92500abc25db65b3ba119603b43a77e98b4841490e4307d69252c80b82e7b437",
+    "pcm_sha256": "414ef75560e322718b173fabfe48320ee358b389fa430436a13c0fe1ec3a1d90",
+    "wav_sha256": "039e60d9679feaeff18553a21d5734b0f2a324564b334e52b3dfb640c610c4c0"
+  },
+  {
+    "id": "realdesed-001683",
+    "label": "doorbell",
+    "subgroup": "same_creator",
+    "role": "holdout",
+    "file": "rc14/16k/realdesed-001683.wav",
+    "onsets_ms": [],
+    "license": "CC0-1.0",
+    "source": "https://zenodo.org/records/20056072",
+    "url": "https://zenodo.org/records/20056072/files/train.zip?download=1",
+    "split": "train",
+    "offset": 2367890655,
+    "compressed": 1511497,
+    "intervals_ms": [
+      [
+        392,
+        1661
+      ],
+      [
+        4262,
+        6400
+      ]
+    ],
+    "crc32": 2122765448,
+    "size": 2443342,
+    "activity_ms": [
+      420,
+      25440
+    ],
+    "duration_ms": 25451,
+    "sha256": "8b37fe55469183d4883101b11620e34df59e38da3c62d89d0c50c6fec76270ac",
+    "pcm_sha256": "da151556bca55092e153cae82f7ffdd52f6f038b5d6368d780097568eba550f3",
+    "wav_sha256": "143bee52c7f5d5599b2cdf7ed52b77cf474f18c21d0f6466af8230ac100e5826"
+  },
+  {
+    "id": "realdesed-001758",
+    "label": "doorbell",
+    "subgroup": "same_creator",
+    "role": "holdout",
+    "file": "rc14/16k/realdesed-001758.wav",
+    "onsets_ms": [],
+    "license": "CC0-1.0",
+    "source": "https://zenodo.org/records/20056072",
+    "url": "https://zenodo.org/records/20056072/files/train.zip?download=1",
+    "split": "train",
+    "offset": 4268367619,
+    "compressed": 1288996,
+    "intervals_ms": [
+      [
+        184,
+        3299
+      ]
+    ],
+    "crc32": 2158486496,
+    "size": 1923272,
+    "activity_ms": [
+      280,
+      19340
+    ],
+    "duration_ms": 20033,
+    "sha256": "17ab22774d4dffb10fc31c656b792bb05319fb86eec02f417bd7f5f60a1573f9",
+    "pcm_sha256": "e3dfbb92fb825f01c99be42f75f6d99cd6bf8faed1f8c3fe174adb74e5dcb524",
+    "wav_sha256": "04abbe49dcf48b245b1d542e25605f5e4107eab2dd564b2beca8f104f4a3f067"
+  },
+  {
+    "id": "realdesed-003369",
+    "label": "doorbell",
+    "subgroup": "same_creator",
+    "role": "holdout",
+    "file": "rc14/16k/realdesed-003369.wav",
+    "onsets_ms": [],
+    "license": "CC0-1.0",
+    "source": "https://zenodo.org/records/20056072",
+    "url": "https://zenodo.org/records/20056072/files/train.zip?download=1",
+    "split": "train",
+    "offset": 909366836,
+    "compressed": 1170373,
+    "intervals_ms": [
+      [
+        280,
+        3797
+      ],
+      [
+        6298,
+        8468
+      ]
+    ],
+    "crc32": 1567516554,
+    "size": 1763278,
+    "activity_ms": [
+      200,
+      19720
+    ],
+    "duration_ms": 19991,
+    "sha256": "947c6ea44f9bca2f1112e8300e4054707df6aaaacd61e7264df94eee2e5ad896",
+    "pcm_sha256": "0d74fb4b89dfa507218e006aee9e56fb46364eba72d5e5a763e2ba676b3b91fa",
+    "wav_sha256": "eb50e8260463cd48395db8151a6208c0e49d0c11ded0102ae0f5e1d01b90d461"
+  },
+  {
+    "id": "realdesed-004075",
+    "label": "doorbell",
+    "subgroup": "same_creator",
+    "role": "holdout",
+    "file": "rc14/16k/realdesed-004075.wav",
+    "onsets_ms": [],
+    "license": "CC0-1.0",
+    "source": "https://zenodo.org/records/20056072",
+    "url": "https://zenodo.org/records/20056072/files/train.zip?download=1",
+    "split": "train",
+    "offset": 1687130339,
+    "compressed": 977652,
+    "intervals_ms": [
+      [
+        3705,
+        7465
+      ]
+    ],
+    "crc32": 2875283500,
+    "size": 1792078,
+    "activity_ms": [
+      3800,
+      18280
+    ],
+    "duration_ms": 20318,
+    "sha256": "7dac39fb79ed7926f7c683f2927ff05b2b7eb4e55a29d518efb14f805224eebb",
+    "pcm_sha256": "4774aa4d684abb7c3189e30b7e338d95af4daa5617790211756e1015c93bd333",
+    "wav_sha256": "765ad090f5f2af3408d679f2fead800a3e5a7de377410f1111b961fee4fead27"
+  },
+  {
+    "id": "realdesed-004502",
+    "label": "doorbell",
+    "subgroup": "same_creator",
+    "role": "holdout",
+    "file": "rc14/16k/realdesed-004502.wav",
+    "onsets_ms": [],
+    "license": "CC0-1.0",
+    "source": "https://zenodo.org/records/20056072",
+    "url": "https://zenodo.org/records/20056072/files/train.zip?download=1",
+    "split": "train",
+    "offset": 4293047009,
+    "compressed": 1165368,
+    "intervals_ms": [
+      [
+        3232,
+        4331
+      ]
+    ],
+    "crc32": 202798105,
+    "size": 1730638,
+    "activity_ms": [
+      280,
+      18540
+    ],
+    "duration_ms": 19621,
+    "sha256": "96e59a3d12569d4e92a2ac91ac9bcc5944b6944441b27eff59ad2d7dbb528ec5",
+    "pcm_sha256": "d425a07088cb5b56121f6aa0bb94bf9c85265b9cf36081150c2b6b1f118c5952",
+    "wav_sha256": "32ed5a5ae3e25da2f4dc2e0a29a66e93ec42a6add088f5471fbce9c53071d077"
+  },
+  {
+    "id": "realdesed-004697",
+    "label": "doorbell",
+    "subgroup": "same_creator",
+    "role": "holdout",
+    "file": "rc14/16k/realdesed-004697.wav",
+    "onsets_ms": [],
+    "license": "CC0-1.0",
+    "source": "https://zenodo.org/records/20056072",
+    "url": "https://zenodo.org/records/20056072/files/train.zip?download=1",
+    "split": "train",
+    "offset": 3316171247,
+    "compressed": 1399359,
+    "intervals_ms": [
+      [
+        9199,
+        11271
+      ]
+    ],
+    "crc32": 1527816627,
+    "size": 2319438,
+    "activity_ms": [
+      120,
+      22040
+    ],
+    "duration_ms": 24160,
+    "sha256": "8624c96a6369d237ca7a79a203ac5ed49d56a41caf1c09fd5204dd55e4aec859",
+    "pcm_sha256": "ef190fb72f82f5ca376da85b37904efa86fa296ae10ce760bc640e49b7f37aeb",
+    "wav_sha256": "b5bb7cf3ffc1f7e321035439d62a27a76d5e054b5f295c5bf0821efce51dfdb1"
+  },
+  {
+    "id": "realdesed-004880",
+    "label": "doorbell",
+    "subgroup": "same_creator",
+    "role": "holdout",
+    "file": "rc14/16k/realdesed-004880.wav",
+    "onsets_ms": [],
+    "license": "CC0-1.0",
+    "source": "https://zenodo.org/records/20056072",
+    "url": "https://zenodo.org/records/20056072/files/train.zip?download=1",
+    "split": "train",
+    "offset": 1145739446,
+    "compressed": 1189788,
+    "intervals_ms": [
+      [
+        1547,
+        2388
+      ],
+      [
+        3385,
+        4271
+      ]
+    ],
+    "crc32": 878467764,
+    "size": 1652686,
+    "activity_ms": [
+      640,
+      15440
+    ],
+    "duration_ms": 18737,
+    "sha256": "fa2b06fb228e8e005dde2b27cdf94bbea7871081bde3f0d9aaf4ab7cdaac54c2",
+    "pcm_sha256": "00fb88217598c308d96c94361cf3725994dcefa9ec68476c932531df8719b390",
+    "wav_sha256": "45fd149c8d2a678e8cc4f518f2977b531f4c0d8d091a633115b3390795d0ecfb"
+  },
+  {
+    "id": "realdesed-004960",
+    "label": "doorbell",
+    "subgroup": "same_creator",
+    "role": "holdout",
+    "file": "rc14/16k/realdesed-004960.wav",
+    "onsets_ms": [],
+    "license": "CC0-1.0",
+    "source": "https://zenodo.org/records/20056072",
+    "url": "https://zenodo.org/records/20056072/files/train.zip?download=1",
+    "split": "train",
+    "offset": 4000484007,
+    "compressed": 1642876,
+    "intervals_ms": [
+      [
+        7589,
+        8792
+      ]
+    ],
+    "crc32": 163851037,
+    "size": 1957966,
+    "activity_ms": [
+      60,
+      20460
+    ],
+    "duration_ms": 22198,
+    "sha256": "f8a46109c2b9c27e8aa038b78d1be55b85340b22f88b822a7c579fe48dc0b504",
+    "pcm_sha256": "957af425322abdb51f3f70fce223a9e3fe127cd7d124a7ee4d74515da8619dd6",
+    "wav_sha256": "47e72dd66ceb39b36f9deef678eb8d4a37a4fd334cfd9a49da2022b26033dfdf"
+  },
+  {
+    "id": "realdesed-005209",
+    "label": "doorbell",
+    "subgroup": "same_creator",
+    "role": "holdout",
+    "file": "rc14/16k/realdesed-005209.wav",
+    "onsets_ms": [],
+    "license": "CC0-1.0",
+    "source": "https://zenodo.org/records/20056072",
+    "url": "https://zenodo.org/records/20056072/files/train.zip?download=1",
+    "split": "train",
+    "offset": 2019571065,
+    "compressed": 1530965,
+    "intervals_ms": [
+      [
+        2073,
+        4994
+      ]
+    ],
+    "crc32": 413196970,
+    "size": 2205646,
+    "activity_ms": [
+      2280,
+      22180
+    ],
+    "duration_ms": 22975,
+    "sha256": "9867adb608f266bb93f0a89ae654f615a3f7c2627369df2b0ee7ed059f53a2c8",
+    "pcm_sha256": "0228fa6fefcf97872851e395285ef280a0165e6e32f166b2387ca4d537a23302",
+    "wav_sha256": "32b1d236b5e69afef31fe1da7b55aaf1da0ad448e497eabe1638b49e2e1d4132"
+  },
+  {
+    "id": "fs-171985",
+    "label": "doorbell",
+    "subgroup": "entry",
+    "role": "holdout",
+    "file": "rc14/16k/fs-171985.wav",
+    "onsets_ms": [],
+    "license": "CC0-1.0",
+    "source": "https://freesound.org/s/171985/",
+    "url": "https://cdn.freesound.org/previews/171/171985_1640900-hq.ogg",
+    "intervals_ms": [],
+    "activity_ms": [
+      0,
+      5600
+    ],
+    "duration_ms": 5617,
+    "sha256": "2058ed0329f77a1afb191eae541ef3df0d99eb054815069eefbc76ee0c695a1d",
+    "pcm_sha256": "4bfa2844e5241734d1e30227aa639183dc0c3451a90fe7c6fd15230621b692ec",
+    "wav_sha256": "25b7a199997c41058cc627b10adbd9f7c340f6cbf0039cb00750de8e8c86a2d3"
+  },
+  {
+    "id": "fs-632227",
+    "label": "doorbell",
+    "subgroup": "entry",
+    "role": "holdout",
+    "file": "rc14/16k/fs-632227.wav",
+    "onsets_ms": [],
+    "license": "CC-BY-4.0",
+    "source": "https://freesound.org/s/632227/",
+    "url": "https://cdn.freesound.org/previews/632/632227_611663-hq.ogg",
+    "intervals_ms": [],
+    "author": "zebragrrl",
+    "title": "Convenience Store Door Chime (16bit, 44.1kHz, Mono)",
+    "activity_ms": [
+      80,
+      1440
+    ],
+    "duration_ms": 2996,
+    "sha256": "c109a65550a4a08349dae5b46691c4880ca49b2cf0fbe785c28af065b9139a9d",
+    "pcm_sha256": "d03dac833f9e7bf5cec39bbe2774054436b23a713f91089ee2e3486a7fe341e4",
+    "wav_sha256": "f075c4e82d2dd6f8e17f88d03bd07b1719cd50bd90ba5d7f3dc2c45e87526dfd"
+  },
+  {
+    "id": "fs-370305",
+    "label": "doorbell",
+    "subgroup": "entry",
+    "role": "holdout",
+    "file": "rc14/16k/fs-370305.wav",
+    "onsets_ms": [],
+    "license": "CC0-1.0",
+    "source": "https://freesound.org/s/370305/",
+    "url": "https://cdn.freesound.org/previews/370/370305_5051822-hq.ogg",
+    "intervals_ms": [],
+    "activity_ms": [
+      80,
+      17180
+    ],
+    "duration_ms": 20544,
+    "sha256": "39cc7d6c2ac27e6fae56e5bcf658fcebf17496457b7fefc55ffbacf3adce8cfe",
+    "pcm_sha256": "4b5917577d9a60ae4fa04bae3f2911d1d6160ee53daaff2dd50d9f77016efccf",
+    "wav_sha256": "23c4ea213ba6149bdca718343ceb442a51b4092e8e7dbe63feaf313d21aa4daf"
+  },
+  {
+    "id": "fs-60901",
+    "label": "control",
+    "subgroup": "phone",
+    "role": "holdout",
+    "file": "rc14/16k/fs-60901.wav",
+    "onsets_ms": [],
+    "license": "CC0-1.0",
+    "source": "https://freesound.org/s/60901/",
+    "url": "https://cdn.freesound.org/previews/60/60901_690324-hq.ogg",
+    "intervals_ms": [],
+    "activity_ms": [
+      0,
+      2160
+    ],
+    "duration_ms": 3147,
+    "sha256": "957841895efe8788dd1076937edec9112c74ff34b21610b23e1b827450bd3014",
+    "pcm_sha256": "b2c1d559960347cf89c3446c3f2a2e1c5723c00ca3a9f409d543c6ded01fe11c",
+    "wav_sha256": "37dd2fd1dd3be870b4ece22a3923db9b95d1b465cd7f5c73a807cc3acf389c7a"
+  },
+  {
+    "id": "fs-877436",
+    "label": "control",
+    "subgroup": "phone",
+    "role": "holdout",
+    "file": "rc14/16k/fs-877436.wav",
+    "onsets_ms": [],
+    "license": "CC0-1.0",
+    "source": "https://freesound.org/s/877436/",
+    "url": "https://cdn.freesound.org/previews/877/877436_19333452-hq.ogg",
+    "intervals_ms": [],
+    "activity_ms": [
+      20,
+      1440
+    ],
+    "duration_ms": 1536,
+    "sha256": "9dbc20fb7dcf52bcac7df05df8e916df726b4e24d0ed5ef2e7c055dc87664f2a",
+    "pcm_sha256": "2fbbb54a7cee0c31ecd36602f4e13ba42b43da82c84c25853d481c0845b458b8",
+    "wav_sha256": "c7bdea9db0f5a2e80d4fc408abf790788fba0f2a335e5252417ba97fc936d283"
+  },
+  {
+    "id": "fs-415763",
+    "label": "control",
+    "subgroup": "phone",
+    "role": "holdout",
+    "file": "rc14/16k/fs-415763.wav",
+    "onsets_ms": [],
+    "license": "CC0-1.0",
+    "source": "https://freesound.org/s/415763/",
+    "url": "https://cdn.freesound.org/previews/415/415763_6090639-hq.ogg",
+    "intervals_ms": [],
+    "activity_ms": [
+      0,
+      620
+    ],
+    "duration_ms": 2670,
+    "sha256": "020985e733f4b0a39be8cb62678c2c162337f1b684e19b19ad86da505b14a31c",
+    "pcm_sha256": "fcd65cb2bd1e149db2d9058b9df0bebca6b5e0d1b2a694c729cfba23c71c3684",
+    "wav_sha256": "cee8b5100d936a1e0898964c356c8b989f08ed9bfd602ee2f054054b0d81b7fd"
+  },
+  {
+    "id": "fs-60393",
+    "label": "control",
+    "subgroup": "appliance",
+    "role": "holdout",
+    "file": "rc14/16k/fs-60393.wav",
+    "onsets_ms": [],
+    "license": "CC0-1.0",
+    "source": "https://freesound.org/s/60393/",
+    "url": "https://cdn.freesound.org/previews/60/60393_564398-hq.ogg",
+    "intervals_ms": [],
+    "activity_ms": [
+      100,
+      13080
+    ],
+    "duration_ms": 13200,
+    "sha256": "392f9a09d3b67b363bd710224a3241ac6798b2f122963d13647c182b57483ec3",
+    "pcm_sha256": "08ce46f4c612f7c0e315b5f56c4c066d23a84fe85470c8eaab61fd086e03219d",
+    "wav_sha256": "e8da3e11a20d2cb08b0504f2b8df04c9903804ab15780a0e6570131131b5e992"
+  },
+  {
+    "id": "fs-135873",
+    "label": "control",
+    "subgroup": "appliance",
+    "role": "holdout",
+    "file": "rc14/16k/fs-135873.wav",
+    "onsets_ms": [],
+    "license": "CC-BY-3.0",
+    "source": "https://freesound.org/s/135873/",
+    "url": "https://cdn.freesound.org/previews/135/135873_1428156-hq.ogg",
+    "intervals_ms": [],
+    "author": "crz1990",
+    "title": "Vintage Microwave Timer Bell Ring - 26 November 2011, 11:39:00 P.M.",
+    "activity_ms": [
+      100,
+      2500
+    ],
+    "duration_ms": 5397,
+    "sha256": "7a4885046175624ee64a4832774f1d65b37b49119478203ede514eadcbc87788",
+    "pcm_sha256": "6e4e714a33f97166f9921db8fa7c977f02cb01cbd8a00c1d3b897d1c6f084369",
+    "wav_sha256": "49b241aa5b4724ab56863517e5575b448e71d214bd9a13093ffb32ae685a012e"
+  },
+  {
+    "id": "fs-186096",
+    "label": "control",
+    "subgroup": "transport",
+    "role": "holdout",
+    "file": "rc14/16k/fs-186096.wav",
+    "onsets_ms": [],
+    "license": "CC-BY-3.0",
+    "source": "https://freesound.org/s/186096/",
+    "url": "https://cdn.freesound.org/previews/186/186096_3129165-hq.ogg",
+    "intervals_ms": [],
+    "author": "marcel_farres",
+    "title": "bicycle bell",
+    "activity_ms": [
+      440,
+      2720
+    ],
+    "duration_ms": 2938,
+    "sha256": "121bd085753d64b6ffe849622b985d3610dbde8f9808452987c917df737fc4a8",
+    "pcm_sha256": "2d32e6bdcb338eb628d9653bf8c778cc5fd012302b803660482b6e88710556f2",
+    "wav_sha256": "11f11e2722c80eeb983585fd8f2fe76d8291c54540274ba1ed53fba8b66763ae"
+  },
+  {
+    "id": "fs-249835",
+    "label": "control",
+    "subgroup": "transport",
+    "role": "holdout",
+    "file": "rc14/16k/fs-249835.wav",
+    "onsets_ms": [],
+    "license": "CC0-1.0",
+    "source": "https://freesound.org/s/249835/",
+    "url": "https://cdn.freesound.org/previews/249/249835_4579609-hq.ogg",
+    "intervals_ms": [],
+    "activity_ms": [
+      0,
+      920
+    ],
+    "duration_ms": 928,
+    "sha256": "9ef557eadd76f1b8c5a49c29b29fa031aa189b7f65e36348f6fd90022bf1f76d",
+    "pcm_sha256": "ede6b0ef8b4cd8bac9030a9a8701034c04ea72cb00bec5ea68570bf2f0e004cc",
+    "wav_sha256": "7df855ccea3dc4daed262c8dab681007be2a5781a01ce4b8e77f1269f1248c05"
+  },
+  {
+    "id": "fs-434085",
+    "label": "control",
+    "subgroup": "transport",
+    "role": "holdout",
+    "file": "rc14/16k/fs-434085.wav",
+    "onsets_ms": [],
+    "license": "CC0-1.0",
+    "source": "https://freesound.org/s/434085/",
+    "url": "https://cdn.freesound.org/previews/434/434085_801741-hq.ogg",
+    "intervals_ms": [],
+    "activity_ms": [
+      40,
+      1100
+    ],
+    "duration_ms": 2949,
+    "sha256": "b1d2eb2f611f261c173f9ba38b53a70f28248082401800c603e20abf8cbe2679",
+    "pcm_sha256": "1f84a27469e3177a782b8d528c243ed813e343b4cf4c7bfa615ff8a46a40da16",
+    "wav_sha256": "421d3a07195cfc3ba086fb4b19ceecea724304fe817f0008c8d39dc11b3c4108"
+  },
+  {
+    "id": "fs-459349",
+    "label": "control",
+    "subgroup": "transport",
+    "role": "holdout",
+    "file": "rc14/16k/fs-459349.wav",
+    "onsets_ms": [],
+    "license": "CC0-1.0",
+    "source": "https://freesound.org/s/459349/",
+    "url": "https://cdn.freesound.org/previews/459/459349_6142149-hq.ogg",
+    "intervals_ms": [],
+    "activity_ms": [
+      0,
+      1000
+    ],
+    "duration_ms": 1511,
+    "sha256": "902aa3c36523ee30c4f93e119a672c8c6251e72729d8a4946bbf4f39688db244",
+    "pcm_sha256": "666ad399dc413a20d6aa99958477d5b7940ec01305d8319c19831ecca5ee6fac",
+    "wav_sha256": "a1516d9341d016a0cddc17555d12b84a8f4b754b91b9ef034ffc10eb258bcc7c"
+  },
+  {
+    "id": "fs-584911",
+    "label": "control",
+    "subgroup": "transport",
+    "role": "holdout",
+    "file": "rc14/16k/fs-584911.wav",
+    "onsets_ms": [],
+    "license": "CC0-1.0",
+    "source": "https://freesound.org/s/584911/",
+    "url": "https://cdn.freesound.org/previews/584/584911_13194852-hq.ogg",
+    "intervals_ms": [],
+    "activity_ms": [
+      1900,
+      30100
+    ],
+    "duration_ms": 32000,
+    "sha256": "f7dd6459305e395f419b4a71f05321f97a9995165a19e93caf0fe030c6f67724",
+    "pcm_sha256": "02da32068e4f7f24de7237b2fabfb6fc755a68dcde223ba4d5d49b5d4d255ca2",
+    "wav_sha256": "01a07ad3b19f9967f62d3b76b09422a6fda8e83f35e15ae8aab02608567d7245"
+  },
+  {
+    "id": "fs-636005",
+    "label": "control",
+    "subgroup": "transport",
+    "role": "holdout",
+    "file": "rc14/16k/fs-636005.wav",
+    "onsets_ms": [],
+    "license": "CC-BY-4.0",
+    "source": "https://freesound.org/s/636005/",
+    "url": "https://cdn.freesound.org/previews/636/636005_14030247-hq.ogg",
+    "intervals_ms": [],
+    "author": "j_soundeffects",
+    "title": "Open Door Buzzer on 1979 Mercury Zephyr Sedan",
+    "activity_ms": [
+      0,
+      12160
+    ],
+    "duration_ms": 12179,
+    "sha256": "e726944e2a0b255cd713f9bc1c91f10bad232f33afe7243720d45dcca18d4778",
+    "pcm_sha256": "47180b22704306b94d6123763bb9296285e351006caa14f49c1424e8fd952909",
+    "wav_sha256": "62323bae6d25eec4b995b5bd3a673dfbf927f26cc93380c25e1fc394cb8895d0"
+  },
+  {
+    "id": "fs-127150",
+    "label": "control",
+    "subgroup": "bell",
+    "role": "holdout",
+    "file": "rc14/16k/fs-127150.wav",
+    "onsets_ms": [],
+    "license": "CC0-1.0",
+    "source": "https://freesound.org/s/127150/",
+    "url": "https://cdn.freesound.org/previews/127/127150_667113-hq.ogg",
+    "intervals_ms": [],
+    "activity_ms": [
+      40,
+      940
+    ],
+    "duration_ms": 9938,
+    "sha256": "28dee356b65083f522557623c3cfd5b76e273947cf2c6bb653380bbcbe4e99d5",
+    "pcm_sha256": "2c2158c9a9c3cea2d0496110622a003f522a4cbe2f2885245abb8ff0d6bd6215",
+    "wav_sha256": "0d252d36f29686df48897fc4b38ebbac6f9a7aefa3259578ad9ba65a88cee31b"
+  },
+  {
+    "id": "fs-209580",
+    "label": "control",
+    "subgroup": "bell",
+    "role": "holdout",
+    "file": "rc14/16k/fs-209580.wav",
+    "onsets_ms": [],
+    "license": "CC0-1.0",
+    "source": "https://freesound.org/s/209580/",
+    "url": "https://cdn.freesound.org/previews/209/209580_2558531-hq.ogg",
+    "intervals_ms": [],
+    "activity_ms": [
+      60,
+      27020
+    ],
+    "duration_ms": 32759,
+    "sha256": "f0a63f3abc987392c402cee4de83b001afcfdeadb76f971c27017ece5efdb5b8",
+    "pcm_sha256": "df6bda7ffe0e46c25bf827b945a523d5dcc42c1957d9b64dfedd2ebf475f7f64",
+    "wav_sha256": "3c56a1e67725f9167356881fd511d4ee7d10c750ab18e910c83f83c9256c21a3"
+  },
+  {
+    "id": "fs-217800",
+    "label": "control",
+    "subgroup": "bell",
+    "role": "holdout",
+    "file": "rc14/16k/fs-217800.wav",
+    "onsets_ms": [],
+    "license": "CC0-1.0",
+    "source": "https://freesound.org/s/217800/",
+    "url": "https://cdn.freesound.org/previews/217/217800_2467357-hq.ogg",
+    "intervals_ms": [],
+    "activity_ms": [
+      60,
+      24420
+    ],
+    "duration_ms": 25699,
+    "sha256": "ac4e25ab6f3e89c74cdd04e66c95e15bb36398cf77d7a87a702ebe7d15e9cdf5",
+    "pcm_sha256": "1bcd9efc8e6ad467bb585903757ba0dd298b89b6ff04adc11e7cd9906ec01bb9",
+    "wav_sha256": "fd9fdcd552960bb5a1fa5ec2d16aa5d104e30762a1013343508d71465b4cffc6"
+  },
+  {
+    "id": "fs-234726",
+    "label": "control",
+    "subgroup": "bell",
+    "role": "holdout",
+    "file": "rc14/16k/fs-234726.wav",
+    "onsets_ms": [],
+    "license": "CC0-1.0",
+    "source": "https://freesound.org/s/234726/",
+    "url": "https://cdn.freesound.org/previews/234/234726_4242852-hq.ogg",
+    "intervals_ms": [],
+    "activity_ms": [
+      0,
+      24900
+    ],
+    "duration_ms": 27005,
+    "sha256": "2676b28e5f420a3b5aa6682799efa57b8bf0815a98527191da91aa36271a4dfc",
+    "pcm_sha256": "8ab30671c96ed31e8a1cd36dca0893c24426b938022c672f7161f6ad496ece2f",
+    "wav_sha256": "13d9b8575f58ec5bff1ffb769f2a779e121d936485991936aaaf14f73a3c6add"
+  },
+  {
+    "id": "fs-255156",
+    "label": "control",
+    "subgroup": "bell",
+    "role": "holdout",
+    "file": "rc14/16k/fs-255156.wav",
+    "onsets_ms": [],
+    "license": "CC0-1.0",
+    "source": "https://freesound.org/s/255156/",
+    "url": "https://cdn.freesound.org/previews/255/255156_233371-hq.ogg",
+    "intervals_ms": [],
+    "activity_ms": [
+      120,
+      440
+    ],
+    "duration_ms": 2948,
+    "sha256": "1bdef0f50a532d2c6c56d87408d4c11a13789d3fd6ca8ba1199d6b78bf80dcf6",
+    "pcm_sha256": "3211ad4aed89609478b5c614d3638a6e75a8e5cc98c6eb6fb2eeb3319b62cc39",
+    "wav_sha256": "c5baad7d10d123bc32ec4f90c280dcb913f8297dbe48782a2a37ae4e250e0e97"
+  },
+  {
+    "id": "fs-333694",
+    "label": "control",
+    "subgroup": "bell",
+    "role": "holdout",
+    "file": "rc14/16k/fs-333694.wav",
+    "onsets_ms": [],
+    "license": "CC0-1.0",
+    "source": "https://freesound.org/s/333694/",
+    "url": "https://cdn.freesound.org/previews/333/333694_1187042-hq.ogg",
+    "intervals_ms": [],
+    "activity_ms": [
+      60,
+      1140
+    ],
+    "duration_ms": 1858,
+    "sha256": "7c76da1392e23453f820d7657309fad5b488bd0f302bb05caf4c9082d700eb84",
+    "pcm_sha256": "1df9e83fd501a66bb93b459eccb75d4010cf424b492041249f9dcb4b86df8724",
+    "wav_sha256": "dc0d47254236f5665ebea2bc9b699ddfc9b79d1ae1054e92108197b86ce5cfc2"
+  },
+  {
+    "id": "fs-415061",
+    "label": "control",
+    "subgroup": "bell",
+    "role": "holdout",
+    "file": "rc14/16k/fs-415061.wav",
+    "onsets_ms": [],
+    "license": "CC0-1.0",
+    "source": "https://freesound.org/s/415061/",
+    "url": "https://cdn.freesound.org/previews/415/415061_8119198-hq.ogg",
+    "intervals_ms": [],
+    "activity_ms": [
+      0,
+      13800
+    ],
+    "duration_ms": 19006,
+    "sha256": "26afe3c84dd7d7385e4454958856a3873a39f47c0dce7d33baa0ca13eba9b174",
+    "pcm_sha256": "77b19847e140eb918d37f83e4ec31ba472b9ccb7c8c00280f71ea4c1eb1e8d8b",
+    "wav_sha256": "496cb22c257128f3cc3c0f536b76734aec88803c81ab6a562e5ba3a0c534bced"
+  },
+  {
+    "id": "fs-592591",
+    "label": "control",
+    "subgroup": "bell",
+    "role": "holdout",
+    "file": "rc14/16k/fs-592591.wav",
+    "onsets_ms": [],
+    "license": "CC-BY-3.0",
+    "source": "https://freesound.org/s/592591/",
+    "url": "https://cdn.freesound.org/previews/592/592591_7495013-hq.ogg",
+    "intervals_ms": [],
+    "author": "bogenseeberg",
+    "title": "lastbell.Posledny Zvonok",
+    "activity_ms": [
+      80,
+      1240
+    ],
+    "duration_ms": 1435,
+    "sha256": "9b782a2bd76d6c99822adb858adfe5e23a99b7646651ba0326f6f7f9231d3792",
+    "pcm_sha256": "951bb71c79a65df889979111230ce34b9c536ae13564125bbe364169bc679de0",
+    "wav_sha256": "f47e12ad339f8711c0af3ea7eb7f6bce81d3da1a20cce92c274a72a0106c9329"
+  },
+  {
+    "id": "fs-693580",
+    "label": "control",
+    "subgroup": "bell",
+    "role": "holdout",
+    "file": "rc14/16k/fs-693580.wav",
+    "onsets_ms": [],
+    "license": "CC0-1.0",
+    "source": "https://freesound.org/s/693580/",
+    "url": "https://cdn.freesound.org/previews/693/693580_3975583-hq.ogg",
+    "intervals_ms": [],
+    "activity_ms": [
+      60,
+      320
+    ],
+    "duration_ms": 1509,
+    "sha256": "809290fe4c7bd4fa5a105fe95d6cec1814c1328d8710e9515c371d42f9418a8b",
+    "pcm_sha256": "f0836fc777a62251906b5a62b74985324cecd2f08cccca5ed89f9973e606c0d7",
+    "wav_sha256": "e1f98169e0ddccdfeba1923c2f670d20b8ec974e8c66eb4bb17c1c583da38e09"
+  },
+  {
+    "id": "fs-350958",
+    "label": "control",
+    "subgroup": "lock",
+    "role": "holdout",
+    "file": "rc14/16k/fs-350958.wav",
+    "onsets_ms": [],
+    "license": "CC0-1.0",
+    "source": "https://freesound.org/s/350958/",
+    "url": "https://cdn.freesound.org/previews/350/350958_6449341-hq.ogg",
+    "intervals_ms": [],
+    "activity_ms": [
+      240,
+      21500
+    ],
+    "duration_ms": 21766,
+    "sha256": "aa6339aa33334f612f5de6f5c9e8afd341011475c09848f96ce708606e2fcbe1",
+    "pcm_sha256": "c477930b819376e722d7c681e06b6fb051a60bc69d280e640b54ade94a739936",
+    "wav_sha256": "0a0f1f1e79bad5dfbaecb0b693b4d3cd80efb18eae5c335cb06ab8957cb16e82"
+  },
+  {
+    "id": "fs-395497",
+    "label": "control",
+    "subgroup": "lock",
+    "role": "holdout",
+    "file": "rc14/16k/fs-395497.wav",
+    "onsets_ms": [],
+    "license": "CC0-1.0",
+    "source": "https://freesound.org/s/395497/",
+    "url": "https://cdn.freesound.org/previews/395/395497_5965684-hq.ogg",
+    "intervals_ms": [],
+    "activity_ms": [
+      0,
+      1560
+    ],
+    "duration_ms": 1770,
+    "sha256": "c3fbca343575aaba601a6f2e9a68b8f5d8ef7b477c49409043247d90310906ff",
+    "pcm_sha256": "6cbf0437d7aea00ce45a19539c973cab74e1ce6bd80faa6a404348928cda5d39",
+    "wav_sha256": "55bf60559d4be19bdc432d539fab7dbfe134ebf045c290f2fa6e573a289a744a"
+  }
+]

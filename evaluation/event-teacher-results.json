@@ -1,0 +1,35 @@
+{
+  "model_sha256": "65116d63d3a34eae4dbb9c403e0f2dd48ef5c576aa38eb4e298e15c5c3d5f741",
+  "recordings": 708,
+  "doorbells": 197,
+  "clean": {
+    "labels": {
+      "mean_precision": 0.79069,
+      "correct_at_prevalence": 139
+    },
+    "distilled": {
+      "mean_precision": 0.79629,
+      "correct_at_prevalence": 136
+    }
+  },
+  "10dB": {
+    "labels": {
+      "mean_precision": 0.71953,
+      "correct_at_prevalence": 129
+    },
+    "distilled": {
+      "mean_precision": 0.71934,
+      "correct_at_prevalence": 128
+    }
+  },
+  "0dB": {
+    "labels": {
+      "mean_precision": 0.59019,
+      "correct_at_prevalence": 109
+    },
+    "distilled": {
+      "mean_precision": 0.60247,
+      "correct_at_prevalence": 111
+    }
+  }
+}

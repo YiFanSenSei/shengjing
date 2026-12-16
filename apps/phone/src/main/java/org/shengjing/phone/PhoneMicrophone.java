@@ -30,6 +30,13 @@ final class PhoneMicrophone implements CaptureReader.Input {
         return config!=null && config.isClientSilenced();
     }
 
+    @Override public int bufferSamples(){
+        // The recorder is mono, so one frame is one short.
+        int frames=recorder.getBufferSizeInFrames();
+        if(frames<=0)throw new IllegalStateException("Invalid microphone buffer");
+        return frames;
+    }
+
     @Override public int read(short[] chunk,int offset){
         return recorder.read(chunk,offset,chunk.length-offset,AudioRecord.READ_NON_BLOCKING);
     }

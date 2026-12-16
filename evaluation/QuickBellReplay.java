@@ -14,6 +14,7 @@ public final class QuickBellReplay {
     private final float[] cues = new float[RingAdvisor.labels().length];
     private final RingAdvisor rings = RingAdvisor.room(RingAdvisor.labels());
     private final Profile[] profiles;
+    private final boolean adaptive, retry;
     private int training;
 
     private static final class Profile {
@@ -22,17 +23,29 @@ public final class QuickBellReplay {
         final BellMelody.Track[] tracks = new BellMelody.Track[3];
         boolean heardAlarm;
         QuickBell draft, saved;
+        QuickBell.Draft choices;
         BellMelody melody;
 
-        void finish(int take, QuickBell.Capture quick) {
+        QuickBell.Capture start(int take, boolean retry) {
+            if (saved != null || (take == 2 && !retry)) return null;
+            return choices != null ? choices.trial() : new QuickBell.Capture(draft);
+        }
+
+        void finish(int take, QuickBell.Capture quick, boolean adaptive, boolean retry) {
             lesson.finishCapture();
-            if (take == 0) {
+            if (take == 0 || (retry && take == 1 && draft == null)) {
                 QuickBell candidate = quick.candidate();
                 if (candidate != null) draft = QuickBell.decode(candidate.encode());
-            } else if (take == 1) {
-                if (quick.verified()) saved = draft;
-            } else {
-                // Third example is for the old method only. No retries or cherry-picking.
+                if (adaptive) {
+                    choices = quick.draft();
+                    if ((choices == null) != (draft == null))
+                        throw new IllegalStateException("Disagreement about the reference");
+                }
+            } else if (draft != null && quick != null) {
+                saved = quick.selected();
+            }
+            if (take == 2) {
+                // The regular and melody comparisons always use the first three takes.
                 if (lesson.selfMatches(regular.preview(lesson)) > 0) lesson.install(regular);
                 if (!heardAlarm) melody = BellMelody.learn(tracks[0], tracks[1], tracks[2]);
                 if (melody != null && melody.needsRoomCheck()) melody = null;
@@ -43,6 +56,8 @@ public final class QuickBellReplay {
     }
 
     private QuickBellReplay(int count) {
+        adaptive = Boolean.getBoolean("quick.adaptive");
+        retry = Boolean.getBoolean("quick.retry");
         profiles = new Profile[count];
         Arrays.setAll(profiles, i -> new Profile());
     }
@@ -95,7 +110,7 @@ public final class QuickBellReplay {
         QuickBell.Capture capture = null;
         if (user != null) {
             if (n != 64000) throw new IOException("Expected a four-second lesson");
-            if (take < 2) capture = new QuickBell.Capture(user.draft);
+            capture = user.start(take, retry);
             user.tracks[take] = new BellMelody.Track();
         }
         Run generic = new Run();
@@ -144,7 +159,7 @@ public final class QuickBellReplay {
             }
         }
         if (user != null) {
-            user.finish(take, capture);
+            user.finish(take, capture, adaptive, retry);
             return;
         }
         StringJoiner row = new StringJoiner(",", "[" + n + "," + generic.actions + ",", "]");

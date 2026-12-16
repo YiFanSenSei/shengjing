@@ -10,9 +10,11 @@ final class PersonalQuickBell {
     private static final String KEY = "quick_chime_v1";
     private final SharedPreferences storage;
     private final QuickBell.Stream stream = new QuickBell.Stream();
-    private QuickBell saved, pending, previous;
+    private QuickBell saved, chosen, previous;
+    private QuickBell.Draft pending;
     private QuickBell.Capture capture;
-    private boolean verified, undoable;
+    private boolean verified, rechecked, undoable;
+    private int revision;
     private long earliestTrial;
 
     PersonalQuickBell(SharedPreferences storage) {
@@ -29,15 +31,21 @@ final class PersonalQuickBell {
     }
 
     boolean has() { return saved!=null; }
-    boolean busy() { return capture!=null || pending!=null; }
-    boolean hasDraft() { return pending!=null; }
+    boolean busy() { return capture!=null || hasDraft(); }
+    boolean hasDraft() { return pending!=null || chosen!=null; }
     boolean detected() { return capture!=null && capture.detected(); }
-    boolean canSave() { return verified && hasDraft() && capture==null; }
+    boolean canSave() { return verified && chosen!=null && capture==null; }
+    boolean canRecheck() { return canSave() && !rechecked; }
+    boolean locked() { return chosen!=null; }
     boolean canUndo() { return undoable && !busy(); }
+    boolean restoresProfile() { return canUndo() && previous!=null; }
+    int revision() { return revision; }
 
     boolean begin(long now) {
-        if (pending!=null && now<earliestTrial) return false;
-        capture=new QuickBell.Capture(pending);
+        if (now<0 || capture!=null || rechecked || hasDraft() && now<earliestTrial) return false;
+        // Optional extra checks test the selected template exactly as it will run.
+        // A failed check must not silently switch to a different pair or allow saving.
+        capture=pending!=null ? pending.trial() : new QuickBell.Capture(chosen);
         earliestTrial=now+4000;
         verified=false;
         return true;
@@ -52,25 +60,37 @@ final class PersonalQuickBell {
     String finish() {
         QuickBell.Capture ended=capture;
         capture=null;
-        if (!ended.complete()) return "音调数据不完整。请检查监听和多窗口识别后再试。";
-        if (ended.conflict()) return "听到相似干扰声或其他目标声音。请只让门铃响一次。";
-        if (pending==null) {
-            QuickBell model=ended.candidate();
-            if (model==null) return "没有听清两个稳定音调。可再试一次，或用普通门铃学习。";
-            // Verify the exact representation that will be used after restarting the phone.
-            pending=QuickBell.decode(model.encode());
-            if (pending==null) return "未能生成示例。请重新采集。";
-            return "第一次采集完成。等铃声完全停下，点击试认后再按一次门铃。";
+        if (!ended.complete()) return "采集时声音数据有中断。请保持监听，等倒计时结束再操作。";
+        if (ended.conflict()) return "听到相似干扰声或其他目标声音。请等周围安静后再按一次门铃。";
+        if (!hasDraft()) {
+            pending=ended.draft();
+            if (pending==null) return "没有听清两个稳定音调。可移近手机再试一次，或用普通门铃学习。";
+            return "第一次采集完成。等铃声停下，把手机放在平常使用的位置。点试认后再按同一个门铃。";
         }
-        verified=ended.verified();
-        return verified ? "两次音调和音色匹配。确认两次都是自家门铃后再保存。"
-                : "这次和第一次不够相似。可重新试认，或放弃后再采集。";
+        QuickBell match=ended.selected();
+        if (match==null) {
+            String tip=switch (ended.closest()) {
+                case NO_PAIR -> "没听清相同的两个音调。请将手机稍微移近门铃。";
+                case TIMING -> "音调相似，响起的节奏不同。等铃声停下后只按一次。";
+                case TIMBRE -> "音调相似，音色差别较大。请先关小电视或音乐。";
+                case FRAME -> "匹配的时间太短。点试认后尽快按铃，让铃声完整响完。";
+            };
+            return tip+"\n请重新试认，通过后才能保存。";
+        }
+        rechecked=chosen!=null;
+        chosen=match;
+        pending=null; // Drop all unselected features, even while waiting for confirmation.
+        verified=true;
+        return rechecked ? "同一个示例再次匹配。请确认这几次都是自家门铃，再保存。"
+                : "试认通过。确认两次都是自家门铃后可直接保存。\n也可换个位置再核对。选择核对后，需要再次通过才能保存。";
     }
 
     void resetStream() { stream.reset(); }
 
     void cancel() {
         pending=null;
+        chosen=null;
+        rechecked=false;
         earliestTrial=0;
         capture=null;
         verified=false;
@@ -84,6 +104,7 @@ final class PersonalQuickBell {
 
     private void install(QuickBell next) {
         cancel();
+        revision++;
         saved=next;
         if (saved==null) storage.edit().remove(KEY).apply();
         else storage.edit().putString(KEY,Base64.encodeToString(saved.encode(),Base64.NO_WRAP)).apply();
@@ -93,7 +114,7 @@ final class PersonalQuickBell {
         if (!canSave()) return;
         previous=saved;
         undoable=true;
-        install(pending);
+        install(chosen);
     }
 
     void undo() {

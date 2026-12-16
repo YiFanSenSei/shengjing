@@ -31,7 +31,9 @@ final class ListeningHealth {
         quiet=app.policy.isQuiet();
         blank=app.listening && app.blankInput;
         boolean reconnecting=app.listening && app.sessionReport.recovering() && !blank;
-        stalled=reconnecting || app.stalled(SystemClock.elapsedRealtime());
+        boolean interrupted=app.stalled(SystemClock.elapsedRealtime());
+        boolean waiting=app.listening && app.sessionReport.awaitingSignal() && !blank;
+        stalled=reconnecting || interrupted || waiting;
         for(Kind kind:Kind.values()){
             if(!app.policy.isEnabled(kind))continue;
             enabled.add(kind);
@@ -49,20 +51,25 @@ final class ListeningHealth {
         if(quiet) {
             headline="提醒已暂停";
             String end=app.pauseLabel();
-            detail=(app.listening?(!mic?"麦克风权限已关闭。":reconnecting?"正在恢复收音。":"仍在收音。"):"")+(end.isEmpty()?"需手动恢复。":end+"。")
-                +"任务按原时间到期，暂停期间不补发。"+(blank?"当前收到空白音频。":"");
+            String input=!app.listening?"":!mic?"麦克风权限已关闭。":reconnecting?"正在恢复收音。":
+                    interrupted?"声音处理已中断。":blank?"当前收到空白音频。":
+                    waiting || app.sessionReport.windows==0?"正在等待声音输入。":"仍在收音。";
+            detail=input+(end.isEmpty()?"需手动恢复。":end+"。")+"任务按原时间到期，暂停期间不补发。";
         } else if(!mic) {
             headline="麦克风不可用";
             detail="请先允许使用麦克风。";
         } else if(reconnecting) {
             headline="正在恢复收音";
             detail=app.sessionReport.recoveryDetail();
-        } else if(stalled) {
+        } else if(interrupted) {
             headline="声音处理已中断";
-            detail="请检查麦克风占用和监听状态。";
+            detail="可能漏掉声音。请检查麦克风占用，若一直未恢复，请停止后重新开始监听。";
         } else if(blank) {
             headline="收不到声音";
             detail="连续收到空白音频。请检查麦克风开关和其他应用占用。";
+        } else if(waiting) {
+            headline="正在等待声音输入";
+            detail="目前只收到空白音频，请检查麦克风开关。";
         } else if(enabled.isEmpty()) {
             headline="仅供声音学习";
             detail="未选择关注声音。请在场景与提醒设置中选择声音。";

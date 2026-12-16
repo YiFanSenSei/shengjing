@@ -34,6 +34,7 @@ public final class SetupActivity extends PhoneScreen {
         LinearLayout permissions=card();
         heading(permissions,"手机权限",22);
         permissionStatus=text(permissions,"",18);
+        permissionStatus.setAccessibilityLiveRegion(android.view.View.ACCESSIBILITY_LIVE_REGION_POLITE);
         micButton=button(permissions,"允许使用麦克风",()->requestOrSettings(true));
         notificationButton=button(permissions,"允许发送通知",()->requestOrSettings(false));
         if(getIntent().getBooleanExtra(START_REQUEST,false)){
@@ -137,14 +138,29 @@ public final class SetupActivity extends PhoneScreen {
         }
         return rhythm.length()==0?"系统设定的振动":rhythm.toString();
     }
+    private boolean microphoneMuted(){
+        try{
+            android.media.AudioManager audio=getSystemService(android.media.AudioManager.class);
+            return audio!=null && audio.isMicrophoneMute();
+        }catch(RuntimeException unavailable){return false;} // The service still checks before recording.
+    }
+    private String inputHint(boolean muted){
+        if(muted)return "\n系统已将麦克风静音。请检查系统麦克风开关和其他录音应用。";
+        if(!app.listening)return "";
+        if(app.blankInput)return "\n当前收不到声音。请检查系统麦克风开关和其他应用占用。";
+        if(app.sessionReport.recovering())return "\n正在恢复收音。"+app.sessionReport.recoveryDetail();
+        if(app.stalled(SystemClock.elapsedRealtime()))return "\n声音处理已中断，请返回首页检查监听。";
+        if(app.sessionReport.awaitingSignal())return "\n正在等待声音输入。请检查麦克风开关。";
+        return "";
+    }
     @Override void refresh(){
         boolean mic=microphone(),notify=notifications();
-        String issue=!mic || !app.listening?"":app.blankInput?"\n当前收不到声音。请检查系统麦克风开关和其他应用占用。":
-                app.stalled(SystemClock.elapsedRealtime())?"\n声音处理已中断，请返回首页检查监听。":"";
-        show(permissionStatus,"麦克风："+(mic?"已允许":"待开启")+"\n手机通知："+(notify?"已允许":"待开启")+issue);
+        boolean muted=mic && microphoneMuted();
+        String issue=mic?inputHint(muted):"";
+        show(permissionStatus,"麦克风权限："+(mic?"已允许":"待开启")+"\n手机通知："+(notify?"已允许":"待开启")+issue);
         micButton.setVisibility(mic?Button.GONE:Button.VISIBLE);
         notificationButton.setVisibility(notify?Button.GONE:Button.VISIBLE);
-        if(continueListening!=null)continueListening.setVisibility(mic && notify && !app.listening?Button.VISIBLE:Button.GONE);
+        if(continueListening!=null)continueListening.setVisibility(mic && notify && !muted && !app.listening?Button.VISIBLE:Button.GONE);
         boolean ownTimer=delayedGeneration==app.delayedTest.generation;
         if(ownTimer && app.delayedTest.sentId!=-1){
             testId=app.delayedTest.sentId;

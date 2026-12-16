@@ -73,9 +73,14 @@ final class Alerts {
     }
     static Intent listeningAction(Context c,String action) {
         App app=(App)c.getApplicationContext();
-        return new Intent(c,ListeningService.class).setAction(action)
-            .setData(android.net.Uri.parse("shengjing://listening/"+app.audioSession))
-            .putExtra("session",app.audioSession);
+        Intent intent=new Intent(c,ListeningService.class).setAction(action).putExtra("session",app.audioSession);
+        String address="shengjing://listening/"+app.audioSession;
+        if("PAUSE_ALERTS".equals(action) || "RESUME_ALERTS".equals(action)){
+            // Distinguish PendingIntents too. Updating extras in place would revive an old button.
+            intent.putExtra("pauseRevision",app.pauseRevision);
+            address+="/"+app.pauseRevision;
+        }
+        return intent.setData(android.net.Uri.parse(address));
     }
     static Notification listening(Context c) { return listening(c,false); }
     static Notification listening(Context c,boolean suggest) {

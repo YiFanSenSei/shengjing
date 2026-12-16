@@ -115,7 +115,7 @@ def esc(folder):
             yield 'esc',r['filename'][:-4],label,'clean',np.pad(audio,(16000,16000))
 
 
-def frame_extractor(model):
+def frame_extractor(model, scene=None):
     import tensorflow as tf
     if digest(model) != MODEL_SHA:
         raise ValueError('Wrong YAMNet graph')
@@ -134,12 +134,17 @@ def frame_extractor(model):
             engine.invoke()
             y = engine.get_tensor(scores['index'])[0]
             e = engine.get_tensor(pooled['index']).ravel().astype(np.float32) + 128
+            if scene is not None:
+                packed = np.rint(y*256).astype('uint8')
+                if len(packed) != 521 or not np.array_equal(packed/256, y):
+                    raise ValueError('Unexpected scene output format')
+                scene.write(packed.tobytes())
             yield y[indices], e, y[cues]
     return frames
 
 
-def prepare(model, streams, binary, cue_peaks=None):
-    frames = frame_extractor(model)
+def prepare(model, streams, binary, cue_peaks=None, *, scene=None):
+    frames = frame_extractor(model) if scene is None else frame_extractor(model, scene)
     records = []
     with binary.open('wb') as output:
         for stream in streams:
