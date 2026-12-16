@@ -21,6 +21,8 @@ abstract class CaptureReader {
     interface Input extends AutoCloseable {
         boolean start();
         boolean silenced();
+        /** Upper bound on old mono samples that may be waiting in the device buffer. */
+        int bufferSamples();
         int read(short[] chunk,int offset);
         @Override void close();
     }
@@ -31,7 +33,8 @@ abstract class CaptureReader {
     abstract void resetEvidence();
     abstract void progress(String detail);
     abstract void retry(State reason,int number,long at);
-    abstract void window(float[] samples,long revision,long at);
+    /** False for digital silence, even though the input clock and meter keep advancing. */
+    abstract boolean window(float[] samples,long revision,long at);
 
     long now(){return SystemClock.elapsedRealtime();}
     void sleep(int ms) throws InterruptedException {Thread.sleep(ms);}
@@ -91,7 +94,7 @@ abstract class CaptureReader {
 
     // A null result is retryable only if this same session is still running.
     private State stream(Input input) throws InterruptedException {
-        int pending=0, filled=0;
+        int pending=0, filled=0, discard=0;
         long revision=revision(), lastWindow=now(), lastAudio=lastWindow, sampleAt=0;
         long checkAt=lastWindow, warningAt=lastWindow+3000;
         short[] chunk=new short[HOP];
@@ -107,7 +110,9 @@ abstract class CaptureReader {
             }
             long current=revision();
             if(current!=revision || time-lastAudio>ListeningMeter.GAP_MS){
-                if(current!=revision){
+                // Only allow refill time when a change actually discarded partial audio.
+                // Toggling pause while the device is returning nothing cannot hide a stall.
+                if(current!=revision && (filled!=0 || pending!=0)){
                     lastWindow=time;
                     warningAt=lastWindow+3000;
                 }
@@ -116,6 +121,10 @@ abstract class CaptureReader {
                 pending=filled=0;
                 sampleAt=0;
                 stableSince=-1;
+                // Clearing our arrays alone would timestamp paused or backlogged audio as new.
+                // Drain at most one device buffer, stopping at the first empty nonblocking read.
+                discard=input.bufferSamples();
+                lastAudio=time;
             }
             // Even a trickle of samples or a succession of disconnected hops must time out.
             if(time-lastWindow>=STALL_MS)return null;
@@ -128,38 +137,42 @@ abstract class CaptureReader {
             if(count==AudioRecord.ERROR_DEAD_OBJECT || count==AudioRecord.ERROR)return null;
             if(count<0 || count>chunk.length-pending)return State.INPUT;
             if(count==0){
+                discard=0;
                 sleep(ListeningMeter.idleDelayMs(chunk.length-pending));
                 continue;
             }
-            lastAudio=now();
-            if(lastAudio-lastWindow>=STALL_MS)return null;
-            if(revision!=revision() || lastAudio-time>ListeningMeter.GAP_MS){
-                resetEvidence();
-                pending=filled=0;
-                sampleAt=0;
-                stableSince=-1;
+            long received=now();
+            if(received-lastWindow>=STALL_MS)return null;
+            // Leave the old time and revision intact so the next pass also flushes the device.
+            if(revision!=revision() || received-time>ListeningMeter.GAP_MS)continue;
+            lastAudio=received;
+            if(discard>0){
+                discard=Math.max(0,discard-count);
                 continue;
             }
             pending+=count;
             if(pending<chunk.length)continue;
             pending=0;
-            if(sampleAt==0 || lastAudio-sampleAt>ListeningMeter.GAP_MS){
-                if(filled!=0)resetEvidence();
-                sampleAt=lastAudio;
+            if(sampleAt!=0 && lastAudio-sampleAt>ListeningMeter.GAP_MS){
+                // Several moderately slow processing steps can also build a backlog,
+                // even if no single read or inference takes longer than GAP_MS.
+                resetEvidence();
+                sampleAt=0;
                 filled=0;
                 stableSince=-1;
-            }else sampleAt=Math.min(lastAudio,sampleAt+ListeningMeter.HOP_MS);
+                discard=input.bufferSamples();
+                continue;
+            }
+            sampleAt=sampleAt==0?lastAudio:Math.min(lastAudio,sampleAt+ListeningMeter.HOP_MS);
             System.arraycopy(samples,chunk.length,samples,0,samples.length-chunk.length);
             for(int i=0;i<chunk.length;i++)samples[samples.length-chunk.length+i]=chunk[i]/32768f;
             filled=Math.min(samples.length,filled+chunk.length);
             if(filled<samples.length)continue;
             lastWindow=lastAudio;
             warningAt=lastWindow+3000;
-            if(stableSince<0)stableSince=lastWindow;
-            if(lastWindow-stableSince>=STABLE_MS)attempts=0;
             if(active()){
                 stage=State.INFERENCE;
-                window(samples,revision,sampleAt);
+                boolean signal=window(samples,revision,sampleAt);
                 stage=State.INPUT;
                 // Time blocked in inference is not evidence that the recorder failed.
                 // The next pass still discards the old PCM and starts a fresh sequence.
@@ -168,6 +181,13 @@ abstract class CaptureReader {
                     lastWindow=done;
                     warningAt=done+3000;
                     stableSince=-1;
+                }else if(attempts>0){
+                    if(!signal || done-sampleAt>ListeningMeter.EXPIRY_MS || revision()!=revision){
+                        stableSince=-1;
+                        continue;
+                    }
+                    if(stableSince<0)stableSince=sampleAt;
+                    if(sampleAt-stableSince>=STABLE_MS)attempts=0;
                 }
             }
         }

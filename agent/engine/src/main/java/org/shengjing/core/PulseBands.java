@@ -67,6 +67,23 @@ final class PulseBands {
         count = Math.min(CAPACITY, count+1);
     }
 
+    // Four or more near-unison peaks across the last 1.3 seconds.
+    // Count distinct 50 ms blocks, never overlapping analysis windows.
+    boolean steadyTone() {
+        double largest = 0;
+        for (int i = 0; i < count; i++) largest = Math.max(largest, energy[i]*peak[i]);
+        if (largest <= 1e-10) return false;
+        for (int i = 0; i < count; i++) {
+            if (peak[i] < .08 || energy[i]*peak[i] < .0064*largest || pitch[i] < 20 || pitch[i] > 218) continue;
+            int matching = 0;
+            for (int j = 0; j < count; j++) {
+                if (peak[j] >= .08 && energy[j]*peak[j] >= .0064*largest &&
+                        Math.abs(pitch[j]-pitch[i]) <= 1 && ++matching >= 4) return true;
+            }
+        }
+        return false;
+    }
+
     boolean read(float[] out) {
         if (count < 19) return false;
         for (int i = 0; i < 94; i++) {

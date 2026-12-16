@@ -7,6 +7,40 @@ from evaluation import quick_bell_replay as quick
 
 
 class QuickBellReplayTests(unittest.TestCase):
+    def test_paired_trials_account_for_every_changed_group(self):
+        data = quick.melody.read(quick.HERE / 'quick-bell-rc14.json')
+        previous = quick.melody.read(quick.HERE / 'quick-bell-results.json')
+        self.assertEqual(set(data), {'standard', 'retry', 'shift'})
+        self.assertEqual(previous['input_sha256'], data['standard']['input_sha256'])
+        self.assertEqual(previous['positives']['all'], data['standard']['rc13']['positives'])
+        self.assertEqual(previous['enrollment'], data['standard']['rc13']['enrollment'])
+        self.assertEqual(previous['input_sha256'], data['retry']['input_sha256'])
+        shifted = data['shift']['input_sha256']
+        for name, key in previous['input_sha256'].items():
+            self.assertEqual(key != shifted[name], name == 'events')
+        for scenario in data.values():
+            old, new = scenario['rc13'], scenario['rc14']
+            changes = scenario['changed_groups']
+            self.assertTrue(set(changes).issubset(previous['groups']))
+
+            def delta(metric):
+                return sum(pair[metric][1] - pair[metric][0] for pair in changes.values())
+
+            for method in (old, new):
+                count = method['enrollment']['quick']
+                self.assertEqual(method['enrollment']['groups'], 24)
+                self.assertEqual(method['positives']['trials'], 106)
+                self.assertEqual(sum(scenario['negative_conditions'].values()), 886)
+                self.assertEqual(method['negatives'], dict(pairs=886*count, changed=0, matches=0))
+                self.assertEqual(method['positives']['lost'], 0)
+            self.assertEqual(old['enrollment']['quick'] + delta('enrolled'), new['enrollment']['quick'])
+            self.assertGreater(delta('enrolled'), 0)
+            for metric in ('generic', 'legacy', 'trials'):
+                self.assertEqual(old['positives'][metric], new['positives'][metric])
+            for metric in ('quick', 'combined', 'matched'):
+                self.assertEqual(old['positives'][metric] + delta(metric), new['positives'][metric])
+                self.assertGreaterEqual(delta(metric), 0)
+
     def test_first_excludes_silent_updates(self):
         self.assertIsNone(quick.first([['doorbell', True, 1000]]))
         self.assertEqual(quick.first([['doorbell', True, 1000], ['alarm', False, 1250]]), 'alarm')

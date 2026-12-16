@@ -39,6 +39,8 @@ public final class App extends Application {
     boolean featuresAvailable;
     long historyRevision;
     private long quietUntil;
+    // A delayed lock-screen control must not undo a newer pause within this session.
+    long pauseRevision;
     private final android.os.Handler timers=new android.os.Handler(android.os.Looper.getMainLooper());
     private final Runnable resumeIfDue=()->checkPause(SystemClock.elapsedRealtime());
     public volatile boolean listening=false;
@@ -289,6 +291,7 @@ public final class App extends Application {
         changeQuiet(value);
     }
     private void changeQuiet(boolean value){
+        pauseRevision++;
         policy.setQuiet(value);
         // Discard pre-pause sound tracks, not the wait token, deadlines or user feedback.
         combineAfter=history.sequence();

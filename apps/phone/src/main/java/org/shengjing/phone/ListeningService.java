@@ -64,7 +64,9 @@ public final class ListeningService extends Service {
     @Override public int onStartCommand(Intent intent,int flags,int startId) {
         String action=intent==null?null:intent.getAction();
         if("RESUME_ALERTS".equals(action) || "PAUSE_ALERTS".equals(action)){
-            if(active(session) && intent.hasExtra("session") && session==intent.getLongExtra("session",-1))app.setQuiet("PAUSE_ALERTS".equals(action));
+            if(active(session) && intent.hasExtra("session") && session==intent.getLongExtra("session",-1)
+                    && app.pauseRevision==intent.getLongExtra("pauseRevision",-1))
+                app.setQuiet("PAUSE_ALERTS".equals(action));
             if(worker==null)stopSelf(startId);
             return START_NOT_STICKY;
         }
@@ -165,7 +167,7 @@ public final class ListeningService extends Service {
             batch=new DeliveryBatch();
             main.post(()->{if(active())recovering(reason,number,at);});
         }
-        @Override void window(float[] samples,long revision,long sampleAt){
+        @Override boolean window(float[] samples,long revision,long sampleAt){
             final double dbfs=AudioDiagnostics.rmsDbfs(samples);
             long started=SystemClock.elapsedRealtime();
             boolean quiet=app.policy.isQuiet();
@@ -185,6 +187,7 @@ public final class ListeningService extends Service {
             DeliveryBatch target=batch;
             if(active() && target.inbox.offer(new CaptureInbox.Window(revision,sampleAt,dbfs,inferenceMs,frame)))
                 main.post(target);
+            return Double.isFinite(dbfs);
         }
     }
 
@@ -222,11 +225,15 @@ public final class ListeningService extends Service {
             app.diagnosticsUpdatedAt = now;
             return;
         }
-        app.sessionReport.completedWindow(at);
+        boolean interrupted=app.stalled(now) || app.sessionReport.awaitingSignal();
+        boolean signal=Double.isFinite(dbfs);
+        app.sessionReport.completedWindow(at,signal);
         app.observeInput(at,dbfs);
-        if(Double.isFinite(dbfs) && app.sessionReport.inputReady(now)){
+        if(signal && (app.sessionReport.inputReady(now) || interrupted)){
             app.status="正在本机监听：敲门 / 门铃 / 闹钟";
             if(notice!=null)notice.refresh();
+        }else if(!signal && !interrupted && app.sessionReport.awaitingSignal() && notice!=null){
+            notice.refresh();
         }
         app.tickAgents(SystemClock.elapsedRealtime());
         if(app.levelListener!=null)app.levelListener.accept(dbfs);

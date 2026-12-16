@@ -63,6 +63,99 @@ public class QuickBellTest {
         assertTrue(sounds.message(),sounds.saveQuick());
     }
 
+    private void lesson(long start,int... peaks) {
+        assertTrue(sounds.beginQuick(start));
+        int[] pitch=new int[19];
+        int block=0;
+        for (int i=0;i<peaks.length;i++) block|=peaks[i]<<(9*i);
+        Arrays.fill(pitch,block);
+        for (int ms=1000;ms<=4000;ms+=250)
+            sounds.observe(start+ms,WEAK,timbre(40),pitch,WEAK,Advice.NONE);
+    }
+
+    @Test public void aPersistentAlternateCanWinButOnlyOneOriginalTemplateIsSaved() {
+        lesson(0,40,73,100);
+        lesson(5000,40,100);
+        assertTrue(sounds.quick.canRecheck());
+        assertFalse(new PersonalSounds(app).hasBell());
+        assertTrue(sounds.saveQuick());
+        var loaded=new PersonalSounds(app);
+        assertNull(step(loaded,10000,40));
+        assertNull(step(loaded,10250,40));
+        int[] alternate=new int[19];
+        Arrays.fill(alternate,40 | (100<<9));
+        assertNull(loaded.observe(10500,WEAK,timbre(40),alternate,WEAK,Advice.NONE));
+        assertEquals(Kind.DOORBELL,loaded.observe(10750,WEAK,timbre(40),alternate,WEAK,Advice.NONE));
+        assertTrue(sounds.undoQuick());
+        assertFalse(new PersonalSounds(app).hasBell());
+    }
+
+    @Test public void aShortAlternateOrMixedTrialCannotPassAndTheNextAttemptStartsClean() {
+        lesson(0,40,73,100);
+        int[] alternate=new int[19];
+        Arrays.fill(alternate,40 | (100<<9));
+        for (int i=1; i<=2; i++) {
+            assertTrue(sounds.beginQuick(i*5000));
+            for (int ms=1000;ms<=4000;ms+=250) {
+                int[] pitch=i==1 && ms>1250 ? pair(140) : alternate;
+                sounds.observe(i*5000L+ms,WEAK,timbre(40),pitch,WEAK,
+                        i==2 && ms==3750 ? Advice.CONFLICT : Advice.NONE);
+            }
+            assertFalse(sounds.saveQuick());
+            assertTrue(sounds.message(),sounds.message().contains(i==1 ? "时间太短" : "干扰声"));
+        }
+        lesson(15000,40,100);
+        assertTrue(sounds.saveQuick());
+    }
+
+    @Test public void oneRememberedInterferenceFrameVetoesAllCandidatesEvenAfterATentativeHit() {
+        int[] reference=new int[19], alternate=new int[19];
+        Arrays.fill(reference,40 | (73<<9) | (100<<18));
+        Arrays.fill(alternate,40 | (100<<9));
+        var first=new QuickBell.Capture(null);
+        for (int ms=1000;ms<=4000;ms+=250)
+            first.add(ms,reference,timbre(40),WEAK,WEAK,Advice.NONE,false);
+        var trial=first.draft().trial();
+        for (int ms=1000;ms<=4000;ms+=250) {
+            trial.add(ms,alternate,timbre(40),WEAK,WEAK,Advice.NONE,ms==3750);
+            if (ms==3000) assertTrue(trial.detected());
+        }
+        assertTrue(trial.complete());
+        assertTrue(trial.conflict());
+        assertFalse(trial.detected());
+        assertNull(trial.selected());
+    }
+
+    @Test public void extraCheckLocksTheChoiceAndCannotOverwriteAnOldProfileOnFailure() {
+        enroll(0,90);
+        lesson(10000,40,73,100);
+        lesson(15000,40,100);
+        assertTrue(sounds.quick.canRecheck());
+        lesson(20000,40,73); // Valid primary, but it is no longer the selected pair.
+        assertFalse(sounds.saveQuick());
+        assertTrue(sounds.message(),sounds.message().contains("相同的两个音调"));
+        assertTrue(sounds.quick.locked());
+        assertTrue(sounds.beginQuick(25000));
+        int[] alternate=new int[19];
+        Arrays.fill(alternate,40 | (100<<9));
+        for (int ms=1000;ms<=4000;ms+=250)
+            sounds.observe(25000+ms,WEAK,timbre(120),alternate,WEAK,Advice.NONE);
+        assertFalse(sounds.saveQuick());
+        assertTrue(sounds.message(),sounds.message().contains("音色"));
+        var restored=new PersonalSounds(app);
+        assertNull(step(restored,30000,90));
+        assertEquals(Kind.DOORBELL,step(restored,30250,90));
+        lesson(35000,40,100);
+        assertTrue(sounds.quick.canSave());
+        assertFalse(sounds.quick.canRecheck());
+        assertFalse(sounds.beginQuick(40000));
+        assertTrue(sounds.saveQuick());
+        assertTrue(sounds.quick.restoresProfile());
+        assertTrue(sounds.undoQuick());
+        assertNull(step(sounds,41000,90));
+        assertEquals(Kind.DOORBELL,step(sounds,41250,90));
+    }
+
     @Test public void interruptedWrongOrMixedTrialCannotInstallOrDisplaceOldReference() {
         assertTrue(sounds.beginQuick(0));
         for (int ms=1000;ms<=4000;ms+=250) if(ms!=2250)step(sounds,ms,40);
@@ -196,6 +289,15 @@ public class QuickBellTest {
             play(sounds,SystemClock.elapsedRealtime(),40);
             ui.refresh();
             assertEquals(View.VISIBLE,save.getVisibility());
+            var recheck=findButton(ui.layout,"换个位置再核对 · 4 秒");
+            assertEquals(View.VISIBLE,recheck.getVisibility());
+            shadowOf(Looper.getMainLooper()).idleFor(4500,TimeUnit.MILLISECONDS);
+            recheck.performClick();
+            assertEquals(View.GONE,save.getVisibility());
+            play(sounds,SystemClock.elapsedRealtime(),40);
+            ui.refresh();
+            assertEquals(View.VISIBLE,save.getVisibility());
+            assertEquals(View.GONE,recheck.getVisibility());
             assertFalse(new PersonalSounds(app).hasBell());
             save.performClick();
             assertTrue(new PersonalSounds(app).hasBell());
@@ -205,6 +307,39 @@ public class QuickBellTest {
             shadowOf(Looper.getMainLooper()).idle();
             assertFalse(new PersonalSounds(app).hasBell());
             assertFalse(sounds.undoQuick());
+        }
+    }
+
+    @Test public void undoNeedsConfirmationAndOldDialogsCannotRemoveAReplacement() {
+        try (var page=Robolectric.buildActivity(SoundLearningActivity.class).setup()) {
+            var ui=page.get();
+            enroll(0,40);
+            ui.refresh();
+            var undo=findButton(ui.layout,"撤销快速学习（仅限本页）");
+            undo.performClick();
+            ShadowAlertDialog.getLatestAlertDialog().getButton(DialogInterface.BUTTON_NEGATIVE).performClick();
+            shadowOf(Looper.getMainLooper()).idle();
+            assertTrue(new PersonalSounds(app).hasBell());
+            findButton(ui.layout,"删除快速示例").performClick();
+            var old=ShadowAlertDialog.getLatestAlertDialog();
+            enroll(10000,80);
+            old.getButton(DialogInterface.BUTTON_POSITIVE).performClick();
+            shadowOf(Looper.getMainLooper()).idle();
+            assertTrue(sounds.quick.restoresProfile());
+            undo.performClick();
+            ShadowAlertDialog.getLatestAlertDialog().getButton(DialogInterface.BUTTON_POSITIVE).performClick();
+            shadowOf(Looper.getMainLooper()).idle();
+            assertFalse(sounds.quick.canUndo());
+            var loaded=new PersonalSounds(app);
+            assertNull(step(loaded,20500,40));
+            assertEquals(Kind.DOORBELL,step(loaded,20750,40));
+            findButton(ui.layout,"删除快速示例").performClick();
+            var closed=ShadowAlertDialog.getLatestAlertDialog();
+            page.pause();
+            assertFalse(closed.isShowing());
+            closed.getButton(DialogInterface.BUTTON_POSITIVE).performClick();
+            shadowOf(Looper.getMainLooper()).idle();
+            assertTrue(new PersonalSounds(app).hasBell());
         }
     }
 
@@ -274,6 +409,7 @@ public class QuickBellTest {
         assertTrue(sounds.beginQuick(5000));
         play(sounds,5000,40);
         assertFalse(sounds.quick.canSave());
+        assertTrue(sounds.message(),sounds.message().contains("节奏不同"));
         assertTrue(sounds.beginQuick(10000));
         for (int ms=1000;ms<=4000;ms+=250)
             sounds.observe(10000+ms,WEAK,timbre(40),successive,WEAK,Advice.NONE);

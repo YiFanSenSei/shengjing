@@ -351,7 +351,8 @@ final class PersonalSounds {
         if (!quick.begin(now)) return false;
         selected=Kind.DOORBELL;
         start=now;
-        message=quick.hasDraft() ? "请再按一次同一个门铃。试认不会加入示例。" : "现在请按一次门铃。";
+        message=quick.locked() ? "请再按一次同一个门铃，核对刚选好的示例。本次声音不会加入示例。"
+                : quick.hasDraft() ? "请再按一次同一个门铃。试认不会加入示例。" : "现在请按一次门铃。";
         return true;
     }
 

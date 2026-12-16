@@ -21,6 +21,7 @@ public class CaptureReaderTest {
         State denied;
         boolean silenced;
         int startupErrors;
+        int capacity;
         long stopAt=Long.MAX_VALUE;
 
         @Override Input open(){
@@ -29,6 +30,7 @@ public class CaptureReaderTest {
             return new Input(){
                 @Override public boolean start(){ return ++starts>startupErrors; }
                 @Override public boolean silenced(){ return silenced; }
+                @Override public int bufferSamples(){ return capacity; }
                 @Override public int read(short[] chunk,int offset){
                     reads++;
                     return supply(chunk,offset);
@@ -54,7 +56,7 @@ public class CaptureReaderTest {
         }
         @Override void resetEvidence(){ resets++; }
         @Override void progress(String detail){ warnings++; }
-        @Override void window(float[] samples,long revision,long at){
+        @Override boolean window(float[] samples,long revision,long at){
             assertEquals(version,revision);
             assertEquals(WINDOW,samples.length);
             assertTrue(at>last);
@@ -64,6 +66,7 @@ public class CaptureReaderTest {
             windows++;
             last=at;
             if(at>=stopAt)alive=false;
+            return true;
         }
     }
 
@@ -76,17 +79,18 @@ public class CaptureReaderTest {
                 int count=super.supply(chunk,offset);
                 return clock%HOUR_MS==0 && clock<stopAt ? AudioRecord.ERROR_DEAD_OBJECT : count;
             }
-            @Override void window(float[] samples,long revision,long at){
+            @Override boolean window(float[] samples,long revision,long at){
                 super.window(samples,revision,at);
                 queue.offer(new CaptureInbox.Window(revision,at,-48,4,result));
                 // Hold the UI for twelve windows, then consume only the bounded tail.
-                if((windows-1)%7200<12)return;
+                if((windows-1)%7200<12)return true;
                 CaptureInbox.Delivery item;
                 while((item=queue.poll())!=null){
                     assertTrue(at-item.window().at()<=ListeningMeter.EXPIRY_MS);
                     discarded+=item.discarded();
                     delivered++;
                 }
+                return true;
             }
         };
         day.stopAt=24*HOUR_MS;
@@ -143,6 +147,21 @@ public class CaptureReaderTest {
         }
     }
 
+    @Test public void changingSettingsCannotKeepAnEmptyRecorderAliveForever() throws Exception {
+        Rig rig=new Rig(){
+            @Override int supply(short[] chunk,int offset){
+                if(reads%4==0)version++;
+                return 0;
+            }
+        };
+        rig.stopAt=20000;
+        assertEquals(INPUT,rig.run());
+        assertEquals(17500,rig.clock);
+        assertEquals(2,rig.retries);
+        assertEquals(3,rig.closed);
+        assertEquals(0,rig.windows);
+    }
+
     @Test public void badParametersInferenceFailureAndDeniedAccessAreNeverRetried() throws Exception {
         for(int error:new int[]{AudioRecord.ERROR_BAD_VALUE,AudioRecord.ERROR_INVALID_OPERATION,-77,4001}){
             Rig rig=new Rig(){ @Override int supply(short[] x,int off){ return error; } };
@@ -150,7 +169,7 @@ public class CaptureReaderTest {
             assertEquals(1,rig.closed);
         }
         Rig broken=new Rig(){
-            @Override void window(float[] samples,long revision,long at){throw new IllegalStateException();}
+            @Override boolean window(float[] samples,long revision,long at){throw new IllegalStateException();}
         };
         assertEquals(INFERENCE,broken.run());
         assertEquals(1,broken.closed);
@@ -237,9 +256,10 @@ public class CaptureReaderTest {
 
     @Test public void slowInferenceRefillsWithoutMistakingComputeTimeForAMicrophoneFault() throws Exception {
         Rig rig=new Rig(){
-            @Override void window(float[] samples,long revision,long at){
+            @Override boolean window(float[] samples,long revision,long at){
                 super.window(samples,revision,at);
                 if(windows==1)clock+=6000;
+                return true;
             }
         };
         rig.stopAt=8000;
@@ -249,5 +269,133 @@ public class CaptureReaderTest {
         assertEquals(1,rig.opens);
         assertEquals(0,rig.retries);
         assertTrue(rig.resets>=2);
+    }
+
+    @Test public void emptyOrIntermittentSignalCannotRenewTheTwoRetries() throws Exception {
+        for(boolean intermittent:new boolean[]{false,true}){
+            Rig rig=new Rig(){
+                @Override int supply(short[] chunk,int offset){
+                    if(reads%161==0)return AudioRecord.ERROR_DEAD_OBJECT;
+                    int n=super.supply(chunk,offset);
+                    if(!intermittent || reads%80<8)Arrays.fill(chunk,(short)0);
+                    return n;
+                }
+                @Override boolean window(float[] samples,long revision,long at){
+                    windows++;
+                    return Double.isFinite(org.shengjing.core.AudioDiagnostics.rmsDbfs(samples));
+                }
+            };
+            assertEquals(INPUT,rig.run());
+            assertEquals(2,rig.retries);
+            assertEquals(3,rig.closed);
+            assertEquals(3*157,rig.windows);
+        }
+    }
+
+    @Test public void newRevisionOrSuspensionDropsDeviceBacklogBeforeRefilling() throws Exception {
+        for(boolean settings:new boolean[]{true,false})for(boolean full:new boolean[]{true,false}){
+            var rig=new Rig(){
+                int old;
+                boolean empty;
+                @Override int supply(short[] chunk,int offset){
+                    if(old>0){
+                        // Old audio already waiting in the OS. It returns immediately in short reads.
+                        assertEquals(0,offset);
+                        int n=Math.min(1500,old);
+                        Arrays.fill(chunk,0,n,(short)-7);
+                        old-=n;
+                        return n;
+                    }
+                    if(empty){ empty=false;return 0; }
+                    return super.supply(chunk,offset);
+                }
+                @Override boolean window(float[] samples,long revision,long at){
+                    super.window(samples,revision,at);
+                    for(float sample:samples)assertEquals((opens+version)/32768f,sample,0f);
+                    if(windows==1){
+                        if(settings)version++;
+                        else clock+=6500;
+                        old=full?capacity:3500;
+                        empty=!full;
+                    }else alive=false;
+                    return true;
+                }
+            };
+            rig.capacity=16000;
+            rig.stopAt=12000;
+            assertNull(rig.run());
+            assertEquals(2,rig.windows);
+            assertEquals(2000+(settings?0:6500)+(full?0:125),rig.last);
+            assertEquals(1,rig.closed);
+            assertEquals(0,rig.retries);
+        }
+    }
+
+    @Test public void repeatedShortInferenceDelaysAlsoFlushAccumulatedBacklog() throws Exception {
+        Rig rig=new Rig(){
+            @Override int supply(short[] chunk,int offset){
+                if(reads<5 || reads>8)return super.supply(chunk,offset);
+                Arrays.fill(chunk,reads==5?(short)1:(short)-9);
+                return chunk.length;
+            }
+            @Override boolean window(float[] samples,long revision,long at){
+                super.window(samples,revision,at);
+                if(windows<=2)clock+=500;
+                else for(float sample:samples)assertEquals(1f/32768,sample,0f);
+                return true;
+            }
+        };
+        rig.capacity=8000;
+        rig.stopAt=3000;
+        assertNull(rig.run());
+        assertEquals(3,rig.windows);
+        assertEquals(3000,rig.last);
+        assertEquals(0,rig.retries);
+    }
+
+    @Test public void staleDataFromAReadCrossingAChangeIsNeverPublished() throws Exception {
+        for(boolean settings:new boolean[]{true,false}){
+            Rig rig=new Rig(){
+                @Override int supply(short[] chunk,int offset){
+                    if(reads==4){
+                        if(settings)version++;
+                        else clock+=800;
+                    }
+                    if(reads==4 || reads==5){
+                        Arrays.fill(chunk,(short)-1);
+                        return chunk.length;
+                    }
+                    return super.supply(chunk,offset);
+                }
+            };
+            rig.capacity=4000;
+            rig.stopAt=settings?1750:2550;
+            assertNull(rig.run());
+            assertEquals(1,rig.windows);
+            assertEquals(rig.stopAt,rig.last);
+            assertEquals(0,rig.retries);
+        }
+    }
+
+    @Test public void failedBufferDrainStillHonoursMuteErrorsAndCancellation() throws Exception {
+        for(State reason:new State[]{SILENCED,INPUT,null}){
+            Rig rig=new Rig(){
+                @Override int supply(short[] chunk,int offset){
+                    if(reads==3)version++;
+                    if(reads==4){
+                        if(reason==null)alive=false;
+                        silenced=reason==SILENCED;
+                        return reason==INPUT ? AudioRecord.ERROR_BAD_VALUE : AudioRecord.ERROR;
+                    }
+                    return super.supply(chunk,offset);
+                }
+            };
+            rig.capacity=16000;
+            rig.stopAt=5000;
+            assertEquals(reason,rig.run());
+            assertEquals(0,rig.windows);
+            assertEquals(1,rig.closed);
+            assertEquals(0,rig.retries);
+        }
     }
 }

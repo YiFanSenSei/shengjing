@@ -19,7 +19,8 @@ public final class SoundLearningActivity extends PhoneScreen {
     private Button melody;
     private LinearLayout quickTools;
     private TextView quickHelp;
-    private Button quickStart, quickVerify, quickSave, quickForget, quickUndo;
+    private Button quickStart, quickVerify, quickSave, quickRecheck, quickForget, quickUndo;
+    private AlertDialog quickDialog;
     private Button undo;
     private Button addPosition,forgetPosition;
     private TextView positionHelp;
@@ -48,10 +49,8 @@ public final class SoundLearningActivity extends PhoneScreen {
             refresh();
         });
         primary(quickSave);
-        quickUndo=button(task,"撤销快速学习（仅限本页）",()->{
-            if (app.sounds.undoQuick()) app.fieldRound.markChanged();
-            refresh();
-        });
+        quickRecheck=button(task,"换个位置再核对 · 4 秒",this::quickLearn);
+        quickUndo=button(task,"撤销快速学习（仅限本页）",()->confirmQuickChange(true));
         undo = button(task,"恢复上一次示例",()->{
             Kind old=app.sounds.undoKind();
             if(old==null)return;
@@ -117,12 +116,7 @@ public final class SoundLearningActivity extends PhoneScreen {
         quickHelp=text(quickTools,"",17);
         quickStart=button(quickTools,"采集一次门铃 · 4 秒",this::quickLearn);
         primary(quickStart);
-        quickForget=button(quickTools,"删除快速示例",()->new AlertDialog.Builder(this)
-                .setTitle("删除快速示例？").setMessage("保留普通门铃、第二个位置、旋律和干扰声。")
-                .setNegativeButton("取消",null).setPositiveButton("删除",(dialog,which)->{
-                    if (app.sounds.forgetQuick()) app.fieldRound.markChanged();
-                    refresh();
-                }).show());
+        quickForget=button(quickTools,"删除快速示例",()->confirmQuickChange(false));
         for (Kind kind : Kind.values()) {
             LinearLayout group = card();
             int index = kind.ordinal();
@@ -221,6 +215,28 @@ public final class SoundLearningActivity extends PhoneScreen {
 
     private boolean quickAvailable() { return canLearn() && quickMode(); }
 
+    private void confirmQuickChange(boolean undoing) {
+        PersonalSounds sound=app.sounds;
+        PersonalQuickBell quick=sound.quick;
+        if (undoing ? !quick.canUndo() : !quick.has()) return;
+        int revision=quick.revision();
+        String detail=!undoing ? "删除当前快速示例，并清除本页的撤销记录。"
+                : quick.restoresProfile() ? "恢复上一次保存的快速示例，移除刚替换的示例。"
+                : "移除刚保存的快速示例。";
+        quickDialog=new AlertDialog.Builder(this)
+                .setTitle(undoing ? "撤销快速学习？" : "删除快速示例？")
+                .setMessage(detail+"保留普通门铃、第二个位置、旋律和干扰声。")
+                .setNegativeButton("取消",null)
+                .setPositiveButton(undoing ? "撤销" : "删除",(dialog,which)->{
+                    if (dialog!=quickDialog || isFinishing() || isDestroyed()) return;
+                    if (app.sounds==sound && quick.revision()==revision &&
+                            (undoing ? sound.undoQuick() : sound.forgetQuick())) app.fieldRound.markChanged();
+                    else android.widget.Toast.makeText(this,"示例状态已变化，请重新核对。",android.widget.Toast.LENGTH_SHORT).show();
+                    refresh();
+                }).show();
+        quickDialog.setOnDismissListener(dialog->{ if (dialog==quickDialog) quickDialog=null; });
+    }
+
     private void quickLearn() {
         if (quickAvailable()) app.sounds.beginQuick(SystemClock.elapsedRealtime());
         refresh();
@@ -230,7 +246,7 @@ public final class SoundLearningActivity extends PhoneScreen {
         PersonalQuickBell quick=sound.quick;
         quickTools.setVisibility(busy ? View.GONE : View.VISIBLE);
         String detail=quick.has() ? "已保存一个快速示例。重新采集后，确认保存才会替换。"
-                : "适合音调清楚、能重复按响的门铃。第一次采集，第二次试认，确认后只在手机上保存特征。";
+                : "适合音调清楚、能重复按响的门铃。第一次采集，第二次试认。确认后只在手机上保存特征，不保存录音。";
         if (!quickMode()) detail+="\n请恢复提醒、开启门铃提醒，并在诊断工具中打开居家声音增强和多窗口识别。";
         if (sound.bellPaused()) detail+="\n个人门铃已暂停，保存后也会保持暂停。";
         show(quickHelp,detail);
@@ -240,6 +256,8 @@ public final class SoundLearningActivity extends PhoneScreen {
         quickUndo.setVisibility(!busy && quick.canUndo() ? View.VISIBLE : View.GONE);
         quickVerify.setVisibility(quick.hasDraft() && !sound.capturing() && !quick.canSave() ? View.VISIBLE : View.GONE);
         quickVerify.setEnabled(quickAvailable());
+        quickRecheck.setVisibility(quick.canRecheck() ? View.VISIBLE : View.GONE);
+        quickRecheck.setEnabled(quickAvailable() && quick.canRecheck());
         quickSave.setVisibility(quick.canSave()?View.VISIBLE:View.GONE);
         quickSave.setEnabled(quickAvailable() && quick.canSave());
         show(quickSave,quick.has()?"确认替换快速示例":"确认保存快速示例");
@@ -406,6 +424,10 @@ public final class SoundLearningActivity extends PhoneScreen {
     }
 
     @Override protected void onPause() {
+        if (quickDialog!=null) {
+            quickDialog.dismiss();
+            quickDialog=null;
+        }
         app.sounds.discardUndo();
         app.sounds.cancel();
         super.onPause();

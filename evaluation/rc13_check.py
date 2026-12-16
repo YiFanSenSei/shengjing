@@ -163,9 +163,9 @@ def summarize(rows, mode):
     return result
 
 
-def measures(rows, panel, sources=None):
+def measures(rows, panel, sources=None, *, reference=REFERENCE):
     before = trace_digest(rows, 0)
-    if panel in REFERENCE and before != REFERENCE[panel]:
+    if panel in reference and before != reference[panel]:
         raise ValueError('Baseline mismatch on ' + panel)
     buckets = defaultdict(list)
     for row in views(rows, panel, sources):
@@ -204,20 +204,28 @@ def report(panels, folds):
     return dict(weights_sha256_lf=digests, tolerance_ms=timed_replay.TOLERANCE_MS, panels=scores)
 
 
-def run(model, streams, replacements=None):
+def run(model, streams, replacements=None, *, arms=ARMS, skip_zero=False):
     with tempfile.TemporaryDirectory() as folder:
         work = Path(folder)
         sources = prior.weighted_sources(work, replacements or {})
         subprocess.run(['javac', '-encoding', 'utf8', '-d', work, *sources,
                         HERE / 'ResidenceReplay.java', HERE / 'AcousticReplay13.java'], check=True)
         path = work / 'stream.bin'
-        metadata = ring_replay.prepare(model, [streams], path)
+        if 'rc14' in arms:
+            with (work/'scene.bin').open('wb') as scene:
+                metadata = ring_replay.prepare(model, [streams], path, scene=scene)
+        else:
+            metadata = ring_replay.prepare(model, [streams], path)
         records = [(*r, {}) for r in metadata]
         for mode in MODES:
             traces = []
-            for arm in ARMS:
+            for arm in arms:
                 command = ['java', '-Xmx256m', '-cp', work, 'AcousticReplay13',
                            arm, mode, 'home32' if replacements else 'full']
+                if arm == 'rc14':
+                    command.append(work/'scene.bin')
+                if skip_zero:
+                    command.append('--skip-zero')
                 with path.open('rb') as src:
                     traces.append(subprocess.check_output(command, stdin=src).splitlines())
             for row, old, new in zip(records, *traces, strict=True):

@@ -29,6 +29,9 @@ public final class RingAdvisor {
     private final TemporalBell temporal;
     private final ResidenceBell residence;
     private final DuplexBell duplex;
+    private EventReview reviewer;
+    private final float[] reviewPeak = new float[WIDTH];
+    private long decisionAt = -1;
     private final DeferredKnock pending = new DeferredKnock();
     private long duplexAt = -1;
     private long residenceAt = -1;
@@ -221,7 +224,39 @@ public final class RingAdvisor {
         return focusedFrames >= 5;
     }
 
+    public enum Choice { KEEP, REJECT_PAIR, BELL, CLOCK, VISIT }
+
+    /** Call at most once per valid dual-head observation, after pair verification. */
+    public Choice choose(Advice prior, float[] raw, double knock, boolean pair, long now, long focus,
+                         float[] scene) {
+        if (duplex == null || raw == null || raw.length != 6 || now < 0 || last != now) {
+            if (reviewer != null) reviewer.reset();
+            return Choice.KEEP;
+        }
+        if (reviewer == null) reviewer = new EventReview();
+        boolean available = eligible(prior, false) &&
+                (decisionAt < 0 || now-decisionAt >= RECOVERY_GAP_MS) &&
+                (temporalAt < 0 || now-temporalAt >= RECOVERY_GAP_MS) &&
+                (duplexAt < 0 || now-duplexAt >= RECOVERY_GAP_MS) &&
+                (residenceAt < 0 || now-residenceAt >= RECOVERY_GAP_MS);
+        // Check the full recent episode, not just the peak from the last five hops.
+        Arrays.fill(reviewPeak, 0);
+        for (int i = 0; i < count; i++) {
+            for (int j = 0; j < WIDTH; j++) reviewPeak[j] = Math.max(reviewPeak[j], history[i][j]);
+        }
+        Choice result = reviewer.step(duplex, reviewPeak, raw, knock, pair, prior, available, now, focus,
+                scene, spectrum.pulse);
+        if (result == Choice.BELL || result == Choice.CLOCK) decisionAt = now;
+        if (result == Choice.VISIT) {
+            if (visitAt >= 0 && now-visitAt < RECOVERY_GAP_MS) return Choice.KEEP;
+            visitAt = now;
+        }
+        return result;
+    }
+
     public void reset() {
+        if (reviewer != null) reviewer.reset();
+        decisionAt = -1;
         count = next = 0;
         last = windAt = metalAt = -1;
         previousShape = 0;

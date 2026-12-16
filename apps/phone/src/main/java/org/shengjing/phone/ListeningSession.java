@@ -33,7 +33,7 @@ final class ListeningSession {
     private long startedAt, savedAt;
     private long retryAt=-1;
     private int attempt;
-    private boolean startup, failedStart;
+    private boolean startup, failedStart, awaitingSignal;
 
     ListeningSession(Context context) {
         prefs = context.getSharedPreferences("listening_session", Context.MODE_PRIVATE);
@@ -55,6 +55,7 @@ final class ListeningSession {
         startedAt = savedAt = now;
         retryAt=-1;
         startup=true;
+        awaitingSignal=false;
         previousMetrics = "";
         meter.reset();
         initialCpu = cpuTime();
@@ -75,7 +76,14 @@ final class ListeningSession {
     }
 
     void completedWindow(long now) {
+        completedWindow(now,true);
+    }
+
+    // Regular all-zero windows count toward throughput. They must not make an unproven
+    // input look ready on startup or clear an existing interruption before audio returns.
+    void completedWindow(long now,boolean signal) {
         if (state != State.RUNNING) return;
+        awaitingSignal=!signal && (awaitingSignal || windows==0 || sinceLastWindow(now)>=CaptureReader.STALL_MS);
         long offset = now - startedAt;
         if (windows > 0) {
             largestGapMs = Math.max(largestGapMs, offset - lastWindowMs);
@@ -98,6 +106,7 @@ final class ListeningSession {
     }
 
     boolean recovering(){return retryAt>=0;}
+    boolean awaitingSignal(){return state==State.RUNNING && awaitingSignal;}
 
     void retry(State reason,int number,long at){
         if(state!=State.RUNNING)return;
@@ -139,12 +148,20 @@ final class ListeningSession {
         return now - startedAt - lastWindowMs;
     }
 
+    private String currentStatus(long now) {
+        if(state!=State.RUNNING)return state.title;
+        if(recovering())return "正在恢复收音。"+recoveryDetail();
+        if(sinceLastWindow(now)>=CaptureReader.STALL_MS)return "声音处理已中断";
+        if(windows==0 || awaitingSignal)return "正在等待声音输入";
+        return state.title;
+    }
+
     String summary(long now) {
         if (state == State.NONE) return state.title;
         String duration = state == State.RUNNING ? "已启动 " : state == State.INTERRUPTED ? "最近记录到 " : "本次历时 ";
         long elapsed = state == State.RUNNING ? now - startedAt : elapsedMs;
         String gap = windows < 2 ? "尚无两次处理结果" : largestGapMs + " 毫秒";
-        return (recovering()?"正在恢复收音。"+recoveryDetail():state.title) + "\n" + duration + elapsed / 60000 + " 分 " + elapsed / 1000 % 60 + " 秒"
+        return currentStatus(now) + "\n" + duration + elapsed / 60000 + " 分 " + elapsed / 1000 % 60 + " 秒"
             + " · 已处理 " + windows + " 个声音窗口"
             + (windows == 0 ? "" : "\n最后一个窗口在启动后 " + lastWindowMs / 1000 + " 秒")
             + "\n相邻处理结果最长间隔：" + gap;

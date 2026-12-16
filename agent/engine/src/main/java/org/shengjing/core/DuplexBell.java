@@ -98,6 +98,8 @@ final class DuplexBell {
         frames = Math.min(12, frames+1);
     }
 
+    void pool(EventWindow window) { window.step(transfer.input); }
+
     boolean accepts(float[] peak, boolean focus) {
         if (frames < 5 || peak[7] >= .32f || peak[18] >= .4f || peak[14] >= .55f ||
                 peak[9] >= .75f || peak[17] >= .24f) return false;
