@@ -27,6 +27,19 @@ public final class PlanReviewTest {
 
     public static void main(String[] args) {
         HomePractice p=new HomePractice();
+        String scope="一会儿有人送外卖，帮我留意一刻钟，同一次来访提醒一回就好";
+        HomeRequest parsed=HomeRequest.parse(scope);
+        check(parsed.understood && parsed.items.size()==1,"single upcoming delivery works offline");
+        check(propose(p,scope,new Item(Goal.DELIVERY,15,true,Mode.ONCE))!=null,"one cue per visit");
+        check(propose(p,scope,new Item(Goal.DELIVERY,15,true,Mode.AUTO))==null,"no lost preference");
+        check(propose(p,scope,new Item(Goal.DELIVERY,15,true,Mode.RECHECK))==null,"no extra cue");
+        check(propose(p,scope,new Item(Goal.DELIVERY,30,true,Mode.ONCE))==null,"no duration drift");
+        check(propose(p,scope,new Item(Goal.VISIT,15,true,Mode.ONCE))==null,"not an extra visit");
+        check(HomeRequest.parse("老伴一会儿进门，麻烦替我留意半个小时").understood,"upcoming family");
+        for(String s:new String[]{"一会儿有人送外卖，别帮我留意一刻钟","等家人和外卖，帮我留意十分钟",
+                "老伴一会儿进门，帮我留意半小时后","一会儿有人送快递，帮我留意一刻钟，顺便开门",
+                "一会儿有人送外卖，帮我留意一刻钟，同一次来访提醒一回就好，再提醒一次"})
+            check(!HomeRequest.parse(s).understood,"no partial instruction");
         for (String s:new String[]{"","  ","a\nb","\u202eb","Ａ＠Ｂ","帮我开门","https"+"://example.org",
                 "帮我定个闹钟","等快递并取消任务","等快递１２３４５６７","我明天等家人","等快递 1-2-3-4-5-6-7",
                 "等家人再发给别人","等家人，帮我关火","等家人，帮我支付","等快递"+"啊".repeat(160)})

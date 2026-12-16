@@ -154,6 +154,16 @@ public final class RingAdvisor {
     }
 
     public Advice observe(float[] pcm, float[] raw, float[] embedding, long now) {
+        return observe(pcm, raw, embedding, now, null);
+    }
+
+    /** Reuse the validated capture-worker projection, including its exact embedding. */
+    public Advice observeProjected(float[] pcm, float[] raw, AcousticModel.Projection projection, long now) {
+        if (projection == null) return invalid();
+        return observe(pcm, raw, projection.embedding, now, projection);
+    }
+
+    private Advice observe(float[] pcm, float[] raw, float[] embedding, long now, AcousticModel.Projection projection) {
         if (raw == null || embedding == null || embedding.length != AcousticModel.DIMENSIONS ||
                 pcm == null || pcm.length != 15600 || now < 0) return invalid();
         if (last >= 0 && (now - last < 125 || now - last > 375)) reset();
@@ -163,7 +173,7 @@ public final class RingAdvisor {
             if (index < 0 || index >= raw.length || !(raw[index] >= 0 && raw[index] <= 1)) return invalid();
             current[i] = raw[index];
         }
-        double confidence = AcousticModel.bellConfidence(embedding);
+        double confidence = projection == null ? AcousticModel.bellConfidence(embedding) : projection.bell;
         if (!Double.isFinite(confidence)) return invalid();
         if (specialist != null) specialist[next] = projection(embedding);
         if (room != null) room.append(embedding);

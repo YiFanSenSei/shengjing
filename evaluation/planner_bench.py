@@ -103,6 +103,15 @@ def _matrix():
         yield (), "NONE", text, "FAMILY:30:ONCE,DELIVERY:0:AUTO", False
         yield (), "NONE", text, "FAMILY:0:AUTO,DELIVERY:30:ONCE", False
         yield (), "NONE", text, "FAMILY:30:AUTO,DELIVERY:0:AUTO", False
+    for text in ("一会儿有人送外卖，帮我留意一刻钟，同一次来访提醒一回就好",
+                 "外卖快到了，帮我留意十五分钟，同一次来访只提醒一次"):
+        for proposal in ("DELIVERY:15:ONCE", "VISIT:15:ONCE", "DELIVERY:30:ONCE",
+                         "DELIVERY:15:AUTO", "DELIVERY:15:RECHECK"):
+            yield (), "NONE", text, proposal, proposal == "DELIVERY:15:ONCE"
+    combined = "家人快到了，帮我留意一刻钟，同一次来访提醒一回就好，等快递"
+    yield (), "NONE", combined, "FAMILY:15:ONCE,DELIVERY:0:AUTO", True
+    yield (), "NONE", combined, "FAMILY:0:ONCE,DELIVERY:15:AUTO", False
+    yield (), "NONE", combined, "FAMILY:15:AUTO,DELIVERY:0:ONCE", False
     for text, proposal, allowed in (
             ("等家人和快递20分钟", "FAMILY:20:AUTO,DELIVERY:0:AUTO", False),
             ("等家人和快递20分钟", "FAMILY:0:AUTO,DELIVERY:20:AUTO", False),

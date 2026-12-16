@@ -23,6 +23,7 @@ jobs:
           .venv/bin/python -m unittest discover -s evaluation -p 'test_audio_baseline.py'
           .venv/bin/python -m unittest discover -s evaluation -p 'test_timed_replay.py'
           .venv/bin/python -m unittest discover -s evaluation -p 'test_temporal.py'
+          .venv/bin/python -m unittest discover -s evaluation -p 'test_impact_guard.py'
       - name: Verify continuous policy replay on a fixed score sequence
         run: |
           mkdir -p tmp/continuous-check

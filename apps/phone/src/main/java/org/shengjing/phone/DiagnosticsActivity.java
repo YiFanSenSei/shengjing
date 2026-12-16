@@ -33,7 +33,7 @@ public final class DiagnosticsActivity extends PhoneScreen {
         sessionSummary=text(session,"",18);
         heading(session,"连续监听表现",20);
         performance=text(session,"",17);
-        text(session,"P95 表示 95% 的窗口在该时间内进入处理，含过期窗口，不含手表和通知耗时。CPU 时间覆盖整个应用，电量变化包含其他应用及亮屏，约每 30 秒更新。",15);
+        text(session,"P95 表示 95% 的推理窗口在该时间内进入处理，含过期窗口。未推理和队列丢弃的窗口单独计数，不计通知和手表耗时。CPU 时间覆盖整个应用，电量变化包含其他应用及亮屏，约每 30 秒更新。",15);
         diagnostics=text(layout,"",16);
         access=text(layout,"",16);
         delayed=text(layout,"",16);
@@ -67,6 +67,8 @@ public final class DiagnosticsActivity extends PhoneScreen {
         if(notifications())return true;
         go(SetupActivity.class);return false;
     }
+    @Override protected void onResume(){app.diagnosticsVisible=true;super.onResume();}
+    @Override protected void onPause(){app.diagnosticsVisible=false;super.onPause();}
     @Override void refresh(){
         show(sessionSummary,app.sessionReport.summary(SystemClock.elapsedRealtime()));
         show(performance, app.sessionReport.performance());

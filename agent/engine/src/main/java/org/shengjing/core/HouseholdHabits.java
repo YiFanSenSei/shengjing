@@ -132,14 +132,19 @@ public final class HouseholdHabits {
         /** Call after ticking the live tasks, including before accepting a preview. */
         public boolean current(HomeAgent home) {
             return enabled && revision==learnedAt && home!=null && home.revision()==taskRevision &&
-                    home.valid(plan) && home.guidance().step==Step.WAIT;
+                    home.valid(plan) && available(home);
         }
+    }
+
+    private static boolean available(HomeAgent home) {
+        return home.guidance().step==Step.WAIT && home.unclassified()<0 && !home.quietSuggestions() &&
+                home.nextStep()==null && home.reversible()==null;
     }
 
     /** A fresh draft only. Never preempt a review, an extension or a blocked task. */
     public Suggestion suggest(HomeAgent home) {
         int matches=support();
-        if (!enabled || matches==0 || home==null || home.guidance().step!=Step.WAIT) return null;
+        if (!enabled || matches==0 || home==null || !available(home)) return null;
         String row=rows.get(rows.size()-1);
         boolean partial=home.count()>0;
         if (partial) {

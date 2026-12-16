@@ -1,0 +1,217 @@
+package org.shengjing.phone;
+
+import static org.junit.Assert.*;
+import static org.robolectric.Shadows.shadowOf;
+import static org.shengjing.phone.HomeActivityTest.click;
+import static org.shengjing.phone.PlanPanelTest.shows;
+import static org.shengjing.phone.PreferenceFlowTest.findButton;
+
+import android.Manifest;
+import android.content.Intent;
+import android.os.Looper;
+import android.os.SystemClock;
+import android.widget.Button;
+import java.util.concurrent.TimeUnit;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.robolectric.Robolectric;
+import org.robolectric.RobolectricTestRunner;
+import org.robolectric.RuntimeEnvironment;
+import org.robolectric.annotation.Config;
+import org.shengjing.core.HomeRequest;
+import org.shengjing.core.HomeRequest.Goal;
+import org.shengjing.core.HomeRequest.Item;
+import org.shengjing.core.Policy;
+import org.shengjing.core.VisitIntent.Mode;
+
+@RunWith(RobolectricTestRunner.class)
+@Config(sdk=35)
+public final class MainDashboardTest {
+    private final App app=(App)RuntimeEnvironment.getApplication();
+
+    private void listen(){
+        shadowOf(app).grantPermissions(Manifest.permission.RECORD_AUDIO,Manifest.permission.POST_NOTIFICATIONS);
+        app.listening=true;
+        app.sessionReport.begin(SystemClock.elapsedRealtime());
+        app.sessionReport.completedWindow(SystemClock.elapsedRealtime());
+    }
+
+    @Test public void setupAndComposeDoNotStartOrAuthorizeAnything(){
+        try(var page=Robolectric.buildActivity(MainActivity.class).setup()){
+            var home=page.get();
+            assertTrue(shows(home.layout,"一句话安排"));
+            assertFalse(shows(home.layout,"等候 30 分钟"));
+            assertFalse(shows(home.layout,"来访助手 · 帮我安排"));
+            Button watch=findButton(home.layout,"手表");
+            assertTrue(watch.getContentDescription().toString().contains("手表核对"));
+            click(home,"手表");
+            assertEquals(SetupActivity.class.getName(),
+                    shadowOf(home).getNextStartedActivity().getComponent().getClassName());
+            click(home,"一句话安排");
+            Intent plan=shadowOf(home).getNextStartedActivity();
+            assertEquals(HomeActivity.class.getName(),plan.getComponent().getClassName());
+            assertTrue(plan.getBooleanExtra("composeHome",false));
+            assertEquals(1,plan.getExtras().size());
+            assertNull(plan.getData());
+            assertEquals(0,app.home.count());
+            assertFalse(app.listening);
+            assertNull(shadowOf(app).getNextStartedService());
+        }
+    }
+
+    @Test public void expandedToolsStayOpenUntilDismissedAndRejectStaleWaitTap(){
+        listen();
+        try(var page=Robolectric.buildActivity(MainActivity.class).setup()){
+            var home=page.get();
+            click(home,"更多来访安排");
+            Button more=findButton(home.layout,"收起来访安排");
+            assertEquals("已展开",more.getStateDescription());
+            Button wait=findButton(home.layout,"等候 30 分钟");
+            home.refresh();
+            assertTrue(wait.isShown());
+            assertTrue(shows(home.layout,"来访预约"));
+            assertTrue(shows(home.layout,"来访助手 · 帮我安排"));
+            click(home,"来访预约");
+            assertEquals(AppointmentActivity.class.getName(),
+                    shadowOf(home).getNextStartedActivity().getComponent().getClassName());
+            click(home,"收起来访安排");
+            assertEquals("已收起",more.getStateDescription());
+            assertFalse(wait.isShown());
+            wait.performClick();
+            assertEquals(0,app.waitRemainingMs());
+            assertTrue(app.listening);
+        }
+    }
+
+    @Test public void aRunningWaitAlwaysProvidesAnExitAcrossProfileChanges(){
+        listen();
+        app.beginWait();
+        try(var page=Robolectric.buildActivity(MainActivity.class).setup()){
+            var home=page.get();
+            assertTrue(shows(home.layout,"结束等候"));
+            assertFalse(shows(home.layout,"更多来访安排"));
+            page.pause();
+            app.store.profile("elder");
+            page.resume();
+            assertTrue(shows(home.layout,"结束等候"));
+            click(home,"结束等候");
+            assertEquals(0,app.waitRemainingMs());
+            assertFalse(shows(home.layout,"等候 30 分钟"));
+            assertTrue(shows(home.layout,"来访预约"));
+            assertTrue(shows(home.layout,"一句话安排"));
+        }
+    }
+
+    @Test public void taskClocksFollowIndependentDeadlinesAcrossPauseEditAndFinish(){
+        listen();
+        assertTrue(app.startHome(app.home.draft(HomeRequest.parse("等家人半小时，留意闹钟20分钟").items)));
+        var family=app.home.tasks().get(0);
+        var clock=app.home.tasks().get(1);
+        try(var page=Robolectric.buildActivity(MainActivity.class).setup()){
+            var home=page.get();
+            assertTrue(shows(home.layout,"等家人 · 剩 30 分钟"));
+            assertTrue(shows(home.layout,"留意闹钟或计时器 · 剩 20 分钟"));
+            assertFalse(shows(home.layout,"结束等候"));
+            click(home,"查看家庭任务");
+            assertFalse(shadowOf(home).getNextStartedActivity().hasExtra("composeHome"));
+            click(home,"暂停真实提醒");
+            page.pause();
+            shadowOf(Looper.getMainLooper()).idleFor(61,TimeUnit.SECONDS);
+            app.sessionReport.completedWindow(SystemClock.elapsedRealtime());
+            page.resume();
+            assertTrue(shows(home.layout,"等家人 · 剩 29 分钟"));
+            assertTrue(shows(home.layout,"留意闹钟或计时器 · 剩 19 分钟"));
+            click(home,"恢复真实提醒");
+            long now=SystemClock.elapsedRealtime();
+            assertTrue(app.home.apply(app.home.adjust(family,-5,Mode.AUTO,now),now));
+            home.refresh();
+            assertTrue(shows(home.layout,"等家人 · 剩 24 分钟"));
+            assertTrue(shows(home.layout,"留意闹钟或计时器 · 剩 19 分钟"));
+            app.stopHome(family.id);
+            home.refresh();
+            assertFalse(shows(home.layout,"等家人 · 剩"));
+            assertTrue(shows(home.layout,"留意闹钟或计时器 · 剩 19 分钟"));
+            app.stopHome(clock.id);
+            home.refresh();
+            assertFalse(shows(home.layout,"· 剩 "));
+            click(home,"一句话安排");
+            var plan=shadowOf(home).getNextStartedActivity();
+            try(var activity=Robolectric.buildActivity(HomeActivity.class,plan).setup()){
+                assertNotNull(HomeActivityTest.input(activity.get().layout));
+                assertEquals(0,app.home.count());
+            }
+        }
+    }
+
+    @Test public void pressedPauseStaysStillUntilReleasedDuringANewReminder(){
+        listen();
+        try(var page=Robolectric.buildActivity(MainActivity.class).setup()){
+            var home=page.get();
+            var pause=findButton(home.layout,"暂停真实提醒");
+            pause.setPressed(true);
+            Alerts.show(app,app.policy.observe(Policy.Kind.KNOCK,.9f,1000).alert);
+            home.refresh();
+            assertFalse(shows(home.layout,"已看到"));
+            pause.setPressed(false);
+            home.refresh();
+            assertTrue(shows(home.layout,"已看到"));
+            assertTrue(shows(home.layout,"今天 "));
+            assertTrue(shows(home.layout,"已请求通知"));
+            assertEquals(1,app.history.snapshot().size());
+        }
+    }
+
+    @Test public void reminderKeepsItsTimeAcrossMidnightAndLeavesTheTopAfterFiveMinutes(){
+        long midnight=java.time.LocalDate.of(2026,1,2).atStartOfDay(java.time.ZoneId.systemDefault())
+                .toInstant().toEpochMilli();
+        try(var page=Robolectric.buildActivity(MainActivity.class).setup()){
+            var home=page.get();
+            app.latestId=app.history.add(app.policy.observe(Policy.Kind.KNOCK,.9f,1000).alert,
+                    midnight-60_000,org.shengjing.core.EventHistory.Delivery.REQUESTED).id;
+            app.saveHistory();
+            home.wallTime=()->midnight-5_000;
+            home.refresh();
+            assertTrue(shows(home.layout,"今天 23:59"));
+            home.wallTime=()->midnight+1;
+            home.refresh();
+            assertTrue(shows(home.layout,"昨天 23:59"));
+            assertTrue(shows(home.layout,"已看到"));
+            home.wallTime=()->midnight+240_001;
+            home.refresh();
+            assertFalse(shows(home.layout,"已看到"));
+            assertTrue(shows(home.layout,"待反馈的真实提醒（1 条）"));
+        }
+    }
+
+    @Test public void reviewComesBeforeHandoffAndOnlyTheAssistantCanChangeTheReminder(){
+        listen();
+        var service=Robolectric.buildService(ListeningService.class).create();
+        String suggestion="剩下的来访也只提醒一次？";
+        try(var page=Robolectric.buildActivity(MainActivity.class).setup()){
+            var home=page.get();
+            assertTrue(app.startHome(app.home.draft(java.util.Arrays.asList(
+                    new Item(Goal.FAMILY,2,true,Mode.ONCE),new Item(Goal.DELIVERY,20,true,Mode.RECHECK)))));
+            var family=app.home.tasks().get(0);
+            HomeActivityTest.frame(service.get(),500,Policy.Kind.KNOCK);
+            home.refresh();
+            assertTrue(shows(home.layout,"核对家庭任务"));
+            assertFalse(shows(home.layout,suggestion));
+            assertTrue(app.answerHome(family.id,app.latestId,true));
+            home.refresh();
+            assertTrue(shows(home.layout,suggestion));
+            assertFalse(shows(home.layout,"核对提醒方式"));
+            click(home,"查看本轮建议");
+            Intent view=shadowOf(home).getNextStartedActivity();
+            assertFalse(view.hasExtra("composeHome"));
+            try(var board=Robolectric.buildActivity(HomeActivity.class,view).setup()){
+                assertTrue(shows(board.get().layout,"核对提醒方式"));
+                assertEquals(Mode.RECHECK,app.home.shared());
+            }
+            app.policy.setLessFrequent(app.policy.getScene(),Policy.Kind.KNOCK,true);
+            app.policy.setLessFrequent(app.policy.getScene(),Policy.Kind.DOORBELL,true);
+            home.refresh();
+            assertFalse(shows(home.layout,suggestion));
+            assertEquals(Mode.RECHECK,app.home.shared());
+        } finally { service.destroy(); }
+    }
+}

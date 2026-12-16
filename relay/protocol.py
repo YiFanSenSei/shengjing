@@ -147,7 +147,12 @@ _UNSUPPORTED = re.compile(
     r"明天|明早|今晚|每天|[早晚]上|\d[.:]\d|[零一二两三四五六七八九十\d]点|(?:分钟|小时|刻钟)之?后"
 )
 _REFERENCE = re.compile(r"刚才|刚刚|刚听|刚响|方才|[那这](?:两?声|些|个|次|种).{0,4}(?:动静|响|声|铃)")
-_ONCE = re.compile(r"只.{0,5}[一1][次遍声回下]|(?:提醒|提示|通知)[一1]次就|"
+_VISIT_SCOPE = re.compile(r"同一(?:次|回|趟)的?来访(?!者)")
+_WAIT_LENGTH = re.compile(r"(?:请|麻烦|帮我|替我|给我)*(?:留意|留心|注意|等候|等)"
+                          r"(?:[零〇一二两三四五六七八九十百\d]+(?:分钟?|刻钟|个?小时)|半个?小时)")
+_ONCE = re.compile(r"只.{0,5}[一1][次遍声回下]|"
+                   r"(?<![再补多复])(?<!再次)(?<!再给我)(?<!补给我)(?<!重复给我)"
+                   r"(?:提醒|提示|通知|告诉|振动|震动|叫|喊)我?[一1](?:[次遍回]|[声下](?:就好|即可|就够|就行|够了|就可以))|"
                    r"(?:别|不要|不用|不必|无需|不需要).{0,3}(?:重复|反复|再|补|连续|一直)")
 _RECHECK = re.compile(r"再.{0,3}(?:提醒|提示|通知|补|振|震)|补[一1]|重复提醒|第二次|两次")
 
@@ -194,7 +199,8 @@ def _check_modes(s: str, items: list, active: list) -> None:
     for clause in re.split(r"[,;。!]", s):
         if not clause:
             continue
-        goals = _clause_goals(clause)
+        # “同一次来访” limits the number of cues. It is not a second arrival.
+        goals = _clause_goals(_VISIT_SCOPE.sub("", clause))
         once = _ONCE.search(clause)
         repeat = _RECHECK.search(_ONCE.sub("", clause))
         if once or repeat:
@@ -206,7 +212,10 @@ def _check_modes(s: str, items: list, active: list) -> None:
             mode = "ONCE" if once else "RECHECK"
             _require(target not in active and requested.get(target, mode) == mode, "mode")
             requested[target] = mode
-        previous = goals
+        # A duration-only continuation may separate a visitor from its mode.
+        # Never skip over arbitrary text or lose an ambiguous multi-goal anchor.
+        if goals or not _WAIT_LENGTH.fullmatch(clause):
+            previous = goals
     actual = {i["goal"]: i["mode"] for i in items if i["mode"] != "AUTO"}
     _require(requested == actual, "mode")
 
@@ -256,9 +265,13 @@ def _check_times(s: str, items: list) -> None:
         else:
             _require(not re.search(r"和|以及|跟|、", s))
     _require(sorted(times) == sorted(actual.values()))
+    previous = set()
     for clause in re.split(r"[,;。!]", s):
         # Include running goals too. Their modifiers cannot move to a new goal.
         goals = _clause_goals(clause)
+        if _WAIT_LENGTH.fullmatch(clause):
+            goals = previous
+        previous = goals
         durations = _durations(clause)
         if durations and goals:
             _require(goals <= actual.keys())

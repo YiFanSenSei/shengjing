@@ -36,28 +36,33 @@ def main():
         command = ['java','-Dfile.encoding=UTF-8','-cp',directory,'org.shengjing.core.PlannerBench','--details']
         result = subprocess.run(command, input='\n'.join(lines), text=True, capture_output=True,
                                 encoding='utf8', check=True, env=env)
-    plans = local_exact = checked_exact = wrong = limited = 0
+    plans = local_exact = recorded_local = checked_exact = wrong = limited = 0
     for prior, line in zip(evidence['results'], result.stdout.splitlines(), strict=True):
         _, _, _, checked, local = line.split('\t')
-        if (prior['checked'], prior['local']) != (checked,local):
-            raise ValueError('The current phone rules differ for '+prior['id'])
         expected = prior['expected']
+        # Keep the historical benchmark immutable. A previously empty offline
+        # draft may become an exact match, never a different or ambiguous plan.
+        exact = expected != 'CLARIFY' and sorted(local.split(',')) == sorted(expected.split(','))
+        if prior['checked'] != checked or (prior['local'] != local and (prior['local'] or not exact)):
+            raise ValueError('Unexpected phone rule change for '+prior['id'])
         if expected == 'CLARIFY':
             wrong += bool(checked)
         else:
             plans += 1
-            local_exact += sorted(local.split(',')) == sorted(expected.split(','))
+            recorded_local += sorted(prior['local'].split(',')) == sorted(expected.split(','))
+            local_exact += exact
             matches = sorted(checked.split(',')) == sorted(expected.split(','))
             checked_exact += matches
             wrong += bool(checked) and not matches
         limited += prior['status'] == 'HTTP_429'
         print(prior['id'], prior['status'], local or '-', '=>', checked or '-')
-    values = dict(plan_cases=plans, local_exact=local_exact, checked_exact=checked_exact,
+    values = dict(plan_cases=plans, local_exact=recorded_local, checked_exact=checked_exact,
                   limited=limited, checked_wrong_draft=wrong)
     if not values.items() <= evidence['metrics'].items():
         raise ValueError('Inconsistent totals')
     print('Recorded proposals only. No network access and no tasks started.')
-    print(values)
+    print('Recorded:', values)
+    print('Current offline exact:', local_exact, '/', plans)
 
 
 if __name__ == '__main__':

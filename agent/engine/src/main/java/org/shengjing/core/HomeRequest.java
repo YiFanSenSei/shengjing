@@ -111,6 +111,13 @@ public final class HomeRequest {
             + "一次|一下|一遍|一回|一声|1次|1回|1遍|1下|1声|个|的话|时|就好|好|够了|行|即可|可以|如果|请|"
             + "又|响起|响|铃|敲门|按铃|按门铃|门铃|门响|敲|了|后|的时候|同一次来访|要是|点|按|一趟|漏看|就行|应答|应声|听到|听见|有人|也|他|她|你|呢|需要|还要)";
     private static final Pattern MODIFIER = Pattern.compile(MODIFIERS + "++");
+    // One complete upcoming arrival followed by a separate duration. Avoid guessing
+    // which visitor a free-form trailing instruction or an omitted verb refers to.
+    private static final Pattern UPCOMING = Pattern.compile(
+            "(?:(?:一会儿?|待会儿?|等会儿?)?有人送(外卖|快递|包裹)|(" + VISITOR.pattern() + ")"
+            + "(?:马上|就快|快要|快|就要|一会儿?|待会儿?)(?:上门|到家|进门|过来|回来|来|到)了?)"
+            + "," + PREFIX + "(?:留意|留心|注意|等候|等)(" + DURATION.pattern() + ")"
+            + "(," + MODIFIERS + "++)?(?=$|[,;。!]" + PREFIX + VERB + ")");
     private static final Pattern START = Pattern.compile(PREFIX + VERB + "(?:一下|点|下|着)?(?:我们家|我家(?!人)|我的|我|家里的|家门口的|个|一个)?");
     private static final Pattern JOINED = Pattern.compile("[、,]?(?:和|跟|以及)|、");
     private static final Pattern ADD = Pattern.compile("^(?:请)?(?:帮我)?(?:再加上?|补上|再添上?)(?="+VISITOR.pattern()+"|"+CLOCK_NOUN+")");
@@ -187,6 +194,12 @@ public final class HomeRequest {
         if (OTHER.matcher(s).find()) return reject(ACTION);
         if (unsupportedAction(s)) return reject(CLOCK_HELP);
         s=INTRO.matcher(s).replaceFirst("");
+        Matcher upcoming=UPCOMING.matcher(s);
+        if (upcoming.lookingAt()) {
+            String target=upcoming.group(1)!=null ? upcoming.group(1) : upcoming.group(2);
+            s="等"+target+upcoming.group(3)+(upcoming.group(4)==null ? "" : upcoming.group(4))
+                    +s.substring(upcoming.end());
+        }
         // A standalone addition has no impact on the deadline of a goal already being watched.
         s=ADD.matcher(s).replaceFirst("留意");
 

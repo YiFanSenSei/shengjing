@@ -27,6 +27,7 @@ final class SoundDetector implements AutoCloseable {
     private final float[][] output;
     private final byte[][][][] features = new byte[1][1][1][HomeSounds.SIZE];
     private final Map<Integer, Object> tensors = new HashMap<>();
+    private final Object[] inputs = new Object[1];
     private final KnockImpacts detector = new KnockImpacts();
     private final DoorbellProbe probe;
     private final RingAdvisor rings;
@@ -82,7 +83,10 @@ final class SoundDetector implements AutoCloseable {
 
     static final class Result {
         final float[] raw = new float[6];
+        Skip skip = Skip.NONE;
+        boolean featuresReady;
         float[] embedding;
+        AcousticModel.Projection projection;
         boolean pair;
         int[] pitches;
         String topLabel;
@@ -93,11 +97,26 @@ final class SoundDetector implements AutoCloseable {
 
     void restartEvidence() { rings.reset(); }
 
+    enum Skip { NONE, PAUSED, ZERO }
+
+    static Skip skip(double dbfs, boolean quiet, boolean lesson, boolean probe) {
+        if (dbfs == Double.NEGATIVE_INFINITY) return Skip.ZERO;
+        return quiet && !lesson && !probe ? Skip.PAUSED : Skip.NONE;
+    }
+
+    Result heartbeat(Skip skip) {
+        Result result = new Result();
+        result.skip = skip;
+        result.featuresReady = dual;
+        return result;
+    }
+
     Result infer(float[] samples, boolean collectProbe, long at, boolean analyzeTemporal) {
         Result frame = new Result();
         if (dual) {
             try {
-                interpreter.runForMultipleInputsOutputs(new Object[]{samples}, tensors);
+                inputs[0] = samples;
+                interpreter.runForMultipleInputsOutputs(inputs, tensors);
                 frame.embedding = new float[HomeSounds.SIZE];
                 for (int i = 0; i < HomeSounds.SIZE; i++) frame.embedding[i] = features[0][0][0][i] + 128;
             } catch (RuntimeException unsupported) {
@@ -106,9 +125,10 @@ final class SoundDetector implements AutoCloseable {
         }
         if (!dual) interpreter.run(samples, output);
         for (int i = 0; i < selected.length; i++) frame.raw[i] = output[0][selected[i]];
-        double support = analyzeTemporal && dual && frame.raw[0] > 0
-                ? AcousticModel.knockConfidence(frame.embedding) : 0;
-        frame.pair = detector.matches(samples, frame.raw[0], frame.raw[3], frame.raw[4], support);
+        if (analyzeTemporal && dual) frame.projection = AcousticModel.project(frame.embedding);
+        double support = frame.projection != null && frame.raw[0] > 0 ? frame.projection.knock : 0;
+        frame.pair = detector.matchesVerified(samples, frame.raw, support,
+                frame.projection == null ? null : frame.embedding);
         for (int i = 0; i < labels.length; i++) {
             float value = output[0][i];
             if (value >= 0 && value <= 1 && value > frame.topScore) {
@@ -117,7 +137,7 @@ final class SoundDetector implements AutoCloseable {
             }
         }
         if (analyzeTemporal && dual) {
-            RingAdvisor.Advice observed = rings.observe(samples, output[0], frame.embedding, at);
+            RingAdvisor.Advice observed = rings.observeProjected(samples, output[0], frame.projection, at);
             frame.ring = rings.recover(rings.review(observed), frame.pair || frame.raw[0] != 0);
             frame.pitches = rings.pitches();
         } else rings.reset();

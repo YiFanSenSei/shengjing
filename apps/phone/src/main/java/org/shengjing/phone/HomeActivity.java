@@ -23,6 +23,7 @@ import org.shengjing.core.EventHistory;
 import org.shengjing.core.HomeAgent;
 import org.shengjing.core.HomeAgent.Choice;
 import org.shengjing.core.HomeAgent.Guidance;
+import org.shengjing.core.HomeAgent.NextStep;
 import org.shengjing.core.HomeAgent.Plan;
 import org.shengjing.core.HomeAgent.State;
 import org.shengjing.core.HomeAgent.Step;
@@ -92,6 +93,7 @@ public final class HomeActivity extends PhoneScreen {
         service=AppFiling.read(this);
         agent=app.home;
         fromEvent=getIntent().getLongExtra("homeEvent",-1);
+        composeShortcut(getIntent());
         getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN
                 | WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
         banner=heading(layout,"家庭助手",28);
@@ -101,6 +103,24 @@ public final class HomeActivity extends PhoneScreen {
         content=new LinearLayout(this);
         content.setOrientation(LinearLayout.VERTICAL);
         layout.addView(content);
+    }
+
+    @Override protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        composeShortcut(intent);
+    }
+
+    private void composeShortcut(Intent intent) {
+        if (!intent.getBooleanExtra("composeHome",false) || intent.hasExtra("homeEvent") ||
+                demo!=null || draft!=null || panel!=null || adjustment!=null ||
+                (input!=null && input.length()>0)) return;
+        app.tickAgents(now());
+        if (agent.count()>0) return;
+        intent.removeExtra("composeHome");
+        setIntent(intent);
+        fromEvent=-1;
+        adding=!agent.tasks().isEmpty();
+        message=shown=tipKey="";
     }
 
     // Stale callbacks, including exercise buttons with the same small numeric task IDs,
@@ -169,13 +189,17 @@ public final class HomeActivity extends PhoneScreen {
     }
 
     private void dashboard() {
+        dashboard("");
+    }
+
+    private void dashboard(String notice) {
         discardPanel();
         adjustment=null;
         routineDraft=null;
         inputScene=localFollowUp=null;
         assistedDraft=null; exampleDraft=false;
         adding=false; draft=null; source=fromEvent=-1;
-        message="";
+        message=notice;
         rebuild();
     }
 
@@ -250,10 +274,19 @@ public final class HomeActivity extends PhoneScreen {
         }));
         button(box,demo==null ? "组合建议暂停 30 分钟" : "本轮收起组合建议",()->{
             if ((input!=null && input.length()!=0) || !current(next,now())) return;
-            if (demo==null) app.quietHabitsUntil=now()+1_800_000L;
-            else mutedPractice=true;
+            pauseRoutine();
             rebuild();
         });
+    }
+
+    private void pauseRoutine() {
+        if (demo==null) app.quietHabitsUntil=now()+1_800_000L;
+        else mutedPractice=true;
+    }
+
+    private void cancelSuggestion() {
+        if (routineDraft!=null && current(routineDraft,now())) pauseRoutine();
+        else if (source>0) advisor().dismiss(source,now());
     }
 
     void openAdjustment(HomeAgent owner,HomeAgent.Adjustment change) {
@@ -322,7 +355,12 @@ public final class HomeActivity extends PhoneScreen {
             message="刚才的建议已失效或任务已变化，没有开始新任务。";
             shown="";
         }
-        boolean eligible=panel==null && draft==null && !adding && fromEvent<0 && adjustment==null;
+        boolean onBoard=panel==null && draft==null && !adding && adjustment==null;
+        NextStep undo=onBoard ? agent.reversible() : null;
+        NextStep next=undo!=null ? undo : onBoard ? agent.nextStep() : null;
+        if (next!=null && ((fromEvent>0 && !next.task.accepts(fromEvent)) ||
+                (undo==null && !canOffer(next)))) next=null;
+        boolean eligible=onBoard && fromEvent<0 && next==null;
         boolean offer=eligible && t!=null;
         // After the last task ends, show its outcome. Wait for "安排新的家庭任务"
         // before proposing another round of the same combination.
@@ -342,7 +380,8 @@ public final class HomeActivity extends PhoneScreen {
         // Crossing the last-minute boundary can change the decision without any new sound.
         String key=(demo==null?"live/"+app.habits.revision()+"/"+(at<app.quietHabitsUntil)+"/"+
                 (agent.needsReview() || agent.unclassified()>0 ? app.historyRevision : 0):"demo")+
-                "/"+agent.revision()+"/"+stale+"/"+guide.step+"/"+guide.reason+"/"+reread(at);
+                "/"+agent.revision()+"/"+stale+"/"+guide.step+"/"+guide.reason+"/"+reread(at)+
+                "/"+(next==null ? "-" : next.task.id+"/"+next.extraMinutes+"/"+next.reason);
         boolean reviewFirst=guide.step==Step.REVIEW || guide.step==Step.BLOCKED || guide.optional() || agent.unclassified()>0;
         if (reviewFirst!=(layout.indexOfChild(suggestions)>layout.indexOfChild(content))) {
             // Keep the option to add an uncovered sound, but don't put it ahead of an existing task.
@@ -374,7 +413,7 @@ public final class HomeActivity extends PhoneScreen {
                 if (demo!=null && !showReview) practiceControls();
                 if (agent.tasks().isEmpty()) compose(false);
                 else {
-                    board(guide);
+                    board(guide,next,undo!=null);
                     if (demo!=null && showReview) practiceControls();
                     if (demo==null) { if (assisted) pairControls(content); practiceButton(content); }
                 }
@@ -664,6 +703,7 @@ public final class HomeActivity extends PhoneScreen {
             if (c!=target) list.add(c.requested);
             else if (replacement!=null) list.add(replacement);
         }
+        if (list.isEmpty()) cancelSuggestion();
         draft=agent.draft(list);
         if (draft==null) { assistedDraft=null; exampleDraft=false; localFollowUp=null; routineDraft=null; source=-1; }
         rebuild();
@@ -802,7 +842,13 @@ public final class HomeActivity extends PhoneScreen {
                 input.setSelection(input.length());
             }
         });
-        button(box,"取消这份计划",this::dashboard);
+        if (routineDraft!=null)
+            text(box,demo==null ? "取消后，组合建议暂停 30 分钟，可手动恢复。" : "取消后，本轮收起组合建议。",16);
+        else if (source>0) text(box,"取消后，这类声音建议暂停 10 分钟。普通提醒照常。",16);
+        button(box,"取消这份计划",()->{
+            cancelSuggestion();
+            dashboard();
+        });
         text(content,"每项单独计时，超时自动结束。原有的普通提醒不变。",16);
     }
 
@@ -841,7 +887,47 @@ public final class HomeActivity extends PhoneScreen {
         });
     }
 
-    private void board(Guidance guide) {
+    private enum Decision { ACCEPT, DECLINE, UNDO }
+
+    private boolean canOffer(NextStep step) {
+        return demo!=null || HomeNextStepCard.canOffer(app,step);
+    }
+
+    private void decide(NextStep step,Decision decision) {
+        long at=now();
+        if (demo==null) app.tickAgents(at); else agent.tick(at);
+        boolean ok=switch (decision) {
+            case ACCEPT -> canOffer(step) && agent.accept(step,at);
+            case DECLINE -> agent.decline(step,at);
+            case UNDO -> agent.undo(step,at);
+        };
+        if (ok && decision!=Decision.DECLINE && demo==null) app.fieldRound.markChanged();
+        message=!ok ? "情况已变化，未应用刚才的选择。" : switch (decision) {
+            case ACCEPT -> "";
+            case DECLINE -> "本轮已收起这类建议。提醒照常。";
+            case UNDO -> "已撤销这次调整，其他任务不变。";
+        };
+        rebuild();
+    }
+
+    private void reviewNext(NextStep step) {
+        HomeAgent owner=agent;
+        extension=new AlertDialog.Builder(this)
+                .setTitle(HomeNextStepCard.question(step))
+                .setMessage(HomeNextStepCard.effect(step))
+                .setNegativeButton("本轮不再提示",(dialog,which)->{
+                    if (dialog!=extension || owner!=agent || isFinishing() || isDestroyed()) return;
+                    extension=null;
+                    decide(step,Decision.DECLINE);
+                })
+                .setPositiveButton("确认这次调整",(dialog,which)->{
+                    if (dialog!=extension || owner!=agent || isFinishing() || isDestroyed()) return;
+                    extension=null;
+                    decide(step,Decision.ACCEPT);
+                }).show();
+    }
+
+    private void board(Guidance guide,NextStep next,boolean undo) {
         if (agent.count()>0) {
             LinearLayout header=card(content);
             guidance(header,guide);
@@ -852,6 +938,10 @@ public final class HomeActivity extends PhoneScreen {
                 check(first);
                 if (agent.pending(!first)!=null) check(!first);
             }
+            if (next!=null) HomeNextStepCard.render(this,content,next,undo,()->{
+                if (undo) decide(next,Decision.UNDO);
+                else reviewNext(next);
+            },()->decide(next,Decision.DECLINE));
             EventHistory.Entry ring=history().find(agent.unclassified());
             if (ring!=null) {
                 HomeAgent owner=agent;
@@ -995,6 +1085,11 @@ public final class HomeActivity extends PhoneScreen {
         if (demo.now()==0 && agent.tasks().isEmpty()) {
             button(box,"演练先后两次来访",()->practiceReview(true));
             button(box,"模拟待确认铃声",()->practiceReview(false));
+            button(box,"演练提醒快到期",()->{
+                if (input!=null && input.length()!=0) return;
+                if (HomeNextStepCard.practice(demo))
+                    dashboard("模拟了三次等家人 10 分钟的选择。这次只等 2 分钟，同时等快递。");
+            });
         }
         if (agent.count()==0 && !demo.habits.enabled()) button(box,"演练常用组合建议",()->{
             if (input!=null && input.length()!=0) return;

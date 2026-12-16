@@ -36,7 +36,8 @@ final class PersonalSounds {
     private final ToneEvidence tones = new ToneEvidence();
     private String trialReport = "";
     private Kind selected;
-    private long start = -1;
+    // The capture worker reads only the active flag via capturing().
+    private volatile long start = -1;
     private float[] best;
     private float peak;
     private String message = "";

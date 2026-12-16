@@ -106,6 +106,11 @@ public class ActivityRenderTest {
         try (var page=Robolectric.buildActivity(type).setup()) {
             T activity=page.get();
             activity.refresh();
+            if(name.endsWith("home-visits")){
+                HomeActivityTest.click(activity,"更多来访安排");
+                assertTrue(PlanPanelTest.shows(activity.layout,"来访预约"));
+                assertTrue(PlanPanelTest.shows(activity.layout,"等候 30 分钟"));
+            }
             if (name.endsWith("direct-wait")) {
                 HomeActivity home=(HomeActivity)activity;
                 home.plannerExecutor=ignored->{};
@@ -212,6 +217,16 @@ public class ActivityRenderTest {
             }
             ScrollView scroll = findScroller(content);
             if (scroll != null) scroll.scrollTo(0,0);
+            if(name.endsWith("home-paused") || name.endsWith("home-start")){
+                String title=name.endsWith("home-paused")?"恢复真实提醒":"开始监听";
+                Button control=PreferenceFlowTest.findButton(content,title);
+                assertNotNull(control);
+                Rect bounds=new Rect();
+                control.getDrawingRect(bounds);
+                scroll.offsetDescendantRectToMyCoords(control,bounds);
+                assertTrue("Listening action must fit in first viewport "+title+bounds,
+                        bounds.top>=0 && bounds.bottom<=scroll.getHeight()-scroll.getPaddingBottom());
+            }
             capture(content,new File(folder, name+".png"));
             if(name.endsWith("visitor")) {
                 Button ack=PreferenceFlowTest.findButton(content,"已看到");
@@ -333,6 +348,7 @@ public class ActivityRenderTest {
         try {
             var req=org.shengjing.core.HomeRequest.parse("等快递20分钟，等家人半小时，留意闹钟15分钟");
             assertTrue(app.startHome(app.home.draft(req.items)));
+            preview(MainActivity.class,prefix+"home-tasks",w,h,scale,true);
             HomeActivityTest.frame(service.get(),500,Policy.Kind.KNOCK);
             assertEquals(2,app.home.candidates(app.latestId));
             preview(HomeActivity.class,prefix+"house-door",w,h,scale,true);
@@ -462,6 +478,7 @@ public class ActivityRenderTest {
     @Test public void ordinaryPhone() throws Exception {
         org.junit.Assume.assumeTrue(OUTPUT != null && !OUTPUT.isEmpty());
         preview(MainActivity.class, "home", 390,844,1f, true);
+        preview(MainActivity.class,"home-visits",390,844,1f,true);
         preview(SetupActivity.class, "setup", 390,844,1f, false);
         app.store.visual("opaque",true);
         app.store.visual("reduce_motion",true);
@@ -488,6 +505,12 @@ public class ActivityRenderTest {
         org.junit.Assume.assumeTrue(OUTPUT != null && !OUTPUT.isEmpty());
         RuntimeEnvironment.setFontScale(2f);
         try {
+            preview(MainActivity.class,"large-home-start",320,600,2f,true);
+            preview(MainActivity.class,"large-home-visits",320,600,2f,true);
+            listen();
+            app.policy.setQuiet(true);
+            preview(MainActivity.class,"large-home-paused",320,600,2f,true);
+            app.policy.setQuiet(false);
             visit();
             preview(MainActivity.class, "large-visitor", 320,600,2f,true);
             app.store.visual("readable",true);

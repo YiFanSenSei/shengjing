@@ -12,7 +12,8 @@ final class PersonalMelody {
     private final BellMelody.Track live = new BellMelody.Track();
     private final BellMelody.Track[] samples = new BellMelody.Track[3];
     private BellMelody saved, candidate, previous;
-    private BellMelody.Track current;
+    // Worker checks only whether a lesson needs frames, never the track content.
+    private volatile BellMelody.Track current;
     private int count, windows;
     private long start, last, allowAfter;
     private boolean testing, hit, interrupted, failed, checkingAlarm, heardAlarm;

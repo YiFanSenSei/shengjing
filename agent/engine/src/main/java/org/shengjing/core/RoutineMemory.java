@@ -12,7 +12,7 @@ import org.shengjing.core.VisitIntent.Mode;
 /**
  * Last eight explicit choices per kind of household task. The coordinator must verify
  * completion and consent, and submit at most one choice per task. Advice is only for
- * a future draft with an unspecified duration or reminder mode.
+ * future drafts and a user-confirmed, one-off extension of an unanswered task.
  */
 public final class RoutineMemory {
     private static final int LIMIT = 8;

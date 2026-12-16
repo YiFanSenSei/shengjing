@@ -17,7 +17,8 @@ def compare(examples, model):
     core = ROOT / 'agent/engine/src/main/java/org/shengjing/core'
     reference = json.loads((here / 'recognition-015-results.json').read_text())['results']
     with tempfile.TemporaryDirectory() as build:
-        sources = ['AcousticModel.java', 'AcousticWeights.java', 'KnockImpacts.java', 'Policy.java']
+        sources = ['AcousticModel.java', 'AcousticWeights.java', 'KnockImpacts.java', 'Policy.java',
+                   'ImpactGuard.java', 'ImpactGuardWeights.java']
         subprocess.run(['javac', '-encoding', 'UTF-8', '-d', build,
                         *(core / name for name in sources), here / 'TransferReplay.java'], check=True)
         index = []

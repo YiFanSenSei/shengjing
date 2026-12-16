@@ -27,9 +27,9 @@ public final class AudioDiagnostics {
         return updateLevel(dbfs,scores,reasons,topLabel,topScore,inferenceMs,false);
     }
     public String updateLevel(double dbfs,float[] scores,String[] reasons,String topLabel,float topScore,long inferenceMs,boolean enhanced) {
-        if(scores.length!=peaks.length || reasons.length!=peaks.length) throw new IllegalArgumentException("Wrong class count");
+        if(reasons.length!=peaks.length) throw new IllegalArgumentException("Wrong class count");
         if(Double.isNaN(dbfs) || dbfs>0) throw new IllegalArgumentException("Invalid digital level");
-        frames++;
+        recordScores(scores);
         StringBuilder text=new StringBuilder("有效识别窗口：").append(frames)
             .append(" · 推理耗时 ").append(inferenceMs).append(" ms\n输入电平：")
             .append(Double.isInfinite(dbfs) ? "全零音频" : String.format(Locale.ROOT,"%.1f dBFS",dbfs))
@@ -41,11 +41,18 @@ public final class AudioDiagnostics {
             .append("（分数不等于准确率）");
         for(Policy.Kind kind:Policy.Kind.values()) {
             int i=kind.ordinal();
-            if(validScore(scores[i]) && (!validScore(peaks[i]) || scores[i]>peaks[i])) peaks[i]=scores[i];
             text.append('\n').append(kind.title).append("：当前 ").append(scoreText(scores[i]))
                 .append(" / 本次峰值 ").append(scoreText(peaks[i])).append(" · ").append(reasonText(reasons[i]));
         }
         return text.toString();
+    }
+
+    /** Keep every peak, even when no diagnostics screen needs a formatted string. */
+    public void recordScores(float[] scores) {
+        if(scores.length!=peaks.length) throw new IllegalArgumentException("Wrong class count");
+        frames++;
+        for(int i=0;i<scores.length;i++)
+            if(validScore(scores[i]) && (!validScore(peaks[i]) || scores[i]>peaks[i])) peaks[i]=scores[i];
     }
 
     public float peak(Policy.Kind kind) { return peaks[kind.ordinal()]; }
