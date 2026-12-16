@@ -156,6 +156,31 @@ class ReplyTest(unittest.TestCase):
         self.accept(request("等家人半小时，留意厨房计时器20分钟"),
                     task("FAMILY", 30), task("CLOCK", 20))
 
+    def test_same_visit_describes_cue_count_not_another_goal(self):
+        for ending in ("同一次来访提醒一回就好", "同一趟来访通知我1次", "同一回的来访提示一遍即可",
+                       "同一次来访只提醒一次", "提醒我一声就够了"):
+            req = request("一会儿有人送外卖，帮我留意一刻钟，" + ending)
+            self.accept(req, task("DELIVERY", 15, "ONCE"))
+            for proposal in (task("DELIVERY", 15), task("DELIVERY", 15, "RECHECK"),
+                             task("DELIVERY", 30, "ONCE"), task("VISIT", 15, "ONCE")):
+                self.reject(req, proposal)
+        self.accept(request("等外卖，提醒我一声"), task("DELIVERY"))
+        for suffix in ("没看到再提醒我一回", "没看到再给我通知一次", "没看到再补一次"):
+            req = request("等外卖，" + suffix)
+            self.accept(req, task("DELIVERY", 0, "RECHECK"))
+            self.reject(req, task("DELIVERY", 0, "ONCE"))
+        self.reject(request("等家人和快递，同一次来访提醒一回就好"),
+                    task("FAMILY"), task("DELIVERY", 0, "ONCE"))
+        self.reject(request("等家人，同一次来访提醒一回就好，等外卖", ["FAMILY"]),
+                    task("DELIVERY", 0, "ONCE"))
+        self.reject(request("等外卖，同一次来访提醒一回就好，没看到再提醒一次"),
+                    task("DELIVERY", 0, "ONCE"))
+        req = request("家人快到了，帮我留意一刻钟，同一次来访提醒一回就好，等快递")
+        self.accept(req, task("FAMILY", 15, "ONCE"), task("DELIVERY"))
+        self.reject(req, task("FAMILY", 0, "ONCE"), task("DELIVERY", 15))
+        self.reject(req, task("FAMILY", 15), task("DELIVERY", 0, "ONCE"))
+        self.reject(request("等家人，帮我留意一刻钟，等快递", ["FAMILY"]), task("DELIVERY", 15))
+
     def test_duration_and_mode_belong_to_their_own_goal(self):
         req = request("我在做饭，等家人半小时，快递来了只提醒一次")
         self.accept(req, task("DELIVERY", 0, "ONCE"), task("FAMILY", 30))

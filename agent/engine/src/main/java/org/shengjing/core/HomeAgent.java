@@ -95,7 +95,7 @@ public final class HomeAgent {
         private final List<Long> open = new ArrayList<>(), rings = new ArrayList<>();
         private long blocked = -1;
         private boolean seen, learned;
-        private boolean manualDuration, extended;
+        private boolean manualDuration, extended, quietSuggestions;
         private int totalMinutes;
         private Mode mode;
         private long previousCorrection=-1, lastCorrection=-1;
@@ -125,6 +125,10 @@ public final class HomeAgent {
         private void correction(long id) {
             previousCorrection=lastCorrection;
             lastCorrection=id;
+        }
+        private void noteFrequency(Entry entry) {
+            if (entry!=null && (entry.feedback==Feedback.TOO_FREQUENT ||
+                    entry.feedback==Feedback.ACK_TOO_FREQUENT)) quietSuggestions=true;
         }
         private void reset(State to) {
             state=to; event=blocked=-1; seen=false;
@@ -186,6 +190,11 @@ public final class HomeAgent {
     private final RoutineMemory memory;
     private long next, generation, revision, doorToken=-1, clock=-1, started, explained=-1;
     private boolean skipExtensions, skipCorrections;
+    private boolean skipQuietOffer;
+    private Task remainingVisitor, confirmedVisitor;
+    private long handoffRevision, handoffAt;
+    private NextStep reversible;
+    private long appliedRevision, appliedAt;
 
     public HomeAgent(EventEngine events, EventHistory history, RoutineMemory memory) {
         this.events=events;
@@ -247,6 +256,11 @@ public final class HomeAgent {
         for (Task t: tasks) if (t.active() && t.blocked>0) return true;
         return false;
     }
+    /** A frequency complaint suppresses optional coaching, never the ordinary alert path. */
+    boolean quietSuggestions() {
+        for (Task t:tasks) if (t.active() && t.quietSuggestions) return true;
+        return false;
+    }
     private Policy.Kind correctedTwice(Task task) {
         if (task.previousCorrection<0 || task.lastCorrection<0 || task.previousCorrection==task.lastCorrection)
             return null;
@@ -287,7 +301,7 @@ public final class HomeAgent {
         if (hasBlocked()) return new Guidance(Step.BLOCKED,null,"有提醒未能发出，请检查通知。","",revision);
         Task due=null, retry=null;
         Policy.Kind kind=null;
-        for (Task t:tasks) if (t.state==State.LISTENING) {
+        for (Task t:tasks) if (t.state==State.LISTENING && !t.quietSuggestions) {
             if (!skipExtensions && !t.extended && !t.manualDuration &&
                     t.totalMinutes>1 && t.totalMinutes+EXTRA_MINUTES<=120 &&
                     t.endsAt()-clock<=LAST_MINUTE && (due==null || t.endsAt()<due.endsAt())) due=t;
@@ -296,15 +310,132 @@ public final class HomeAgent {
                 if (k!=null) { retry=t;kind=k; }
             }
         }
-        if (due!=null) return new Guidance(Step.EXTEND,due,"「"+title(due.goal())+"」将在一分钟内到期。",
+        if (due!=null && reversible()==null) return new Guidance(Step.EXTEND,due,"「"+title(due.goal())+"」将在一分钟内到期。",
                 "还需要继续等吗？可以只延长这一项。没有确认就按原计划结束。",revision);
-        if (retry!=null) return new Guidance(Step.RECHECK_SOUND,retry,
+        if (retry!=null && reversible()==null) return new Guidance(Step.RECHECK_SOUND,retry,
                 "你已两次标记「"+kind.title+"」识别有误。",
                 "可以找个安静的时候核对家里的"+kind.title+"声。任务继续，声音档案没有改动。",revision);
         return new Guidance(Step.WAIT,null,count()>0 ? "正在留意 " + count() + " 项家庭任务" :
                 "可以同时等人和留意闹钟","",revision);
     }
     public String focus() { return guidance().summary; }
+
+    /** A one-task, one-round decision. A policy change can only reduce interruptions.
+     * A time change must preserve a real, unacknowledged reminder for this task. */
+    public static final class NextStep {
+        public final Task task;
+        public final int extraMinutes;
+        public final String reason;
+        private final long revision, end;
+        private final Mode mode;
+        private final Entry pending;
+
+        private NextStep(Task task,int extra,String reason,long revision,Entry pending) {
+            this.task=task;
+            extraMinutes=extra;
+            this.reason=reason;
+            this.revision=revision;
+            this.pending=pending;
+            end=task.endsAt();
+            mode=task.mode;
+        }
+
+        public boolean extendsTime() { return extraMinutes>0; }
+    }
+
+    /** Called after tick. Never infer a person's identity or reuse a different event. */
+    public NextStep nextStep() {
+        if (hasBlocked() || unclassified()>0 || reversible()!=null) return null;
+        Guidance guide=guidance();
+        if (guide.step==Step.REVIEW && !skipExtensions) {
+            Task t=guide.task;
+            if (t.seen || t.quietSuggestions || t.manualDuration || t.extended || t.open.size()!=1 ||
+                    t.endsAt()-clock>LAST_MINUTE || t.totalMinutes<2 || t.totalMinutes>=120) return null;
+            // Never choose a likely person from equally urgent candidates for the same sound.
+            for (Task other:tasks) if (other!=t && other.accepts(t.event) &&
+                    other.endsAt()<=t.endsAt()) return null;
+            Entry entry=history.find(t.event);
+            if (entry==null || entry.feedback!=Feedback.PENDING ||
+                    entry.delivery!=EventHistory.Delivery.REQUESTED) return null;
+            int usual=memory.minutes(t.goal());
+            // Only propose a small difference to an explicitly remembered duration.
+            // Never silently override the duration used when this task was started.
+            boolean familiar=usual>t.totalMinutes && usual-t.totalMinutes<=10;
+            int extra=familiar ? usual-t.totalMinutes : Math.min(5,120-t.totalMinutes);
+            String why="「"+title(t.goal())+"」将在一分钟内到期，还有一条提醒没核对。";
+            if (candidates(t.event)>1) why+="这项先到期，来人仍需你确认。";
+            if (familiar) why+=memory.explain(t.goal(),true,false)+"这次已安排 "+t.totalMinutes+" 分钟。";
+            return new NextStep(t,extra,why,revision,entry);
+        }
+        if (guide.step!=Step.WAIT || skipQuietOffer || remainingVisitor==null ||
+                handoffRevision!=revision || clock-handoffAt>=LAST_MINUTE ||
+                !remainingVisitor.active() || remainingVisitor.quietSuggestions ||
+                doorCount()!=1 || shared()==Mode.ONCE) return null;
+        String why="你确认了「"+title(confirmedVisitor.goal())+"」。之前两项共用一次提醒。现在「"+
+                title(remainingVisitor.goal())+"」"+policy(remainingVisitor.mode)+"。";
+        return new NextStep(remainingVisitor,0,why,revision,null);
+    }
+
+    private boolean current(NextStep choice,long now) {
+        if (choice==null || !tasks.contains(choice.task) || !tick(now) || choice.revision!=revision) return false;
+        NextStep fresh=nextStep();
+        return fresh!=null && fresh.task==choice.task && fresh.pending==choice.pending &&
+                fresh.extraMinutes==choice.extraMinutes && fresh.reason.equals(choice.reason);
+    }
+
+    public boolean decline(NextStep choice,long now) {
+        if (!current(choice,now)) return false;
+        if (choice.extendsTime()) skipExtensions=true;
+        else skipQuietOffer=true;
+        revision++;
+        return true;
+    }
+
+    public boolean accept(NextStep choice,long now) {
+        if (!current(choice,now)) return false;
+        Task t=choice.task;
+        if (choice.extendsTime()) {
+            if (choice.end>Long.MAX_VALUE-choice.extraMinutes*LAST_MINUTE) return false;
+            t.totalMinutes+=choice.extraMinutes;
+            t.extended=true;
+        } else t.mode=Mode.ONCE;
+        generation++;
+        sync();
+        log(now,"按你的选择，「"+title(t.goal())+"」"+(choice.extendsTime() ?
+                "延长 "+choice.extraMinutes+" 分钟，提醒仍待核对。" : "这次来访只提醒一次。"));
+        reversible=choice;
+        appliedRevision=revision;
+        appliedAt=now;
+        return true;
+    }
+
+    /** Never undo across a new event, a changed task, expiry of the original deadline
+     * or another choice. An undo must not end a task or discard a pending reminder. */
+    public NextStep reversible() {
+        NextStep step=reversible;
+        if (step==null || revision!=appliedRevision || clock-appliedAt>=LAST_MINUTE ||
+                clock>=step.end || !step.task.active() ||
+                (step.pending!=null && history.find(step.pending.id)!=step.pending)) return null;
+        return step;
+    }
+
+    public boolean undo(NextStep step,long now) {
+        if (step==null || step!=reversible || !tick(now) || step!=reversible()) return false;
+        Task t=step.task;
+        if (step.extendsTime()) {
+            t.totalMinutes-=step.extraMinutes;
+            t.extended=false;
+            skipExtensions=true;
+        } else {
+            t.mode=step.mode;
+            skipQuietOffer=true;
+        }
+        reversible=null;
+        generation++;
+        sync();
+        log(now,"已撤销「"+title(t.goal())+"」的临时调整。");
+        return true;
+    }
 
     /** Re-check the live task and decision after a dialog, even if IDs match in another session. */
     private boolean current(Guidance proposal,long now) {
@@ -357,6 +488,9 @@ public final class HomeAgent {
         return true;
     }
     private void log(long now, String message) {
+        // Every committed transition supersedes earlier offers and their event references.
+        reversible=null;
+        confirmedVisitor=remainingVisitor=null;
         if (trail.size()==10) trail.remove(0);
         trail.add("第 "+Math.max(0,(now-started)/1000)+" 秒 · "+message);
         revision++;
@@ -405,6 +539,9 @@ public final class HomeAgent {
             started=now;
             trail.clear();
             skipExtensions=skipCorrections=false;
+            skipQuietOffer=false;
+            confirmedVisitor=remainingVisitor=null;
+            reversible=null;
             explained=-1;
             tasks.clear();
         }
@@ -477,6 +614,7 @@ public final class HomeAgent {
                 if (id==t.event || !withdrawn(id)) continue;
                 t.open.remove(i);
                 Entry prior=history.find(id);
+                t.noteFrequency(prior);
                 if (prior!=null && prior.feedback==Feedback.FALSE_ALARM && !prior.uncertainRing &&
                         prior.delivery==EventHistory.Delivery.REQUESTED) {
                     t.correction(id);
@@ -490,6 +628,7 @@ public final class HomeAgent {
             }
             Entry e=history.find(t.event);
             if (e==null || (e.feedback!=Feedback.PENDING && e.feedback!=Feedback.ACK)) {
+                t.noteFrequency(e);
                 t.correction(e!=null && e.feedback==Feedback.FALSE_ALARM &&
                         e.delivery==EventHistory.Delivery.REQUESTED && t.state==State.CHECK ? e.id : -1);
                 if (handled!=t.event) {
@@ -590,6 +729,12 @@ public final class HomeAgent {
         Entry entry=history.find(event);
         if (selected==null || entry==null || (entry.feedback!=Feedback.ACK &&
                 history.feedback(event,Feedback.ACK)==null)) return false;
+        // Offer to carry over the quiet policy only to the other actual candidate
+        // for this shared event. A visitor added after the sound is never eligible.
+        Task remaining=null;
+        if (yes && !selected.clock() && selected.mode==Mode.ONCE && doorCount()==2)
+            for (Task other:tasks) if (other!=selected && other.accepts(event) && other.mode!=Mode.ONCE)
+                remaining=other;
         for (Task t: tasks) if (t.active() && t.open.remove(Long.valueOf(event))) {
             t.correction(-1);
             if (yes && t==selected) t.reset(State.DONE);
@@ -597,6 +742,12 @@ public final class HomeAgent {
         }
         log(now,yes ? "已确认「"+title(selected.goal())+"」。" : "这次不符合预期，继续留意。");
         if (yes) { generation++; sync(); }
+        if (remaining!=null) {
+            confirmedVisitor=selected;
+            remainingVisitor=remaining;
+            handoffRevision=revision;
+            handoffAt=now;
+        }
         return true;
     }
 

@@ -87,6 +87,7 @@ def run(downloads, model, fetch):
     with tempfile.TemporaryDirectory() as temp:
         core = ROOT/'agent/engine/src/main/java/org/shengjing/core'
         subprocess.run(['javac','-encoding','UTF-8','-d',temp,core/'Policy.java',core/'KnockImpacts.java',
+                        core/'ImpactGuard.java',core/'ImpactGuardWeights.java',
                         ROOT/'evaluation/ImpactReplay.java'],check=True)
         output = Path(temp)/'alerts.tsv'
         with output.open('wb') as log, subprocess.Popen(['java','-cp',temp,'ImpactReplay'],

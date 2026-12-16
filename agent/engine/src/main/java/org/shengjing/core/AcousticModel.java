@@ -55,27 +55,47 @@ public final class AcousticModel {
         if (scores.length != 3 || embedding.length != DIMENSIONS) {
             throw new IllegalArgumentException("Expected three scores and 1024 features");
         }
-        for (float score : scores) {
-            if (!Float.isFinite(score) || score < 0 || score > 1) return;
+        project(embedding).enhance(scores);
+    }
+
+    /** One projection per captured frame. Consumers must not mutate its feature vector. */
+    public static final class Projection {
+        final float[] embedding;
+        final double bell;
+        public final double knock;
+
+        private Projection(float[] embedding, double knock, double bell) {
+            this.embedding=embedding;
+            this.knock=knock;
+            this.bell=bell;
         }
+
+        public void enhance(float[] scores) {
+            if (scores.length != 3) throw new IllegalArgumentException("Expected three scores");
+            for (float score : scores) {
+                if (!Float.isFinite(score) || score < 0 || score > 1) return;
+            }
+            if (knock >= .97) scores[0] = Math.max(scores[0], (float) knock);
+            // Complementary bell evidence never suppresses an independent alarm.
+            if (scores[1] >= .03f && scores[1] > scores[2] && bell >= .935)
+                scores[1] = Math.max(scores[1], (float) bell);
+        }
+    }
+
+    public static Projection project(float[] embedding) {
+        if (embedding.length != DIMENSIONS) throw new IllegalArgumentException("Expected 1024 features");
         double energy = 0, knock = 0, bell = 0;
         for (int i = 0; i < DIMENSIONS; i++) {
             float value = embedding[i];
-            if (!Float.isFinite(value) || value < 0 || value > 255) return;
+            if (!(value >= 0 && value <= 255)) return new Projection(embedding, Double.NaN, Double.NaN);
             energy += value * value;
             knock += value * AcousticWeights.KNOCK[i];
             bell += value * AcousticWeights.DOORBELL[i];
         }
-        if (energy == 0) return;
+        if (energy == 0) return new Projection(embedding, 0, 0);
         double norm = Math.sqrt(energy);
-        double knockScore = logistic(knock / norm + AcousticWeights.KNOCK_BIAS);
-        if (knockScore >= .97) scores[0] = Math.max(scores[0], (float) knockScore);
-        // Require complementary bell evidence before promoting a ring. This
-        // head never suppresses an independent alarm in the same frame.
-        if (scores[1] >= .03f && scores[1] > scores[2]) {
-            double bellScore = logistic(bell / norm + AcousticWeights.DOORBELL_BIAS);
-            if (bellScore >= .935) scores[1] = Math.max(scores[1], (float) bellScore);
-        }
+        return new Projection(embedding, logistic(knock / norm + AcousticWeights.KNOCK_BIAS),
+                logistic(bell / norm + AcousticWeights.DOORBELL_BIAS));
     }
 
     /** Raw transfer evidence for the temporal model, before applying the single-frame gate. */

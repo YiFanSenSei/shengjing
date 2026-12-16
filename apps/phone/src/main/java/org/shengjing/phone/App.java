@@ -50,6 +50,7 @@ public final class App extends Application {
     final WatchCheck watchCheck=new WatchCheck();
     public volatile long audioSession=java.util.UUID.randomUUID().getMostSignificantBits();
     public volatile long diagnosticsUpdatedAt;
+    boolean diagnosticsVisible;
     // Main thread, only while the monitor is on screen. Never persist levels or audio.
     java.util.function.DoubleConsumer levelListener;
     public volatile String diagnostics="尚无采集数据，请开始监听";

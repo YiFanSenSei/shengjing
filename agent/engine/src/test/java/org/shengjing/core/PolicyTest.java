@@ -169,11 +169,13 @@ public final class PolicyTest {
         RoutineMemoryTest.main(args);
         HouseholdHabitsTest.main(args);
         HomeAgentTest.main(args);
+        HomeNextStepTest.main(args);
         SceneAdvisorTest.main(args);
         PlanReviewTest.main(args);
         AcousticModelTest.main(args);
         ChimeContourTest.main(args);
         BellMelodyTest.main(args);
         RingAdvisorTest.main(args);
+        ImpactGuardTest.main(args);
     }
 }

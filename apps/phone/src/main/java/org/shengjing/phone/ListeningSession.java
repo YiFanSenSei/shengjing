@@ -126,7 +126,7 @@ final class ListeningSession {
     }
 
     private void save() {
-        if (meter.frames > 0) {
+        if (meter.frames + meter.paused + meter.zero > 0) {
             long cpu = cpuTime();
             int level = charge();
             if (initialCpu >= 0 && cpu >= initialCpu) meter.cpuMs = cpu - initialCpu;

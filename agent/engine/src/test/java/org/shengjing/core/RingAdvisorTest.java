@@ -415,7 +415,39 @@ public final class RingAdvisorTest {
         check(!Double.isFinite(TemporalBell.minimum(tube, 2, .85, 3, -.75, -3)), "metallic nuisance");
     }
 
+    private static void sharedFeatures() {
+        RingAdvisor original=RingAdvisor.room(RingAdvisor.labels());
+        RingAdvisor shared=RingAdvisor.room(RingAdvisor.labels());
+        var random=new java.util.Random(714);
+        float[] raw=new float[RingAdvisor.labels().length];
+        float[] pcm=signal(0,1600,1000);
+        for(int i=0;i<256;i++) {
+            float[] vector=new float[AcousticModel.DIMENSIONS];
+            if(i%4==1)vector=bellVector();
+            else if(i%4!=0)for(int j=0;j<vector.length;j++)vector[j]=random.nextInt(256);
+            if(i%31==7)vector[55]=Float.NaN;
+            if(i%31==9)vector[42]=256;
+            AcousticModel.Projection features=AcousticModel.project(vector);
+            double bell=AcousticModel.bellConfidence(vector);
+            double knock=AcousticModel.knockConfidence(vector);
+            check(Double.compare(features.bell,bell)==0,"identical bell evidence");
+            check(Double.compare(features.knock,knock)==0,"identical knock evidence");
+            float[] expected={.08f,.11f,(i%5==0 ? .3f : 0f)};
+            float[] actual=expected.clone();
+            if(knock>=.97)expected[0]=(float)knock;
+            if(bell>=.935 && expected[1]>expected[2])expected[1]=(float)bell;
+            features.enhance(actual);
+            check(Arrays.equals(actual,expected),"identical frame scores");
+            set(raw,"Doorbell",i%3==0 ? .15f : 0f);
+            set(raw,"Alarm clock",i%5==0 ? .8f : 0f);
+            long at=i*250L;
+            check(original.observe(pcm,raw,vector,at)==shared.observeProjected(pcm,raw,features,at),
+                    "identical temporal evidence");
+        }
+    }
+
     public static void main(String[] args) {
+        sharedFeatures();
         temporalVerifierTests();
         genericBellTests();
         roomTests();

@@ -29,6 +29,21 @@ public final class KnockImpacts {
 
     /** The extra evidence must be from this same window with both experimental modes on. */
     public boolean matches(float[] samples, float knock, float door, float wood, double confidence) {
+        return check(samples, knock, door, wood, confidence, null);
+    }
+
+    /** Only the weak, peak-only shortcut is subject to the extra review.
+     * An existing shape match or a strong observation always survives. */
+    public boolean matchesVerified(float[] samples, float[] raw,
+                                   double confidence, float[] embedding) {
+        if (raw == null || raw.length != 6) throw new IllegalArgumentException("Expected six phone scores");
+        // Preserve the original evidence in mixed doorbell/clock windows.
+        boolean isolated = raw[1] == 0 && raw[2] == 0 && raw[5] == 0;
+        return check(samples, raw[0], raw[3], raw[4], confidence, isolated ? embedding : null);
+    }
+
+    private boolean check(float[] samples, float knock, float door, float wood,
+                          double confidence, float[] embedding) {
         boolean usePeaks=knock + .7*Math.sqrt(door*wood)>=.09;
         boolean useShape=knock>=.012f;
         boolean supported=knock>0 && knock<=1 && confidence>=.875 && confidence<=1;
@@ -42,6 +57,7 @@ public final class KnockImpacts {
             energy[i]=sum/BLOCK+1e-10;
             ready[i]=false;
         }
+        boolean reviewed = false, allowShortcut = true;
         for (int i=6; i<COUNT-6; i++) {
             double center=energy[i];
             contrast[i]=0;
@@ -52,7 +68,13 @@ public final class KnockImpacts {
             if (contrast[i]<=2.5) continue;
             for (int j=Math.max(6,i-60);j<=i-8;j++) {
                 if (contrast[j]<=2.5 || Math.min(center,energy[j])<.12*Math.max(center,energy[j])) continue;
-                if (usePeaks && Math.min(contrast[i],contrast[j])>=6) return true;
+                if (usePeaks && Math.min(contrast[i],contrast[j])>=6) {
+                    if (!reviewed) {
+                        allowShortcut = !ImpactGuard.ambiguous(knock, confidence, embedding);
+                        reviewed = true;
+                    }
+                    if (allowShortcut) return true;
+                }
                 // Similar impact levels (within 6 dB) make an isolated loud clatter
                 // plus a weak fluctuation poor evidence, even with embedding support.
                 boolean balanced=supported && Math.min(center,energy[j])>=.25*Math.max(center,energy[j]);

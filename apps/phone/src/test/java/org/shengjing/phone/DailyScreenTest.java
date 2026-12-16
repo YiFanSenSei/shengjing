@@ -76,6 +76,9 @@ public class DailyScreenTest {
         try(var page=Robolectric.buildActivity(MainActivity.class).setup()){
             MainActivity home=page.get();
             Button wait=findButton(home.layout,"等候 30 分钟");
+            assertFalse(wait.isShown());
+            HomeActivityTest.click(home,"更多来访安排");
+            assertTrue(wait.isShown());
             assertFalse(wait.isEnabled());
             app.listening=true;
             app.sessionReport.begin(SystemClock.elapsedRealtime());
@@ -93,6 +96,7 @@ public class DailyScreenTest {
             wait.performClick();
             assertTrue(app.waitRemainingMs()>29*60_000L);
             assertTrue(app.waitRemainingMs()<=30*60_000L);
+            assertTrue(findButton(home.layout,"结束等候").isShown());
             findButton(home.layout,"结束等候").performClick();
             assertEquals(0,app.waitRemainingMs());
             assertTrue(app.listening);

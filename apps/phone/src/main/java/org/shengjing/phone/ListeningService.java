@@ -29,6 +29,26 @@ public final class ListeningService extends Service {
     private long session;
     private App app;
     private final Handler main=new Handler(Looper.getMainLooper());
+    private final CaptureInbox inbox=new CaptureInbox();
+    private final AudioDiagnostics diagnostics=new AudioDiagnostics();
+    private final Runnable drain=new Runnable(){
+        @Override public void run(){
+            // Bound the time spent in one UI callback even if capture keeps producing.
+            for(int i=0;i<CaptureInbox.LIMIT;i++){
+                CaptureInbox.Delivery next=inbox.poll();
+                if(next==null)return;
+                CaptureInbox.Window window=next.window();
+                if(!active(session) || window.revision()!=app.policy.evidenceRevision())continue;
+                if(next.discarded()>0){
+                    app.sessionReport.meter.discarded+=next.discarded();
+                    app.fieldRound.markChanged();
+                    if(!app.policy.isQuiet())app.clues.expired(SystemClock.elapsedRealtime());
+                }
+                handleFrame(window.result(),window.at(),diagnostics,window.dbfs(),window.inferenceMs());
+            }
+            if(active(session))main.post(this);
+        }
+    };
     private ListeningNotice notice;
     // Keep the locked-screen state current even if the capture worker stops posting frames.
     private final Runnable healthCheck=new Runnable(){
@@ -110,7 +130,6 @@ public final class ListeningService extends Service {
             recorder.startRecording();
             if(recorder.getRecordingState()!=AudioRecord.RECORDSTATE_RECORDING) throw new IllegalStateException();
             main.post(()->{if(active(token))app.status="正在本机监听：敲门 / 门铃 / 闹钟";});
-            AudioDiagnostics diagnostics=new AudioDiagnostics();
             int filled=0;
             float[] samples=new float[15600];
             long sampleAt = 0;
@@ -132,7 +151,7 @@ public final class ListeningService extends Service {
                 // Do not reuse partial PCM or ring contours across a pause, re-enable or mode switch.
                 long activeRevision=app.policy.evidenceRevision();
                 if (activeRevision != revision || now - lastAudio > ListeningMeter.GAP_MS) {
-                    if (activeRevision != revision) detector.restartEvidence();
+                    if (activeRevision != revision || filled != 0) detector.restartEvidence();
                     revision=activeRevision;
                     pending = filled = 0;
                     sampleAt = 0;
@@ -156,6 +175,7 @@ public final class ListeningService extends Service {
                 pending=0;
                 // Anchor the hop to the capture clock. A gap must not combine pre-gap and new audio.
                 if (sampleAt == 0 || lastAudio - sampleAt > ListeningMeter.GAP_MS) {
+                    if (filled != 0) detector.restartEvidence();
                     sampleAt = lastAudio;
                     filled = 0;
                 } else {
@@ -171,15 +191,22 @@ public final class ListeningService extends Service {
                 final double dbfs=AudioDiagnostics.rmsDbfs(samples);
                 stage=State.INFERENCE;
                 long started=SystemClock.elapsedRealtime();
-                SoundDetector.Result frame = detector.infer(samples, app.fieldRound.collectingWindows(), sampleAt,
-                        app.policy.isTemporal() && app.policy.isEnhanced() && !app.policy.isQuiet());
+                boolean quiet=app.policy.isQuiet();
+                boolean probe=app.fieldRound.collectingWindows();
+                boolean lesson=app.sounds.capturing() || app.sounds.melody.capturing();
+                SoundDetector.Skip skip=SoundDetector.skip(dbfs,quiet,lesson,probe);
+                SoundDetector.Result frame;
+                if(skip==SoundDetector.Skip.NONE){
+                    frame=detector.infer(samples,probe,sampleAt,
+                            app.policy.isTemporal() && app.policy.isEnhanced() && !quiet);
+                }else{
+                    // Continue input health, deadlines and levels, without thresholding faint sounds.
+                    detector.restartEvidence();
+                    frame=detector.heartbeat(skip);
+                }
                 long inferenceMs = SystemClock.elapsedRealtime() - started;
-                final long at = sampleAt;
-                final long captureRevision = revision;
-                main.post(() -> {
-                    if (active(token) && captureRevision == app.policy.evidenceRevision())
-                        handleFrame(frame, at, diagnostics, dbfs, inferenceMs);
-                });
+                if(inbox.offer(new CaptureInbox.Window(revision,sampleAt,dbfs,inferenceMs,frame)))
+                    main.post(drain);
             }
         } catch(InterruptedException e) { Thread.currentThread().interrupt(); }
         catch(Exception | LinkageError e) {
@@ -202,7 +229,11 @@ public final class ListeningService extends Service {
         app.checkPause(now);
         // This frame was captured while paused; it must not become the first alert on resume.
         if(paused && !app.policy.isQuiet())return;
-        app.sessionReport.measured(inferenceMs, lag, now);
+        switch(frame.skip) {
+            case NONE -> app.sessionReport.measured(inferenceMs, lag, now);
+            case PAUSED -> app.sessionReport.meter.paused++;
+            case ZERO -> app.sessionReport.meter.zero++;
+        }
         if (lag > ListeningMeter.EXPIRY_MS) {
             if (!app.policy.isQuiet()) app.clues.expired(now);
             app.fieldRound.markChanged();
@@ -214,7 +245,7 @@ public final class ListeningService extends Service {
         app.observeInput(at,dbfs);
         app.tickAgents(SystemClock.elapsedRealtime());
         if(app.levelListener!=null)app.levelListener.accept(dbfs);
-        app.featuresAvailable = frame.embedding != null;
+        app.featuresAvailable = frame.embedding != null || frame.featuresReady;
         if(dbfs==Double.NEGATIVE_INFINITY || app.blankInput){
             // Suppress the whole frame, including its model scores. A field round with a
             // skipped observation must not be counted as a continuous, comparable run.
@@ -224,10 +255,16 @@ public final class ListeningService extends Service {
             app.diagnosticsUpdatedAt=now;
             return;
         }
+        if(frame.skip==SoundDetector.Skip.PAUSED){
+            app.diagnostics="提醒已暂停，正在检查输入。恢复提醒后继续识别。";
+            app.diagnosticsUpdatedAt=now;
+            return;
+        }
         float[] scores = Arrays.copyOf(frame.raw, 3);
         Basis[] basis = {Basis.LOCAL, Basis.LOCAL, Basis.LOCAL};
         if (app.policy.isEnhanced() && app.featuresAvailable) {
-            AcousticModel.enhance(scores, frame.embedding);
+            if (frame.projection != null) frame.projection.enhance(scores);
+            else AcousticModel.enhance(scores, frame.embedding);
             for (int i = 0; i < scores.length; i++) {
                 if (scores[i] > frame.raw[i]) basis[i] = Basis.TRANSFER;
             }
@@ -303,6 +340,11 @@ public final class ListeningService extends Service {
         }
         app.fieldRound.recordWindow(at, scores, result.reasons, frame.probe);
         if (!app.policy.isQuiet()) app.clues.observe(at, scores, result.reasons, dbfs, lag);
+        if(!app.diagnosticsVisible && diagnostics.frames()>0 && result.actions.isEmpty()
+                && now-app.diagnosticsUpdatedAt<2000){
+            diagnostics.recordScores(scores);
+            return;
+        }
         app.diagnostics = diagnostics.updateLevel(dbfs, scores, result.reasons, frame.topLabel, frame.topScore,
                 inferenceMs, app.policy.isEnhanced()) + "\n采集至判定 " + lag + " ms"
                 + (app.featuresAvailable ? "" : "\n正在使用基础识别，声音学习暂不可用")
@@ -313,6 +355,8 @@ public final class ListeningService extends Service {
 
     @Override public void onDestroy() {
         running=false;
+        inbox.close();
+        main.removeCallbacks(drain);
         main.removeCallbacks(healthCheck);
         if(worker!=null)worker.interrupt();
         if(app.audioSession==session) {
