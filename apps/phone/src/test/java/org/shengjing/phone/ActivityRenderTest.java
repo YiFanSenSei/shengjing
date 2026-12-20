@@ -247,7 +247,20 @@ public class ActivityRenderTest {
                 checkText(content, activity.dp(48), out);
             }
             ScrollView scroll = findScroller(content);
-            if (scroll != null) scroll.scrollTo(0,0);
+            if(name.endsWith("home-visits")){
+                // Check the actual viewport after expansion, including the disclosure button.
+                assertNotNull(scroll);
+                scroll.computeScroll();
+                for(String label:new String[]{"收起来访安排","来访预约"}){
+                    Button row=PreferenceFlowTest.findButton(content,label);
+                    Rect r=new Rect();
+                    row.getDrawingRect(r);
+                    scroll.offsetDescendantRectToMyCoords(row,r);
+                    r.offset(0,-scroll.getScrollY());
+                    assertTrue(name+" "+label+" outside viewport: "+r+" / "+scroll.getHeight(),
+                            r.top>=0 && r.bottom<=scroll.getHeight());
+                }
+            }else if (scroll != null) scroll.scrollTo(0,0);
             if(name.endsWith("home-paused") || name.endsWith("home-start")){
                 String title=name.endsWith("home-paused")?"恢复真实提醒":"开始监听";
                 Button control=PreferenceFlowTest.findButton(content,title);
@@ -520,6 +533,21 @@ public class ActivityRenderTest {
         app.store.profile("combined");
         preview(MainActivity.class,prefix+"combined",w,h,scale,true);
         assertNull(shadowOf(app).getNextStartedService());
+    }
+
+    @Test @Config(sdk=35,qualifiers="zh-rCN-w360dp-h735dp-port-xxhdpi")
+    public void mutedPhoneWithLargerSystemFont() throws Exception {
+        org.junit.Assume.assumeTrue(OUTPUT!=null && !OUTPUT.isEmpty());
+        RuntimeEnvironment.setFontScale(1.15f);
+        try{
+            listen();
+            app.getSystemService(android.media.AudioManager.class)
+                .setRingerMode(android.media.AudioManager.RINGER_MODE_SILENT);
+            for(boolean dark:new boolean[]{false,true}){
+                app.store.visual("high_contrast",dark);
+                preview(MainActivity.class,(dark?"night":"sunny")+"-silent-window-live",360,735,1.15f,false);
+            }
+        }finally{RuntimeEnvironment.setFontScale(1f);}
     }
 
     @Test public void bothHomeThemesWithActiveTasks() throws Exception {

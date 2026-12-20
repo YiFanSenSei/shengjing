@@ -23,6 +23,7 @@ final class SoundLens extends View {
     private static final float TURN=(float)(2*Math.PI);
     private final PhoneScreen screen;
     private final Rect visibleArea=new Rect();
+    private final Rect source=new Rect();
     private final RectF bounds=new RectF();
     private final Paint paint=new Paint(Paint.ANTI_ALIAS_FLAG | Paint.DITHER_FLAG);
     private final Paint picture=new Paint(Paint.FILTER_BITMAP_FLAG);
@@ -151,9 +152,19 @@ final class SoundLens extends View {
         float width=scene.getWidth()*.5f;
         float sx=getWidth()/width, sy=Math.min(sx,getHeight()/310f);
         float top=getHeight()-342*sy;
-        if(top>0)c.drawColor(0xfffcf6e6);
-        bounds.set(0,top,getWidth(),getHeight());
-        c.drawBitmap(scene,null,bounds,picture);
+        // Extend the textured sky behind the header when a bigger font needs a second line.
+        // A flat fill here leaves a hard seam through the watch and settings buttons.
+        if(top>0){
+            source.set(0,0,scene.getWidth(),48);
+            bounds.set(0,0,getWidth(),top+24*sy);
+            c.drawBitmap(scene,source,bounds,picture);
+            source.set(0,48,scene.getWidth(),scene.getHeight());
+            bounds.set(0,top+24*sy,getWidth(),getHeight());
+            c.drawBitmap(scene,source,bounds,picture);
+        }else{
+            bounds.set(0,top,getWidth(),getHeight());
+            c.drawBitmap(scene,null,bounds,picture);
+        }
         if(!listening)return;
         c.save();
         c.translate(WindowScene.sunX(width)*sx,top+WindowScene.SUN_Y*sy);

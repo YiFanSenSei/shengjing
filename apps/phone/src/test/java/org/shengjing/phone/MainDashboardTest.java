@@ -8,8 +8,12 @@ import static org.shengjing.phone.PreferenceFlowTest.findButton;
 
 import android.Manifest;
 import android.content.Intent;
+import android.media.AudioManager;
 import android.os.Looper;
 import android.os.SystemClock;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.FrameLayout;
 import android.widget.Button;
 import java.util.concurrent.TimeUnit;
 import org.junit.Test;
@@ -34,6 +38,97 @@ public final class MainDashboardTest {
         app.listening=true;
         app.sessionReport.begin(SystemClock.elapsedRealtime());
         app.sessionReport.completedWindow(SystemClock.elapsedRealtime());
+    }
+
+    private static SoundLens artwork(View view){
+        if(view instanceof SoundLens lens)return lens;
+        if(view instanceof ViewGroup group)for(int i=0;i<group.getChildCount();i++){
+            SoundLens child=artwork(group.getChildAt(i));
+            if(child!=null)return child;
+        }
+        return null;
+    }
+
+    @Test @Config(qualifiers="zh-rCN-w392dp-h815dp-port-xxhdpi")
+    public void silentAndPartialNotificationWarningsKeepTheListeningHeader(){
+        listen();
+        AudioManager audio=app.getSystemService(AudioManager.class);
+        for(boolean dark:new boolean[]{false,true}){
+            audio.setRingerMode(AudioManager.RINGER_MODE_NORMAL);
+            app.store.visual("high_contrast",dark);
+            app.store.visual("opaque",true);
+            try(var controller=Robolectric.buildActivity(MainActivity.class).setup()){
+                var page=controller.get();
+                var lens=artwork(page.layout);
+                assertNotNull(lens);
+                var host=lens.getParent();
+                assertEquals(!dark,host instanceof FrameLayout);
+                audio.setRingerMode(AudioManager.RINGER_MODE_SILENT);
+                page.refresh();
+                assertTrue(shows(page.layout,"正在监听"));
+                assertTrue(shows(page.layout,"系统可能限制振动"));
+                assertSame(host,lens.getParent());
+                audio.setRingerMode(AudioManager.RINGER_MODE_NORMAL);
+                app.getSystemService(android.app.NotificationManager.class).deleteNotificationChannel(Alerts.STATUS);
+                page.refresh();
+                assertTrue(shows(page.layout,"监听状态通知已关闭"));
+                assertTrue(shows(page.layout,"正在监听"));
+                assertSame(host,lens.getParent());
+                Alerts.channels(app);
+                page.refresh();
+                assertFalse(shows(page.layout,"监听状态通知已关闭"));
+                assertSame(host,lens.getParent());
+            }
+        }
+    }
+
+    @Test public void staleButtonNeverReversesTheNewSession(){
+        try(var controller=Robolectric.buildActivity(MainActivity.class).setup()){
+            var page=controller.get();
+            Button action=findButton(page.layout,"开始监听");
+            action.setPressed(true);
+            listen();
+            ++app.audioSession;
+            page.refresh();
+            assertEquals("开始监听",action.getText().toString());
+            action.setPressed(false);
+            action.performClick();
+            assertNull(shadowOf(app).getNextStartedService());
+            assertEquals("停止监听",action.getText().toString());
+            ++app.audioSession;
+            action.performClick();
+            assertNull(shadowOf(app).getNextStartedService());
+            app.listening=false;
+            action.performClick();
+            assertNull(shadowOf(app).getNextStartedService());
+            assertEquals("开始监听",action.getText().toString());
+        }
+    }
+
+    @Test public void repeatedTapsSendOneRequestAndRecoverEvenWhenServiceDoesNotRespond(){
+        shadowOf(app).grantPermissions(Manifest.permission.RECORD_AUDIO,Manifest.permission.POST_NOTIFICATIONS);
+        try(var controller=Robolectric.buildActivity(MainActivity.class).setup()){
+            var page=controller.get();
+            Button action=findButton(page.layout,"开始监听");
+            action.performClick();
+            assertFalse(action.isEnabled());
+            assertNull(shadowOf(app).getNextStartedService().getAction());
+            action.performClick();
+            listen();
+            ++app.audioSession;
+            shadowOf(Looper.getMainLooper()).idleFor(150,TimeUnit.MILLISECONDS);
+            assertEquals("停止监听",action.getText().toString());
+            action.performClick();
+            assertNull(shadowOf(app).getNextStartedService());
+            shadowOf(Looper.getMainLooper()).idleFor(450,TimeUnit.MILLISECONDS);
+            action.performClick();
+            assertEquals("STOP",shadowOf(app).getNextStartedService().getAction());
+            assertFalse(action.isEnabled());
+            shadowOf(Looper.getMainLooper()).idleFor(3200,TimeUnit.MILLISECONDS);
+            assertTrue(action.isEnabled());
+            assertEquals("停止监听",action.getText().toString());
+            assertNull(shadowOf(app).getNextStartedService());
+        }
     }
 
     @Test public void setupAndComposeDoNotStartOrAuthorizeAnything(){
