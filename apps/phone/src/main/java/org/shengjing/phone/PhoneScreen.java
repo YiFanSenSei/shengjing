@@ -342,7 +342,10 @@ abstract class PhoneScreen extends Activity {
         else overridePendingTransition(R.anim.page_back,R.anim.page_close);
     }
     void toggleListening(){
-        if(app.listening){startService(Alerts.listeningAction(this,"STOP"));return;}
+        if(app.listening){
+            if(startService(Alerts.listeningAction(this,"STOP"))!=null)listeningRequested(false);
+            return;
+        }
         if(!microphone() || !notifications()){
             startActivity(new Intent(this,SetupActivity.class).putExtra(SetupActivity.START_REQUEST,true));
             return;
@@ -372,13 +375,19 @@ abstract class PhoneScreen extends Activity {
     }
     private boolean startRecorder(){
         if(app.listening || !microphone() || !notifications())return false;
-        try{startForegroundService(new Intent(this,ListeningService.class));return true;}
+        try{
+            if(startForegroundService(new Intent(this,ListeningService.class))==null)return false;
+            listeningRequested(true);
+            return true;
+        }
         catch(RuntimeException e){
             app.status="无法启动监听，请检查权限后重试";
             Toast.makeText(this,app.status,Toast.LENGTH_LONG).show();
             return false;
         }
     }
+    // Called only after an actual request, including one made through the consent dialog.
+    void listeningRequested(boolean start){}
     boolean microphone(){return checkSelfPermission(Manifest.permission.RECORD_AUDIO)==PackageManager.PERMISSION_GRANTED;}
     boolean notifications(){return getSystemService(android.app.NotificationManager.class).areNotificationsEnabled()
         && (Build.VERSION.SDK_INT<33 || checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)==PackageManager.PERMISSION_GRANTED);}

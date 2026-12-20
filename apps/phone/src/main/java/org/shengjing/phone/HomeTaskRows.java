@@ -2,12 +2,16 @@ package org.shengjing.phone;
 
 import android.graphics.Canvas;
 import android.graphics.Paint;
+import android.graphics.Rect;
 import android.graphics.Typeface;
 import android.os.SystemClock;
+import android.text.Layout;
 import android.text.SpannableString;
 import android.text.Spanned;
+import android.text.method.TransformationMethod;
 import android.text.style.ForegroundColorSpan;
 import android.text.style.StyleSpan;
+import android.text.style.TabStopSpan;
 import android.view.View;
 import android.widget.Button;
 import android.widget.LinearLayout;
@@ -16,32 +20,19 @@ import org.shengjing.core.HomeRequest.Goal;
 
 /** Show the agent's deadlines. Opening the assistant never changes or confirms a task. */
 final class HomeTaskRows {
-    private final MainActivity page;
-    private final Button[] labels=new Button[HomeAgent.LIMIT];
-    private final Track[] tracks=new Track[HomeAgent.LIMIT];
-    private final Goal[] goals=new Goal[HomeAgent.LIMIT];
+    private final Row[] rows=new Row[HomeAgent.LIMIT];
     private long revision=-1, nextMinute;
 
     HomeTaskRows(MainActivity page,LinearLayout parent){
-        this.page=page;
-        for(int i=0;i<labels.length;i++){
-            labels[i]=page.button(parent,"",()->page.go(HomeActivity.class));
-            labels[i].setLayoutParams(new LinearLayout.LayoutParams(-1,-2));
-            labels[i].setVisibility(View.GONE);
-            tracks[i]=new Track(page);
-            var params=new LinearLayout.LayoutParams(-1,page.dp(5));
-            if(!page.largeType()){
-                params.setMarginStart(page.dp(54));
-                params.setMarginEnd(page.dp(32));
-            }
-            params.bottomMargin=page.dp(12);
-            parent.addView(tracks[i],params);
-            tracks[i].setVisibility(View.GONE);
+        for(int i=0;i<rows.length;i++){
+            rows[i]=new Row(page);
+            rows[i].setVisibility(View.GONE);
+            parent.addView(rows[i],new LinearLayout.LayoutParams(-1,-2));
         }
     }
 
     boolean pressed(){
-        for(Button row:labels)if(row.isPressed())return true;
+        for(Row row:rows)if(row.label.isPressed())return true;
         return false;
     }
 
@@ -55,32 +46,85 @@ final class HomeTaskRows {
             int left=task.remaining(now);
             if(left==0)continue;
             nextMinute=Math.min(nextMinute,task.endsAt()-(left-1)*60_000L);
-            Goal goal=task.goal();
-            boolean changed=goal!=goals[n];
+            rows[n++].bind(task.goal(),left,task.totalMinutes());
+        }
+        for(int i=n;i<rows.length;i++){
+            rows[i].setVisibility(View.GONE);
+            rows[i].goal=null;
+        }
+    }
+
+    /** Keep one native button and its full spoken caption. Only the displayed separator
+     * changes: a tab aligns the timer, a line break gives long titles their own line. */
+    private static final class Row extends LinearLayout implements TransformationMethod {
+        final MainActivity page;
+        final Button label;
+        final Track track;
+        Goal goal;
+        int available;
+        float size;
+
+        Row(MainActivity page){
+            super(page);
+            this.page=page;
+            setOrientation(VERTICAL);
+            label=page.button(this,"",()->page.go(HomeActivity.class));
+            label.setLayoutParams(new LayoutParams(-1,-2));
+            label.setTransformationMethod(this);
+            track=new Track(page);
+            var rail=new LayoutParams(-1,page.dp(4));
+            rail.topMargin=-page.dp(12);
+            rail.bottomMargin=page.dp(13);
+            addView(track,rail);
+        }
+
+        void bind(Goal current,int left,int total){
+            boolean changed=current!=goal;
             if(changed){
-                AssistantUi.row(page,labels[n],AssistantUi.icon(goal),false);
-                page.type(labels[n],page.night?20:18,60);
-                goals[n]=goal;
+                goal=current;
+                AssistantUi.row(page,label,AssistantUi.icon(goal),false);
+                page.type(label,page.night?20:18,60);
+                label.setPadding(page.dp(4),page.dp(8),page.dp(4),page.dp(16));
             }
-            String title=HomeAgent.title(goal);
-            String text=title+" · 剩 "+left+" 分钟";
-            if(!text.contentEquals(labels[n].getText())){
-                var caption=new SpannableString(text);
-                caption.setSpan(new StyleSpan(Typeface.BOLD),0,title.length(),Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-                caption.setSpan(new ForegroundColorSpan(page.night?page.BLUE:page.muted),
-                        title.length(),text.length(),Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-                labels[n].setText(caption);
-            }
+            String text=HomeAgent.title(goal)+" · 剩 "+left+" 分钟";
+            if(!text.contentEquals(label.getText()))label.setText(text);
             int color=page.night?page.BLUE:goal==Goal.DELIVERY?0xffbc5b21:page.BLUE;
-            tracks[n].setRemaining(left/(float)task.totalMinutes(),color,changed);
-            n++;
+            track.setRemaining(left/(float)total,color,changed);
+            setVisibility(View.VISIBLE);
         }
-        for(int i=0;i<labels.length;i++){
-            int state=i<n?View.VISIBLE:View.GONE;
-            labels[i].setVisibility(state);
-            tracks[i].setVisibility(state);
-            if(i>=n)goals[i]=null;
+
+        @Override protected void onMeasure(int w,int h){
+            // Relative icons resolve after attachment. Align the rail with the actual text area.
+            var rail=(LayoutParams)track.getLayoutParams();
+            rail.leftMargin=label.getCompoundPaddingLeft();
+            rail.rightMargin=label.getCompoundPaddingRight();
+            int width=MeasureSpec.getSize(w)-rail.leftMargin-rail.rightMargin;
+            if(width!=available || size!=label.getTextSize()){
+                available=width;
+                size=label.getTextSize();
+                label.setText(label.getText());
+            }
+            super.onMeasure(w,h);
         }
+
+        @Override public CharSequence getTransformation(CharSequence source,View view){
+            String text=source.toString();
+            int end=text.indexOf(" · ");
+            if(end<0)return source;
+            var paint=label.getPaint();
+            var title=new SpannableString(text.substring(0,end));
+            title.setSpan(new StyleSpan(Typeface.BOLD),0,end,Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            int stop=available-(int)Math.ceil(paint.measureText(text,end+2,text.length()))-page.dp(2);
+            boolean inline=!page.largeType() && Layout.getDesiredWidth(title,paint)+page.dp(12)<=stop;
+            var caption=new SpannableString(text.replace(" · ",inline?" \t ":"  \n"));
+            caption.setSpan(new StyleSpan(Typeface.BOLD),0,end,Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            caption.setSpan(new ForegroundColorSpan(page.night?page.BLUE:page.muted),
+                    end+3,text.length(),Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            if(inline)caption.setSpan(new TabStopSpan.Standard(stop),0,text.length(),
+                    Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            return caption;
+        }
+        @Override public void onFocusChanged(View v,CharSequence text,boolean focused,int direction,Rect rect){}
     }
 
     // The label contains the full remaining time. This rounded rail is decorative only.
