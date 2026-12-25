@@ -174,7 +174,7 @@ public final class MainActivity extends PhoneScreen {
         devices.addView(shortcuts,new LinearLayout.LayoutParams(-1,-2));
         navigation(shortcuts,"学习家里的声音",R.drawable.ic_sound,SoundLearningActivity.class);
         navigation(shortcuts,"连接辅助设备",R.drawable.ic_devices,CompanionActivity.class);
-        text(layout,"声音在本机识别，不保存录音。声境不能替代紧急报警设备。",16);
+        text(layout,"声音在本机识别，不保存录音。知更不能替代紧急报警设备。",16);
         button(layout,"隐私与数据管理",this::privacy);
         button(layout,"诊断与测试工具",()->go(DiagnosticsActivity.class));
     }
@@ -224,8 +224,7 @@ public final class MainActivity extends PhoneScreen {
         bar.setOrientation(LinearLayout.HORIZONTAL);
         foreground.addView(bar,new LinearLayout.LayoutParams(-1,-2));
         bar.setMinimumHeight(dp(56));
-        TextView name=titled(bar,"声境",largeType()?21:24,largeType()?0:R.drawable.ic_sound);
-        name.setCompoundDrawableTintList(android.content.res.ColorStateList.valueOf(BLUE));
+        TextView name=titled(bar,"知更",largeType()?21:24,largeType()?0:R.drawable.ic_shengjing);
         name.setLayoutParams(new LinearLayout.LayoutParams(0,-2,1));
         Button watchLink=button(bar,"手表",()->go(SetupActivity.class));
         watchLink.setContentDescription("手表核对与手机权限");

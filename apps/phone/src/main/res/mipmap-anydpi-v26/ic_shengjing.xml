@@ -1,4 +1,10 @@
 <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
-    <background android:drawable="@android:color/white"/>
-    <foreground android:drawable="@drawable/ic_shengjing"/>
+    <background>
+        <shape android:shape="rectangle">
+            <solid android:color="#FCF7EE"/>
+        </shape>
+    </background>
+    <foreground>
+        <inset android:drawable="@drawable/ic_shengjing" android:inset="24%"/>
+    </foreground>
 </adaptive-icon>

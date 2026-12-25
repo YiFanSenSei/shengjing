@@ -32,7 +32,7 @@ public final class CompanionActivity extends PhoneScreen {
     @Override public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         heading(layout, "连接辅助设备", 28);
-        text(layout, "可选试验。把另一台装有声境的平板或手机放在门边，辅助判断较弱的声音。", 18);
+        text(layout, "可选试验。把另一台装有知更的平板或手机放在门边，辅助判断较弱的声音。", 18);
         LinearLayout controls = card();
         state = text(controls, "", 20);
         state.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
@@ -50,7 +50,7 @@ public final class CompanionActivity extends PhoneScreen {
         });
         LinearLayout help = card();
         heading(help, "首次连接", 21);
-        text(help, "两台设备使用同一版本的声境，先在系统蓝牙设置里配对。两端都开始监听并开启需要关注的声音。", 17);
+        text(help, "两台设备使用同一版本的知更，先在系统蓝牙设置里配对。两端都开始监听并开启需要关注的声音。", 17);
         button(help, "打开蓝牙设置", this::openBluetooth);
         text(help, "先在随身手机上点接收，选择门边设备。再于一分钟内在门边设备上点发送，选择随身手机。", 17);
         text(help, "本次连接通过加密蓝牙传递敲门、门铃和闹钟的分数及数据新鲜度。禁用类别发送零分。原始录音留在各自设备的临时内存中。", 17);
@@ -129,7 +129,7 @@ public final class CompanionActivity extends PhoneScreen {
                     .setNegativeButton("取消", null)
                     .show();
         } catch (SecurityException permissionLost) {
-            message("请在应用设置中允许声境连接附近设备。");
+            message("请在应用设置中允许知更连接附近设备。");
         }
     }
 

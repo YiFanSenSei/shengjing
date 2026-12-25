@@ -157,7 +157,7 @@ public final class VisitActivity extends PhoneScreen {
         LinearLayout shortcuts = card(body);
         heading(shortcuts,"直接选一项",20);
         for (Goal g : Goal.values()) button(shortcuts,VisitAgent.title(g),() -> prepare(g,30,Mode.AUTO,true));
-        text(shortcuts,"先看计划，确认后才开始。声境只判断来访声，不能辨认门外的人。",17);
+        text(shortcuts,"先看计划，确认后才开始。知更只判断来访声，不能辨认门外的人。",17);
         memory();
     }
 

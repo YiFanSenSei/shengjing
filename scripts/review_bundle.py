@@ -46,7 +46,7 @@ FORBIDDEN = re.compile(
     r'武汉大学|武大|Wuhan\s*University|(?<![A-Za-z])whu(?![A-Za-z])|\.edu\.cn|校内|'
     r'YiFanSenSei|shengjing704|sj_w_|[A-Z]:[\\/](?:Users|软创赛)[\\/]|\.git(?:[\\/]|$)', re.I)
 SUBSTITUTIONS = (
-    ('org.shengjing.phone', APP), ('声境·测试版', '声境·评审版'),
+    ('org.shengjing.phone', APP), ('知更·测试版', '知更·评审版'),
     ('校内', '可选'), ('whu', 'partner'), ('WHU', 'PARTNER'), ('sj_w', 'sj_p'), ('sj_W', 'sj_P'),
     ('CAMPUS', 'OPTIONAL'), ('campus', 'optional'),
 )

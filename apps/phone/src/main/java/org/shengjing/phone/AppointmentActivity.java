@@ -130,7 +130,7 @@ public final class AppointmentActivity extends PhoneScreen {
         if(rows.isEmpty()){
             LinearLayout box=card(body);
             heading(box,"有人要来？",22);
-            text(box,"在其他应用中选一条预约文字，通过系统分享给「声境 · 来访预约」。也可以直接在这里输入。",18);
+            text(box,"在其他应用中选一条预约文字，通过系统分享给「知更 · 来访预约」。也可以直接在这里输入。",18);
             primary(action(box,"试一条预约",this::example));
         }
         for(Entry entry:rows){
@@ -295,7 +295,7 @@ public final class AppointmentActivity extends PhoneScreen {
         page("准备等候");
         LinearLayout box=card(body);
         heading(box,entry.kind().title,22);
-        text(box,"预约时间 "+time(entry.at())+"。声境只能留意敲门和门铃，不能判断来人身份。",18);
+        text(box,"预约时间 "+time(entry.at())+"。知更只能留意敲门和门铃，不能判断来人身份。",18);
         if(!app.listening){
             text(box,"尚未开始监听。开启后会在本机收音，另行确认后才开始等候。停止请回首页。",18);
             primary(action(box,"手动开启监听",()->{

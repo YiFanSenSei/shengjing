@@ -31,7 +31,7 @@ public final class PersonalActivity extends PhoneScreen {
         navigation(devices,"提醒记录与反馈",R.drawable.ic_history,HistoryActivity.class);
         LinearLayout data=card();
         mark(heading(data,"数据与帮助",22),R.drawable.ic_devices);
-        text(data,"声音在本机处理，不保存录音。声境不能替代紧急报警设备。",17);
+        text(data,"声音在本机处理，不保存录音。知更不能替代紧急报警设备。",17);
         button(data,"隐私与数据管理",this::privacy);
         button(data,"诊断与测试工具",()->go(DiagnosticsActivity.class));
         String number=AppFiling.read(this).number();
