@@ -394,7 +394,7 @@ abstract class PhoneScreen extends Activity {
     void systemSettings(boolean notification){
         Intent intent=notification?new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE,getPackageName())
             :new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,Uri.parse("package:"+getPackageName()));
-        try{startActivity(intent);}catch(ActivityNotFoundException e){Toast.makeText(this,"请在系统设置中打开声境的应用详情",Toast.LENGTH_LONG).show();}
+        try{startActivity(intent);}catch(ActivityNotFoundException e){Toast.makeText(this,"请在系统设置中打开知更的应用详情",Toast.LENGTH_LONG).show();}
     }
     void channelSettings(String channel){
         Intent intent=new Intent(Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS)
@@ -423,7 +423,7 @@ abstract class PhoneScreen extends Activity {
         text(body,"分享预约文字时只在本机提取，保存后只保留类别、时间和提醒状态。重启后恢复预约提醒，不开启麦克风。可在“来访预约”中删除。",17);
         button(body,"管理来访预约",()->go(AppointmentActivity.class));
         if(AppFiling.read(this).direct()){
-            text(body,"点“发送给 DeepSeek 规划”时，声境会把本次文字、正在等的任务类别和相关声音线索类别转给 DeepSeek 生成草稿。请先删去个人信息。录音、提醒记录和家庭习惯不上传。",17);
+            text(body,"点“发送给 DeepSeek 规划”时，知更会把本次文字、正在等的任务类别和相关声音线索类别转给 DeepSeek 生成草稿。请先删去个人信息。录音、提醒记录和家庭习惯不上传。",17);
             text(body,"草稿由你确认后才开始。返回本机或离开页面会取消等待，已发送的内容无法撤回。点“仅用本机规划”不会发送。",17);
         } else if(BuildConfig.CLOUD_PLANS){
             text(body,"检查团队邀请码时，只向你核对的服务地址发送邀请码，不发送任务，不调用模型。",17);

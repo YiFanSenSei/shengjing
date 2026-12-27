@@ -69,7 +69,7 @@ public class ListeningStabilityTest {
             assertTrue(app.startHome(app.home.draft(HomeRequest.parse("等家人半小时，留意闹钟20分钟").items)));
             long end=app.events.waitingUntil(), waitId=app.events.waitId();
             service.recovering(INPUT,1,now());
-            assertEquals("声境 · 正在恢复收音",title());
+            assertEquals("知更 · 正在恢复收音",title());
             assertTrue(notification().extras.getString(Notification.EXTRA_TEXT).contains("第 1 次重试"));
             assertTrue(app.waitIssue().contains("正在恢复收音"));
             assertTrue(new ListeningHealth(app).stalled);

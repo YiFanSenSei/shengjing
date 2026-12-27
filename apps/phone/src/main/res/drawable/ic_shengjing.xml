@@ -1,15 +1,16 @@
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:aapt="http://schemas.android.com/aapt"
-    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
-    <path android:pathData="M0,0H108V108H0Z">
-        <aapt:attr name="android:fillColor">
-            <gradient android:startX="12" android:startY="8" android:endX="94" android:endY="102"
-                android:startColor="#20A5DF" android:centerColor="#1459CF" android:endColor="#553ABE"/>
-        </aapt:attr>
-    </path>
-    <path android:pathData="M0,42C32,23 71,88 108,48 L108,74 C53,99 45,45 0,73Z" android:fillColor="#4437E5FF"/>
-    <path android:pathData="M54,22A32,32 0,1 1,54 86A32,32 0,1 1,54 22Z"
-        android:strokeWidth="1.6" android:strokeColor="#AFFFFFFF" android:fillColor="#23FFFFFF"/>
-    <path android:pathData="M33,51V57 M40,46V62 M47,39V69 M54,33V75 M61,43V65 M68,40V68 M75,50V58"
-        android:strokeWidth="4.4" android:strokeColor="#FFFFFF" android:strokeLineCap="round"/>
+    android:width="26dp" android:height="26dp"
+    android:viewportWidth="840" android:viewportHeight="840">
+    <group android:translateX="-178" android:translateY="-218">
+        <path android:fillColor="#F75715"
+            android:pathData="M390,898 C540,896 709,788 709,660 C709,593 665,543 603,524 C640,409 730,335 826,347 C844,350 863,357 880,372 C908,400 919,433 926,485 C955,551 969,602 966,658 C956,837 791,997 598,987 C518,985 446,951 390,898 Z"/>
+        <path android:fillColor="#075252"
+            android:pathData="M313,666 C314,456 478,289 666,289 C754,289 833,322 880,372 C863,358 844,351 826,348 C730,336 641,409 604,525 C520,501 421,528 362,591 C337,616 321,642 313,666 Z"/>
+        <path android:fillColor="#075252"
+            android:pathData="M319,766 C304,640 421,561 532,561 C614,561 661,601 661,666 C661,746 600,811 516,851 C468,874 417,891 390,898 C330,925 249,925 215,867 C240,873 265,865 283,853 C296,844 305,834 313,823 C318,816 322,808 328,796 C352,741 409,701 474,701 C520,701 546,725 546,755 C546,776 534,795 510,804 C546,810 579,779 579,740 C579,697 544,661 482,661 C414,661 345,703 319,766 Z"/>
+        <path android:fillColor="#075252"
+            android:pathData="M885,389 L981,363 L923,463 Q912,426 885,389 Z M774,437 A27,27 0,1 1,828 437 A27,27 0,1 1,774 437 Z"/>
+        <path android:fillColor="#FCF7EE"
+            android:pathData="M760,437 C763,460 780,474 799,472 C780,483 752,464 760,437 Z"/>
+    </group>
 </vector>

@@ -65,7 +65,7 @@ final class ListeningNotice {
             }
             if(warned || (lastWarning>=0 && now-lastWarning<60_000L))return;
             if(!health.blank && app.sessionReport.sinceLastWindow(now)<OUTAGE_MS)return;
-            String title=health.blank?"声境暂时收不到声音":"声境长时间未能处理声音";
+            String title=health.blank?"知更暂时收不到声音":"知更长时间未能处理声音";
             String detail=health.blank?"持续收到空白音频，请检查麦克风。恢复输入后会自动继续。":
                     "这段时间可能漏掉提醒。请回到首页检查，若一直未恢复，请停止后重新开始监听。";
             Notification warning=new Notification.Builder(app,Alerts.INTERRUPTED)

@@ -23,7 +23,7 @@ final class Alerts {
             Notification note=new Notification.Builder(c,INTERRUPTED)
                 .setSmallIcon(android.R.drawable.stat_notify_error)
                 .setVisibility(Notification.VISIBILITY_PRIVATE).setOnlyAlertOnce(true)
-                .setContentTitle("声境已停止监听").setContentText(state.title)
+                .setContentTitle("知更已停止监听").setContentText(state.title)
                 .setStyle(new Notification.BigTextStyle().bigText(state.title))
                 .setContentIntent(open(c)).setAutoCancel(true).build();
             c.getSystemService(NotificationManager.class).notify(INTERRUPTED_ID,note);
@@ -94,7 +94,7 @@ final class Alerts {
         boolean preparing=app.sessionReport.windows==0;
         boolean caution=!health.headline.isEmpty();
         suggest=suggest && !caution && !preparing;
-        String title=caution?"声境 · "+health.headline:preparing?"声境正在准备监听":"声境正在本机监听";
+        String title=caution?"知更 · "+health.headline:preparing?"知更正在准备监听":"知更正在本机监听";
         String detail=caution?health.detail:preparing?"正在等待第一段声音":
                 suggest?"有一条家庭场景建议，点此查看":"停止监听可释放麦克风";
         if(caution && !quiet && (health.noDelivery() || health.blank || health.stalled))

@@ -1,7 +1,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
           xmlns:tools="http://schemas.android.com/tools">
     <uses-permission android:name="android.permission.INTERNET" />
-    <application android:label="声境"
+    <application android:label="知更"
                  android:usesCleartextTraffic="false"
                  tools:replace="android:label">
         <meta-data android:name="shengjing.appFiling" android:value="${shengjingAppFiling}" />

@@ -532,7 +532,7 @@ public final class HomeActivity extends PhoneScreen {
             }
         });
         if (direct) {
-            text(box,"点下方发送，本句、任务类别和相关声音线索会经声境转给 DeepSeek。请隐去个人信息。不发录音，计划由你确认。",16);
+            text(box,"点下方发送，本句、任务类别和相关声音线索会经知更转给 DeepSeek。请隐去个人信息。不发录音，计划由你确认。",16);
             primary(button(box,"发送给 DeepSeek 规划",()->cloudPlan(box,error)));
         }
         Button prepare=localAction=button(box,direct ? "仅用本机规划" : "生成家庭计划",() -> {

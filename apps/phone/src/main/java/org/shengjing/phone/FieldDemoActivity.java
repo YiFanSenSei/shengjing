@@ -41,7 +41,7 @@ public final class FieldDemoActivity extends PhoneScreen {
         button(wrist,"本轮在手表未看到提醒",()->{app.fieldRound.observeWatch(false);refresh();});
         finish=button(round,"结束本轮并保存摘要",()->{app.fieldRound.complete(app.history);refresh();});
         copy=button(round,"复制本轮摘要",()->{
-            getSystemService(ClipboardManager.class).setPrimaryClip(ClipData.newPlainText("声境现场演示",app.fieldRound.summary(app.history)));
+            getSystemService(ClipboardManager.class).setPrimaryClip(ClipData.newPlainText("知更现场演示",app.fieldRound.summary(app.history)));
             Toast.makeText(this,"已复制本轮摘要",Toast.LENGTH_SHORT).show();
         });
         export=button(round,"保存本轮手机事件文件",this::chooseDestination);
