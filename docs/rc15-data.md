@@ -1,6 +1,6 @@
 # RC15 门铃与相似提示音的独立性
 
-[冻结清单](../evaluation/rc15_sources.json)包括 55 份不同录音，逐条取整到毫秒后共 836.801 秒。**没有新增能确认实机录制条件且作者独立的主门铃**，`door` 组为空，无法据此估计陌生家庭的门铃召回率。另有 1 份新作者弱证据门铃、9 份旧作者门铃场景、2 份入门代理和 43 份干扰。采集与筛选时未运行声境识别。
+[冻结清单](../evaluation/rc15_sources.json)包括 55 份不同录音，逐条取整到毫秒后共 836.801 秒。**没有新增能确认实机录制条件且作者独立的主门铃**，`door` 组为空，无法据此估计陌生家庭的门铃召回率。另有 1 份新作者弱证据门铃、9 份旧作者门铃场景、2 份入门代理和 43 份干扰。采集与筛选时未运行知更识别。
 
 ## 各组怎样统计
 
@@ -26,7 +26,7 @@
 | KVV_Audio · [COMTelph-LANDLINE PHONE_Ringing Long 01_KVV AUDIO_VEF TA 68](https://freesound.org/people/KVV_Audio/sounds/735654/) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)，另见[许可索引](https://openverse.org/audio/9caa9146-d12c-47e4-b983-22459107f8fe) |
 | Julio César Martín Rodríguez（afectos.de.sonido）· [TELEFONILLO BEEP DOOR PHONE.wav](https://freesound.org/people/afectos.de.sonido/sounds/582031/) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
 
-15 份住宅录音来自 Florian Schmid、Paul Primus、Alexander Fichtinger、Tara Jadidi、Tobias Morocutti 和 Gerhard Widmer 发布的 [RealDESED](https://zenodo.org/records/20056072)。只取单文件元数据标为 CC0 的原件，使用该库 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 事件标注，筛选后将秒四舍五入到毫秒。`split` 指上游存储分区，所有样本在声境中均为留出回放。
+15 份住宅录音来自 Florian Schmid、Paul Primus、Alexander Fichtinger、Tara Jadidi、Tobias Morocutti 和 Gerhard Widmer 发布的 [RealDESED](https://zenodo.org/records/20056072)。只取单文件元数据标为 CC0 的原件，使用该库 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 事件标注，筛选后将秒四舍五入到毫秒。`split` 指上游存储分区，所有样本在知更中均为留出回放。
 
 - `same_creator` 中 003149、005289、005670 的录制者明确提到门铃，前两条还含来电。004309 描述他人在门外按铃。003125、003407、003551、003656、004439 根据响铃、门厅、走向门口或开门等场景推断，其中 003551 的文字说明尤其简略。上游 `bell_ringing` 还涵盖其他铃声，不能核实每台设备或排除播放音效。
 - `same_entry` 的 003076 为开门时铃响。上述两组共 12 个 `bell_ringing` 区间。`home_phone` 有 7 个 `phone_ringing` 区间，仅用于来电或提示音干扰。另有 004765 的录制说明提到门铃，原始和汇总标注都没有响铃区间，已排除。

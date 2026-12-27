@@ -74,7 +74,7 @@ def aggregate(pairs, practice=False):
 
 def result_text(pairs, practice=False):
     totals, by_sound, excluded = aggregate(pairs, practice)
-    lines = ['声境终验汇总（'+('合成演练' if practice else '现场观察')+'）',
+    lines = ['知更终验汇总（'+('合成演练' if practice else '现场观察')+'）',
              f"固定配置场次 {totals['rounds']}，累计 {totals['seconds']:.1f} 秒"]
     lines.append(f"待确认铃声 {totals['uncertain_rings']} 次，单独计数。已排除模拟提醒 {totals['simulated_excluded']} 次。")
     lines.append(f"手机请求 {totals['requested']} 次，其中腕上看到 {totals['wrist_seen']} 次，"

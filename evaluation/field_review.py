@@ -169,7 +169,7 @@ def render(device, observer, *, practice=False):
         body = '<p>本轮未采集独立的佩戴者回应。</p>'
     section('佩戴者察觉与辨认', body)
     return (f'<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
-            f'<title>声境 · {title}</title><style>{STYLE}</style><main><header><p class="tag">{tag}</p><h1>声境 · {title}</h1>'
+            f'<title>知更 · {title}</title><style>{STYLE}</style><main><header><p class="tag">{tag}</p><h1>知更 · {title}</h1>'
             f'<p>场次 {escape(device["round"])}　·　手机计时 {result["duration_s"]:.1f} 秒　·　已排除 {result["simulated_excluded"]} 条模拟提醒</p>'
             f'</header>{"".join(sections)}</main></html>')
 
@@ -193,7 +193,7 @@ def choose_files():
     root = Tk()
     root.withdraw()
     try:
-        practice = messagebox.askyesnocancel('声境 · 验收报告', '这次使用的是合成演练数据吗？\n选择“否”将生成现场观察报告。')
+        practice = messagebox.askyesnocancel('知更 · 验收报告', '这次使用的是合成演练数据吗？\n选择“否”将生成现场观察报告。')
         if practice is None:
             return
         inputs = []
@@ -203,7 +203,7 @@ def choose_files():
                 return
             inputs.append(Path(filename))
         dest = filedialog.asksaveasfilename(title='保存本轮报告', defaultextension='.html',
-                                            initialfile='声境验收报告.html', filetypes=[('HTML', '*.html')])
+                                            initialfile='知更验收报告.html', filetypes=[('HTML', '*.html')])
         if dest:
             try:
                 write_report(*inputs, Path(dest), practice=practice)

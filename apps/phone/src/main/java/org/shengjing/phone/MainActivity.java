@@ -224,7 +224,14 @@ public final class MainActivity extends PhoneScreen {
         bar.setOrientation(LinearLayout.HORIZONTAL);
         foreground.addView(bar,new LinearLayout.LayoutParams(-1,-2));
         bar.setMinimumHeight(dp(56));
-        TextView name=titled(bar,"知更",largeType()?21:24,largeType()?0:R.drawable.ic_shengjing);
+        TextView name=heading(bar,"知更",largeType()?21:24);
+        if(!largeType()){
+            // Preserve the robin's own colors. The dark surface needs a light backing.
+            name.setCompoundDrawableTintList(null);
+            name.setCompoundDrawablesRelativeWithIntrinsicBounds(
+                    night?R.drawable.ic_robin_badge:R.drawable.ic_shengjing,0,0,0);
+            name.setCompoundDrawablePadding(dp(10));
+        }
         name.setLayoutParams(new LinearLayout.LayoutParams(0,-2,1));
         Button watchLink=button(bar,"手表",()->go(SetupActivity.class));
         watchLink.setContentDescription("手表核对与手机权限");

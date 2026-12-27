@@ -76,7 +76,7 @@ jobs:
           manifest = ET.parse(sys.argv[1]).getroot()
           app = manifest.find("application")
           assert manifest.get("package") == "org.shengjing.jury"
-          assert app.get(android + "label") == "声境·评审版"
+          assert app.get(android + "label") == "知更·评审版"
           assert app.get(android + "debuggable", "false") == "false"
           assert app.get(android + "testOnly", "false") == "false"
           assert app.get(android + "allowBackup") == "false"
@@ -105,7 +105,7 @@ jobs:
           manifest = ET.parse(sys.argv[1]).getroot()
           app = manifest.find("application")
           assert manifest.get("package") == "org.shengjing.phone"
-          assert app.get(android + "label") == "声境"
+          assert app.get(android + "label") == "知更"
           assert app.get(android + "debuggable", "false") == "false"
           assert app.get(android + "testOnly", "false") == "false"
           assert app.get(android + "allowBackup") == "false"

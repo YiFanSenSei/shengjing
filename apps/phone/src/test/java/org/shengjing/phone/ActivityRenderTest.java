@@ -38,6 +38,22 @@ public class ActivityRenderTest {
     private static final String OUTPUT = System.getenv("SHENGJING_UI_DIR");
     private final App app = (App) RuntimeEnvironment.getApplication();
 
+    @Test public void brandKeepsItsOwnColorsOnBothSurfaces() {
+        app.store.visual("follow_system",false);
+        for (boolean dark : new boolean[]{false,true}) {
+            app.store.visual("high_contrast",dark);
+            try (var screen=Robolectric.buildActivity(MainActivity.class).setup()) {
+                var matches=new java.util.ArrayList<View>();
+                screen.get().getWindow().getDecorView().findViewsWithText(matches,"知更",View.FIND_VIEWS_WITH_TEXT);
+                TextView brand=matches.stream().filter(TextView.class::isInstance)
+                        .map(TextView.class::cast).filter(view->"知更".contentEquals(view.getText()))
+                        .findFirst().orElseThrow();
+                assertNotNull(brand.getCompoundDrawablesRelative()[0]);
+                assertNull(brand.getCompoundDrawableTintList());
+            }
+        }
+    }
+
     /** Use the same adaptive icon resource as the launcher, with the Android test device's mask. */
     @Test public void connectedLauncherIcon() throws IOException {
         org.junit.Assume.assumeTrue(BuildConfig.CLOUD_PLANS && !BuildConfig.DEBUG && OUTPUT!=null);

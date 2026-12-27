@@ -1,0 +1,10 @@
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="oval">
+            <size android:width="30dp" android:height="30dp"/>
+            <solid android:color="#FCF7EE"/>
+        </shape>
+    </item>
+    <item android:drawable="@drawable/ic_shengjing"
+        android:left="3dp" android:top="3dp" android:right="3dp" android:bottom="3dp"/>
+</layer-list>
