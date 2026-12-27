@@ -13,13 +13,17 @@ ALLOWED_SUFFIXES = {
     '.pro', '.js', '.ts', '.tsx', '.jsx', '.css', '.html', '.sql', '.proto',
 }
 ALLOWED_NAMES = {'.gitignore', '.gitattributes', 'codeowners', 'pre-commit', 'pre-push', 'license', '.env.example'}
-# Public, reviewed binary assets (path -> max bytes). The blank questionnaire
+# Public, reviewed binary assets (path -> exact Git blob). The blank questionnaire
 # form holds no responses, names, or contact details; it is the only approved
 # exception to the binary and size rules. New entries need an explicit review
 # and a policy PR, never a wildcard or a directory prefix.
 REVIEWED_ASSETS = {
-    'docs/questionnaire/声境_调查问卷_A4竖版_4K_300DPI.pdf': 1024 * 1024,
+    'docs/questionnaire/知更_调查问卷_A4竖版_4K_300DPI.pdf': '86cbd74c4b358fe30438a3c081ccd080f4c62e86',
 }
+# Accept the former blank form only in past snapshots. Do not allow a new
+# file, including a completed questionnaire, to reuse either reviewed path.
+HISTORICAL_FORM = ('docs/questionnaire/声境_调查问卷_A4竖版_4K_300DPI.pdf',
+                   'ab40645f76163895aeb613b3e4a7707d90e93045')
 PATTERNS = {
     'private-key': r'-----BEGIN (?:RSA |EC |OPENSSH |DSA )?PRIVATE KEY-----',
     'github-token': r'\b(?:gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{30,})\b',
@@ -92,15 +96,19 @@ def scan(staged=False, history=False, ref='HEAD'):
             if (mode, oid, path) in seen:
                 continue
             seen.add((mode, oid, path))
-            for reason in path_findings(path) + content_findings(path.encode()):
-                issues.add(('file', reason))
             if mode not in {'100644', '100755'}:
                 issues.add(('file', 'symlink-or-submodule'))
                 continue
+            if history and revision != refs[0] and (path, oid) == HISTORICAL_FORM:
+                continue
+            for reason in path_findings(path) + content_findings(path.encode()):
+                issues.add(('file', reason))
             size = int(git('cat-file', '-s', oid))
-            reviewed_limit = REVIEWED_ASSETS.get(path)
-            if reviewed_limit is not None:
-                if size > reviewed_limit:
+            approved = REVIEWED_ASSETS.get(path)
+            if approved is not None:
+                if oid != approved:
+                    issues.add(('file', 'unreviewed-asset-content'))
+                if size > MAX_SIZE:
                     issues.add(('file', 'reviewed-asset-over-limit'))
                 continue
             if size > MAX_SIZE:

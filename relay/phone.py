@@ -191,7 +191,7 @@ def monitor(service, planner):
 def pair_phone(wifi, live, name="whu"):
     from .phone_usb import PhoneBridge, PhoneError
     host = choose_address(local_addresses()) if wifi else server.HOST
-    print("正在检查 USB 授权和声境联网版。不会安装应用或开启麦克风。", flush=True)
+    print("正在检查 USB 授权和知更联网版。不会安装应用或开启麦克风。", flush=True)
     bridge = None
     try:
         with PhoneBridge() as bridge:
@@ -235,7 +235,7 @@ def main():
         return
     if not sys.stdin.isatty():
         raise SystemExit("请在本机终端操作，或使用 --self-test。")
-    print("声境 · 手机配对服务    |    每次最多 30 分钟\n")
+    print("知更 · 手机配对服务    |    每次最多 30 分钟\n")
     print("请先安装 RC9 可选联网调试版，连接 USB 并在手机上授权调试。")
     if args.live_usb:
         pair_phone(False, True, args.provider)

@@ -63,6 +63,22 @@ class GuardTests(unittest.TestCase):
         for path in guard.REVIEWED_ASSETS:
             self.assertEqual([], guard.path_findings(path))
         self.assertTrue(guard.path_findings('docs/questionnaire/other.pdf'))
+        self.assertTrue(guard.path_findings(guard.HISTORICAL_FORM[0]))
+
+    def test_only_the_reviewed_blank_form_can_be_staged(self):
+        root = Path(__file__).resolve().parents[1]
+        with tempfile.TemporaryDirectory() as tmp, contextlib.chdir(tmp):
+            guard.git('init')
+            name = next(iter(guard.REVIEWED_ASSETS))
+            form = Path(name)
+            form.parent.mkdir(parents=True)
+            form.write_bytes((root / name).read_bytes())
+            guard.git('add', '--', name)
+            with contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(0, guard.scan(staged=True))
+                form.write_bytes(b'%PDF-1.4\nchanged form')
+                guard.git('add', '--', name)
+                self.assertEqual(1, guard.scan(staged=True))
 
     def test_staged_content_and_deleted_history(self):
         old = os.getcwd()

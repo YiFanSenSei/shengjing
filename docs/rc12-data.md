@@ -22,7 +22,7 @@
 ## 出处和复核
 
 - 20 条来自 [Freesound](https://freesound.org/) 的公开高质量 Ogg 预览。检索包含英语、法语、西班牙语、德语、意大利语、葡萄牙语、荷兰语和俄语等关键词。逐项要求列表显示 Creative Commons 0，主门铃另核原始页面。清单保留公开声音编号、出处和预览地址，不导出账户档案。
-- 4 条来自 [RealDESED 记录 20056072](https://zenodo.org/records/20056072)，按单个文件元数据确认 [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)。官方 validation 的 004845、003271、000984 均有 `phone_ringing` 标注且场景描述明确为手机闹钟。官方 train 的 001510 描述了开窗后在房内摇小铃，有 `bell_ringing` 区间。这里的 `split` 指下载来源，声境使用方式统一为 `role=holdout`。
+- 4 条来自 [RealDESED 记录 20056072](https://zenodo.org/records/20056072)，按单个文件元数据确认 [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)。官方 validation 的 004845、003271、000984 均有 `phone_ringing` 标注且场景描述明确为手机闹钟。官方 train 的 001510 描述了开窗后在房内摇小铃，有 `bell_ringing` 区间。这里的 `split` 指下载来源，知更使用方式统一为 `role=holdout`。
 - [FSD50K](https://zenodo.org/records/4060432) 的 Doorbell 类在本地已收集 107 条开发和 37 条评估录音，本轮不重复使用。原库中称为 bell、alarm 或 ding 的事件不能直接当作门铃。已有 Wikimedia Commons 门铃素材同样不重复计入。
 - [OtoLogic 的机械式 Tone04](https://otologic.jp/free/se/doorbell01.html) 有 National 实机、近距与远距说明，公开下载链接此次返回 403，未纳入。若后续可按[该站许可](https://otologic.jp/free/license.html)取得，应按 CC BY 4.0 标明 OtoLogic、作品来源、许可及所做转换，并作为同一台设备的距离对照。该页其他多组音色明确用拟音或合成器制作，不可一并当作实机录音。[另一份家庭录音](https://huggingface.co/datasets/maxF6YsK/ambient_sounds)虽有机械门铃标注，本次未查到明确许可，未下载。
 

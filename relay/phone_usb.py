@@ -18,9 +18,9 @@ _USB_VERSIONS = {b"2.0.0-beta13-assisted", b"2.0.0-rc1-assisted", b"2.0.0-rc7-as
 _LOCAL = Path(__file__).resolve().parents[1] / "tmp/device-tools/platform-tools/adb.exe"
 _LAN = tuple(map(ipaddress.ip_network, ("10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16")))
 _DEVICE = "请只连接一部实体手机，打开 USB 调试，解锁并允许此电脑调试。"
-_APP = "请先安装声境 RC9 可选联网调试版。正式版不接受电脑配对。"
+_APP = "请先安装知更 RC9 可选联网调试版。正式版不接受电脑配对。"
 _PORT = "USB 转发未成功。请检查连接，关闭之前的测试服务后重试。"
-_COPY = "配对未写入。请检查 USB 授权和可调试版本。如有旧配对，请先在声境点「忘记电脑配对」。"
+_COPY = "配对未写入。请检查 USB 授权和可调试版本。如有旧配对，请先在知更点「忘记电脑配对」。"
 _CLEANUP = "连接已断开或配对已更换，无法确认清理。请关闭服务，在手机上忘记旧配对。"
 _UNCERTAIN_PORT = "无法确认 USB 转发状态。请关闭服务，拔下并重新连接手机。"
 

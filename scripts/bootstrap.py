@@ -33,7 +33,7 @@ if __name__=='__main__':
             (assets/'yamnet_label_list.txt').write_bytes(model.read('yamnet_label_list.txt'))
         credits = json.loads((ROOT / 'evaluation/transfer-credits.json').read_text(encoding='utf8'))
         lines = ['端侧特征来自 Google YAMNet（Apache 2.0）。',
-                 '声境使用 FSD50K 中的 CC0 和以下 CC BY 3.0 素材训练分类器。原音经过重采样和混音，应用内只包含模型。',
+                 '知更使用 FSD50K 中的 CC0 和以下 CC BY 3.0 素材训练分类器。原音经过重采样和混音，应用内只包含模型。',
                  'https://creativecommons.org/licenses/by/3.0/']
         for item in credits:
             lines.append(f"{item['title']} · {item['author']}\n{item['source']}")

@@ -138,9 +138,9 @@ def render_batch(batch):
     return f"""<!doctype html><html lang="zh-CN"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
-<title>声境 · 多场验收汇总</title><style>{STYLE}
+<title>知更 · 多场验收汇总</title><style>{STYLE}
 h3{{margin-bottom:.25rem}}body{{overflow-wrap:anywhere}}.tag{{letter-spacing:.05em}}</style>
-<header><p class="tag">{label}</p><h1>声境 · 多场验收汇总</h1>
+<header><p class="tag">{label}</p><h1>知更 · 多场验收汇总</h1>
 <p>选择 {batch.selected} 份文件，纳入 {batch.accepted} 场，按版本和完整起始设置分为 {len(batch.groups)} 组。</p>
 <p>报告不列文件名、场次号或单次事件。设备、真实住宅数量、参与者类别、是否同一声源和是否锁屏，仍要单独核实。</p></header>
 <section><h2>先核对分母</h2>{issues}
@@ -167,7 +167,7 @@ def choose_files():
     root.withdraw()
     try:
         field_data = messagebox.askyesnocancel(
-            '声境 · 汇总多场观察', '所选记录全部是真实现场观察吗？\n'
+            '知更 · 汇总多场观察', '所选记录全部是真实现场观察吗？\n'
             '选“是”仅汇总现场实测。选“否”生成演练报告。\n'
             '请勿把播放录音、模拟和实测混在一起。', default=messagebox.NO, parent=root)
         if field_data is None:
@@ -182,21 +182,21 @@ def choose_files():
             detail += f'\n另有 {len(batch.issues)-10} 项，请按原因分组核对。'
         message = (f'纳入 {batch.accepted} 场，共 {len(batch.groups)} 个设置组。\n'
                    f'{detail}\n是否保存不含场次编号的汇总？')
-        if not messagebox.askyesno('声境 · 核对场次', message, parent=root):
+        if not messagebox.askyesno('知更 · 核对场次', message, parent=root):
             return
         dest = filedialog.asksaveasfilename(title='请在项目仓库外另存新文件', defaultextension='.html',
-                                            initialfile='声境-多场验收汇总.html',
+                                            initialfile='知更-多场验收汇总.html',
                                             filetypes=[('离线报告', '*.html')], parent=root)
         if not dest:
             return
         try:
             write_batch(batch, dest)
         except FileExistsError:
-            messagebox.showerror('声境', '已有同名文件，请另选文件名。没有覆盖旧报告。', parent=root)
+            messagebox.showerror('知更', '已有同名文件，请另选文件名。没有覆盖旧报告。', parent=root)
         except BAD_INPUT:
-            messagebox.showerror('声境', '未能写入报告，请核对所选文件和保存位置。', parent=root)
+            messagebox.showerror('知更', '未能写入报告，请核对所选文件和保存位置。', parent=root)
         else:
-            messagebox.showinfo('声境', '已保存。请在本机打开报告核对样本量和排除项。', parent=root)
+            messagebox.showinfo('知更', '已保存。请在本机打开报告核对样本量和排除项。', parent=root)
     finally:
         root.destroy()
 

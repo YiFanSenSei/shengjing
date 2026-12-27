@@ -218,7 +218,7 @@ public final class HouseholdCoachReplay {
     }
 
     private void run() {
-        OUT.println("声境 · 家庭任务合成回放（离线，不用录音或模型）");
+        OUT.println("知更 · 家庭任务合成回放（离线，不用录音或模型）");
         learn();
         adapt();
         partial();

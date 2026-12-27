@@ -56,7 +56,7 @@ def _certificate(host):
 
         run(tool, "-genkeypair", "-alias", "phone", "-storetype", "PKCS12", "-keystore", "session.p12",
             "-storepass:env", "SJ_TEMP_STORE", "-keyalg", "EC", "-groupname", "secp256r1",
-            "-sigalg", "SHA256withECDSA", "-dname", "CN=Shengjing local pairing",
+            "-sigalg", "SHA256withECDSA", "-dname", "CN=Zhigeng local pairing",
             "-startdate", "-2M", "-validity", "1", "-ext", "SAN=IP:" + host,
             "-ext", "BC:c=ca:false", "-ext", "KU:c=digitalSignature", "-ext", "EKU=serverAuth")
         pem = Path(folder, "session.pem")

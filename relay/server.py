@@ -280,7 +280,7 @@ class Planner:
 
 class Handler(BaseHTTPRequestHandler):
     timeout = 4
-    server_version = "Shengjing"
+    server_version = "Zhigeng"
     sys_version = ""
 
     def log_message(self, *args):

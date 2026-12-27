@@ -244,7 +244,7 @@ final class CompanionLink {
                 if (current != this) throw new IOException("Cancelled");
                 socket.connect();
             } else {
-                server = adapter.listenUsingRfcommWithServiceRecord("Shengjing", SERVICE);
+                server = adapter.listenUsingRfcommWithServiceRecord("Zhigeng", SERVICE);
                 if (current != this) throw new IOException("Cancelled");
                 socket = server.accept(CONNECT_MS);
                 close(server);

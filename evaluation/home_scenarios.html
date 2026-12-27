@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';script-src 'unsafe-inline';base-uri 'none'">
-<title>声境 · 家庭助手演练</title>
+<title>知更 · 家庭助手演练</title>
 <style>
 :root{color-scheme:light;--ink:#102846;--muted:#405e79;--blue:#104bab;--edge:#c3d6eb;--accent:#155bcc}
 *{box-sizing:border-box}
@@ -11,7 +11,7 @@ body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 95% 12%,#bc
 main{width:min(1140px,94%);margin:auto;padding:27px 0}
 header,.brand,.progress,.eyebrow,.item,.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .brand{font-weight:750;font-size:23px}
-svg{width:46px;height:46px;background:linear-gradient(145deg,#2990ff,#103cb4);border-radius:15px;box-shadow:0 6px 15px #16429738}
+.brand svg{width:46px;height:46px;padding:4px;background:#fcf7ee;border-radius:15px;box-shadow:0 6px 15px #16429738}
 header small,footer,p,.note,.counter{font-size:16px;color:var(--muted)}
 h1{font-size:clamp(28px,3.65vw,43px);line-height:1.35;letter-spacing:.02em;margin:24px 0 17px}
 h2,h3,p{margin:0}
@@ -54,11 +54,16 @@ section,aside{min-width:0;padding:clamp(16px,2.2vw,28px)}
 footer{margin:18px 4px 0}
 [hidden]{display:none!important}
 @media(max-width:820px){main{max-width:675px}.grid{grid-template-columns:1fr;gap:14px}.scene{min-height:0}nav b{display:none}}
-@media(max-width:480px){main{padding:16px 0}.brand{font-size:20px}svg{width:37px;height:37px}h1{margin-top:16px}nav button{font-size:17px;line-height:1.45;padding:8px 5px}nav{padding:5px;gap:4px}.glass{border-radius:22px}h2{font-size:21px}.progress{gap:5px}.bar button{padding:7px}.bar{gap:4px}.scene p,.item{font-size:17px}.item{padding:12px}#actions button{font-size:18px}.stat{padding:10px}.grid{margin-top:13px}}
+@media(max-width:480px){main{padding:16px 0}.brand{font-size:20px}.brand svg{width:37px;height:37px}h1{margin-top:16px}nav button{font-size:17px;line-height:1.45;padding:8px 5px}nav{padding:5px;gap:4px}.glass{border-radius:22px}h2{font-size:21px}.progress{gap:5px}.bar button{padding:7px}.bar{gap:4px}.scene p,.item{font-size:17px}.item{padding:12px}#actions button{font-size:18px}.stat{padding:10px}.grid{margin-top:13px}}
 @media(prefers-reduced-transparency:reduce){.glass{background:white;backdrop-filter:none}}
 </style>
 <main>
- <header><div class="brand"><svg viewBox="0 0 46 46" aria-hidden="true"><path d="M9 21v4m7-10v16m7-23v30m7-21v12m7-8v4" stroke="white" stroke-width="4" stroke-linecap="round"/></svg>声境 · 家庭助手</div><small>离线演练 · 固定样例</small></header>
+ <header><div class="brand"><svg viewBox="178 218 840 840" aria-hidden="true" fill="#075252">
+  <path fill="#F75715" d="M390 898C540 896 709 788 709 660C709 593 665 543 603 524C640 409 730 335 826 347C844 350 863 357 880 372C908 400 919 433 926 485C955 551 969 602 966 658C956 837 791 997 598 987C518 985 446 951 390 898Z"/>
+  <path d="M313 666C314 456 478 289 666 289C754 289 833 322 880 372C863 358 844 351 826 348C730 336 641 409 604 525C520 501 421 528 362 591C337 616 321 642 313 666Z"/>
+  <path d="M319 766C304 640 421 561 532 561C614 561 661 601 661 666C661 746 600 811 516 851C468 874 417 891 390 898C330 925 249 925 215 867C240 873 265 865 283 853C296 844 305 834 313 823C318 816 322 808 328 796C352 741 409 701 474 701C520 701 546 725 546 755C546 776 534 795 510 804C546 810 579 779 579 740C579 697 544 661 482 661C414 661 345 703 319 766Z"/>
+  <path d="M885 389L981 363L923 463Q912 426 885 389Z"/><circle cx="801" cy="437" r="27"/>
+</svg>知更 · 家庭助手</div><small>离线演练 · 固定样例</small></header>
  <h1>家人和快递都快到了，闹钟又响了</h1>
  <nav class="glass" aria-label="选择场景">
   <button data-case="a" aria-pressed="true"><b>01</b>多项任务</button>

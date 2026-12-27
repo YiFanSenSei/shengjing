@@ -81,7 +81,7 @@ public final class FieldDemoActivity extends PhoneScreen {
     private void chooseDestination(){
         pendingRound=app.fieldRound.roundCode();
         Intent intent=new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
-            .setType("application/json").putExtra(Intent.EXTRA_TITLE,"shengjing-"+pendingRound+".json");
+            .setType("application/json").putExtra(Intent.EXTRA_TITLE,"知更-"+pendingRound+".json");
         try{startActivityForResult(intent,1);}
         catch(ActivityNotFoundException e){Toast.makeText(this,"没有可用的文件保存位置",Toast.LENGTH_LONG).show();}
     }

@@ -27,7 +27,7 @@
 | j_soundeffects · [Open Door Buzzer on 1979 Mercury Zephyr Sedan](https://freesound.org/s/636005/) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | bogenseeberg · [lastbell.Posledny Zvonok](https://freesound.org/s/592591/) | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
 
-[RealDESED](https://zenodo.org/records/20056072) 由 Florian Schmid、Paul Primus、Alexander Fichtinger、Tara Jadidi、Tobias Morocutti 和 Gerhard Widmer 发布。仅选取元数据声明 CC0 的原录音，事件标注依据该库 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 条款使用，筛选后将秒四舍五入到毫秒。所有 `split=train` 均指上游存储分区，声境只用于回放。该库的 `bell_ringing` 包含多类铃声，仅保留录制者说明提到门铃，或明确描述响铃后去开入户门等情境的条目。类别依据场景推断，无法核实设备型号或排除录制者使用播放音效。没有明确许可的 [Edge Impulse Doorbell Chimes](https://studio.edgeimpulse.com/public/237590/latest/acquisition/testing) 未下载录音。[OpenGameArt](https://opengameart.org/content/doorbell-ring) 转引的既有 Wikimedia 音频和 [BeepBox 合成门铃](https://opengameart.org/content/doorbell) 也未纳入。
+[RealDESED](https://zenodo.org/records/20056072) 由 Florian Schmid、Paul Primus、Alexander Fichtinger、Tara Jadidi、Tobias Morocutti 和 Gerhard Widmer 发布。仅选取元数据声明 CC0 的原录音，事件标注依据该库 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 条款使用，筛选后将秒四舍五入到毫秒。所有 `split=train` 均指上游存储分区，知更只用于回放。该库的 `bell_ringing` 包含多类铃声，仅保留录制者说明提到门铃，或明确描述响铃后去开入户门等情境的条目。类别依据场景推断，无法核实设备型号或排除录制者使用播放音效。没有明确许可的 [Edge Impulse Doorbell Chimes](https://studio.edgeimpulse.com/public/237590/latest/acquisition/testing) 未下载录音。[OpenGameArt](https://opengameart.org/content/doorbell-ring) 转引的既有 Wikimedia 音频和 [BeepBox 合成门铃](https://opengameart.org/content/doorbell) 也未纳入。
 
 ## 历史重叠检查
 

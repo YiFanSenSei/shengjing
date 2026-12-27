@@ -28,7 +28,7 @@ def source_file(downloads, row, fetch):
         request = row['url']
         if request.startswith('https://upload.wikimedia.org/'):
             request = Request(request, headers={
-                'User-Agent': 'ShengjingAudioEval/1.0 (https://github.com/YiFanSenSei/shengjing; noncommercial academic sound event evaluation)'})
+                'User-Agent': 'ZhigengAudioEval/1.0 (https://github.com/YiFanSenSei/shengjing; noncommercial academic sound event evaluation)'})
         with urlopen(request, timeout=60) as response:
             data = response.read(32_000_001)
         if hashlib.sha256(data).hexdigest() != row['sha256']:
