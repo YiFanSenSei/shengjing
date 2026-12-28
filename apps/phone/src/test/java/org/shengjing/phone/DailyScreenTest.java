@@ -105,6 +105,28 @@ public class DailyScreenTest {
         }
     }
 
+    @Test public void rapidSecondTapOnClosingReminderDoesNotStopListening(){
+        shadowOf(app).grantPermissions(Manifest.permission.RECORD_AUDIO,Manifest.permission.POST_NOTIFICATIONS);
+        app.listening=true;
+        Alerts.show(app,app.policy.observe(Policy.Kind.KNOCK,.9f,1000).alert);
+        long id=app.latestId;
+        try(var page=Robolectric.buildActivity(MainActivity.class).setup()){
+            MainActivity home=page.get();
+            findButton(home.layout,"已看到").performClick();
+            var looper=shadowOf(Looper.getMainLooper());
+            looper.idle();
+            home.refresh();
+            assertEquals(EventHistory.Feedback.ACK,app.history.find(id).feedback);
+            Button stop=findButton(home.layout,"停止监听");
+            stop.performClick();
+            assertNull(shadowOf(app).getNextStartedService());
+            looper.idleFor(android.view.ViewConfiguration.getDoubleTapTimeout()+1,
+                    java.util.concurrent.TimeUnit.MILLISECONDS);
+            stop.performClick();
+            assertEquals("STOP",shadowOf(app).getNextStartedService().getAction());
+        }
+    }
+
     @Test public void oneTapConfirmsDisplayedReminderEvenWhenNextEventHasArrived() {
         shadowOf(app).grantPermissions(Manifest.permission.POST_NOTIFICATIONS);
         Alerts.show(app,app.policy.observe(Policy.Kind.KNOCK,.9f,1000).alert);

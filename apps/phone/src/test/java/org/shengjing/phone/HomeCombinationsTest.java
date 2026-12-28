@@ -31,6 +31,31 @@ public final class HomeCombinationsTest {
             ONCE="等家人半小时，别反复提醒，留意闹钟20分钟",
             THREE="等快递20分钟，等家人半小时，留意闹钟15分钟";
 
+    @Test public void durationRepliesReviseOnlyTheCurrentDraftUntilConfirmation(){
+        shadowOf(app).grantPermissions(Manifest.permission.RECORD_AUDIO,Manifest.permission.POST_NOTIFICATIONS);
+        app.listening=true;
+        long now=SystemClock.elapsedRealtime();
+        app.sessionReport.begin(now);
+        app.sessionReport.completedWindow(now);
+        try(var controller=Robolectric.buildActivity(HomeActivity.class).setup()){
+            var page=controller.get();
+            click(page,"等家人");
+            Button outdated=findButton(page.layout,"60 分钟");
+            click(page,"10 分钟");
+            assertTrue(findButton(page.layout,"10 分钟").isSelected());
+            outdated.performClick();
+            assertTrue(shows(page.layout,"等家人 · 10 分钟"));
+            assertEquals(0,app.home.count());
+            click(page,"取消这份计划");
+            assertEquals(0,app.home.count());
+            click(page,"等家人");
+            click(page,"60 分钟");
+            click(page,"确认并开始");
+            assertEquals(1,app.home.count());
+            assertEquals(60,app.home.tasks().get(0).totalMinutes());
+        }
+    }
+
     @Test public void localChoicesOpenRealReviewWithoutListeningOrSending() {
         try (var page=Robolectric.buildActivity(HomeActivity.class).setup()) {
             var s=page.get();

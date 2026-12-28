@@ -4,7 +4,6 @@ import android.app.NotificationManager;
 import android.content.Intent;
 import android.graphics.Rect;
 import android.graphics.drawable.Drawable;
-import android.graphics.drawable.RotateDrawable;
 import android.view.Gravity;
 import android.widget.ImageButton;
 import android.graphics.Typeface;
@@ -29,10 +28,11 @@ import org.shengjing.core.Policy;
 
 public final class MainActivity extends PhoneScreen {
     private static final DateTimeFormatter HOUR=DateTimeFormatter.ofPattern("HH:mm");
-    private Button assistant,houseButton,moreVisits;
+    private Button assistant,houseButton,moreVisits,deviceDisclosure,privacyLink,diagnosticsLink;
+    private LinearLayout devices,monitorText;
+    private boolean deviceExpanded,sideBySide,urgentActions;
     private LinearLayout visitOptions,activeVisit,pauseControls;
     private HomeTaskRows taskRows;
-    private RotateDrawable visitChevron;
     private boolean visitsExpanded,openingVisits,composeHome;
     private long nextWatchRead;
     private String lastWatchSummary;
@@ -47,6 +47,8 @@ public final class MainActivity extends PhoneScreen {
     private long displayedRevision=-1;
     private long refreshRecentAt=Long.MAX_VALUE;
     java.util.function.LongSupplier wallTime=System::currentTimeMillis;
+    private long sceneMinute=Long.MIN_VALUE;
+    private WindowScene.Light light=WindowScene.Light.DAY;
     private Button timed;
     private long displayedId=-1;
     private boolean showingWait;
@@ -72,7 +74,9 @@ public final class MainActivity extends PhoneScreen {
     @Override protected void onResume(){
         displayedRevision=-1; // Recheck age after returning from the lock screen.
         nextWatchRead=0;
+        sceneMinute=Long.MIN_VALUE;
         super.onResume();
+        showDevices();
         app.levelListener=onLevel;
         lens.invalidate();
     }
@@ -91,26 +95,18 @@ public final class MainActivity extends PhoneScreen {
 
     @Override public void onCreate(Bundle state){
         super.onCreate(state);
-        int gutter=layout.getPaddingLeft();
-        layout.setPadding(gutter,0,gutter,dp(28));
-        layout.setClipToPadding(false);
+        deviceExpanded=state!=null && state.getBoolean("deviceExpanded");
+        buildHeader();
         panorama=new FrameLayout(this);
-        // Cancel only the handset gutter. On a large tablet retain the page's reading width.
-        int bleed=Math.min(gutter,dp(24));
-        var panel=new LinearLayout.LayoutParams(-1,-2);
-        panel.setMargins(-bleed,0,-bleed,0);
-        layout.addView(panorama,panel);
+        layout.addView(panorama,new LinearLayout.LayoutParams(-1,-2));
         foreground=new LinearLayout(this);
         foreground.setOrientation(LinearLayout.VERTICAL);
-        int side=bleed+dp(largeType()?0:5);
-        foreground.setPadding(side,0,side,0);
         panorama.addView(foreground,new FrameLayout.LayoutParams(-1,-2));
-        buildHeader();
         priority=stack(foreground);
         buildMonitor();
         activeVisit=stack(layout);
         usual=stack(layout);
-        house=stack(usual);
+        house=card(usual);
         houseTitle=stack(house);
         houseTitle.setGravity(Gravity.CENTER_VERTICAL);
         homeStatus=heading(houseTitle,"",night?23:21);
@@ -126,9 +122,17 @@ public final class MainActivity extends PhoneScreen {
         latestMeta=text(recent,"",16);
         latest.setCompoundDrawablePadding(dp(10));
         latest.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
-        acknowledge=button(recent,"已看到",()->sendBroadcast(new Intent(this,FeedbackReceiver.class)
-            .setAction("ACK").putExtra("id",displayedId)));
+        acknowledge=button(recent,"已看到",()->{
+            // The stop button moves up as the reminder closes. Ignore the second half
+            // of a double tap without affecting acknowledgement of another reminder.
+            if(app.listening)acceptNextTapAt=Math.max(acceptNextTapAt,
+                    SystemClock.uptimeMillis()+android.view.ViewConfiguration.getDoubleTapTimeout());
+            sendBroadcast(new Intent(this,FeedbackReceiver.class).setAction("ACK").putExtra("id",displayedId));
+        });
         primary(acknowledge);
+        acknowledge.setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.ic_helper_check,0,0,0);
+        acknowledge.setCompoundDrawablePadding(dp(8));
+        acknowledge.addOnLayoutChangeListener((v,l,t,r,b,ol,ot,or,ob)->centerIcon(acknowledge));
         pendingList=button(recent,"查看待反馈提醒",()->startActivity(
                 new Intent(this,HistoryActivity.class).putExtra(HistoryActivity.PENDING_ONLY,true)));
         detail=button(recent,"查看这条提醒",()->startActivity(new Intent(this,HistoryActivity.class)
@@ -136,14 +140,9 @@ public final class MainActivity extends PhoneScreen {
         linkStyle(detail,0);
         pauseFooter=stack(layout);
         LinearLayout tools=card();
+        tools.setPadding(dp(16),dp(3),dp(16),dp(3));
         moreVisits=button(tools,"更多来访安排",this::toggleVisits);
         linkStyle(moreVisits,R.drawable.ic_door);
-        visitChevron=new RotateDrawable();
-        visitChevron.setDrawable(getDrawable(R.drawable.ic_next));
-        visitChevron.setFromDegrees(90);
-        visitChevron.setToDegrees(270);
-        moreVisits.setCompoundDrawablesRelativeWithIntrinsicBounds(
-                getDrawable(R.drawable.ic_door),null,visitChevron,null);
         visitOptions=new LinearLayout(this);
         visitOptions.setOrientation(LinearLayout.VERTICAL);
         tools.addView(visitOptions,new LinearLayout.LayoutParams(-1,-2));
@@ -162,8 +161,9 @@ public final class MainActivity extends PhoneScreen {
         history=button(tools,"查看提醒记录与反馈",()->go(HistoryActivity.class));
         linkStyle(history,R.drawable.ic_history);
         navigation(tools,"刚才没提醒？",R.drawable.ic_bell,MissedActivity.class);
-        LinearLayout devices=card();
-        heading(devices,"设备与提醒",21);
+        deviceDisclosure=button(tools,"设备与帮助",this::toggleDevices);
+        linkStyle(deviceDisclosure,R.drawable.ic_devices);
+        devices=card();
         watch=text(devices,"",17);
         setup=button(devices,"设置权限与手表",()->go(SetupActivity.class));
         linkStyle(setup,R.drawable.ic_watch);
@@ -174,9 +174,45 @@ public final class MainActivity extends PhoneScreen {
         devices.addView(shortcuts,new LinearLayout.LayoutParams(-1,-2));
         navigation(shortcuts,"学习家里的声音",R.drawable.ic_sound,SoundLearningActivity.class);
         navigation(shortcuts,"连接辅助设备",R.drawable.ic_devices,CompanionActivity.class);
-        text(layout,"声音在本机识别，不保存录音。知更不能替代紧急报警设备。",16);
-        button(layout,"隐私与数据管理",this::privacy);
-        button(layout,"诊断与测试工具",()->go(DiagnosticsActivity.class));
+        text(layout,"声音在本机识别，不保存录音。知更不能替代紧急报警设备。",16)
+                .setPadding(dp(6),dp(8),dp(6),dp(6));
+        privacyLink=button(layout,"隐私与数据管理",this::privacy);
+        diagnosticsLink=button(layout,"诊断与测试工具",()->go(DiagnosticsActivity.class));
+        linkStyle(privacyLink,R.drawable.ic_person);
+        linkStyle(diagnosticsLink,R.drawable.ic_tune);
+        showDevices();
+    }
+
+    @Override protected void onSaveInstanceState(Bundle out){
+        out.putBoolean("deviceExpanded",deviceExpanded);
+        super.onSaveInstanceState(out);
+    }
+
+    private void showDevices(){
+        // Keep direct links in the simplified large-print layout.
+        boolean always=elder || largeType() || app.store.visual("readable");
+        int visible=always || deviceExpanded ? View.VISIBLE : View.GONE;
+        deviceDisclosure.setVisibility(always?View.GONE:View.VISIBLE);
+        devices.setVisibility(visible);
+        privacyLink.setVisibility(visible);
+        diagnosticsLink.setVisibility(visible);
+        shortcuts.setVisibility(elder?View.GONE:View.VISIBLE);
+        show(deviceDisclosure,deviceExpanded?"收起设备与帮助":"设备与帮助");
+        disclosure(deviceDisclosure,deviceExpanded);
+    }
+
+    private void toggleDevices(){
+        deviceExpanded=!deviceExpanded;
+        showDevices();
+        if(!deviceExpanded)return;
+        revealContent(devices);
+        // Scroll just enough to expose the first destination after expanding.
+        devices.post(()->{
+            if(deviceExpanded && devices.isShown()){
+                Rect r=new Rect(0,0,devices.getWidth(),setup.getBottom()+dp(8));
+                devices.requestRectangleOnScreen(r,!motionEnabled());
+            }
+        });
     }
 
     @SuppressWarnings("deprecation")
@@ -222,22 +258,27 @@ public final class MainActivity extends PhoneScreen {
         LinearLayout bar=new LinearLayout(this);
         bar.setGravity(Gravity.CENTER_VERTICAL);
         bar.setOrientation(LinearLayout.HORIZONTAL);
-        foreground.addView(bar,new LinearLayout.LayoutParams(-1,-2));
-        bar.setMinimumHeight(dp(56));
-        TextView name=heading(bar,"知更",largeType()?21:24);
+        layout.addView(bar,new LinearLayout.LayoutParams(-1,-2));
+        bar.setMinimumHeight(dp(largeType()?52:60));
+        TextView name=heading(bar,"知更",largeType()?21:34);
         if(!largeType()){
             // Preserve the robin's own colors. The dark surface needs a light backing.
             name.setCompoundDrawableTintList(null);
-            name.setCompoundDrawablesRelativeWithIntrinsicBounds(
-                    night?R.drawable.ic_robin_badge:R.drawable.ic_shengjing,0,0,0);
-            name.setCompoundDrawablePadding(dp(10));
+            Drawable bird=getDrawable(night?R.drawable.ic_robin_badge:R.drawable.ic_shengjing).mutate();
+            bird.setBounds(0,0,dp(38),dp(38));
+            name.setCompoundDrawablesRelative(bird,null,null,null);
+            name.setCompoundDrawablePadding(dp(6));
         }
         name.setLayoutParams(new LinearLayout.LayoutParams(0,-2,1));
-        Button watchLink=button(bar,"手表",()->go(SetupActivity.class));
+        LinearLayout tools=new LinearLayout(this);
+        tools.setGravity(Gravity.CENTER_VERTICAL);
+        tools.setBackground(new Glass.Surface(this,Glass.DOCK,32));
+        bar.addView(tools,new LinearLayout.LayoutParams(-2,-2));
+        Button watchLink=button(tools,"手表",()->go(SetupActivity.class));
         watchLink.setContentDescription("手表核对与手机权限");
         watchLink.setTextColor(INK);
         watchLink.setBackground(Glass.control(this,Glass.ROW,22));
-        watchLink.setPadding(dp(6),dp(5),dp(6),dp(5));
+        watchLink.setPadding(dp(11),dp(5),dp(4),dp(5));
         watchLink.setMinWidth(dp(48));
         watchLink.setMinimumWidth(dp(48));
         if(!largeType()){
@@ -257,26 +298,30 @@ public final class MainActivity extends PhoneScreen {
         settings.setImageTintList(android.content.res.ColorStateList.valueOf(INK));
         settings.setBackground(Glass.control(this,Glass.ROW,24));
         settings.setOnClickListener(v->go(OptionsActivity.class));
-        bar.addView(settings,new LinearLayout.LayoutParams(dp(48),dp(48)));
+        View dividerLine=new View(this);
+        dividerLine.setBackgroundColor(divider());
+        tools.addView(dividerLine,new LinearLayout.LayoutParams(Math.max(1,dp(1)/2),dp(22)));
+        tools.addView(settings,new LinearLayout.LayoutParams(dp(48),dp(48)));
     }
 
     private void buildMonitor(){
         hero=stack(foreground);
         lens=new SoundLens(this);
-        status=heading(hero,"",27);
+        monitorText=stack(hero);
+        status=heading(monitorText,"",27);
         status.setPadding(0,0,0,0);
         status.setIncludeFontPadding(false);
         status.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
-        pauseSlot=stack(hero);
-        mode=text(hero,"",night?18:16);
+        pauseSlot=stack(monitorText);
+        mode=text(monitorText,"",night?18:16);
         mode.setPadding(0,dp(4),0,0);
         mode.setIncludeFontPadding(false);
         signal=stack(hero);
         listen=button(hero,"开始监听",this::pressListen);
         primary(listen);
-        type(listen,21,night?56:52);
+        type(listen,21,54);
         listen.setPadding(dp(16),dp(7),dp(18),dp(7));
-        listen.setCompoundDrawableTintList(android.content.res.ColorStateList.valueOf(onAccent()));
+        listen.setCompoundDrawableTintList(listen.getTextColors());
         listen.setCompoundDrawablePadding(dp(6));
         listen.addOnLayoutChangeListener((v,l,t,r,b,ol,ot,or,ob)->centerIcon(listen));
         monitor=stack(layout);
@@ -284,6 +329,7 @@ public final class MainActivity extends PhoneScreen {
         deliveryHint=text(monitor,"",16);
         deliveryHint.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
         accessStart=button(monitor,"大字、听障模式与家人协助",()->go(AccessActivity.class));
+        linkStyle(accessStart,R.drawable.ic_person);
         pauseGroup=stack(pauseSlot);
         pauseControls=new LinearLayout(this);
         pauseControls.setGravity(Gravity.CENTER);
@@ -361,7 +407,16 @@ public final class MainActivity extends PhoneScreen {
         listen.setEnabled(true);
         if(wasListening==null || wasListening!=app.listening){
             wasListening=app.listening;
-            listen.setBackground(Glass.control(this,app.listening?Glass.STOP:Glass.PRIMARY,night?15:28));
+            boolean stop=app.listening;
+            // Acknowledge is the only filled action during an alert. Stop keeps its own
+            // square icon, neutral surface and hit area even when the layout contracts.
+            listen.setBackground(Glass.control(this,stop?Glass.STOP:Glass.PRIMARY,28));
+            type(listen,stop?17:21,stop?50:54);
+            listen.setTypeface(Typeface.DEFAULT,stop?Typeface.NORMAL:Typeface.BOLD);
+            listen.setTextColor(new android.content.res.ColorStateList(
+                    new int[][]{{-android.R.attr.state_enabled},{}},new int[]{muted,stop?INK:onAccent()}));
+            listen.setCompoundDrawableTintList(stop?android.content.res.ColorStateList.valueOf(
+                    night?0xffffa08e:0xffb33229):listen.getTextColors());
             listen.setCompoundDrawablesRelativeWithIntrinsicBounds(
                     app.listening?R.drawable.ic_front_stop:R.drawable.ic_front_play,0,0,0);
         }
@@ -389,7 +444,12 @@ public final class MainActivity extends PhoneScreen {
     // Use the full backdrop only when the headline and choices fit to the left of the sun.
     // Warnings, a waiting response and large type always take precedence over artwork.
     private void monitorLayout(ListeningHealth health) {
-        place(pauseGroup,health.quiet?pauseSlot:app.home.count()==0?monitor:pauseFooter,false);
+        place(pauseGroup,health.quiet?pauseSlot:!pendingReminder && app.home.count()==0?monitor:pauseFooter,false);
+        if(urgentActions!=pendingReminder){
+            urgentActions=pendingReminder;
+            prominence(assistant,!urgentActions);
+            if(titleStyle==2)prominence(houseButton,!urgentActions);
+        }
         var config=getResources().getConfiguration();
         boolean urgent=pendingReminder || promotedHouse || health.quiet || health.stalled
                 || health.blank || app.sessionReport.state.needsAttention()
@@ -403,7 +463,8 @@ public final class MainActivity extends PhoneScreen {
         int titleSize=kind==PLAIN?(largeType()?24:27):night?35:
                 config.fontScale>1.1f || config.screenWidthDp<370?29:32;
         // Leave the sun and its largest animated contour clear even at intermediate font sizes.
-        int maxText=kind==WINDOW?dp((int)(Math.min(648,config.screenWidthDp)*.58f))-foreground.getPaddingLeft():Integer.MAX_VALUE;
+        int panelWidth=dp(config.screenWidthDp)-layout.getPaddingLeft()-layout.getPaddingRight();
+        int maxText=kind==WINDOW?Math.round(panelWidth*.58f)-dp(18):Integer.MAX_VALUE;
         if(mode.getMaxWidth()!=maxText){
             mode.setMaxWidth(maxText);
             status.setMaxWidth(maxText);
@@ -411,8 +472,16 @@ public final class MainActivity extends PhoneScreen {
                 label.setLayoutParams(new LinearLayout.LayoutParams(kind==WINDOW?-2:-1,-2));
             }
         }
-        if(kind==panelMode)return;
+        boolean beside=pendingReminder && app.listening && !health.quiet && !expanded &&
+                !app.store.visual("readable") && !app.companion.active() && status.length()<=6 &&
+                config.screenWidthDp>=360 && config.fontScale<=1.10f;
+        if(kind==panelMode && sideBySide==beside)return;
         panelMode=kind;
+        sideBySide=beside;
+        hero.setOrientation(beside?LinearLayout.HORIZONTAL:LinearLayout.VERTICAL);
+        hero.setGravity(Gravity.CENTER_VERTICAL);
+        monitorText.setLayoutParams(new LinearLayout.LayoutParams(beside?0:-1,-2,beside?1:0));
+        signal.setVisibility(beside?View.GONE:View.VISIBLE);
         boolean window=kind==WINDOW, wave=kind==WAVE;
         if(lens.getParent() instanceof android.view.ViewGroup old)old.removeView(lens);
         lens.compact(!window);
@@ -425,13 +494,40 @@ public final class MainActivity extends PhoneScreen {
             signal.addView(lens,area);
         }else lens.rest();
         // Let the banner grow with font metrics rather than pinning labels to a fixed height.
-        hero.setPadding(0,dp(kind==PLAIN?4:14),0,dp(window?100:6));
-        foreground.setMinimumHeight(window?dp(310):0);
-        type(status,titleSize);
-        mode.setTextColor(window?INK:muted);
-        var size=new LinearLayout.LayoutParams(window?-2:-1,-2);
-        size.topMargin=dp(kind==PLAIN?7:12);
+        // Keep time-critical cards ahead of the scenery and outside its clipping outline.
+        boolean plain=kind==PLAIN;
+        panorama.setBackground(plain?null:new Glass.Surface(this,Glass.SHEET,24));
+        int inset=plain?0:dp(window?18:16);
+        hero.setPadding(inset,dp(plain?4:window?23:16),inset,dp(window?94:plain?6:16));
+        foreground.setMinimumHeight(window?dp(250):0);
+        var panel=(LinearLayout.LayoutParams)panorama.getLayoutParams();
+        panel.topMargin=plain?0:dp(8);
+        panel.bottomMargin=plain?0:dp(8);
+        panorama.setLayoutParams(panel);
+        type(status,beside?21:titleSize);
+        var size=new LinearLayout.LayoutParams(window || beside?-2:-1,-2);
+        size.topMargin=beside?0:dp(kind==PLAIN?7:12);
+        if(beside)size.setMarginStart(dp(8));
         listen.setLayoutParams(size);
+    }
+
+    private void updateSky(boolean warning){
+        boolean window=panelMode==WINDOW;
+        if(window){
+            long now=wallTime.getAsLong();
+            long minute=now/60_000;
+            if(minute!=sceneMinute){
+                sceneMinute=minute;
+                light=WindowScene.Light.at(Instant.ofEpochMilli(now).atZone(ZoneId.systemDefault()).getHour());
+                lens.daylight(light);
+            }
+        }
+        boolean moon=window && light==WindowScene.Light.MOON;
+        int ink=moon?WHITE:INK;
+        int title=warning?WARNING:ink;
+        int detail=window?ink:muted;
+        if(status.getCurrentTextColor()!=title)status.setTextColor(title);
+        if(mode.getCurrentTextColor()!=detail)mode.setTextColor(detail);
     }
 
     private void familyLayout(boolean promote,boolean limited){
@@ -441,9 +537,9 @@ public final class MainActivity extends PhoneScreen {
         int style=promote?2:inline?1:0;
         if(titleStyle==style)return;
         titleStyle=style;
-        int inset=dp(promote?13:5);
-        house.setPadding(inset,dp(promote?10:7),inset,dp(promote?10:5));
-        house.setBackground(promote?new Glass.Surface(this,Glass.ACCENT,20):null);
+        int inset=dp(largeType()?12:16);
+        house.setPadding(inset,dp(11),inset,dp(11));
+        house.setBackground(new Glass.Surface(this,promote?Glass.ACCENT:Glass.SHEET,20));
         houseTitle.setOrientation(inline?LinearLayout.HORIZONTAL:LinearLayout.VERTICAL);
         homeStatus.setLayoutParams(new LinearLayout.LayoutParams(inline?0:-1,-2,inline?1f:0f));
         houseButton.setLayoutParams(new LinearLayout.LayoutParams(inline?-2:-1,-2));
@@ -451,12 +547,12 @@ public final class MainActivity extends PhoneScreen {
         if(inline){
             type(houseButton,night?17:16,48);
             houseButton.setTextColor(BLUE);
-            houseButton.setBackground(Glass.control(this,night?Glass.ROW:Glass.CONTROL,24));
+            houseButton.setBackground(Glass.control(this,Glass.CONTROL,24));
         }else{
             type(houseButton,18,56);
-            primary(houseButton);
+            prominence(houseButton,promote && !pendingReminder);
         }
-        houseButton.setCompoundDrawableTintList(android.content.res.ColorStateList.valueOf(inline?BLUE:onAccent()));
+        houseButton.setCompoundDrawableTintList(houseButton.getTextColors());
     }
 
     private static void settleEntry(View view){
@@ -508,11 +604,7 @@ public final class MainActivity extends PhoneScreen {
         boolean reveal=!offer || visitsExpanded;
         moreVisits.setVisibility(offer?View.VISIBLE:View.GONE);
         show(moreVisits,visitsExpanded?"收起来访安排":"更多来访安排");
-        visitChevron.setLevel(visitsExpanded?10_000:0);
-        if(android.os.Build.VERSION.SDK_INT>=30){
-            String state=visitsExpanded?"已展开":"已收起";
-            if(!state.equals(moreVisits.getStateDescription()))moreVisits.setStateDescription(state);
-        }
+        disclosure(moreVisits,visitsExpanded);
         if(reveal!=(visitOptions.getVisibility()==View.VISIBLE)){
             settleEntry(visitOptions);
             if(!reveal && visitOptions.hasFocus())moreVisits.requestFocus();
@@ -561,7 +653,6 @@ public final class MainActivity extends PhoneScreen {
         app.checkPause(SystemClock.elapsedRealtime());
         pauseLayout();
         timed.setVisibility(app.listening && !app.policy.isQuiet()?View.VISIBLE:View.GONE);
-        shortcuts.setVisibility(elder?View.GONE:View.VISIBLE);
         updateListenButton();
         if(!quiet.isPressed()){
             displayedQuiet=app.policy.isQuiet();
@@ -613,8 +704,6 @@ public final class MainActivity extends PhoneScreen {
         String idle="尚未开始监听".equals(app.status)?"尚未监听":app.status;
         show(status,warning && !advisory?health.headline:running?"正在监听":app.listening?"准备监听中":idle);
         if(before.length()>0 && !android.text.TextUtils.equals(before,status.getText()))reveal(status,4);
-        int color=warning && !advisory?WARNING:INK;
-        if(status.getCurrentTextColor()!=color)status.setTextColor(color);
         lens.state(running,health.quiet);
         if(advisory)delivery=health.headline+"\n"+health.detail;
         if(advisory!=(deliveryHint.getBackground()!=null)){
@@ -659,6 +748,7 @@ public final class MainActivity extends PhoneScreen {
             monitorLayout(health);
             if(pendingReminder && previous!=displayedId)reveal(recent,-7);
         }
+        updateSky(warning && !advisory);
         String scene=app.policy.getScene().title;
         String sounds=health.enabled.isEmpty()?"未选择关注声音":names.toString();
         String single=scene+" · "+sounds;
@@ -798,7 +888,7 @@ public final class MainActivity extends PhoneScreen {
         }
         if(android.os.Build.VERSION.SDK_INT>=28)latest.setAccessibilityHeading(pending);
         acknowledge.setVisibility(pending?View.VISIBLE:View.GONE);
-        recent.setBackground(new Glass.Surface(this,pending?Glass.ACCENT:Glass.SHEET,20));
+        recent.setBackground(new Glass.Surface(this,Glass.SHEET,22));
         type(latest,e==null?17:pending?(hearing && !largeType()?34:27):22);
         latest.setAccessibilityLiveRegion(hearing && pending?
                 View.ACCESSIBILITY_LIVE_REGION_ASSERTIVE:View.ACCESSIBILITY_LIVE_REGION_POLITE);

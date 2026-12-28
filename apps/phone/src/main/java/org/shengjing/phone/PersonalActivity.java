@@ -14,26 +14,33 @@ public final class PersonalActivity extends PhoneScreen {
     @Override protected void onCreate(Bundle state){
         super.onCreate(state);
         heading(layout,"我的",28);
-        LinearLayout access=card();
-        access.setBackground(new Glass.Surface(this,Glass.ACCENT,26));
-        profile=heading(access,"",23);
+        LinearLayout access=group();
+        profile=heading(access,"",20);
+        profile.setPadding(0,dp(12),0,dp(10));
         contrastControl(access);
-        primary(button(access,"显示模式与振动练习",()->go(AccessActivity.class)));
-        navigation(access,"场景与提醒设置",R.drawable.ic_tune,OptionsActivity.class);
-        LinearLayout devices=card();
-        mark(heading(devices,"提醒与设备",22),R.drawable.ic_watch);
-        watch=text(devices,"",17);
-        navigation(devices,"检查权限与手表",R.drawable.ic_watch,SetupActivity.class);
-        navigation(devices,"连接辅助设备",R.drawable.ic_devices,CompanionActivity.class);
-        navigation(devices,"来访预约",R.drawable.ic_door,AppointmentActivity.class);
-        navigation(devices,"近七天提醒回顾",R.drawable.ic_history,WeeklyActivity.class);
-        navigation(devices,"刚才没提醒？",R.drawable.ic_bell,MissedActivity.class);
-        navigation(devices,"提醒记录与反馈",R.drawable.ic_history,HistoryActivity.class);
-        LinearLayout data=card();
-        mark(heading(data,"数据与帮助",22),R.drawable.ic_devices);
-        text(data,"声音在本机处理，不保存录音。知更不能替代紧急报警设备。",17);
-        button(data,"隐私与数据管理",this::privacy);
-        button(data,"诊断与测试工具",()->go(DiagnosticsActivity.class));
+        settingsRow(access,"显示模式与振动练习",R.drawable.ic_sound,0xff00796f,()->go(AccessActivity.class));
+        settingsRow(access,"场景与提醒设置",R.drawable.ic_tune,0xff58616d,()->go(OptionsActivity.class));
+
+        section("提醒与设备");
+        LinearLayout devices=group();
+        settingsRow(devices,"检查权限与手表",R.drawable.ic_watch,0xff34353a,()->go(SetupActivity.class));
+        settingsRow(devices,"连接辅助设备",R.drawable.ic_devices,0xff2568c9,()->go(CompanionActivity.class));
+        watch=text(layout,"",16);
+        watch.setPadding(dp(12),0,dp(12),dp(5));
+
+        section("来访与记录");
+        LinearLayout history=group();
+        settingsRow(history,"来访预约",R.drawable.ic_door,0xff00796f,()->go(AppointmentActivity.class));
+        settingsRow(history,"近七天提醒回顾",R.drawable.ic_history,0xff6956b4,()->go(WeeklyActivity.class));
+        settingsRow(history,"刚才没提醒？",R.drawable.ic_bell,0xffb94b12,()->go(MissedActivity.class));
+        settingsRow(history,"提醒记录与反馈",R.drawable.ic_assist,0xff2568c9,()->go(HistoryActivity.class));
+
+        section("数据与帮助");
+        LinearLayout data=group();
+        settingsRow(data,"隐私与数据管理",R.drawable.ic_person,0xff00796f,this::privacy);
+        settingsRow(data,"诊断与测试工具",R.drawable.ic_tune,0xff58616d,()->go(DiagnosticsActivity.class));
+        text(layout,"声音在本机处理，不保存录音。知更不能替代紧急报警设备。",16)
+                .setPadding(dp(12),0,dp(12),dp(6));
         String number=AppFiling.read(this).number();
         if (!number.isEmpty()) {
             LinearLayout filing=card();
@@ -41,6 +48,16 @@ public final class PersonalActivity extends PhoneScreen {
             text(filing,number,19).setTextIsSelectable(true);
             button(filing,"工信部备案查询",this::openRegistry);
         }
+    }
+    private LinearLayout group(){
+        LinearLayout box=card();
+        box.setPadding(box.getPaddingLeft(),dp(2),box.getPaddingRight(),dp(2));
+        return box;
+    }
+    private void section(String title){
+        TextView label=heading(layout,title,17);
+        label.setTextColor(muted);
+        label.setPadding(dp(12),dp(12),0,0);
     }
     private void openRegistry(){
         Uri registry=Uri.parse("https://beian.miit.gov.cn/");
@@ -53,7 +70,8 @@ public final class PersonalActivity extends PhoneScreen {
         }
     }
     @Override void refresh(){
-        show(profile,(elder && hearing?"长辈模式＋醒目提醒":elder?"长辈模式":hearing?"听障模式":"标准模式")+(night?" · 夜航深色":" · 晴窗浅色"));
+        String mode=elder && hearing?"长辈模式＋醒目提醒":elder?"长辈模式":hearing?"听障模式":"标准模式";
+        show(profile,mode+(largeType()?"\n":" · ")+(night?"夜航深色":"晴窗浅色"));
         show(watch,(microphone() && notifications()?"手机权限已开启":"手机权限待设置")+"\n"+WatchCheck.summary(app));
     }
 }

@@ -12,7 +12,12 @@ import android.widget.Button;
 
 /** Native surfaces shared by every screen. No backdrop filters or per-frame allocation. */
 final class Glass {
-    static final int SHEET=0, CONTROL=1, PRIMARY=2, ROW=3, ACCENT=4, CANVAS=5, DISABLED=6, STOP=7, FIELD=8;
+    static final int SHEET=0, CONTROL=1, PRIMARY=2, ROW=3, ACCENT=4, CANVAS=5, DISABLED=6, STOP=7, FIELD=8, DOCK=9;
+    // Shared by the theme, controls and surface renderer. No alpha on reading surfaces.
+    static final int DAY_TINT=0xff006b64, NIGHT_TINT=0xffffd16a;
+    static int canvas(boolean dark){return dark?0xff08090b:0xfff2f3f7;}
+    static int sheet(boolean dark){return dark?0xff1c1c1e:0xffffffff;}
+    static int soft(boolean dark){return dark?0xff3b321e:0xffddf2ee;}
     static final PathInterpolator EASE=new PathInterpolator(.2f,.72f,.21f,1f);
     private Glass() {}
 
@@ -33,32 +38,36 @@ final class Glass {
             solid=flat;
             int role=disabled?DISABLED:kind;
             int fill=switch(role){
-                case PRIMARY, STOP -> dark?0xffffca55:0xff15543f;
-                case SHEET -> dark?0xff1c1e1b:0xffffffff;
-                case ROW -> dark?0xff1c1e1b:0xffffffff;
-                case ACCENT -> dark?0xff292519:0xffeff4e9;
-                case CONTROL -> dark?0xff353022:0xffe4eee3;
-                case DISABLED -> dark?0xff2b2c29:0xffeaece6;
-                case FIELD -> dark?0xff101110:0xfffffdf9;
-                default -> dark?0xff101110:0xfffffcf6;
+                case PRIMARY -> dark?NIGHT_TINT:DAY_TINT;
+                case STOP -> dark?0xff303035:0xffffffff;
+                case SHEET, ROW -> sheet(dark);
+                case DOCK -> solid?sheet(dark):(dark?0xf52a2a2d:0xfcffffff);
+                case ACCENT -> dark?0xff28251c:0xffe6f6f2;
+                case CONTROL -> soft(dark);
+                case DISABLED -> dark?0xff303035:0xffe4e5ea;
+                case FIELD -> dark?0xff111113:0xfff2f3f7;
+                default -> canvas(dark);
             };
-            int end=role==ACCENT && !solid ? (dark?0xff24221b:0xfff7f7ec) : fill;
-            setColors(new int[]{fill,end});
-            int width=role==CANVAS||role==ROW?0:line;
-            int border=switch(role){
-                case FIELD -> dark?0xffb9b9ae:0xff828e82;
-                case CONTROL, DISABLED, PRIMARY, STOP -> fill;
-                default -> dark?0xff4d4b42:0xffe7e6dc;
-            };
-            if(solid && width>0 && role!=PRIMARY && role!=STOP)
-                border=dark?0xffbfbfb6:0xff79887f;
+            // The border is reserved for fields, keyboard focus and increased contrast.
+            int bottom=role==DOCK && !solid ? (dark?0xff1e1e21:0xfff9fafd) : fill;
+            setColors(new int[]{fill,bottom});
+            int width=role==FIELD || role==DOCK || role==STOP || (dark && role==SHEET)?Math.max(1,line/2):0;
+            int border=role==FIELD?(dark?0xff96969e:0xff878990):(dark?0xff48484d:0xffdedfe4);
+            if(solid && role!=CANVAS && role!=ROW && role!=PRIMARY){
+                border=dark?0xffbfbfc6:0xff81838a;
+                width=line;
+            }
             if(focused && kind!=CANVAS){
                 width=line*2;
-                border=kind==PRIMARY || kind==STOP ? (dark?0xff101110:0xffffffff)
-                        :(dark?0xffffd274:0xff15543f);
+                border=kind==PRIMARY ? (dark?0xff101110:0xffffffff)
+                        :(dark?NIGHT_TINT:DAY_TINT);
             }
             setStroke(width,border);
         }
+        // Each surface belongs to one view. The inherited constant state would recreate
+        // a plain GradientDrawable when Android mutates the enclosing ripple for tinting,
+        // dropping the enabled, focused and high-contrast behavior of this subclass.
+        @Override public Drawable.ConstantState getConstantState(){return null;}
         @Override public boolean isStateful(){return true;}
         @Override protected boolean onStateChange(int[] state){
             boolean changed=super.onStateChange(state), focus=false,enabled=false;
@@ -77,8 +86,8 @@ final class Glass {
         }
     }
     static RippleDrawable control(PhoneScreen page,int kind,int radius){
-        boolean filled=kind==PRIMARY||kind==STOP;
-        int ripple=filled ? (page.night?0x33191000:0x42ffffff) : (page.night?0x38ffcb62:0x3015543f);
+        boolean filled=kind==PRIMARY;
+        int ripple=filled ? (page.night?0x33191000:0x42ffffff) : (page.night?0x38ffcb62:0x26006b64);
         if(kind==ROW){
             GradientDrawable mask=new GradientDrawable();
             mask.setCornerRadius(page.dp(radius));
@@ -105,6 +114,7 @@ final class Glass {
     /** The hit target never moves. Cancel the previous transform when a scroll takes over. */
     static final class Action extends Button {
         private final PhoneScreen screen;
+        boolean listRow;
         Action(PhoneScreen owner){
             super(owner);
             screen=owner;

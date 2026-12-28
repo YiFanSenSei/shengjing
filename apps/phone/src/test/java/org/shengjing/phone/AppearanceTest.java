@@ -6,6 +6,7 @@ import static org.shengjing.phone.PreferenceFlowTest.findButton;
 
 import android.graphics.Color;
 import android.widget.Button;
+import android.widget.TextView;
 import android.widget.Switch;
 
 import org.junit.Test;
@@ -86,7 +87,7 @@ public class AppearanceTest {
                         bg.material(flat);
                         bg.setState(new int[]{android.R.attr.state_enabled});
                         for(int color:bg.getColors()){
-                            contrast(kind==Glass.PRIMARY || kind==Glass.STOP?page.onAccent():page.BLUE,color);
+                            contrast(kind==Glass.PRIMARY?page.onAccent():kind==Glass.STOP?page.INK:page.BLUE,color);
                             if(kind==Glass.SHEET || kind==Glass.FIELD || kind==Glass.ACCENT)contrast(page.muted,color);
                         }
                         if(kind==Glass.PRIMARY || kind==Glass.STOP || kind==Glass.CONTROL){
@@ -95,6 +96,65 @@ public class AppearanceTest {
                         }
                     }
                 }
+            }
+        }
+    }
+
+    @org.robolectric.annotation.GraphicsMode(org.robolectric.annotation.GraphicsMode.Mode.NATIVE)
+    @Test public void unreadyConfirmationHasReadableDisabledAndEnabledStates(){
+        for(boolean dark:new boolean[]{false,true}){
+            app.store.visual("high_contrast",dark);
+            try(var active=Robolectric.buildActivity(HomeActivity.class).setup()){
+                var page=active.get();
+                HomeActivityTest.click(page,"等家人");
+                HomeActivityTest.click(page,"10 分钟");
+                Button confirm=findButton(page.layout,"确认并开始");
+                assertFalse(confirm.isEnabled());
+                var background=(android.graphics.drawable.RippleDrawable)confirm.getBackground();
+                var image=android.graphics.Bitmap.createBitmap(400,120,android.graphics.Bitmap.Config.ARGB_8888);
+                var canvas=new android.graphics.Canvas(image);
+                background.setBounds(0,0,400,120);
+                for(boolean enabled:new boolean[]{false,true,false}){
+                    confirm.setEnabled(enabled);
+                    confirm.jumpDrawablesToCurrentState();
+                    background.draw(canvas);
+                    assertTrue(background.getDrawable(0) instanceof Glass.Surface);
+                    contrast(confirm.getCurrentTextColor(),image.getPixel(200,60));
+                }
+                image.recycle();
+            }
+        }
+    }
+
+    @Test public void tabRootsUseLargeHeadingsAndDetailsKeepBackNavigation(){
+        for(Class<? extends PhoneScreen> screen:java.util.List.of(
+                PersonalActivity.class,HomeActivity.class,SoundLearningActivity.class)){
+            try(var activity=Robolectric.buildActivity(screen).setup()){
+                PhoneScreen page=activity.get();
+                assertNull(findButton(page.layout,"返回"));
+                TextView title=(TextView)page.layout.getChildAt(0);
+                assertTrue(title.isAccessibilityHeading());
+                assertTrue(title.getTextSize()>page.text(page.layout,"正文",17).getTextSize());
+            }
+        }
+        try(var activity=Robolectric.buildActivity(OptionsActivity.class).setup()){
+            assertNotNull(findButton(activity.get().layout,"返回"));
+        }
+    }
+
+    @org.robolectric.annotation.GraphicsMode(org.robolectric.annotation.GraphicsMode.Mode.NATIVE)
+    @Test public void settingsKeepIconContrastAndSelectedTabHasASecondCue(){
+        for(boolean dark:new boolean[]{false,true}){
+            app.store.visual("high_contrast",dark);
+            try(var activity=Robolectric.buildActivity(PersonalActivity.class).setup()){
+                var page=activity.get();
+                var row=findButton(page.layout,"检查权限与手表");
+                var badge=(android.graphics.drawable.LayerDrawable)row.getCompoundDrawablesRelative()[0];
+                assertNotNull(badge.getDrawable(1).getColorFilter());
+                var tab=(Button)new SectionBar(page).getChildAt(3);
+                assertTrue(tab.isSelected());
+                assertTrue(tab.getTypeface().isBold() || tab.getPaint().isFakeBoldText());
+                contrast(tab.getCurrentTextColor(),page.soft());
             }
         }
     }

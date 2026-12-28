@@ -440,7 +440,6 @@ public final class HomeActivity extends PhoneScreen {
             issue.setVisibility(warning.isEmpty()?View.GONE:View.VISIBLE);
             if (start!=null) {
                 start.setEnabled(reread(at) || warning.isEmpty());
-                start.setAlpha(start.isEnabled()?1f:.55f);
             }
             fix.setVisibility(warning.isEmpty()?View.GONE:View.VISIBLE);
             show(fix,fixLabel());
@@ -480,27 +479,36 @@ public final class HomeActivity extends PhoneScreen {
     }
 
     private void practiceButton(LinearLayout p) {
-        button(p,"不接设备，先演练",() -> {
+        Button practice=button(p,"不接设备，先演练",() -> {
             demo=new HomePractice();
             mutedPractice=false;
             agent=demo.home;
             dashboard();
         });
+        practice.setBackground(Glass.control(this,Glass.ROW,16));
+        type(practice,17,48);
     }
 
     private void compose(boolean extra) {
-        LinearLayout box=card(content);
+        // Compose and shortcuts are separate groups, but consent must hide both together.
+        LinearLayout form=new LinearLayout(this);
+        form.setOrientation(LinearLayout.VERTICAL);
+        content.addView(form,new LinearLayout.LayoutParams(-1,-2));
         boolean full=agent.count()>=HomeAgent.LIMIT;
         boolean cloud=assisted && demo==null && !full;
         boolean direct=cloud && service.direct();
-        AssistantUi.labelled(this,heading(box,full ? "调整正在等的事" : extra ?
-                "还想留意什么？" : "想留意什么？",23),R.drawable.ic_helper_spark);
-        text(box,agent.count()>0 ? "可以写「再等她二十分钟」。有多项来访时，请点选要调整的那项。" :
-                "输入或点选，最多同时安排三项。",17);
+        TextView question=AssistantUi.prompt(this,form,full?"要调整哪件事？":extra?
+                "还想让我留意什么？":"今天想让我留意什么？",
+                agent.count()>0?"可以说「再等她二十分钟」。有多项来访时，请点选要调整的那项。":
+                "最多三件事，确认后再开始。");
+        LinearLayout box=card(form);
+        box.setPadding(dp(14),dp(10),dp(14),dp(10));
         input=new EditText(this);
+        input.setId(View.generateViewId());
+        question.setLabelFor(input.getId());
         input.setHint(full ? "再等十分钟" : "等家人半小时，留意闹钟20分钟");
         fieldStyle(input);
-        type(input,19,60);
+        type(input,18,60);
         input.setSaveEnabled(false);
         input.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS);
         input.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS|
@@ -509,9 +517,8 @@ public final class HomeActivity extends PhoneScreen {
         input.setMaxLines(5);
         input.setImeOptions(EditorInfo.IME_ACTION_DONE|EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING);
         LinearLayout.LayoutParams editorSpace=new LinearLayout.LayoutParams(-1,-2);
-        editorSpace.setMargins(0,dp(8),0,dp(7));
+        editorSpace.setMargins(0,dp(4),0,dp(7));
         box.addView(input,editorSpace);
-        if (!direct) text(box,"有近期声音线索时，可写「继续留意刚才的动静」，在本机核对还需要等什么。",16);
         TextView error=text(box,"",17);
         composeError=error;
         error.setTextColor(WARNING);
@@ -533,7 +540,7 @@ public final class HomeActivity extends PhoneScreen {
         });
         if (direct) {
             text(box,"点下方发送，本句、任务类别和相关声音线索会经知更转给 DeepSeek。请隐去个人信息。不发录音，计划由你确认。",16);
-            primary(button(box,"发送给 DeepSeek 规划",()->cloudPlan(box,error)));
+            primary(button(box,"发送给 DeepSeek 规划",()->cloudPlan(form,error)));
         }
         Button prepare=localAction=button(box,direct ? "仅用本机规划" : "生成家庭计划",() -> {
             if (panel!=null || input==null || draft!=null) return;
@@ -546,28 +553,34 @@ public final class HomeActivity extends PhoneScreen {
             if (a!=EditorInfo.IME_ACTION_DONE) return false;
             prepare.performClick();return true;
         });
-        if (demo==null && agent.count()+2<=HomeAgent.LIMIT) combinations(box,error);
         if (cloud && !direct) {
-            pairControls(box);
-            text(box,"默认在本机处理。长句有困难时，可先核对内容，再选择是否发送。",16);
-            button(box,"试试云端规划",()->cloudPlan(box,error));
-        } else if (!cloud) text(box,"仅在本机理解文字。请用称呼，不用写姓名地址。",16);
-        if (extra) button(box,"返回任务",this::dashboard);
-        else if (demo==null) practiceButton(box);
-        AssistantUi.line(this,box);
-        heading(box,full ? "调整说明" : "快捷安排",20);
+            pairControls(form);
+            text(form,"默认在本机处理。长句有困难时，可先核对内容，再选择是否发送。",16);
+            button(form,"试试云端规划",()->cloudPlan(form,error));
+        } else if (!cloud) {
+            TextView local=text(box,"本机处理 · 用称呼就好，无需姓名地址",16);
+            local.setGravity(android.view.Gravity.CENTER);
+        }
+        if (extra) button(form,"返回任务",this::dashboard);
+        LinearLayout shortcuts=card(form);
+        heading(shortcuts,full ? "调整说明" : "快捷安排",20);
+        if (demo==null && agent.count()+2<=HomeAgent.LIMIT) combinations(shortcuts,error);
         if (agent.count()==0) {
-            shortcut(box,"等家人 ＋ 留意闹钟",Arrays.asList(item(Goal.FAMILY),item(Goal.CLOCK)),error,null);
-            shortcut(box,"等家人 ＋ 等快递",Arrays.asList(item(Goal.FAMILY),item(Goal.DELIVERY)),error,null);
+            shortcut(shortcuts,"等家人 ＋ 留意闹钟",Arrays.asList(item(Goal.FAMILY),item(Goal.CLOCK)),error,null);
+            shortcut(shortcuts,"等家人 ＋ 等快递",Arrays.asList(item(Goal.FAMILY),item(Goal.DELIVERY)),error,null);
         }
         for (Goal g:Goal.values()) {
             List<Item> one=Collections.singletonList(item(g));
-            if (agent.draft(one)!=null) shortcut(box,HomeAgent.title(g),one,error,null);
+            if (agent.draft(one)!=null) shortcut(shortcuts,HomeAgent.title(g),one,error,null);
         }
-        text(box,"门口声音不能辨认来人。闹钟任务只留意已有设备的响声，不能设闹钟或控制设备。",16);
+        if (!direct) text(shortcuts,"有近期线索时，可写「继续留意刚才的动静」。",16);
+        text(shortcuts,"谁到了由你确认。这里只听已有的闹钟，不能设闹钟或控制设备。",16);
+        if(!extra && demo==null)practiceButton(form);
     }
 
     private void shortcut(LinearLayout parent,String label,List<Item> items,TextView error,String phrase) {
+        if (parent.getChildAt(parent.getChildCount()-1) instanceof Button)
+            AssistantUi.separator(this,parent);
         Button choice=button(parent,label,()->{
             if (panel!=null || input==null || draft!=null || parent.getVisibility()!=View.VISIBLE) return;
             if (input.length()>0) {
@@ -600,17 +613,21 @@ public final class HomeActivity extends PhoneScreen {
                 options.setVisibility(expand ? View.VISIBLE : View.GONE);
                 if (expand) AssistantUi.reveal(HomeActivity.this,options);
                 show(toggle,expand ? "收起常用组合" : open);
+                disclosure(toggle,expand);
             }
             @Override public void afterTextChanged(Editable text) {
                 options.setVisibility(View.GONE);
                 show(toggle,open);
+                disclosure(toggle,false);
                 toggle.setVisibility(text.length()==0 ? View.VISIBLE : View.GONE);
             }
             @Override public void beforeTextChanged(CharSequence s,int start,int count,int after) {}
             @Override public void onTextChanged(CharSequence s,int start,int before,int count) {}
         }
         Picker picker=new Picker();
-        mark(picker.toggle,R.drawable.ic_helper_spark);
+        linkStyle(picker.toggle,R.drawable.ic_helper_spark);
+        disclosure(picker.toggle,false);
+        picker.toggle.setTextColor(BLUE);
         picker.toggle.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
         input.addTextChangedListener(picker);
         box.addView(options,new LinearLayout.LayoutParams(-1,-2));
@@ -767,24 +784,56 @@ public final class HomeActivity extends PhoneScreen {
         return assistedDraft!=null && at-draftChecked>=60_000L;
     }
 
+    /** Edit one local draft through the existing policy. Never echo free text or start a timer. */
+    private void durationChoices(LinearLayout box,Plan plan,Choice choice){
+        boolean vertical=largeType() || elder || app.store.visual("readable") ||
+                getResources().getConfiguration().screenWidthDp<355 ||
+                getResources().getConfiguration().fontScale>1.1f;
+        LinearLayout replies=new LinearLayout(this);
+        replies.setOrientation(vertical?LinearLayout.VERTICAL:LinearLayout.HORIZONTAL);
+        box.addView(replies,new LinearLayout.LayoutParams(-1,-2));
+        for(int minutes:new int[]{10,30,60}){
+            boolean chosen=choice.minutes==minutes;
+            Button reply=button(replies,minutes+" 分钟",()->{
+                if(!chosen)change(plan,choice,choice.requested.withMinutes(minutes));
+            });
+            reply.setSelected(chosen);
+            reply.setTypeface(android.graphics.Typeface.DEFAULT,chosen?android.graphics.Typeface.BOLD:android.graphics.Typeface.NORMAL);
+            reply.setBackground(Glass.control(this,chosen?Glass.CONTROL:Glass.FIELD,24));
+            reply.setTextColor(chosen?BLUE:muted);
+            if(chosen){
+                reply.setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.ic_helper_check,0,0,0);
+                reply.setCompoundDrawablePadding(dp(2));
+            }
+            reply.setPadding(dp(4),dp(7),dp(4),dp(7));
+            type(reply,16,48);
+            var lp=new LinearLayout.LayoutParams(vertical?-1:0,-2,vertical?0:1);
+            lp.setMargins(dp(2),dp(4),dp(2),dp(4));
+            reply.setLayoutParams(lp);
+        }
+    }
+
     private void preview() {
         Plan p=draft;
+        boolean manual=routineDraft==null && localFollowUp==null && source<0 && assistedDraft==null && !exampleDraft;
+        boolean flexible=manual && combination==null && p.add.size()==1;
+        // Only fixed local combinations and public examples can appear as a user bubble.
+        if(exampleDraft)AssistantUi.quote(this,content,PlanReview.EXAMPLE);
+        else if(combination!=null)AssistantUi.quote(this,content,combination);
+        if(manual){
+            String reply=flexible?"要留意多久？":p.add.size()==1?"这样安排可以吗？":
+                    "分成"+(p.add.size()==2?"两":"三")+"件事，可以吗？";
+            AssistantUi.prompt(this,content,reply,"");
+        }
         LinearLayout box=card(content);
         TextView sourceLabel=heading(box,routineDraft!=null ? "常用组合 · 请核对" : localFollowUp!=null ? "本机建议 · 根据刚才的声音" :
                 exampleDraft ? "长句演练 · 核对两项安排" : assistedDraft!=null ?
                 "云端建议 · 请逐项核对" : source>0 ? "根据刚才的声音建议" : "确认这次安排",17);
         sourceLabel.setTextColor(BLUE);
         mark(sourceLabel,R.drawable.ic_helper_spark);
-        if (!largeType()) heading(box,"这样安排可以吗？",26);
-        // Only fixed, public examples are displayed again. Don't keep a user's typed text here.
-        if (exampleDraft) {
-            text(box,"本机固定示例，未联网。",17);
-            AssistantUi.quote(this,box,PlanReview.EXAMPLE);
-        }
-        if (combination!=null) {
-            text(box,"本机组合 · 可逐项修改",17);
-            AssistantUi.quote(this,box,combination);
-        }
+        if(!manual && !largeType())heading(box,"这样安排可以吗？",24);
+        if(exampleDraft)text(box,"本机固定示例，未联网。",17);
+        if(combination!=null)text(box,"本机组合 · 可逐项修改",17);
         if (assistedDraft!=null) text(box,draftProvider.label+"给出了草稿，本机已检查任务范围。可修改或取消，确认前不会执行。",17);
         if (agent.count()>0) {
             for (Goal goal:agent.activeGoals()) text(box,"继续原计划 · "+HomeAgent.title(goal)+"，结束时间不变。",17);
@@ -792,7 +841,6 @@ public final class HomeActivity extends PhoneScreen {
         }
         if (localFollowUp!=null) text(box,localFollowUp.explanation,18);
         if (routineDraft!=null) text(box,(demo==null ? "" : "演练数据。")+routineDraft.explanation,17);
-        boolean manual=routineDraft==null && localFollowUp==null && source<0 && assistedDraft==null && !exampleDraft;
         if (manual && demo==null && app.habits.enabled() && p.add.size()>1 &&
                 app.policy.getScene()==org.shengjing.core.Policy.Scene.HOME)
             text(box,"组合学习已开启。确认开始后，本机会记住这组任务和时长。",16);
@@ -806,6 +854,7 @@ public final class HomeActivity extends PhoneScreen {
             AssistantUi.line(this,box);
             AssistantUi.labelled(this,heading(box,HomeAgent.title(c.goal)+" · "+c.minutes+" 分钟",19),
                     AssistantUi.icon(c.goal));
+            if(flexible)durationChoices(box,p,c);
             if (c.learnedTime || c.learnedMode) text(box,habits().explain(c.goal,c.learnedTime,c.learnedMode),16);
             if (!c.requested.specifiedDuration && !c.learnedTime) text(box,"没写时长，建议先留意 30 分钟。",16);
             if (c.goal!=Goal.CLOCK && !commonPolicy) text(box,HomeAgent.policy(c.mode)+"。",17);

@@ -6,6 +6,12 @@ import android.content.ActivityNotFoundException;
 import android.content.pm.PackageManager;
 import android.Manifest;
 import android.graphics.Typeface;
+import android.graphics.Canvas;
+import android.graphics.Paint;
+import android.graphics.PorterDuff;
+import android.graphics.PorterDuffColorFilter;
+import android.graphics.drawable.Drawable;
+import android.graphics.drawable.RotateDrawable;
 import android.content.res.ColorStateList;
 import android.os.Build;
 import android.os.Bundle;
@@ -19,15 +25,15 @@ import android.widget.*;
 import java.util.WeakHashMap;
 
 abstract class PhoneScreen extends Activity {
-    static final int MUTED=0xff52615a, WHITE=0xffffffff;
-    int INK=0xff162f28, BLUE=0xff15543f, WARNING=0xff933f14, muted=MUTED;
+    static final int MUTED=0xff5c606b, WHITE=0xffffffff;
+    int INK=0xff17191e, BLUE=Glass.DAY_TINT, WARNING=0xffa23516, muted=MUTED;
     boolean night,elder,hearing;
     private LinearLayout titleBar;
     private boolean changingTheme;
-    int onAccent(){return night?0xff17160f:WHITE;}
-    int paper(){return night?0xff101110:0xfffffcf6;}
-    int soft(){return night?0xff353022:0xffe4eee3;}
-    int divider(){return night?0xff494b45:0xffdedfd5;}
+    int onAccent(){return night?0xff171615:WHITE;}
+    int paper(){return Glass.canvas(night);}
+    int soft(){return Glass.soft(night);}
+    int divider(){return night?0xff49494e:0xffd8d9df;}
     int accentText(){return BLUE;}
     private boolean wantsNight(){
         if(!app.store.visual("follow_system"))return app.store.visual("high_contrast");
@@ -94,7 +100,7 @@ abstract class PhoneScreen extends Activity {
         night=wantsNight();
         setTheme(night?R.style.Night:R.style.Sunny);
         if(night){
-            INK=0xfffffcf3;muted=0xffc4c5bc;BLUE=0xffffca55;WARNING=0xffffbe86;
+            INK=WHITE;muted=0xffc6c6ce;BLUE=Glass.NIGHT_TINT;WARNING=0xffffbc8a;
         }
         super.onCreate(state);
         elder=app.store.visual("elder");
@@ -133,6 +139,8 @@ abstract class PhoneScreen extends Activity {
         if(SectionBar.contains(this)){
             sections=new SectionBar(this);
             LinearLayout.LayoutParams bar=new LinearLayout.LayoutParams(-1,-2);
+            int inset=dp(Math.max(compact()?8:12,(getResources().getConfiguration().screenWidthDp-600)/2));
+            bar.setMargins(inset,dp(5),inset,dp(compact()?5:10));
             shell.addView(sections,bar);
         }
         setContentView(shell);
@@ -140,7 +148,7 @@ abstract class PhoneScreen extends Activity {
             int y=state.getInt("themeScroll");
             scroller.post(()->scroller.scrollTo(0,y));
         }
-        if(!(this instanceof MainActivity)) {
+        if(sections==null) {
             titleBar=new LinearLayout(this);
             titleBar.setGravity(Gravity.CENTER_VERTICAL);
             titleBar.setOrientation(compact()?LinearLayout.VERTICAL:LinearLayout.HORIZONTAL);
@@ -148,8 +156,8 @@ abstract class PhoneScreen extends Activity {
             Button back=button(titleBar,"返回",this::finish);
             back.setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.ic_back,0,0,0);
             back.setCompoundDrawablePadding(dp(3));
-            back.setBackground(Glass.control(this,Glass.ROW,16));
-            back.setPadding(dp(2),dp(6),dp(9),dp(6));
+            back.setBackground(Glass.control(this,Glass.ROW,24));
+            back.setPadding(0,dp(6),dp(6),dp(6));
             back.setMinWidth(dp(60));
             back.setMinimumWidth(dp(60));
             type(back,18,48);
@@ -174,17 +182,44 @@ abstract class PhoneScreen extends Activity {
         view.setTextSize(Math.max(readable?20:16,spec.sp()));
         if(spec.targetDp()>0)view.setMinHeight(dp(readable?Math.max(60,spec.targetDp()):spec.targetDp()));
     }
+    // Inset separators follow the actual visible rows, even when a setting hides siblings.
+    // Draw instead of inserting views: several screens reconcile children by position.
+    private final class Group extends LinearLayout {
+        private final Paint separator=new Paint();
+        Group(){
+            super(PhoneScreen.this);
+            separator.setColor(divider());
+        }
+        @Override protected void dispatchDraw(Canvas canvas){
+            super.dispatchDraw(canvas);
+            View previous=null;
+            for(int i=0;i<getChildCount();i++){
+                View child=getChildAt(i);
+                if(child.getVisibility()==GONE)continue;
+                boolean row=child instanceof Switch || child instanceof Glass.Action action && action.listRow;
+                if(row && previous!=null){
+                    int y=(previous.getBottom()+child.getTop())/2;
+                    TextView label=(TextView)child;
+                    int start=label.getCompoundPaddingStart();
+                    boolean rtl=getLayoutDirection()==LAYOUT_DIRECTION_RTL;
+                    canvas.drawRect(child.getLeft()+(rtl?0:start),y,child.getRight()-(rtl?start:0),
+                            y+Math.max(1,dp(1)/2),separator);
+                }
+                previous=row?child:null;
+            }
+        }
+    }
     LinearLayout card(){
         return card(layout);
     }
     LinearLayout card(LinearLayout parent){
-        LinearLayout box=new LinearLayout(this);
+        LinearLayout box=new Group();
         box.setOrientation(LinearLayout.VERTICAL);
-        int inset=dp(compact()?13:18);
-        box.setPadding(inset,dp(13),inset,dp(14));
-        box.setBackground(new Glass.Surface(this,Glass.SHEET,night?16:21));
+        int inset=dp(compact()?12:16);
+        box.setPadding(inset,dp(11),inset,dp(12));
+        box.setBackground(new Glass.Surface(this,Glass.SHEET,20));
         LinearLayout.LayoutParams params=new LinearLayout.LayoutParams(-1,-2);
-        params.setMargins(0,dp(8),0,dp(6));
+        params.setMargins(0,dp(8),0,dp(8));
         parent.addView(box,params);
         return box;
     }
@@ -192,7 +227,7 @@ abstract class PhoneScreen extends Activity {
         TextView view=new TextView(this);
         view.setText(value);type(view,size);view.setTextColor(size<19?muted:INK);
         view.setCompoundDrawableTintList(ColorStateList.valueOf(BLUE));
-        view.setLineSpacing(0,1.12f);
+        view.setLineSpacing(0,1.10f);
         view.setTextDirection(View.TEXT_DIRECTION_LOCALE);
         view.setPadding(0,dp(5),0,dp(5));view.setTextIsSelectable(false);
         parent.addView(view);return view;
@@ -201,32 +236,43 @@ abstract class PhoneScreen extends Activity {
         boolean pageTitle=parent==layout && titleBar!=null && titleBar.getChildCount()==1
                 && size>=26 && layout.getChildCount()==1;
         TextView view=text(pageTitle?titleBar:parent,value,size);
+        if(parent==layout && sections!=null && layout.getChildCount()==1 && size>=26){
+            type(view,compact()?28:34);
+            view.setPadding(dp(2),dp(7),0,dp(8));
+        }
         if(pageTitle && !compact()){
             view.setLayoutParams(new LinearLayout.LayoutParams(0,-2,1f));
             view.setGravity(Gravity.START|Gravity.CENTER_VERTICAL);
             view.setPadding(dp(6),dp(5),0,dp(5));
-            type(view,24);
+            type(view,21);
         }
         view.setTypeface(Typeface.DEFAULT,Typeface.BOLD);
+        if(Build.VERSION.SDK_INT>=29)view.setBreakStrategy(android.graphics.text.LineBreaker.BREAK_STRATEGY_BALANCED);
         if(Build.VERSION.SDK_INT>=28)view.setAccessibilityHeading(true);
         return view;
     }
     Button button(LinearLayout parent,String title,Runnable action){
         Button b=new Glass.Action(this);b.setText(title);b.setAllCaps(false);b.setSingleLine(false);
-        type(b,18,52);
+        type(b,17,50);
         b.setTextColor(new ColorStateList(new int[][]{{-android.R.attr.state_enabled},{}},new int[]{muted,BLUE}));
         b.setCompoundDrawableTintList(ColorStateList.valueOf(BLUE));
         b.setBackgroundTintList(null);
         b.setGravity(Gravity.CENTER);b.setPadding(dp(12),dp(10),dp(12),dp(10));
         b.setStateListAnimator(null);
-        b.setBackground(Glass.control(this,Glass.CONTROL,night?13:16));
+        b.setLetterSpacing(0);
+        if(Build.VERSION.SDK_INT>=29)b.setBreakStrategy(android.graphics.text.LineBreaker.BREAK_STRATEGY_BALANCED);
+        b.setBackground(Glass.control(this,Glass.CONTROL,25));
         LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2);p.setMargins(0,dp(4),0,dp(4));
         parent.addView(b,p);b.setOnClickListener(v->action.run());return b;
     }
     void primary(Button b){
-        b.setTypeface(Typeface.DEFAULT,Typeface.BOLD);
-        b.setTextColor(new ColorStateList(new int[][]{{-android.R.attr.state_enabled},{}},new int[]{muted,onAccent()}));
-        b.setBackground(Glass.control(this,Glass.PRIMARY,night?15:19));
+        prominence(b,true);
+    }
+    void prominence(Button b,boolean primary){
+        b.setTypeface(Typeface.DEFAULT,primary?Typeface.BOLD:Typeface.NORMAL);
+        b.setTextColor(new ColorStateList(new int[][]{{-android.R.attr.state_enabled},{}},
+                new int[]{muted,primary?onAccent():BLUE}));
+        b.setBackground(Glass.control(this,primary?Glass.PRIMARY:Glass.CONTROL,28));
         b.setCompoundDrawableTintList(b.getTextColors());
         type(b,typeSpecs.get(b).sp(),56);
     }
@@ -244,10 +290,10 @@ abstract class PhoneScreen extends Activity {
         target.animate().translationY(0).setDuration(190).setInterpolator(Glass.EASE).start();
     }
     void fieldStyle(EditText input){
-        input.setBackground(new Glass.Surface(this,Glass.FIELD,16));
+        input.setBackground(new Glass.Surface(this,Glass.FIELD,14));
         input.setTextColor(INK);
         input.setHintTextColor(muted);
-        input.setHighlightColor(night?0x66ffca55:0x4015543f);
+        input.setHighlightColor(night?0x66ffd16a:0x40006b64);
         input.setPadding(dp(14),dp(13),dp(14),dp(13));
         input.setMinHeight(dp(54));
     }
@@ -260,37 +306,80 @@ abstract class PhoneScreen extends Activity {
         linkStyle(button(parent,title,()->go(target)),icon);
     }
     void linkStyle(Button row,int icon){
+        if(row instanceof Glass.Action action)action.listRow=true;
         row.setGravity(Gravity.START|Gravity.CENTER_VERTICAL);
         row.setTextColor(INK);
-        row.setPadding(dp(4),dp(10),dp(4),dp(10));
-        row.setCompoundDrawablePadding(dp(12));
-        row.setCompoundDrawablesRelativeWithIntrinsicBounds(icon,0,R.drawable.ic_next,0);
-        row.setBackground(Glass.control(this,Glass.ROW,18));
+        row.setPadding(0,dp(9),0,dp(9));
+        row.setCompoundDrawablePadding(dp(11));
+        row.setCompoundDrawableTintList(null);
+        Drawable glyph=icon==0?null:getDrawable(icon).mutate();
+        if(glyph!=null){
+            glyph.setColorFilter(new PorterDuffColorFilter(BLUE,PorterDuff.Mode.SRC_IN));
+            glyph.setBounds(0,0,dp(24),dp(24));
+        }
+        row.setCompoundDrawablesRelative(glyph,null,chevron(),null);
+        row.setBackground(Glass.control(this,Glass.ROW,13));
+        type(row,17,52);
+        if(row.getLayoutParams() instanceof LinearLayout.LayoutParams lp)lp.setMargins(0,0,0,0);
+    }
+    // A row that reveals content stays in place. Its arrow points down while open.
+    void disclosure(Button row,boolean expanded){
+        Drawable[] icons=row.getCompoundDrawablesRelative();
+        RotateDrawable arrow;
+        if(icons[2] instanceof RotateDrawable existing)arrow=existing;
+        else{
+            arrow=new RotateDrawable();
+            arrow.setDrawable(icons[2]);
+            arrow.setFromDegrees(0);
+            arrow.setToDegrees(90);
+            arrow.setBounds(0,0,dp(18),dp(18));
+            row.setCompoundDrawablesRelative(icons[0],null,arrow,null);
+        }
+        arrow.setLevel(expanded?10_000:0);
+        if(Build.VERSION.SDK_INT>=30){
+            String state=expanded?"已展开":"已收起";
+            if(!state.equals(row.getStateDescription()))row.setStateDescription(state);
+        }
+    }
+    private Drawable chevron(){
+        Drawable next=getDrawable(R.drawable.ic_next).mutate();
+        next.setColorFilter(new PorterDuffColorFilter(muted,PorterDuff.Mode.SRC_IN));
+        next.setBounds(0,0,dp(18),dp(18));
+        return next;
+    }
+    // Settings rows: keep one real Button with its full label and a decorative symbol.
+    void settingsRow(LinearLayout parent,String title,int icon,int color,Runnable open){
+        Button row=button(parent,title,open);
+        linkStyle(row,0);
+        if(!largeType()){
+            Drawable badge=AssistantUi.tile(this,icon,color,WHITE,30,8,4);
+            row.setCompoundDrawablesRelative(badge,null,row.getCompoundDrawablesRelative()[2],null);
+        }
     }
     Switch toggle(LinearLayout parent,String label,boolean selected,CompoundButton.OnCheckedChangeListener action) {
         Switch view=new Switch(this);
         view.setText(label);
-        type(view,19,56);
+        type(view,17,52);
         view.setTextColor(INK);
         // Platform switch drawables can attenuate the tint twice. Give the moving
         // thumb a solid high-contrast track, keeping Switch's checked semantics.
         view.setThumbTintList(null);
         view.setTrackTintList(null);
-        view.setSwitchMinWidth(dp(52));
+        view.setSwitchMinWidth(dp(54));
         view.setSplitTrack(false);
         android.graphics.drawable.GradientDrawable thumb=new android.graphics.drawable.GradientDrawable();
         thumb.setShape(android.graphics.drawable.GradientDrawable.OVAL);
         ColorStateList rail=new ColorStateList(new int[][]{{android.R.attr.state_checked},{}},
-                new int[]{BLUE,night?0xffb6bcb3:0xff707c75});
+                new int[]{BLUE,night?0xffb6b6bf:0xff797c85});
         thumb.setColor(onAccent());
-        thumb.setSize(dp(28),dp(28));
+        thumb.setSize(dp(30),dp(30));
         // A matching rim keeps the thumb visible against the page.
         // An InsetDrawable would also shrink Switch's track via its optical insets.
-        thumb.setStroke(dp(3),rail);
+        thumb.setStroke(dp(2),rail);
         view.setThumbDrawable(thumb);
         android.graphics.drawable.GradientDrawable track=new android.graphics.drawable.GradientDrawable();
         track.setCornerRadius(dp(16));
-        track.setSize(dp(52),dp(28));
+        track.setSize(dp(54),dp(30));
         track.setColor(rail);
         view.setTrackDrawable(track);
         view.setSingleLine(false);
@@ -309,7 +398,7 @@ abstract class PhoneScreen extends Activity {
         choice.setTextColor(INK);
         choice.setButtonTintList(ColorStateList.valueOf(BLUE));
         choice.setSingleLine(false);
-        type(choice,19,52);
+        type(choice,17,52);
         choice.setId(View.generateViewId());
         group.addView(choice,new RadioGroup.LayoutParams(-1,-2));
         choice.setChecked(selected);

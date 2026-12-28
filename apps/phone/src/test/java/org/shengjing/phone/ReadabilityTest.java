@@ -87,7 +87,8 @@ public class ReadabilityTest {
                     surface.material(flat);
                     for(boolean enabled:new boolean[]{true,false}){
                         surface.setState(enabled?new int[]{android.R.attr.state_enabled}:new int[0]);
-                        float label=Color.luminance(enabled?PhoneScreen.WHITE:PhoneScreen.MUTED);
+                        float label=Color.luminance(!enabled?PhoneScreen.MUTED:
+                                kind==Glass.STOP?page.get().INK:PhoneScreen.WHITE);
                         int[] stops=surface.getColors();
                         for(int color:stops){
                             if(flat)assertEquals(stops[0],color);

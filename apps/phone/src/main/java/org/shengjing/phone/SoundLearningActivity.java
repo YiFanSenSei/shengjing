@@ -1,6 +1,9 @@
 package org.shengjing.phone;
 
 import android.app.AlertDialog;
+import android.content.res.ColorStateList;
+import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.os.SystemClock;
 import android.view.View;
@@ -17,7 +20,7 @@ public final class SoundLearningActivity extends PhoneScreen {
     private TextView progress, intro, checkNote, heading;
     private boolean wasBusy, wasCapturing;
     private Button melody;
-    private LinearLayout quickTools;
+    private LinearLayout quickTools, lessons;
     private TextView quickHelp;
     private Button quickStart, quickVerify, quickSave, quickRecheck, quickForget, quickUndo;
     private AlertDialog quickDialog;
@@ -35,9 +38,9 @@ public final class SoundLearningActivity extends PhoneScreen {
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
         heading = heading(layout, "学习家里的声音", 28);
-        intro = text(layout, "门铃可以先试快速学习。普通学习适用于三种声音，分开采集三次，每次 4 秒。", 18);
         LinearLayout task = card();
         progress = text(task, "", 20);
+        progress.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
         progress.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
         verdict = text(task, "", 19);
         verdict.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
@@ -111,16 +114,30 @@ public final class SoundLearningActivity extends PhoneScreen {
         listen = button(task, "开始监听", this::toggleListening);
         primary(listen);
         checkNote = text(task, "核对只比较这一次与已存声音的相似性，不会改动示例。日常提醒仍按设置发送，手表是否收到请在腕上确认。", 16);
-        melody = button(task,"学习门铃旋律",() -> go(MelodyLearningActivity.class));
         quickTools=card();
-        quickTools.setBackground(new Glass.Surface(this,Glass.ACCENT,20));
         AssistantUi.labelled(this,heading(quickTools,"门铃快速学习",21),R.drawable.ic_bell);
         quickHelp=text(quickTools,"",17);
         quickStart=button(quickTools,"采集一次门铃 · 4 秒",this::quickLearn);
         primary(quickStart);
         quickForget=button(quickTools,"删除快速示例",()->confirmQuickChange(false));
+        melody = button(quickTools,"学习门铃旋律",() -> go(MelodyLearningActivity.class));
+        linkStyle(melody,R.drawable.ic_sound);
+
+        intro = text(layout, "普通学习 · 每种声音采集三次，每次 4 秒。", 17);
+        lessons = card();
+        // The list owns its separators so hiding a lesson also removes its divider.
+        GradientDrawable line = new GradientDrawable();
+        line.setColor(divider());
+        line.setSize(1, Math.max(1,dp(1)/2));
+        lessons.setDividerDrawable(line);
+        lessons.setShowDividers(LinearLayout.SHOW_DIVIDER_MIDDLE);
+        lessons.setPadding(lessons.getPaddingLeft(),dp(4),lessons.getPaddingRight(),dp(4));
+        ColorStateList rowColors = new ColorStateList(
+                new int[][]{{-android.R.attr.state_enabled},{}},new int[]{muted,INK});
         for (Kind kind : Kind.values()) {
-            LinearLayout group = card();
+            LinearLayout group = new LinearLayout(this);
+            group.setOrientation(LinearLayout.VERTICAL);
+            lessons.addView(group,new LinearLayout.LayoutParams(-1,-2));
             int index = kind.ordinal();
             check[index] = button(group, "核对" + kind.title + " · 4 秒", () -> {
                 if (canLearn()) {
@@ -174,6 +191,7 @@ public final class SoundLearningActivity extends PhoneScreen {
                 case ALARM -> R.drawable.ic_helper_clock;
             };
             AssistantUi.row(this,learn[index],icon,false);
+            learn[index].setTextColor(rowColors);
             forget[index] = button(group, "删除已保存的" + kind.title, () ->
                     new AlertDialog.Builder(this).setTitle("删除" + kind.title + "特征？")
                         .setMessage(kind == Kind.DOORBELL
@@ -313,7 +331,6 @@ public final class SoundLearningActivity extends PhoneScreen {
         ignoreTools.setVisibility(visibility);
         boolean enabled = canLearn();
         startIgnore.setEnabled(enabled);
-        startIgnore.setAlpha(enabled ? 1f : .60f);
         show(ignoreNote, sound.hasIgnoredBell()
                 ? "已保存一种干扰声。再次保存会替换它，重新保存门铃会清除它。通用识别仍会工作。"
                 : "只让干扰声响两次，分开采集。保存后仅影响个人门铃匹配，通用识别和闹钟仍会工作。");
@@ -370,7 +387,6 @@ public final class SoundLearningActivity extends PhoneScreen {
         alarmNote.setVisibility(tools);
         alarmCheck.setVisibility(tools);
         alarmCheck.setEnabled(canLearn() && !busy && (!sound.quick.has() || quickMode()));
-        alarmCheck.setAlpha(alarmCheck.isEnabled() ? 1f : .60f);
         pauseBell.setVisibility(tools);
         finishAlarm.setVisibility(sound.mayFinishAlarmCheck(now) ? View.VISIBLE : View.GONE);
         show(pauseBell, sound.bellPaused() ? "恢复个人门铃" : "暂停个人门铃");
@@ -406,11 +422,17 @@ public final class SoundLearningActivity extends PhoneScreen {
             if (sound.capturing()) prompt += "（剩余 " + sound.secondsLeft(now) + " 秒）";
         } else if (prompt.isEmpty()) prompt = "请选择要学习的声音。";
         show(progress, prompt);
-        show(listen, app.listening ? "停止监听" : "开始监听");
+        // Once the microphone is running, recording or verifying is the main action.
+        String actionLabel=app.listening ? "停止监听" : "开始监听";
+        if(!actionLabel.contentEquals(listen.getText())){
+            prominence(listen,!app.listening);
+            show(listen,actionLabel);
+        }
         cancel.setVisibility(sound.selected() == null ? View.GONE : View.VISIBLE);
         show(save, sound.addingPosition()?"保留原位置并保存第二个位置":sound.selected() == Kind.DOORBELL && sound.hasIgnoredBell()
                 ? "保存门铃并清除旧干扰声" : "保存这三次示例");
         showLesson(sound);
+        boolean hasLesson = false;
         for (Kind kind : Kind.values()) {
             Button action = learn[kind.ordinal()];
             boolean chosen = sound.selected() == kind;
@@ -419,15 +441,15 @@ public final class SoundLearningActivity extends PhoneScreen {
             boolean canCheck=sound.has(kind) || (kind==Kind.DOORBELL && sound.quick.has());
             verify.setVisibility(!busy && canCheck ? View.VISIBLE : View.GONE);
             verify.setEnabled(canLearn() && !busy && (kind!=Kind.DOORBELL || !sound.quick.has() || quickMode()));
-            verify.setAlpha(verify.isEnabled() ? 1f : .60f);
             action.setVisibility(visible && !sound.ready() ? View.VISIBLE : View.GONE);
+            hasLesson |= action.getVisibility() == View.VISIBLE;
             action.setEnabled(canLearn() && !sound.capturing());
-            action.setAlpha(action.isEnabled() ? 1f : .60f);
             show(action, chosen ? "采集" + kind.title + " · 第 " + (sound.count() + 1) + " 次"
                     : (sound.has(kind) ? "重新学习" : "学习") + kind.title);
             forget[kind.ordinal()].setVisibility(sound.has(kind) && sound.selected() == null ? View.VISIBLE : View.GONE);
-            ((View) action.getParent()).setVisibility(visible && !sound.ready() ? View.VISIBLE : View.GONE);
+            ((View) action.getParent()).setVisibility(action.getVisibility());
         }
+        lessons.setVisibility(hasLesson ? View.VISIBLE : View.GONE);
     }
 
     @Override protected void onPause() {
