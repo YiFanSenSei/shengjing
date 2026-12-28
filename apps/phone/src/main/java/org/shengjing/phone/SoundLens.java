@@ -29,13 +29,22 @@ final class SoundLens extends View {
     private final Paint picture=new Paint(Paint.FILTER_BITMAP_FLAG);
     private final ColorMatrixColorFilter idle;
     private final Path mutedBell=new Path();
+    private final Path windowMask=new Path();
     private final ValueAnimator pulse=ValueAnimator.ofFloat(0,1);
+    private final ValueAnimator flutter=ValueAnimator.ofFloat(0,.94f,.33f,.54f,0);
+    private final WindowRobin robin=new WindowRobin();
+    private WindowScene.Light light=WindowScene.Light.DAY;
+    private float lift;
+    private boolean armed=true;
+    private long nextFlutter;
     private final float[] history=new float[HISTORY];
     private final float[] previous=new float[HISTORY];
     private final float[] dots=new float[COLUMNS*21*2];
     private final float[] ticks=new float[COLUMNS*8];
     private final Shader sunrise=new LinearGradient(-37,-48,37,48,
             new int[]{0xffa65325,0xffd67b32,0xffcb6434,0xff917b41},null,Shader.TileMode.CLAMP);
+    private final Shader moonlight=new LinearGradient(-37,-48,37,48,
+            new int[]{0xffa7ebff,0xff669bde,0xffaed5ff,0xffeee8ff},null,Shader.TileMode.CLAMP);
     private Bitmap scene;
     private float gain,start,end,phase,fromPhase,progress;
     private boolean listening,quiet,compact;
@@ -62,6 +71,11 @@ final class SoundLens extends View {
             ticks[k+1]=0;ticks[k+3]=length;
             ticks[k+5]=120-length;ticks[k+7]=120;
         }
+        flutter.setDuration(780);
+        flutter.addUpdateListener(animation->{
+            lift=(float)animation.getAnimatedValue();
+            invalidate();
+        });
         pulse.setDuration(218);
         pulse.setInterpolator(Glass.EASE);
         pulse.addUpdateListener(animation->{
@@ -70,6 +84,14 @@ final class SoundLens extends View {
             phase=fromPhase+(.09f+.17f*end)*progress;
             invalidate();
         });
+    }
+
+    void daylight(WindowScene.Light value){
+        if(light==value)return;
+        light=value;
+        // Regenerate only on a phase boundary or a real size change, never on audio ticks.
+        scene=null;
+        invalidate();
     }
 
     void compact(boolean value) {
@@ -90,6 +112,18 @@ final class SoundLens extends View {
         if(!listening || !isShown() || getWindowVisibility()!=VISIBLE ||
                 !getLocalVisibleRect(visibleArea) || !screen.motionEnabled())return;
         float input=Double.isFinite(dbfs)?(float)Math.max(0,Math.min(1,(dbfs+60)/46)):0;
+        if(!compact && !screen.night && !quiet){
+            // A distinct rise from quiet, not a sound classification. No looping in a noisy room.
+            if(input<.24f)armed=true;
+            if(armed && input>.55f){
+                armed=false;
+                long now=android.os.SystemClock.uptimeMillis();
+                if(now>=nextFlutter){
+                    nextFlutter=now+3500;
+                    flutter.start();
+                }
+            }
+        }
         if(compact || screen.night) {
             // Interpolate from what's actually on screen even when two
             // callbacks arrive closer together than the usual 250 ms.
@@ -111,6 +145,9 @@ final class SoundLens extends View {
 
     void rest() {
         pulse.cancel();
+        flutter.cancel();
+        lift=0;
+        armed=true;
         phase=gain=progress=0;
         Arrays.fill(history,0);
         Arrays.fill(previous,0);
@@ -129,19 +166,26 @@ final class SoundLens extends View {
 
     @Override protected void onSizeChanged(int w,int h,int oldWidth,int oldHeight) {
         super.onSizeChanged(w,h,oldWidth,oldHeight);
+        windowMask.rewind();
+        windowMask.addRoundRect(0,0,w,h,screen.dp(24),screen.dp(24),Path.Direction.CW);
         if(!compact && !screen.night && w>0 && h>0)prepareWindow();
     }
 
     private void prepareWindow(){
         int width=Math.max(390,Math.min(650,Math.round(getWidth()*310f/getHeight())));
-        if(scene==null || scene.getWidth()!=width*2)scene=WindowScene.create(width);
+        if(scene==null || scene.getWidth()!=width*2)scene=WindowScene.create(width,light);
     }
 
     @Override protected void onDraw(Canvas c) {
         super.onDraw(c);
         if(getWidth()<=0 || getHeight()<=0)return;
         if(compact || screen.night)drawMeter(c);
-        else drawWindow(c);
+        else {
+            c.save();
+            c.clipPath(windowMask);
+            drawWindow(c);
+            c.restore();
+        }
         if(quiet)drawMuted(c);
     }
 
@@ -165,14 +209,19 @@ final class SoundLens extends View {
             bounds.set(0,top,getWidth(),getHeight());
             c.drawBitmap(scene,null,bounds,picture);
         }
+        c.save();
+        c.translate(0,top);
+        c.scale(sx,sy);
+        robin.draw(c,width*.30f,325,lift,light==WindowScene.Light.MOON);
+        c.restore();
         if(!listening)return;
         c.save();
-        c.translate(WindowScene.sunX(width)*sx,top+WindowScene.SUN_Y*sy);
+        c.translate(WindowScene.sunX(width)*sx,top+light.y*sy);
         c.scale(sx,sy);
         c.rotate(phase*57.29578f);
         float scale=1+gain*.115f;
         c.scale(scale,scale);
-        paint.setShader(sunrise);
+        paint.setShader(light==WindowScene.Light.MOON?moonlight:sunrise);
         paint.setStyle(Paint.Style.STROKE);
         paint.setStrokeWidth(.72f);
         paint.setAlpha(Math.round(64+gain*63));

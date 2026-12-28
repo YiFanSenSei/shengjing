@@ -12,7 +12,24 @@ import android.graphics.Shader;
 /** Original 晴窗 illustration in a 390 × 342 design space. The static layer is
  * rasterised once, never regenerated when the microphone supplies a level. */
 final class WindowScene {
-    static final int SUN_Y=152;
+    // Local civil time only. These palettes are independent of the high-contrast setting.
+    enum Light {
+        DAWN(143,0xffceeee8,0xfffff4d7,0xffffc286,0xffee9361),
+        DAY(124,0xffa0d9ec,0xffdff6fa,0xfffff6d6,0xffffe0a5),
+        SUNSET(154,0xffffd3b9,0xffffddbe,0xffffb176,0xffe3674d),
+        MOON(129,0xff0c1937,0xff182e54,0xff2e527a,0xffbc8391);
+        final int y;
+        final int[] sky;
+        Light(int height,int... sky){this.y=height;this.sky=sky;}
+
+        static Light at(int hour){
+            if(hour<5 || hour>=19)return MOON;
+            if(hour<10)return DAWN;
+            return hour<16?DAY:SUNSET;
+        }
+    }
+    private final Light light;
+    private boolean tintLandscape;
     static float sunX(float width){return width*.727f;}
     private static final Shader.TileMode CLAMP=Shader.TileMode.CLAMP;
     private final Canvas c;
@@ -21,26 +38,29 @@ final class WindowScene {
     private final Paint p=new Paint(Paint.ANTI_ALIAS_FLAG | Paint.DITHER_FLAG);
     private int seed=110;
 
-    private WindowScene(Canvas canvas,int width) {
+    private WindowScene(Canvas canvas,int width,Light light) {
+        this.light=light;
         c=canvas;
         this.width=width;
         stretch=width/390f;
     }
 
-    static Bitmap create(int width) {
+    static Bitmap create(int width,Light light) {
         // Draw more houses on wide displays, without stretching the sun or cat.
         // The 2× backing image is capped at 3.4 MiB even in tablet windows.
         Bitmap result=Bitmap.createBitmap(width*2,684,Bitmap.Config.ARGB_8888);
         Canvas canvas=new Canvas(result);
         canvas.scale(2,2);
-        WindowScene scene=new WindowScene(canvas,width);
+        WindowScene scene=new WindowScene(canvas,width,light);
         scene.sky();
+        scene.tintLandscape=true;
         canvas.save();
         canvas.scale(scene.stretch,1);
         scene.hills();
         canvas.restore();
         scene.village();
         scene.foreground();
+        scene.tintLandscape=false;
         scene.cat();
         scene.paper();
         result.setHasAlpha(false);
@@ -54,10 +74,23 @@ final class WindowScene {
         return (seed>>>8)/16777216f;
     }
 
+    // Tone the same seeded village without moving a single roof between times of day.
+    private int tone(int color){
+        if(!tintLandscape)return color;
+        int r=color>>16&255,g=color>>8&255,b=color&255;
+        int rgb=switch(light){
+            case DAWN -> (r*8/10+25)<<16 | (g*9/10+21)<<8 | (b*8/10+31);
+            case DAY -> r<<16 | g<<8 | b;
+            case SUNSET -> (r*9/10+20)<<16 | (g*8/10+9)<<8 | (b*8/10+19);
+            case MOON -> (r/5+8)<<16 | (g*29/100+16)<<8 | (b*42/100+39);
+        };
+        return (color&0xff000000)|rgb;
+    }
+
     private void fill(int color) {
         p.setStyle(Paint.Style.FILL);
         p.setShader(null);
-        p.setColor(color);
+        p.setColor(tone(color));
     }
     private void gradient(Shader shader) {
         fill(0xffffffff);
@@ -81,21 +114,36 @@ final class WindowScene {
     }
 
     private void sky() {
-        gradient(new LinearGradient(0,0,0,342,
-                new int[]{0xfffff9ea,0xfffff3cf,0xffffda91,0xfff79a54},
-                new float[]{0,.32f,.56f,.8f},CLAMP));
+        boolean moon=light==Light.MOON;
+        gradient(new LinearGradient(0,0,0,342,light.sky,new float[]{0,.34f,.60f,.84f},CLAMP));
         c.drawRect(0,0,width,342,p);
-        c.save();
-        c.translate(76,144);
-        c.scale(1,176f/211);
-        gradient(new RadialGradient(0,0,211,0xf7fffef1,0x00fff8e9,CLAMP));
-        c.drawCircle(0,0,211,p);
-        c.restore();
-        float sun=sunX(width);
-        gradient(new RadialGradient(sun,SUN_Y,64,0xccfffef1,0x00fff8e9,CLAMP));
-        c.drawCircle(sun,SUN_Y,64,p);
-        fill(0xfffffcea);
-        c.drawCircle(sun,SUN_Y,35,p);
+        // Keep dark labels over a soft glow and light labels over the deep night sky.
+        gradient(new RadialGradient(65,134,235,moon?0xdc0c1c38:0xc7fffef4,0x00fff8e9,CLAMP));
+        c.drawCircle(65,134,235,p);
+        float sun=sunX(width),y=light.y;
+        gradient(new RadialGradient(sun,y,80,moon?0x7044c5ec:0xeffffef1,0x00fff8e9,CLAMP));
+        c.drawCircle(sun,y,80,p);
+        if(moon){
+            for(int i=0;i<62;i++){
+                float sx=(i*173+29)%width,sy=17+(i*113)%170;
+                if(sx<width*.56f || Math.hypot(sx-sun,sy-y)<48)continue;
+                fill(i%3==0?0xfffff4d6:0x94ddf4ff);
+                c.drawCircle(sx,sy,i%6==0?1.3f:.8f,p);
+                if(i%7==0){
+                    start(sx-3,sy);path.lineTo(sx+3,sy);
+                    path.moveTo(sx,sy-3);path.lineTo(sx,sy+3);
+                    stroke(0xbafff4d6,.8f);
+                }
+            }
+            start(sun+6,y-32);
+            path.cubicTo(sun-37,y-36,sun-46,y+23,sun-8,y+31);
+            path.cubicTo(sun+12,y+36,sun+30,y+23,sun+32,y+6);
+            path.cubicTo(sun+3,y+20,sun-17,y-13,sun+6,y-32);
+            draw(0xfffff3ce);
+        }else{
+            fill(0xfffffced);
+            c.drawCircle(sun,y,34,p);
+        }
 
         c.save();
         c.scale(stretch,1);
@@ -110,7 +158,7 @@ final class WindowScene {
         path.quadTo(181,189,193,189);
         path.quadTo(203,183,214,188);
         path.quadTo(230,186,238,188);
-        draw(0xfffff4cf);
+        draw(moon?0x485885a8:light==Light.SUNSET?0xffffd6ad:0xcafffff4);
         c.restore();
 
         c.save();
@@ -124,7 +172,7 @@ final class WindowScene {
         path.moveTo(226,171);
         path.rQuadTo(4,-1,6,1);
         path.rQuadTo(1,-4,6,-5);
-        stroke(0xff354f43,1.35f);
+        if(!moon)stroke(0xff354f43,1.35f);
         c.restore();
     }
 
@@ -164,7 +212,7 @@ final class WindowScene {
         path.quadTo(325,216,397,210);
         path.lineTo(397,298);
         path.lineTo(0,298);
-        gradient(new LinearGradient(0,210,0,298,0xff316c65,0xffa7bbb0,CLAMP));
+        gradient(new LinearGradient(0,210,0,298,tone(0xff316c65),tone(0xffa7bbb0),CLAMP));
         c.drawPath(path,p);
         start(0,265);
         path.quadTo(59,250,100,262);
@@ -243,6 +291,17 @@ final class WindowScene {
         path.moveTo(w*.81f,0);
         path.rLineTo(0,-h*.62f);
         stroke(0xa6694238,.07f*w);
+        if((light==Light.MOON || light==Light.SUNSET) && (int)x%3!=0){
+            start(w*.13f,-h*.43f);
+            path.rLineTo(0,-h*.28f);
+            if((int)x%2==0){
+                path.moveTo(w*.38f,-h*.43f);
+                path.rLineTo(0,-h*.28f);
+            }
+            tintLandscape=false;
+            stroke(light==Light.MOON?0xffffcd76:0xffffec9e,.082f*w);
+            tintLandscape=true;
+        }
         c.restore();
     }
     private void cypress(float x,float y,float h,int color) {
@@ -310,7 +369,7 @@ final class WindowScene {
         c.save();
         c.scale(stretch,1);
         gradient(new LinearGradient(0,322,0,342,
-                new int[]{0xfff9c887,0xffe9a05d,0xffb96031,0xff803e24},
+                new int[]{tone(0xfff9c887),tone(0xffe9a05d),tone(0xffb96031),tone(0xff803e24)},
                 new float[]{0,.54f,.57f,1},CLAMP));
         c.drawRect(0,322,390,342,p);
         start(0,324);
@@ -344,11 +403,12 @@ final class WindowScene {
         path.rQuadTo(15,17,9,41);
         path.rQuadTo(-5,12,-49,10);
         path.close();
-        int[] colors={0xff613c24,0xff293332,0xff142c2d};
+        int[] colors=light==Light.MOON?new int[]{0xff534f61,0xff19263a,0xff0c1927}:
+                new int[]{0xff613c24,0xff293332,0xff142c2d};
         float[] stops={0,.23f,.83f};
         gradient(new LinearGradient(281,242,343,250,colors,stops,CLAMP));
         c.drawPath(path,p);
-        stroke(0xffffe1a0,1.4f);
+        stroke(light==Light.MOON?0xff829fcb:0xffffe1a0,1.4f);
         start(300,253);
         path.rQuadTo(-4,-4,-6,-12);
         path.rLineTo(-6,-3);

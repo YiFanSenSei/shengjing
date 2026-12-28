@@ -8,6 +8,8 @@ import static org.shengjing.phone.PreferenceFlowTest.findButton;
 
 import android.Manifest;
 import android.content.Intent;
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
 import android.media.AudioManager;
 import android.os.Looper;
 import android.os.SystemClock;
@@ -22,6 +24,8 @@ import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
+import org.robolectric.annotation.GraphicsMode;
+import org.robolectric.shadows.ShadowChoreographer;
 import org.shengjing.core.HomeRequest;
 import org.shengjing.core.HomeRequest.Goal;
 import org.shengjing.core.HomeRequest.Item;
@@ -79,6 +83,105 @@ public final class MainDashboardTest {
                 assertFalse(shows(page.layout,"监听状态通知已关闭"));
                 assertSame(host,lens.getParent());
             }
+        }
+    }
+
+    // Paused vsync dispatches a frame only when the test clock advances.
+    private static void advanceWing(){
+        for(int i=0;i<16;i++)shadowOf(Looper.getMainLooper()).idleFor(16,TimeUnit.MILLISECONDS);
+    }
+
+    // Capture only the perch, away from the animated sun and the controls.
+    private static Bitmap perch(SoundLens lens){
+        int height=lens.getHeight()/3;
+        var image=Bitmap.createBitmap(lens.getWidth()/2,height,
+                Bitmap.Config.ARGB_8888);
+        var canvas=new Canvas(image);
+        canvas.translate(0,height-lens.getHeight());
+        lens.draw(canvas);
+        return image;
+    }
+
+    @Test @Config(qualifiers="zh-rCN-w390dp-h844dp-port-xhdpi")
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    public void robinRespondsOnceToRisingLevelAndRespectsReducedMotion(){
+        listen();
+        var queue=shadowOf(Looper.getMainLooper());
+        boolean paused=ShadowChoreographer.isPaused();
+        ShadowChoreographer.setPaused(true);
+        try(var ctrl=Robolectric.buildActivity(MainActivity.class).setup()){
+            var page=ctrl.get();
+            queue.idleFor(500,TimeUnit.MILLISECONDS);
+            var lens=artwork(page.layout);
+            assertNotNull(lens);
+            assertTrue(lens.getParent() instanceof FrameLayout);
+            assertTrue(page.motionEnabled());
+            assertTrue(lens.getLocalVisibleRect(new android.graphics.Rect()));
+            app.levelListener.accept(-58);
+            var resting=perch(lens);
+            app.levelListener.accept(-18);
+            advanceWing();
+            assertFalse(resting.sameAs(perch(lens)));
+            queue.idleFor(650,TimeUnit.MILLISECONDS);
+            assertTrue(resting.sameAs(perch(lens)));
+            // A repeated pulse during the cooldown should leave the bird at rest.
+            app.levelListener.accept(-58);
+            app.levelListener.accept(-18);
+            advanceWing();
+            assertTrue(resting.sameAs(perch(lens)));
+            app.store.visual("reduce_motion",true);
+            ctrl.pause().resume();
+            for(int i=0;i<3;i++){
+                app.sessionReport.completedWindow(SystemClock.elapsedRealtime());
+                queue.idleFor(1000,TimeUnit.MILLISECONDS);
+            }
+            assertFalse(page.motionEnabled());
+            app.levelListener.accept(-58);
+            app.levelListener.accept(-18);
+            advanceWing();
+            assertTrue(resting.sameAs(perch(lens)));
+            assertTrue(app.listening);
+            assertNull(shadowOf(app).getNextStartedService());
+        }finally{
+            ShadowChoreographer.setPaused(paused);
+        }
+    }
+
+    @Test public void windowScheduleUsesLocalHoursAndLeavesNightModeIndependent(){
+        for(int hour=0;hour<24;hour++){
+            var expected=hour<5 || hour>=19?WindowScene.Light.MOON:
+                    hour<10?WindowScene.Light.DAWN:hour<16?WindowScene.Light.DAY:WindowScene.Light.SUNSET;
+            assertEquals(expected,WindowScene.Light.at(hour));
+        }
+        listen();
+        try(var page=Robolectric.buildActivity(MainActivity.class).setup()){
+            var home=page.get();
+            var lens=artwork(home.layout);
+            for(int hour:new int[]{9,12,18,19,5}){
+                home.wallTime=()->java.time.ZonedDateTime.now().withHour(hour).toInstant().toEpochMilli();
+                home.refresh();
+                assertSame(lens,artwork(home.layout));
+                assertFalse(home.night);
+                assertTrue(app.listening);
+                assertEquals("停止监听",findButton(home.layout,"停止监听").getText().toString());
+            }
+            assertNull(shadowOf(app).getNextStartedService());
+        }
+    }
+
+    @Test public void optionalHomeToolsDoNotStartTheMicrophone(){
+        try(var page=Robolectric.buildActivity(MainActivity.class).setup()){
+            var home=page.get();
+            assertFalse(shows(home.layout,"诊断与测试工具"));
+            click(home,"设备与帮助");
+            assertTrue(shows(home.layout,"检查权限与手表") || shows(home.layout,"设置权限与手表"));
+            assertTrue(shows(home.layout,"连接辅助设备"));
+            assertTrue(shows(home.layout,"诊断与测试工具"));
+            home.refresh();
+            assertTrue(shows(home.layout,"收起设备与帮助"));
+            click(home,"收起设备与帮助");
+            assertFalse(shows(home.layout,"连接辅助设备"));
+            assertNull(shadowOf(app).getNextStartedService());
         }
     }
 

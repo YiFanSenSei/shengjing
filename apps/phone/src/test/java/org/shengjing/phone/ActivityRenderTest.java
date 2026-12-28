@@ -121,7 +121,27 @@ public class ActivityRenderTest {
                                                   float scale, boolean bottom) throws IOException {
         try (var page=Robolectric.buildActivity(type).setup()) {
             T activity=page.get();
+            if(activity instanceof MainActivity main){
+                // Repeatable light phases for reviewing the actual Android rendering.
+                int hour=switch(name){
+                    case "dawn" -> 7;
+                    case "daylight","day-window-live" -> 12;
+                    case "sunset" -> 17;
+                    case "moon" -> 21;
+                    default -> -1;
+                };
+                if(hour>=0){
+                    long instant=java.time.ZonedDateTime.now().withHour(hour).toInstant().toEpochMilli();
+                    main.wallTime=()->instant;
+                }
+            }
             activity.refresh();
+            if(name.endsWith("duration-choice")){
+                HomeActivityTest.click(activity,"等家人");
+                HomeActivityTest.click(activity,"10 分钟");
+                assertTrue(PlanPanelTest.shows(activity.layout,"等家人 · 10 分钟"));
+            }
+            if(name.endsWith("device-options"))HomeActivityTest.click(activity,"设备与帮助");
             if(name.endsWith("home-visits")){
                 HomeActivityTest.click(activity,"更多来访安排");
                 assertTrue(PlanPanelTest.shows(activity.layout,"来访预约"));
@@ -566,6 +586,16 @@ public class ActivityRenderTest {
         }finally{RuntimeEnvironment.setFontScale(1f);}
     }
 
+    @Test @Config(sdk=35,qualifiers="zh-rCN-w360dp-h735dp-port-xxhdpi")
+    public void narrowDurationOptions() throws Exception {
+        org.junit.Assume.assumeTrue(OUTPUT!=null && !OUTPUT.isEmpty());
+        RuntimeEnvironment.setFontScale(1.1f);
+        try{
+            listen();
+            preview(HomeActivity.class,"narrow-duration-choice",360,735,1.1f,true);
+        }finally{RuntimeEnvironment.setFontScale(1f);}
+    }
+
     @Test public void bothHomeThemesWithActiveTasks() throws Exception {
         org.junit.Assume.assumeTrue(OUTPUT!=null && !OUTPUT.isEmpty());
         listen();
@@ -599,6 +629,25 @@ public class ActivityRenderTest {
         finally{RuntimeEnvironment.setFontScale(1f);}
     }
 
+    @Test public void windowLightPhases() throws Exception {
+        org.junit.Assume.assumeTrue(OUTPUT!=null && !OUTPUT.isEmpty());
+        listen();
+        for(String phase:new String[]{"dawn","daylight","sunset","moon"})
+            preview(MainActivity.class,phase,390,844,1f,false);
+        assertTrue(app.listening);
+        assertNull(shadowOf(app).getNextStartedService());
+    }
+
+    @Test public void choiceAndDisclosure() throws Exception {
+        org.junit.Assume.assumeTrue(OUTPUT!=null && !OUTPUT.isEmpty());
+        preview(MainActivity.class,"device-options",390,844,1f,true);
+        listen();
+        preview(HomeActivity.class,"duration-choice",390,844,1f,false);
+        app.store.visual("high_contrast",true);
+        try {preview(HomeActivity.class,"night-duration-choice",390,844,1f,false);}
+        finally {app.store.visual("high_contrast",false);}
+    }
+
     @Test public void ordinaryPhone() throws Exception {
         org.junit.Assume.assumeTrue(OUTPUT != null && !OUTPUT.isEmpty());
         preview(MainActivity.class, "home", 390,844,1f, true);
@@ -630,6 +679,7 @@ public class ActivityRenderTest {
         RuntimeEnvironment.setFontScale(2f);
         try {
             preview(MainActivity.class,"large-home-start",320,600,2f,true);
+            preview(HomeActivity.class,"large-duration-choice",320,600,2f,true);
             preview(MainActivity.class,"large-home-visits",320,600,2f,true);
             listen();
             app.policy.setQuiet(true);
